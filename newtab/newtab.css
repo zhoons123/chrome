@@ -502,7 +502,8 @@ body.panel-open .dock-btn::after { display: none; }
 .panel:focus { outline: none; }
 /* 패널은 시계·배경 위에 겹치므로 일반 카드보다 덜 투명하게 */
 .panel.widget { background: color-mix(in srgb, var(--card) 70%, var(--panel-solid)); }
-.panel.widget-roster { width: min(600px, calc(100vw - 104px)); }
+/* 원정대 패널은 목록 너비에 맞춰 줄어든다 (아이템 레벨 뒤에 빈 공간이 남지 않게) */
+.panel.widget-roster { width: fit-content; max-width: calc(100vw - 104px); }
 
 @media (prefers-reduced-motion: reduce) {
   .dock-btn, .dock-btn::after, .panel, .panel.open { transition: none; }
@@ -586,7 +587,7 @@ body.panel-open .dock-btn::after { display: none; }
   margin: 0;
   padding: 0;
   display: grid;
-  grid-template-columns: 22px max-content max-content max-content 1fr;
+  grid-template-columns: 22px max-content max-content max-content;
   column-gap: 0.6em;
   row-gap: 6px;
   font-size: 14px;
@@ -597,7 +598,8 @@ body.panel-open .dock-btn::after { display: none; }
   grid-template-columns: subgrid;
   align-items: center;
   row-gap: 8px;
-  padding: 9px 12px;
+  /* 아이템 레벨 뒤 여백 = 칸 사이 간격(0.6em) */
+  padding: 9px 0.6em 9px 12px;
   border-radius: 12px;
 }
 .char.top { background: var(--accent-soft); }
