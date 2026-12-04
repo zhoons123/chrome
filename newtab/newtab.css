@@ -521,6 +521,33 @@ body.panel-open .dock-btn::after { display: none; }
   margin-bottom: 12px;
 }
 .widget-head h2 { margin: 0; font-size: 16px; font-weight: 700; }
+
+/* 패널은 제목 줄을 잡고 끌어서 옮긴다 */
+.panel .widget-head { cursor: grab; user-select: none; touch-action: none; }
+.panel.dragging .widget-head { cursor: grabbing; }
+.panel.dragging { transition: none; }
+
+/* 압핀: 작게, 패널 오른쪽 위. 고정 안 됨 = 비스듬한 빈 핀 / 고정됨 = 똑바로 선 채운 핀 */
+.pin-btn {
+  flex: none;
+  display: grid;
+  place-items: center;
+  width: 24px;
+  height: 24px;
+  padding: 0;
+  border: 0;
+  border-radius: 7px;
+  background: none;
+  color: var(--text-faint);
+  cursor: pointer;
+}
+.pin-btn svg { width: 16px; height: 16px; transform: rotate(35deg); transition: transform 0.2s; }
+.pin-btn:hover { color: var(--accent); background: var(--accent-soft); }
+.pin-btn:focus-visible { outline: 2px solid var(--accent); outline-offset: 1px; }
+.pin-btn[aria-pressed="true"] { color: var(--accent); }
+.pin-btn[aria-pressed="true"] svg { transform: none; }
+.pin-btn[aria-pressed="true"] .pin-head { fill: currentColor; }
+@media (prefers-reduced-motion: reduce) { .pin-btn svg { transition: none; } }
 .widget-tools { display: flex; align-items: center; gap: 8px; }
 .widget-meta { font-size: 12px; color: var(--text-faint); }
 

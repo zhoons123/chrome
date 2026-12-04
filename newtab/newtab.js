@@ -15,6 +15,7 @@ import { upcomingByType } from '../lib/schedule.js';
 import { getEntryChecks, setEntered } from '../lib/daily-checks.js';
 import { PATCH_SITE_URL, patchLabel } from '../lib/patch-api.js';
 import { setupSearch } from './search.js';
+import { setupPanels } from './panels.js';
 import { setupShortcuts, revealShortcuts } from './shortcuts-view.js';
 
 const $ = (id) => document.getElementById(id);
@@ -50,47 +51,6 @@ function setupThemeToggle() {
   // OS 테마를 따라 바뀌었을 때도 설명 문구를 맞춘다
   new MutationObserver(updateLabel).observe(document.documentElement, { attributes: true, attributeFilter: ['data-theme'] });
   updateLabel();
-}
-
-/* ───────── 오른쪽 위 위젯 버튼 → 패널 열기/닫기 ───────── */
-// 한 번에 패널 하나만 연다. 같은 버튼을 다시 누르거나, 바깥을 누르거나, Esc를 누르면 닫힌다.
-function setupPanels() {
-  const buttons = [...document.querySelectorAll('.dock-btn[data-panel]')];
-  let openId = null;
-
-  const setOpen = (id) => {
-    openId = id;
-    for (const btn of buttons) {
-      const panel = $(btn.dataset.panel);
-      const on = btn.dataset.panel === id;
-      btn.setAttribute('aria-expanded', String(on));
-      panel.classList.toggle('open', on);
-      panel.inert = !on; // 닫힌 패널 안의 버튼에 Tab으로 들어가지 않게
-    }
-    document.body.classList.toggle('panel-open', Boolean(id));
-    if (id) $(id).focus({ preventScroll: true });
-  };
-
-  for (const btn of buttons) {
-    btn.addEventListener('click', (e) => {
-      e.stopPropagation();
-      setOpen(openId === btn.dataset.panel ? null : btn.dataset.panel);
-    });
-  }
-
-  document.addEventListener('keydown', (e) => {
-    if (e.key === 'Escape' && openId) {
-      const btn = buttons.find((b) => b.dataset.panel === openId);
-      setOpen(null);
-      btn?.focus();
-    }
-  });
-
-  document.addEventListener('click', (e) => {
-    if (!openId) return;
-    if (e.target.closest('.panel, .dock')) return;
-    setOpen(null);
-  });
 }
 
 /* ───────── 공통: 안내 문구 ───────── */

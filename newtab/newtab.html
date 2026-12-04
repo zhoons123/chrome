@@ -67,13 +67,19 @@
     </button>
   </nav>
 
-  <!-- 버튼을 누르면 열리는 패널 (한 번에 하나만) -->
+  <!-- 버튼을 누르면 열리는 패널. 제목 줄을 끌어 옮기고, 오른쪽 위 압핀으로 위치를 고정한다 (newtab/panels.js) -->
   <article class="panel widget widget-roster" id="panel-roster" aria-label="원정대 숙제" tabindex="-1" inert>
     <header class="widget-head">
       <h2>원정대 숙제</h2>
       <div class="widget-tools">
         <span class="widget-meta" id="roster-meta"></span>
         <button class="icon-btn" id="roster-refresh" type="button" title="새로고침" aria-label="원정대 새로고침">↻</button>
+        <button class="pin-btn" type="button" aria-pressed="false" aria-label="패널 위치 고정">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+          <path class="pin-head" d="M8.5 3.5h7M10 3.5v5.2L7 12.5h10l-3-3.8V3.5"/>
+          <path d="M12 12.5v8"/>
+        </svg>
+      </button>
       </div>
     </header>
     <p class="reset-info" id="reset-info"></p>
@@ -83,7 +89,15 @@
   <article class="panel widget widget-schedule" id="panel-schedule" aria-label="오늘의 일정" tabindex="-1" inert>
     <header class="widget-head">
       <h2>오늘의 일정</h2>
-      <span class="widget-meta" id="schedule-meta"></span>
+      <div class="widget-tools">
+        <span class="widget-meta" id="schedule-meta"></span>
+        <button class="pin-btn" type="button" aria-pressed="false" aria-label="패널 위치 고정">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+          <path class="pin-head" d="M8.5 3.5h7M10 3.5v5.2L7 12.5h10l-3-3.8V3.5"/>
+          <path d="M12 12.5v8"/>
+        </svg>
+      </button>
+      </div>
     </header>
     <div class="widget-body" id="schedule-body"></div>
   </article>
@@ -91,6 +105,12 @@
   <article class="panel widget widget-patch" id="panel-patch" aria-label="이번 주 밸패" tabindex="-1" inert>
     <header class="widget-head">
       <h2>이번 주 밸패</h2>
+      <button class="pin-btn" type="button" aria-pressed="false" aria-label="패널 위치 고정">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+          <path class="pin-head" d="M8.5 3.5h7M10 3.5v5.2L7 12.5h10l-3-3.8V3.5"/>
+          <path d="M12 12.5v8"/>
+        </svg>
+      </button>
     </header>
     <div class="widget-body" id="patch-body"></div>
     <!-- 패널 오른쪽 아래 -->
