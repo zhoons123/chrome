@@ -3,9 +3,9 @@
  * theme-init.js가 저장된 선택(없으면 라이트 모드)을 첫 화면이 그려지기 전에 넣는다.
  */
 :root {
-  /* 배경 이미지 — 사용자가 준 원본(3840×2160, 16:9) 그대로 (skills.md S6) */
-  --bg-light-image: url('../images/bg-light.png');
-  --bg-dark-image: url('../images/bg-dark.png');
+  /* 배경 이미지 — 기본 장면 (라이트 = 베른 맑은 낮, 다크 = 페트라니아 밤). 장면 목록은 newtab/background.js (skills.md S6) */
+  --bg-light-image: url('../images/베른맑은낮.png');
+  --bg-dark-image: url('../images/페트라니아밤.png');
 
   --bg-fallback-light: radial-gradient(120% 90% at 20% 0%, #fdf6e8 0%, #eadfcb 45%, #d9cbb2 100%);
   --bg-fallback-dark: radial-gradient(120% 90% at 20% 0%, #2b2a4a 0%, #171a2e 50%, #0c0e1a 100%);
@@ -78,8 +78,6 @@ html, body {
   position: absolute;
   inset: 0;
   overflow: hidden;
-  /* 라이트 층 안의 노을·밤 덮개(z-index)가 다크 층 위로 새어 나오지 않게 층마다 따로 쌓는다 */
-  isolation: isolate;
 }
 /* 뒤: 가장자리를 채우는 흐린 사진 */
 .bg-layer::before {
@@ -105,68 +103,13 @@ html, body {
 }
 :root[data-theme="dark"] .bg-layer-dark { opacity: 1; }
 
-/* ───────── 라이트 모드의 하루 흐름 (sky.js가 --dusk, --night를 0~1로 넣는다) ─────────
- * 사진(::after) 위에 덮개를 얹어 낮 → 노을 → 짙은 남색 밤으로 바꾸고, 밤에는 성 창문에 불을 켠다.
- * 다크 모드는 다크 사진(.bg-layer-dark)이 위를 덮으므로 그대로다.
- * ::after는 자식보다 나중에 그려지므로 덮개들에 z-index를 준다.
- */
-.sky-dusk, .sky-night, .castle-windows { position: absolute; z-index: 1; pointer-events: none; }
-.sky-dusk, .sky-night { inset: 0; }
-/* 새 탭을 열자마자는 지금 시각의 하늘로 바로 그리고, 열어 둔 동안 바뀔 때만 천천히 */
-.sky-ready .sky-dusk, .sky-ready .sky-night { transition: opacity 2s linear; }
-/* 노을: 위쪽 하늘은 주황·분홍으로 물들고, 아래(성)는 살짝 보랏빛 그늘 — 사진이 밝아 보통 섞기로 덧칠한다 */
-.sky-dusk {
-  background:
-    linear-gradient(180deg, rgba(255, 112, 67, 0.55) 0%, rgba(255, 150, 110, 0.45) 30%, rgba(250, 175, 150, 0.28) 55%, rgba(110, 60, 100, 0.32) 100%);
-  opacity: var(--dusk, 0);
-}
-/* 밤: 곱하기로 어둡게 — 밝은 하늘은 짙은 남색이 되고 성은 그림자처럼 어두워진다 */
-.sky-night {
-  background: linear-gradient(180deg, #0e1640 0%, #1c2758 45%, #2a3366 100%);
-  mix-blend-mode: multiply;
-  opacity: calc(var(--night, 0) * 0.92);
-}
-/* 창문 자리: 원본 사진이 contain으로 놓인 영역과 같은 크기·위치 (사진 비율 1920×950) */
-.castle-windows {
-  --ratio: calc(1920 / 950);
-  left: 50%;
-  top: 50%;
-  width: min(100vw, calc(100vh * var(--ratio)));
-  height: min(100vh, calc(100vw / var(--ratio)));
-  transform: translate(-50%, -50%);
-}
-.window-light {
-  position: absolute;
-  width: 0.55%;
-  aspect-ratio: 2 / 3;
-  border-radius: 40% 40% 20% 20%;
-  transform: translate(-50%, -50%);
-  background: radial-gradient(circle at 50% 55%, #fff4c8 0%, #ffcf6b 45%, rgba(255, 170, 60, 0) 100%);
-  box-shadow: 0 0 10px 4px rgba(255, 190, 90, 0.55), 0 0 26px 10px rgba(255, 160, 60, 0.22);
-  opacity: 0;
-}
-.sky-ready .window-light { transition: opacity 3s ease; }
-.window-light.big { width: 0.8%; }
-.window-light.on {
-  opacity: 0.95;
-  animation: window-flicker 6s ease-in-out infinite;
-}
-/* 창문마다 깜빡임 박자를 다르게 해 촛불처럼 은은하게 */
-.window-light:nth-child(3n) { animation-duration: 7.5s; }
-.window-light:nth-child(3n + 1) { animation-duration: 9s; animation-delay: -2s; }
-@keyframes window-flicker {
-  0%, 100% { opacity: 0.95; }
-  40% { opacity: 0.8; }
-  55% { opacity: 1; }
-  70% { opacity: 0.86; }
-}
-/* 밤에는 시계·날짜·바로가기 이름을 밝은 글자 + 어두운 그림자로 (라이트 모드만) */
-:root:not([data-theme="dark"])[data-sky="night"] {
+/* 라이트 모드에서 어두운 사진(노을·저녁·밤)을 쓰면 시계·날짜·바로가기 이름을 밝은 글자 + 어두운 그림자로 */
+:root:not([data-theme="dark"])[data-light-tone="dark"] {
   --hero-shadow: rgba(6, 10, 30, 0.85);
 }
-:root:not([data-theme="dark"])[data-sky="night"] :is(.hero-date, .search-hint) { color: #d9dcef; }
-:root:not([data-theme="dark"])[data-sky="night"] :is(.hero-clock, .shortcut-title) { color: #f6f2ea; }
-:root:not([data-theme="dark"])[data-sky="night"] .shortcut-add .shortcut-icon { color: #d9dcef; }
+:root:not([data-theme="dark"])[data-light-tone="dark"] :is(.hero-date, .search-hint) { color: #d9dcef; }
+:root:not([data-theme="dark"])[data-light-tone="dark"] :is(.hero-clock, .shortcut-title) { color: #f6f2ea; }
+:root:not([data-theme="dark"])[data-light-tone="dark"] .shortcut-add .shortcut-icon { color: #d9dcef; }
 .bg::after {
   /* 배경 위 덮개 — 글자가 안 보이면 --overlay 투명도만 조절 */
   content: "";
@@ -217,8 +160,6 @@ html, body {
 
 @media (prefers-reduced-motion: reduce) {
   .bg-layer-dark, .bg::after, .theme-toggle, .theme-toggle svg { transition: none; }
-  .sky-ready :is(.sky-dusk, .sky-night, .window-light) { transition: none; }
-  .window-light.on { animation: none; }
   .theme-switching body, .theme-switching body * { transition: none !important; }
 }
 

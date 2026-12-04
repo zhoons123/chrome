@@ -16,7 +16,7 @@ import { getEntryChecks, setEntered } from '../lib/daily-checks.js';
 import { PATCH_SITE_URL, patchLabel } from '../lib/patch-api.js';
 import { setupSearch } from './search.js';
 import { setupPanels } from './panels.js';
-import { startSky } from './sky.js';
+import { setupBackground } from './background.js';
 import { setupShortcuts, revealShortcuts } from './shortcuts-view.js';
 
 const $ = (id) => document.getElementById(id);
@@ -301,7 +301,7 @@ function init() {
   setupSearch({ onReveal: revealShortcuts });
   setupShortcuts();
   setupThemeToggle();
-  startSky();
+  setupBackground();
   setupPanels();
   $('open-options').addEventListener('click', openOptions);
   $('roster-refresh').addEventListener('click', () => renderRoster({ force: true }));
