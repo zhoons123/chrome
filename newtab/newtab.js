@@ -247,7 +247,8 @@ async function drawSchedule() {
     list.append(el('li', { class: done ? 'event-row entered' : 'event-row' },
       el('div', { class: 'event-title' },
         el('span', { class: 'event-name' }, `${g.emoji} ${g.label}`),
-        entryCheck(g, done),
+        // 오늘 일정이 아예 없는 종류(예: 카오스게이트가 없는 날)는 체크할 일이 없으니 숨긴다
+        g.hasToday && entryCheck(g, done),
         next
           ? el('span', { class: 'event-next' }, `${formatHM(next)} · ${formatRemaining(next - now)} 뒤`)
           : el('span', { class: 'event-next none' }, '오늘 남은 일정 없음'),
