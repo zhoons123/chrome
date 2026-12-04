@@ -522,9 +522,10 @@ body.panel-open .dock-btn::after { display: none; }
 }
 .widget-head h2 { margin: 0; font-size: 16px; font-weight: 700; }
 
-/* 패널은 제목 줄을 잡고 끌어서 옮긴다 */
-.panel .widget-head { cursor: grab; user-select: none; touch-action: none; }
-.panel.dragging .widget-head { cursor: grabbing; }
+/* 패널은 아무 곳이나 잡고 끌어서 옮긴다 (버튼·체크박스는 원래 손가락 커서) */
+.panel { cursor: grab; user-select: none; touch-action: none; }
+.panel.dragging, .panel.dragging * { cursor: grabbing !important; }
+.panel :is(button, a, input, label, select) { cursor: pointer; }
 .panel.dragging { transition: none; }
 
 /* 압핀: 작게, 패널 오른쪽 위. 고정 안 됨 = 비스듬한 빈 핀 / 고정됨 = 똑바로 선 채운 핀 */

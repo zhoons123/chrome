@@ -1,4 +1,4 @@
-// 오른쪽 위 위젯 버튼 → 패널 열기/닫기 + 끌어서 옮기기 + 압핀으로 위치 고정 (prd.md 4장)
+// 오른쪽 위 위젯 버튼 → 패널 열기/닫기 + 아무 곳이나 끌어서 옮기기 + 압핀으로 위치 고정 (prd.md 4장)
 //
 // - 고정 안 한 패널: 한 번에 하나만 열린다. 같은 버튼 · 바깥 클릭 · Esc로 닫힘. 닫으면 다음엔 기본 위치에서 열림
 // - 압핀으로 고정한 패널: 새 탭을 열 때마다 고정한 위치에 열려 있다.
@@ -112,32 +112,48 @@ export async function setupPanels() {
     setupPin(panel, id);
   }
 
-  /** 제목 줄을 잡고 끌어서 옮긴다 */
+  /**
+   * 패널의 아무 곳이나 잡고 끌어서 옮긴다.
+   * 버튼 · 체크박스 · 링크 위에서는 원래 동작(클릭)을 하고, 세로 스크롤바를 잡으면 스크롤만 한다.
+   */
   function setupDrag(panel, id) {
-    const handle = panel.querySelector('.widget-head');
+    const DRAG_THRESHOLD = 4; // 이만큼(px) 움직여야 끌기로 본다 — 살짝 떨린 클릭은 그냥 클릭
     let start = null;
+    let dragging = false;
 
-    handle.addEventListener('pointerdown', (e) => {
-      if (e.button !== 0 || e.target.closest('button, a, input, label')) return;
+    panel.addEventListener('pointerdown', (e) => {
+      if (e.button !== 0 || e.target.closest('button, a, input, label, select, textarea')) return;
+      // 스크롤바 위(내용 영역 오른쪽 바깥)를 누른 경우는 스크롤에 맡긴다
       const rect = panel.getBoundingClientRect();
-      start = { x: e.clientX, y: e.clientY, left: rect.left, top: rect.top };
-      handle.setPointerCapture(e.pointerId);
-      panel.classList.add('dragging');
+      if (e.clientX > rect.left + panel.clientLeft + panel.clientWidth) return;
+      start = { x: e.clientX, y: e.clientY, left: rect.left, top: rect.top, pointerId: e.pointerId };
+      dragging = false;
+      // 누르는 순간부터 마우스를 붙잡아야 빨리 끌어 패널 밖으로 나가도 계속 따라온다
+      panel.setPointerCapture(e.pointerId);
       e.preventDefault(); // 끄는 동안 글자가 선택되지 않게
     });
-    handle.addEventListener('pointermove', (e) => {
-      if (!start) return;
-      const pos = place(panel, start.left + e.clientX - start.x, start.top + e.clientY - start.y);
+    panel.addEventListener('pointermove', (e) => {
+      if (!start || e.pointerId !== start.pointerId) return;
+      const dx = e.clientX - start.x;
+      const dy = e.clientY - start.y;
+      if (!dragging) {
+        if (Math.hypot(dx, dy) < DRAG_THRESHOLD) return;
+        dragging = true;
+        panel.classList.add('dragging');
+      }
+      const pos = place(panel, start.left + dx, start.top + dy);
       if (isPinned(id)) pins[id] = pos;
     });
     const end = () => {
       if (!start) return;
+      const moved = dragging;
       start = null;
+      dragging = false;
       panel.classList.remove('dragging');
-      if (isPinned(id)) savePins(); // 고정된 패널은 옮긴 자리가 새 고정 위치
+      if (moved && isPinned(id)) savePins(); // 고정된 패널은 옮긴 자리가 새 고정 위치
     };
-    handle.addEventListener('pointerup', end);
-    handle.addEventListener('pointercancel', end);
+    panel.addEventListener('pointerup', end);
+    panel.addEventListener('pointercancel', end);
   }
 
   /** 압핀: 누르면 지금 위치에 고정, 다시 누르면 고정 해제 */
