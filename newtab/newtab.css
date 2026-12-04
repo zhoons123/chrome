@@ -582,7 +582,7 @@ body.panel-open .dock-btn::after { display: none; }
 .roster { list-style: none; margin: 0; padding: 0; display: grid; gap: 6px; }
 .char {
   display: grid;
-  grid-template-columns: 22px minmax(0, 1.3fr) minmax(0, 1fr) 84px 92px;
+  grid-template-columns: 22px minmax(0, 1.3fr) minmax(0, 1fr) 92px;
   align-items: center;
   gap: 10px;
   padding: 9px 12px;
@@ -593,9 +593,16 @@ body.panel-open .dock-btn::after { display: none; }
 .char-rank { color: var(--text-faint); font-size: 12px; text-align: center; }
 .char-name { font-weight: 600; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
 .char-class { color: var(--text-sub); overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
-.char-level, .char-power { text-align: right; font-variant-numeric: tabular-nums; }
-.char-level { font-weight: 600; }
-.char-power { color: var(--text-sub); }
+/* 아이템 레벨 아래 줄에 전투력 */
+.char-level {
+  display: flex;
+  flex-direction: column;
+  align-items: flex-end;
+  line-height: 1.25;
+  font-variant-numeric: tabular-nums;
+}
+.char-ilvl { font-weight: 600; }
+.char-power { color: var(--text-sub); font-size: 12px; }
 .roster-head {
   font-size: 11px;
   color: var(--text-faint);

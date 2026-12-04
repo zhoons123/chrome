@@ -154,7 +154,7 @@ async function drawRoster(cache) {
   const list = el('ul', { class: 'roster' },
     el('li', { class: 'char roster-head', 'aria-hidden': 'true' },
       el('span', {}, ''), el('span', {}, '캐릭터'), el('span', {}, '직업'),
-      el('span', { class: 'char-level' }, '아이템 레벨'), el('span', { class: 'char-power' }, '전투력')),
+      el('span', { class: 'char-level' }, '아이템 레벨')),
   );
 
   roster.forEach((c, i) => {
@@ -163,8 +163,10 @@ async function drawRoster(cache) {
       el('span', { class: 'char-rank' }, String(i + 1)),
       el('span', { class: 'char-name', title: c.name }, c.name),
       el('span', { class: 'char-class' }, c.className || '-'),
-      el('span', { class: 'char-level' }, formatNumber(c.itemLevel)),
-      el('span', { class: 'char-power' }, formatNumber(c.combatPower)),
+      // 전투력은 따로 칸을 두지 않고 아이템 레벨 밑에 작게 (값이 없으면 생략)
+      el('span', { class: 'char-level' },
+        el('span', { class: 'char-ilvl' }, formatNumber(c.itemLevel)),
+        c.combatPower != null && el('span', { class: 'char-power', title: '전투력' }, formatNumber(c.combatPower))),
     );
     if (isTop) row.append(raidChips(c, checks[c.name] || {}));
     list.append(row);
