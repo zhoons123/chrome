@@ -97,12 +97,13 @@
 1. 파일 이름을 정확히 맞춰 `images/`에 넣는다
    - 라이트 모드: `images/bg-light.png`
    - 다크 모드: `images/bg-dark.png`
-2. `newtab/newtab.css` 맨 위 `:root`에서 두 줄을 바꾼다 (파일이 없을 때 콘솔 오류가 나지 않도록 기본값은 `none`)
+2. 원본이 크면(수 MB) 2560×1440 JPG(품질 80 안팎, 500KB 이하)로 줄여 `bg-light.jpg`, `bg-dark.jpg`로 저장한다
+   - 원본 PNG는 `.gitignore`로 저장소에 올리지 않는다 (용량이 커서)
+3. `newtab/newtab.css` 맨 위 `:root`의 두 줄이 실제 파일을 가리키는지 확인한다
    ```css
-   --bg-light-image: url('../images/bg-light.png');
-   --bg-dark-image: url('../images/bg-dark.png');
+   --bg-light-image: url('../images/bg-light.jpg');
+   --bg-dark-image: url('../images/bg-dark.jpg');
    ```
-3. 권장 크기 1920×1080 이상, 용량 500KB 이하 (크면 WebP로 변환 후 위 경로도 함께 변경)
 4. 글자가 잘 보이는지 확인. 안 보이면 `newtab.css`의 `--overlay`(배경 위 덮개) 투명도만 조절한다
 5. 확장 프로그램 새로고침 후 OS 테마를 바꿔 가며 확인
 

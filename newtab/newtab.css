@@ -1,16 +1,16 @@
 /* ───────── 색과 배경 (다크/라이트는 변수만 바꾼다) ───────── */
 :root {
   /*
-   * 배경 이미지 — 준비되면 아래 none을 url(...)로 바꾼다 (skills.md S6)
-   *   --bg-light-image: url('../images/bg-light.png');
-   *   --bg-dark-image:  url('../images/bg-dark.png');
+   * 배경 이미지 (skills.md S6)
+   * 원본 PNG(4K, 수 MB)는 새 탭이 느려져서 2560px JPG로 줄인 파일을 쓴다.
    */
-  --bg-light-image: none;
-  --bg-dark-image: none;
+  --bg-light-image: url('../images/bg-light.jpg');
+  --bg-dark-image: url('../images/bg-dark.jpg');
 
   --bg-image: var(--bg-light-image);
   --bg-fallback: radial-gradient(120% 90% at 20% 0%, #fdf6e8 0%, #eadfcb 45%, #d9cbb2 100%);
   --overlay: rgba(255, 250, 240, 0.25);
+  --hero-shadow: rgba(255, 255, 255, 0.85);
 
   --text: #2a2620;
   --text-sub: #6d6457;
@@ -33,6 +33,7 @@
     --bg-image: var(--bg-dark-image);
     --bg-fallback: radial-gradient(120% 90% at 20% 0%, #2b2a4a 0%, #171a2e 50%, #0c0e1a 100%);
     --overlay: rgba(8, 10, 20, 0.35);
+    --hero-shadow: rgba(0, 0, 0, 0.75);
 
     --text: #ece6da;
     --text-sub: #a9a294;
@@ -86,6 +87,9 @@ button { font: inherit; color: inherit; }
 }
 
 .hero { text-align: center; margin-bottom: 5vh; }
+/* 배경 사진 위에서도 글자가 읽히도록 은은한 그림자 */
+.hero-date, .hero-clock, .search-hint { text-shadow: 0 1px 12px var(--hero-shadow), 0 0 2px var(--hero-shadow); }
+.search-hint { color: var(--text-sub); font-weight: 500; }
 .hero-date { margin: 0; color: var(--text-sub); font-size: 15px; letter-spacing: 0.04em; }
 .hero-clock {
   margin: 4px 0 26px;

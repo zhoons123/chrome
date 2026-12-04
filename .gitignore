@@ -10,3 +10,6 @@ desktop.ini
 
 # 압축본
 *.zip
+
+# 배경 원본 (용량이 커서 줄인 JPG만 올림)
+images/*.png
