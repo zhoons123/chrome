@@ -134,17 +134,6 @@ function openOptions() {
   chrome.runtime.openOptionsPage();
 }
 
-/**
- * 크롬이 새 탭 아래에 보여 주는 '로아 새 탭' 바닥글과 같은 곳 — 이 확장 프로그램의 정보 페이지.
- * 바닥글은 크롬 화면이라 확장 프로그램이 지울 수 없으므로, 대신 이 버튼으로 같은 곳에 들어간다.
- */
-async function openExtensionInfo() {
-  const url = `chrome://extensions/?id=${chrome.runtime.id}`;
-  const tab = await chrome.tabs.getCurrent();
-  if (tab?.id) chrome.tabs.update(tab.id, { url });
-  else chrome.tabs.create({ url });
-}
-
 const SETTINGS_ERRORS = new Set(['NO_KEY', 'NO_CHARACTER', 'UNAUTHORIZED', 'NOT_FOUND']);
 
 /* ───────── 원정대 숙제 (prd.md F3) ───────── */
@@ -348,7 +337,6 @@ function init() {
   setupThemeToggle();
   setupPanels();
   $('open-options').addEventListener('click', openOptions);
-  $('open-info').addEventListener('click', openExtensionInfo);
   $('roster-refresh').addEventListener('click', () => renderRoster({ force: true }));
 
   renderRoster();
