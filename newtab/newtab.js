@@ -302,8 +302,9 @@ function drawPatchFromCache() {
 
   replaceChildren($('patch-body'),
     el('p', { class: 'patch-title', title: patch.title || '' }, patchLabel(patch.title)),
+    badgeLegend(),
     changed.length
-      ? el('div', { class: 'patch-jobs' }, badgeLegend(), changed.map((job) => el('div', { class: 'patch-job' },
+      ? el('div', { class: 'patch-jobs' }, changed.map((job) => el('div', { class: 'patch-job' },
         el('span', {}, job), badges(patch.jobs[job]))))
       : el('p', { class: 'patch-none' },
         myJobs.length ? '내 원정대 직업은 이번 패치에 변경이 없어요.' : '원정대를 불러오면 내 직업 변경을 보여 드려요.'),
@@ -312,28 +313,25 @@ function drawPatchFromCache() {
 
 const sum = (c) => c.up + c.down + c.mixed + c.other;
 
-/** 배지 종류 — 칸 순서이자 제목 밑 이름표 순서 */
+/** 배지 종류 — 표시 순서이자 제목 밑 설명 순서 */
 const BADGE_KINDS = [
   { key: 'up', label: '버프', mark: '▲', count: (c) => c.up },
   { key: 'down', label: '너프', mark: '▼', count: (c) => c.down },
   { key: 'mixed', label: '조정', mark: '◆', count: (c) => c.mixed + c.other },
 ];
 
-/** 버프 · 너프 · 조정을 항상 같은 칸에 둔다 (없는 종류는 빈칸) — 직업이 달라도 세로로 줄이 맞게 */
+/** 건수가 있는 배지만 오른쪽 끝에 붙여 표시 */
 function badges(c) {
   return el('span', { class: 'badges' }, BADGE_KINDS.map((k) => {
     const n = k.count(c);
-    return n > 0
-      ? el('span', { class: `badge ${k.key}`, title: k.label }, `${k.mark}${n}`)
-      : el('span', { class: 'badge-slot', 'aria-hidden': 'true' });
+    return n > 0 && el('span', { class: `badge ${k.key}`, title: k.label }, `${k.mark}${n}`);
   }));
 }
 
-/** 제목 밑 이름표: 배지 칸 바로 위에 각 배지의 이름 */
+/** 제목 바로 밑 한 줄: 각 배지가 무엇인지 ("▲ 버프 ▼ 너프 ◆ 조정") */
 function badgeLegend() {
-  return el('div', { class: 'patch-job patch-legend' },
-    el('span', {}),
-    el('span', { class: 'badges' }, BADGE_KINDS.map((k) => el('span', { class: `legend ${k.key}` }, `${k.mark} ${k.label}`))));
+  return el('p', { class: 'patch-legend' },
+    BADGE_KINDS.map((k) => el('span', { class: `legend ${k.key}` }, `${k.mark} ${k.label}`)));
 }
 
 /* ───────── 시작 ───────── */

@@ -681,11 +681,9 @@ body.panel-open .dock-btn::after { display: none; }
 .patch-title { margin: 0 0 12px; font-size: 15px; font-weight: 600; white-space: nowrap; }
 .patch-jobs { display: grid; gap: 6px; }
 .patch-job { display: flex; justify-content: space-between; align-items: center; gap: 10px; font-size: 13px; }
-/* 버프 · 너프 · 조정 3칸 고정: 직업마다 배지가 같은 칸에 놓인다 */
-.badges { display: grid; grid-template-columns: repeat(3, 44px); gap: 4px; }
+.badges { display: flex; gap: 4px; }
 .badge {
-  text-align: center;
-  padding: 1px 0;
+  padding: 1px 7px;
   border-radius: 6px;
   font-size: 12px;
   font-weight: 600;
@@ -693,9 +691,9 @@ body.panel-open .dock-btn::after { display: none; }
 .badge.up { color: var(--up); background: color-mix(in srgb, var(--up) 14%, transparent); }
 .badge.down { color: var(--down); background: color-mix(in srgb, var(--down) 14%, transparent); }
 .badge.mixed { color: var(--mixed); background: color-mix(in srgb, var(--mixed) 14%, transparent); }
-/* 제목 밑 이름표 */
-.patch-legend { margin-bottom: -2px; }
-.legend { text-align: center; font-size: 11px; font-weight: 600; white-space: nowrap; }
+/* 제목 바로 밑 배지 설명 */
+.patch-legend { display: flex; gap: 10px; margin: -8px 0 12px; }
+.legend { font-size: 11px; font-weight: 600; white-space: nowrap; }
 .legend.up { color: var(--up); }
 .legend.down { color: var(--down); }
 .legend.mixed { color: var(--mixed); }
