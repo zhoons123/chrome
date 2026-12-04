@@ -12,6 +12,7 @@ import {
 import { ensureWeeklyReset, topCharacters, raidsFor, getChecks, toggleCheck } from '../lib/checklist.js';
 import { RAIDS } from '../data/raids.js';
 import { upcomingByType } from '../lib/schedule.js';
+import { getEntryChecks, setEntered } from '../lib/daily-checks.js';
 import { PATCH_SITE_URL } from '../lib/patch-api.js';
 import { setupSearch } from './search.js';
 import { setupShortcuts, revealShortcuts } from './shortcuts-view.js';
@@ -237,14 +238,16 @@ async function drawSchedule() {
   const enabled = Object.entries(settings.notify).filter(([, on]) => on).map(([k]) => k);
   $('schedule-meta').textContent = enabled.length ? `알림 ${settings.leadMinutes}분 전` : '알림 꺼짐';
 
+  const entered = await getEntryChecks(now.getTime());
+
   const list = el('ul', { class: 'events' });
   for (const g of groups) {
-    // 카오스게이트는 알림을 켠 경우에만 보여 준다 (모험섬·필드보스는 항상)
-    if (g.type === 'chaosGate' && !settings.notify.chaosGate) continue;
     const next = g.times[0];
-    list.append(el('li', { class: 'event-row' },
+    const done = Boolean(entered[g.type]);
+    list.append(el('li', { class: done ? 'event-row entered' : 'event-row' },
       el('div', { class: 'event-title' },
         el('span', { class: 'event-name' }, `${g.emoji} ${g.label}`),
+        entryCheck(g, done),
         next
           ? el('span', { class: 'event-next' }, `${formatHM(next)} · ${formatRemaining(next - now)} 뒤`)
           : el('span', { class: 'event-next none' }, '오늘 남은 일정 없음'),
@@ -255,6 +258,20 @@ async function drawSchedule() {
     ));
   }
   replaceChildren($('schedule-body'), list);
+}
+
+/** "오늘 입장" 체크박스 — 체크하면 다음 05:55까지 이 종류의 알림·배너를 보내지 않는다 */
+function entryCheck(group, done) {
+  const box = el('input', { type: 'checkbox', class: 'entry-check' });
+  box.checked = done;
+  box.addEventListener('change', async () => {
+    await setEntered(group.type, box.checked);
+    drawSchedule();
+  });
+  return el('label', {
+    class: 'entry',
+    title: done ? '다음 05:55까지 알림 꺼짐' : '체크하면 다음 05:55까지 알림을 보내지 않아요',
+  }, box, el('span', {}, '오늘 입장'));
 }
 
 /* ───────── 이번 주 밸패 (prd.md F5) ───────── */
@@ -325,6 +342,8 @@ function init() {
   // 설정 화면에서 값을 바꾸면 바로 반영
   chrome.storage.onChanged.addListener((changes, area) => {
     if (area !== 'local') return;
+    // 다른 새 탭에서 "오늘 입장"을 체크했을 때도 맞춰 다시 그린다
+    if (changes[KEYS.DAILY_CHECKS] && calendarData) drawSchedule();
     if (changes[KEYS.SETTINGS] || changes[KEYS.API_KEY]) {
       renderRoster();
       if (!calendarData) renderSchedule();

@@ -4,6 +4,7 @@ import { KEYS, EVENT_TYPES, getSettings } from './lib/storage.js';
 import { loadCalendar, getCachedCalendar } from './lib/data.js';
 import { namesAt } from './lib/schedule.js';
 import { ensureWeeklyReset } from './lib/checklist.js';
+import { isEntered } from './lib/daily-checks.js';
 import { getNextDailyReset, getNextWeeklyReset, formatHM } from './lib/time.js';
 
 const ALARM_DAILY = 'daily-refresh';
@@ -62,6 +63,8 @@ chrome.alarms.onAlarm.addListener(async (alarm) => {
   }
   if (alarm.name.startsWith(EVENT_PREFIX)) {
     const [, type, iso] = alarm.name.split('|');
+    // 오늘의 일정에서 "오늘 입장"을 체크한 종류는 다음 05:55까지 알리지 않는다
+    if (await isEntered(type)) return;
     await announceEvent(type, iso);
   }
 });

@@ -34,7 +34,7 @@ chrome/
 │  ├─ newtab.html
 │  ├─ newtab.css
 │  ├─ newtab.js
-│  ├─ search.js           검색창 등장 · 검색 기록/자동 완성 목록
+│  ├─ search.js           검색창 등장 · 자동 완성 목록
 │  ├─ shortcuts-view.js   바로가기 타일 · 추가/수정 창
 │  └─ theme-init.js       테마를 첫 화면 전에 정함 (일반 스크립트)
 ├─ popup/                 팝업 (F6)
@@ -46,7 +46,7 @@ chrome/
 │  ├─ patch-api.js        밸패 사이트 JSON 호출
 │  ├─ suggest-api.js      Google 추천 검색어 호출 (자동 완성)
 │  ├─ shortcuts.js        바로가기 목록 저장 · 주소 검사
-│  ├─ search-history.js   검색 기록 저장
+│  ├─ daily-checks.js     오늘의 일정 "오늘 입장" 체크 (다음 05:55까지 알림 끔)
 │  ├─ data.js             캐시를 거쳐 데이터 불러오기 (유효 시간 관리)
 │  ├─ checklist.js        레이드 체크 상태 · 주간 초기화
 │  ├─ schedule.js         캘린더 → 오늘 남은 일정 계산

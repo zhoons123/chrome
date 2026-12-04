@@ -1,12 +1,12 @@
-// 새 탭 검색창: 마우스 이동으로 등장(prd.md F2) + 검색 기록 · 자동 완성 목록(prd.md F7)
+// 새 탭 검색창: 마우스 이동으로 등장(prd.md F2) + 자동 완성 목록(prd.md F7)
+// 검색 기록은 보여 주지도, 저장하지도 않는다 (사용자 결정, 2026-12-04)
 
 import { el, replaceChildren } from '../lib/dom.js';
-import { getHistory, addHistory, removeHistory } from '../lib/search-history.js';
+import { KEYS } from '../lib/storage.js';
 import { getSuggestions } from '../lib/suggest-api.js';
 
 const REVEAL_DISTANCE = 40; // 손떨림 같은 작은 움직임은 무시하기 위한 누적 거리(px)
 const MAX_ITEMS = 8;
-const MAX_HISTORY_WHEN_TYPING = 3; // 글자를 입력했을 때는 기록보다 추천 검색어를 더 많이 보여 준다
 const SUGGEST_DELAY = 150; // 글자마다 요청하지 않도록 입력이 잠깐 멈추면 요청
 
 const $ = (id) => document.getElementById(id);
@@ -25,21 +25,6 @@ function watchMouse(onReveal) {
   document.addEventListener('mousemove', onMove);
 }
 
-/** 기록과 추천을 합쳐 중복 없이 최대 8개 */
-function mergeItems(history, suggestions) {
-  const seen = new Set();
-  const items = [];
-  for (const [kind, list] of [['history', history], ['suggest', suggestions]]) {
-    for (const text of list) {
-      const key = text.toLowerCase();
-      if (seen.has(key) || items.length >= MAX_ITEMS) continue;
-      seen.add(key);
-      items.push({ kind, text });
-    }
-  }
-  return items;
-}
-
 /**
  * @param {{ onReveal?: () => void }} options 검색창이 나타날 때 함께 보여 줄 것 (바로가기)
  */
@@ -54,6 +39,9 @@ export function setupSearch({ onReveal } = {}) {
   let timer = null;
   let controller = null;
 
+  // 이전 버전에서 저장해 둔 검색 기록은 더 이상 쓰지 않으므로 지운다
+  chrome.storage.local.remove(KEYS.SEARCH_HISTORY);
+
   watchMouse(() => {
     form.classList.add('show');
     form.setAttribute('aria-hidden', 'false');
@@ -63,17 +51,21 @@ export function setupSearch({ onReveal } = {}) {
     input.focus({ preventScroll: true });
   });
 
+  const cancelPending = () => {
+    clearTimeout(timer);
+    controller?.abort();
+  };
+
   const close = () => {
     items = [];
     active = -1;
     draw();
   };
 
-  const runSearch = async (text) => {
+  const runSearch = (text) => {
     const q = text.trim();
     if (!q) return;
     close();
-    await addHistory(q); // 현재 탭이 검색 결과로 바뀌기 전에 기록부터 저장
     chrome.search.query({ text: q, disposition: 'CURRENT_TAB' });
   };
 
@@ -83,62 +75,33 @@ export function setupSearch({ onReveal } = {}) {
     input.setAttribute('aria-expanded', String(open));
     if (active >= 0) input.setAttribute('aria-activedescendant', `suggest-${active}`);
     else input.removeAttribute('aria-activedescendant');
-    replaceChildren(list, items.map((item, i) => drawItem(item, i)));
-  }
-
-  function drawItem(item, i) {
-    const isHistory = item.kind === 'history';
-    return el('li', {
+    replaceChildren(list, items.map((text, i) => el('li', {
       id: `suggest-${i}`,
       class: `suggest-item${i === active ? ' active' : ''}`,
       role: 'option',
       'aria-selected': String(i === active),
-      onclick: () => runSearch(item.text),
+      onclick: () => runSearch(text),
     },
-    el('span', { class: 'suggest-icon', 'aria-hidden': 'true' }, isHistory ? '🕘' : '⌕'),
-    el('span', { class: 'suggest-text' }, item.text),
-    isHistory && el('button', {
-      class: 'suggest-remove',
-      type: 'button',
-      tabindex: '-1',
-      title: '기록에서 삭제',
-      'aria-label': `검색 기록에서 ${item.text} 삭제`,
-      onclick: async (e) => {
-        e.stopPropagation(); // 항목 클릭(검색)으로 번지지 않게
-        await removeHistory(item.text);
-        update();
-      },
-    }, '×'));
+    el('span', { class: 'suggest-icon', 'aria-hidden': 'true' }, '⌕'),
+    el('span', { class: 'suggest-text' }, text))));
   }
 
-  /** 입력값에 맞춰 목록을 다시 만든다 */
-  async function update() {
+  /** 입력값에 맞춰 추천 검색어를 다시 받는다 (빈 칸이면 목록을 닫는다) */
+  function update() {
     typed = input.value;
     active = -1;
+    cancelPending();
     const q = typed.trim();
-    const history = await getHistory();
-
-    clearTimeout(timer);
-    controller?.abort();
-
     if (!q) {
-      // 빈 검색창을 누르면 최근 검색 기록만
-      items = mergeItems(history, []);
-      draw();
+      close();
       return;
     }
-
-    const lower = q.toLowerCase();
-    const matched = history.filter((h) => h.toLowerCase().includes(lower)).slice(0, MAX_HISTORY_WHEN_TYPING);
-    items = mergeItems(matched, []);
-    draw();
-
     timer = setTimeout(async () => {
       controller = new AbortController();
       const { signal } = controller;
       const suggestions = await getSuggestions(q, signal);
       if (signal.aborted || input.value.trim() !== q) return; // 그 사이에 더 입력했으면 버린다
-      items = mergeItems(matched, suggestions);
+      items = suggestions.slice(0, MAX_ITEMS);
       draw();
     }, SUGGEST_DELAY);
   }
@@ -149,16 +112,14 @@ export function setupSearch({ onReveal } = {}) {
     const count = items.length;
     // -1(직접 입력한 글자)도 순환에 넣는다
     active = ((active + 1 + step + count + 1) % (count + 1)) - 1;
-    input.value = active >= 0 ? items[active].text : typed;
+    input.value = active >= 0 ? items[active] : typed;
     draw();
   }
 
-  input.addEventListener('focus', update);
-  input.addEventListener('click', () => { if (!items.length) update(); });
   input.addEventListener('input', update);
+  input.addEventListener('focus', () => { if (input.value.trim()) update(); });
   input.addEventListener('blur', () => {
-    clearTimeout(timer);
-    controller?.abort();
+    cancelPending();
     close();
   });
 
