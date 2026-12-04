@@ -188,17 +188,17 @@ function raidChips(character, checked) {
     return wrap;
   }
   for (const raid of raids) {
-    const btn = el('button', {
-      class: 'raid',
-      type: 'button',
-      'aria-pressed': String(Boolean(checked[raid.id])),
-      title: `${raid.name} ${raid.difficulty} · ${raid.minLevel} · ${raid.gates}관문`,
-    }, `${raid.name} ${raid.difficulty}`);
-    btn.addEventListener('click', async () => {
+    // 이름 옆 체크박스. 체크 상태는 바로 저장되고 다음 수요일 06:00에 초기화된다
+    const box = el('input', { type: 'checkbox', class: 'raid-check' });
+    box.checked = Boolean(checked[raid.id]);
+    const label = el('label', { class: 'raid', title: `입장 ${raid.minLevel}` }, box, el('span', {}, raid.name));
+    label.classList.toggle('done', box.checked);
+    box.addEventListener('change', async () => {
       const on = await toggleCheck(character.name, raid.id);
-      btn.setAttribute('aria-pressed', String(on));
+      box.checked = on;
+      label.classList.toggle('done', on);
     });
-    wrap.append(btn);
+    wrap.append(label);
   }
   return wrap;
 }

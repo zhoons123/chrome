@@ -62,8 +62,8 @@
 1. `data/raids.js`의 배열만 수정한다. 형식:
    ```js
    export const RAIDS = [
-     // name: 레이드 이름, difficulty: 난이도, minLevel: 입장 아이템 레벨, gates: 관문 수
-     { id: 'raid-id', name: '레이드 이름', difficulty: '노말', minLevel: 0, gates: 0 },
+     // name: 레이드 이름, minLevel: 입장 아이템 레벨, extra: true면 상위 3개에 세지 않고 덧붙임(성당)
+     { id: 'raid-id', name: '레이드 이름', minLevel: 0 },
    ];
    ```
 2. `id`는 한 번 정하면 바꾸지 않는다 (저장된 체크 상태가 `id`로 연결되어 있음)
