@@ -155,26 +155,24 @@ async function drawRoster(cache) {
   const top = new Set(topCharacters(roster).map((c) => c.name));
   $('roster-meta').textContent = `${roster.length}명 · ${formatAgo(cache.savedAt)} 갱신`;
 
-  const list = el('ul', { class: 'roster' },
-    el('li', { class: 'char roster-head', 'aria-hidden': 'true' },
-      el('span', {}, ''), el('span', {}, '캐릭터'), el('span', {}, '직업'),
-      el('span', { class: 'char-level' }, '아이템 레벨')),
-  );
+  const list = el('ul', { class: 'roster' });
 
-  roster.forEach((c, i) => {
+  // 한 줄 = 왼쪽(캐릭터 · 직업 · 아이템 레벨을 위에서 아래로) + 오른쪽(레이드 체크박스 세로 한 줄)
+  // 무엇인지 보면 알 수 있어서 칸 제목과 순번은 두지 않는다
+  for (const c of roster) {
     const isTop = top.has(c.name);
     const row = el('li', { class: isTop ? 'char top' : 'char' },
-      el('span', { class: 'char-rank' }, String(i + 1)),
-      el('span', { class: 'char-name', title: c.name }, truncateBytes(c.name, NAME_MAX_BYTES)),
-      el('span', { class: 'char-class' }, c.className || '-'),
-      // 전투력은 따로 칸을 두지 않고 아이템 레벨 밑에 작게 (값이 없으면 생략)
-      el('span', { class: 'char-level' },
-        el('span', { class: 'char-ilvl' }, formatNumber(c.itemLevel)),
-        c.combatPower != null && el('span', { class: 'char-power', title: '전투력' }, formatNumber(c.combatPower))),
+      el('div', { class: 'char-info' },
+        el('span', { class: 'char-name', title: c.name }, truncateBytes(c.name, NAME_MAX_BYTES)),
+        el('span', { class: 'char-class' }, c.className || '-'),
+        el('span', { class: 'char-level' },
+          el('span', { class: 'char-ilvl' }, formatNumber(c.itemLevel)),
+          // 전투력은 따로 표시 없이 아이템 레벨 밑에 작게 (값이 없으면 생략)
+          c.combatPower != null && el('span', { class: 'char-power', title: '전투력' }, formatNumber(c.combatPower)))),
     );
     if (isTop) row.append(raidChips(c, checks[c.name] || {}));
     list.append(row);
-  });
+  }
 
   replaceChildren($('roster-body'), list);
   drawPatchFromCache(); // 내 직업이 바뀌었을 수 있으니 밸패 위젯도 다시 그린다
