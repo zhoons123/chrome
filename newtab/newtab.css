@@ -680,10 +680,12 @@ body.panel-open .dock-btn::after { display: none; }
 
 .patch-title { margin: 0 0 12px; font-size: 15px; font-weight: 600; white-space: nowrap; }
 .patch-jobs { display: grid; gap: 6px; }
-.patch-job { display: flex; justify-content: space-between; align-items: center; font-size: 13px; }
-.badges { display: flex; gap: 4px; }
+.patch-job { display: flex; justify-content: space-between; align-items: center; gap: 10px; font-size: 13px; }
+/* 버프 · 너프 · 조정 3칸 고정: 직업마다 배지가 같은 칸에 놓인다 */
+.badges { display: grid; grid-template-columns: repeat(3, 44px); gap: 4px; }
 .badge {
-  padding: 1px 7px;
+  text-align: center;
+  padding: 1px 0;
   border-radius: 6px;
   font-size: 12px;
   font-weight: 600;
@@ -691,6 +693,12 @@ body.panel-open .dock-btn::after { display: none; }
 .badge.up { color: var(--up); background: color-mix(in srgb, var(--up) 14%, transparent); }
 .badge.down { color: var(--down); background: color-mix(in srgb, var(--down) 14%, transparent); }
 .badge.mixed { color: var(--mixed); background: color-mix(in srgb, var(--mixed) 14%, transparent); }
+/* 제목 밑 이름표 */
+.patch-legend { margin-bottom: -2px; }
+.legend { text-align: center; font-size: 11px; font-weight: 600; white-space: nowrap; }
+.legend.up { color: var(--up); }
+.legend.down { color: var(--down); }
+.legend.mixed { color: var(--mixed); }
 .patch-none { font-size: 13px; color: var(--text-faint); }
 /* 밸패 패널은 제목("11월 18일(수) 밸패") 너비에 맞춰 줄인다.
    긴 안내 문구는 패널을 넓히지 않고 그 너비 안에서 줄바꿈 */
