@@ -237,8 +237,179 @@ button { font: inherit; color: inherit; }
 }
 .search.show + .search-hint { opacity: 0; }
 
+/* ───────── 검색 기록 · 자동 완성 목록 (prd.md F7) ───────── */
+.search-suggest {
+  position: absolute;
+  z-index: 5; /* 아래 바로가기 위에 덮인다 */
+  top: calc(100% + 8px);
+  left: 0;
+  right: 0;
+  margin: 0;
+  padding: 6px 0;
+  list-style: none;
+  text-align: left;
+  border: 1px solid var(--card-border);
+  border-radius: 22px;
+  background: color-mix(in srgb, var(--card) 40%, var(--panel-solid));
+  box-shadow: var(--shadow);
+  backdrop-filter: blur(14px);
+  display: none;
+}
+.search.suggest-open .search-suggest { display: block; }
+.suggest-item {
+  display: flex;
+  align-items: center;
+  gap: 14px;
+  padding: 0 14px 0 22px;
+  height: 42px;
+  cursor: pointer;
+  color: var(--text);
+}
+.suggest-item:hover, .suggest-item.active { background: var(--accent-soft); }
+.suggest-icon { width: 20px; text-align: center; color: var(--text-faint); font-size: 16px; flex: none; }
+.suggest-text { flex: 1; min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; font-size: 15px; }
+.suggest-remove {
+  flex: none;
+  width: 28px;
+  height: 28px;
+  border: 0;
+  border-radius: 50%;
+  background: none;
+  color: var(--text-faint);
+  font-size: 18px;
+  line-height: 1;
+  cursor: pointer;
+  opacity: 0;
+}
+.suggest-item:hover .suggest-remove, .suggest-item.active .suggest-remove { opacity: 1; }
+.suggest-remove:hover { color: var(--text); background: var(--card-border); }
+
+/* ───────── 바로가기 (prd.md F7) ───────── */
+.shortcuts {
+  max-width: 620px;
+  margin: 26px auto 0;
+  /* 검색창과 같이 처음엔 숨김 */
+  opacity: 0;
+  transform: translateY(18px);
+  pointer-events: none;
+  transition:
+    opacity 0.5s cubic-bezier(0.2, 0.8, 0.2, 1) 0.08s,
+    transform 0.5s cubic-bezier(0.2, 0.8, 0.2, 1) 0.08s;
+}
+.shortcuts.show { opacity: 1; transform: none; pointer-events: auto; }
+.shortcut-list {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: center;
+  gap: 6px;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+.shortcut-cell { position: relative; }
+.shortcut {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 8px;
+  width: 112px;
+  padding: 14px 6px 10px;
+  border: 0;
+  border-radius: 14px;
+  background: none;
+  color: var(--text);
+  text-decoration: none;
+  cursor: pointer;
+  transition: background 0.15s;
+}
+.shortcut:hover, .shortcut:focus-visible { background: var(--card); outline: none; }
+.shortcut:focus-visible { box-shadow: 0 0 0 2px var(--accent); }
+.shortcut-icon {
+  display: grid;
+  place-items: center;
+  width: 52px;
+  height: 52px;
+  border-radius: 50%;
+  border: 1px solid var(--card-border);
+  background: var(--btn-bg);
+  box-shadow: var(--shadow);
+  color: var(--accent);
+  font-size: 22px;
+  font-weight: 600;
+}
+.shortcut-icon img { width: 28px; height: 28px; }
+.shortcut-title {
+  max-width: 100%;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+  font-size: 13px;
+  text-shadow: 0 1px 8px var(--hero-shadow), 0 0 2px var(--hero-shadow);
+}
+.shortcut-add .shortcut-icon { color: var(--text-sub); font-weight: 300; font-size: 26px; }
+.shortcut-edit {
+  position: absolute;
+  top: 4px;
+  right: 6px;
+  width: 26px;
+  height: 26px;
+  border: 0;
+  border-radius: 50%;
+  background: none;
+  color: var(--text-sub);
+  font-size: 16px;
+  line-height: 1;
+  cursor: pointer;
+  opacity: 0;
+  transition: opacity 0.15s;
+}
+.shortcut-cell:hover .shortcut-edit, .shortcut-edit:focus-visible { opacity: 1; }
+.shortcut-edit:hover { background: var(--card-border); color: var(--text); }
+.shortcut-edit:focus-visible { outline: 2px solid var(--accent); }
+
+/* 바로가기 추가·수정 창 */
+.shortcut-dialog {
+  width: min(400px, calc(100vw - 40px));
+  padding: 22px 24px 18px;
+  border: 1px solid var(--card-border);
+  border-radius: 18px;
+  background: var(--panel-solid);
+  color: var(--text);
+  box-shadow: var(--shadow);
+}
+.shortcut-dialog::backdrop { background: rgba(0, 0, 0, 0.35); }
+.shortcut-dialog h2 { margin: 0 0 16px; font-size: 17px; }
+.shortcut-dialog .field { display: grid; gap: 6px; margin-bottom: 12px; font-size: 13px; color: var(--text-sub); }
+.shortcut-dialog input {
+  height: 40px;
+  padding: 0 12px;
+  border: 1px solid var(--card-border);
+  border-radius: 10px;
+  background: var(--card);
+  color: var(--text);
+  font: inherit;
+  font-size: 14px;
+  outline: none;
+}
+.shortcut-dialog input:focus { border-color: var(--accent); }
+.field-error { min-height: 18px; margin: 0 0 8px; color: #d0533f; font-size: 12px; }
+.dialog-actions { display: flex; gap: 8px; align-items: center; }
+.dialog-actions .spacer { flex: 1; }
+.btn {
+  height: 36px;
+  padding: 0 16px;
+  border: 1px solid var(--card-border);
+  border-radius: 999px;
+  background: var(--card);
+  cursor: pointer;
+}
+.btn:hover { border-color: var(--accent); }
+.btn-primary { background: var(--accent); border-color: var(--accent); color: var(--panel-solid); font-weight: 600; }
+.btn-danger { color: #d0533f; }
+.btn[hidden] { display: none; }
+
 @media (prefers-reduced-motion: reduce) {
-  .search, .search-hint, .bg { transition: none; }
+  .search, .search-hint, .bg, .shortcuts, .shortcut, .shortcut-edit { transition: none; }
 }
 
 /* ───────── 오른쪽 위 버튼 모음 (설정 + 위젯 버튼 3개) ───────── */

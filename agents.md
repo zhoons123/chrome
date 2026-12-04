@@ -30,10 +30,12 @@
 chrome/
 ├─ manifest.json
 ├─ background.js          서비스 워커: 알람, 알림, 주간 초기화
-├─ newtab/                새 탭 화면 (F1, F2, 위젯)
+├─ newtab/                새 탭 화면 (F1, F2, F7, 위젯)
 │  ├─ newtab.html
 │  ├─ newtab.css
 │  ├─ newtab.js
+│  ├─ search.js           검색창 등장 · 검색 기록/자동 완성 목록
+│  ├─ shortcuts-view.js   바로가기 타일 · 추가/수정 창
 │  └─ theme-init.js       테마를 첫 화면 전에 정함 (일반 스크립트)
 ├─ popup/                 팝업 (F6)
 ├─ options/               옵션 화면: API 키, 대표 캐릭터, 알림 설정 (F6)
@@ -42,6 +44,9 @@ chrome/
 ├─ lib/                   공통 코드 (화면에 의존하지 않음)
 │  ├─ loa-api.js          로스트아크 API 호출
 │  ├─ patch-api.js        밸패 사이트 JSON 호출
+│  ├─ suggest-api.js      Google 추천 검색어 호출 (자동 완성)
+│  ├─ shortcuts.js        바로가기 목록 저장 · 주소 검사
+│  ├─ search-history.js   검색 기록 저장
 │  ├─ data.js             캐시를 거쳐 데이터 불러오기 (유효 시간 관리)
 │  ├─ checklist.js        레이드 체크 상태 · 주간 초기화
 │  ├─ schedule.js         캘린더 → 오늘 남은 일정 계산

@@ -1,4 +1,4 @@
-// 새 탭 화면: 시계 · 검색창 등장 · 원정대 숙제 · 오늘의 일정 · 이번 주 밸패
+// 새 탭 화면: 시계 · 검색창(search.js) · 바로가기(shortcuts-view.js) · 원정대 숙제 · 오늘의 일정 · 이번 주 밸패
 
 import { el, replaceChildren, formatNumber } from '../lib/dom.js';
 import { KEYS, getSettings } from '../lib/storage.js';
@@ -13,6 +13,8 @@ import { ensureWeeklyReset, topCharacters, raidsFor, getChecks, toggleCheck } fr
 import { RAIDS } from '../data/raids.js';
 import { upcomingByType } from '../lib/schedule.js';
 import { PATCH_SITE_URL } from '../lib/patch-api.js';
+import { setupSearch } from './search.js';
+import { setupShortcuts, revealShortcuts } from './shortcuts-view.js';
 
 const $ = (id) => document.getElementById(id);
 
@@ -24,38 +26,6 @@ function startClock() {
   };
   tick();
   setInterval(tick, 1000);
-}
-
-/* ───────── 검색창: 마우스 이동으로만 등장 (prd.md F2) ───────── */
-const REVEAL_DISTANCE = 40; // 손떨림 같은 작은 움직임은 무시하기 위한 누적 거리(px)
-
-function setupSearch() {
-  const form = $('search');
-  const input = $('search-input');
-  let moved = 0;
-  let last = null;
-
-  const reveal = () => {
-    document.removeEventListener('mousemove', onMove);
-    form.classList.add('show');
-    form.setAttribute('aria-hidden', 'false');
-    input.tabIndex = 0;
-    // 새 탭은 주소창이 포커스를 갖고 있어 바로 입력되지 않을 수 있다 — 그 경우 클릭하면 입력 가능
-    input.focus({ preventScroll: true });
-  };
-
-  function onMove(e) {
-    if (last) moved += Math.hypot(e.clientX - last.x, e.clientY - last.y);
-    last = { x: e.clientX, y: e.clientY };
-    if (moved >= REVEAL_DISTANCE) reveal();
-  }
-  document.addEventListener('mousemove', onMove);
-
-  form.addEventListener('submit', (e) => {
-    e.preventDefault();
-    const text = input.value.trim();
-    if (text) chrome.search.query({ text, disposition: 'CURRENT_TAB' });
-  });
 }
 
 /* ───────── 테마 전환 버튼 (오른쪽 아래) ───────── */
@@ -333,7 +303,8 @@ function badges(c) {
 /* ───────── 시작 ───────── */
 function init() {
   startClock();
-  setupSearch();
+  setupSearch({ onReveal: revealShortcuts });
+  setupShortcuts();
   setupThemeToggle();
   setupPanels();
   $('open-options').addEventListener('click', openOptions);

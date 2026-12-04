@@ -104,11 +104,40 @@
       <!-- 처음엔 숨김. 마우스를 움직이면 .show가 붙으며 나타난다 (prd.md F2) -->
       <form class="search" id="search" role="search" autocomplete="off" aria-hidden="true">
         <span class="search-icon" aria-hidden="true">⌕</span>
-        <input class="search-input" id="search-input" type="search" name="q" placeholder="검색어를 입력하세요" aria-label="검색" tabindex="-1">
+        <input class="search-input" id="search-input" type="search" name="q" placeholder="검색어를 입력하세요" aria-label="검색" tabindex="-1"
+               role="combobox" aria-autocomplete="list" aria-controls="search-suggest" aria-expanded="false">
+        <!-- 검색창을 누르면 검색 기록, 입력하면 자동 완성 (prd.md F7) -->
+        <ul class="search-suggest" id="search-suggest" role="listbox" aria-label="검색 기록과 추천 검색어"></ul>
       </form>
       <p class="search-hint" id="search-hint">마우스를 움직여 검색창 열기</p>
+
+      <!-- 바로가기: 검색창과 함께 나타난다 (prd.md F7) -->
+      <section class="shortcuts" id="shortcuts" aria-label="바로가기" aria-hidden="true" inert>
+        <ul class="shortcut-list" id="shortcut-list"></ul>
+      </section>
     </header>
   </main>
+
+  <dialog class="shortcut-dialog" id="shortcut-dialog" aria-labelledby="shortcut-dialog-title">
+    <form id="shortcut-form" novalidate>
+      <h2 id="shortcut-dialog-title">바로가기 추가</h2>
+      <label class="field">
+        <span>이름</span>
+        <input id="shortcut-title" type="text" maxlength="40" placeholder="비우면 주소로 정해져요">
+      </label>
+      <label class="field">
+        <span>주소</span>
+        <input id="shortcut-url" type="text" inputmode="url" placeholder="예: lostark.game.onstove.com" required>
+      </label>
+      <p class="field-error" id="shortcut-error" role="alert"></p>
+      <div class="dialog-actions">
+        <button class="btn btn-danger" id="shortcut-remove" type="button">삭제</button>
+        <span class="spacer"></span>
+        <button class="btn" id="shortcut-cancel" type="button">취소</button>
+        <button class="btn btn-primary" type="submit">저장</button>
+      </div>
+    </form>
+  </dialog>
 
   <script type="module" src="newtab.js"></script>
 </body>

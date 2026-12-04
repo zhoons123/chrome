@@ -12,7 +12,7 @@
 - 순수 JavaScript(ES Module) · HTML · CSS만 사용한다. React, jQuery, TypeScript, 번들러를 제안하지 않는다.
 - CDN에서 스크립트를 불러오지 않는다 (MV3는 원격 코드 금지).
 - 크롬 API는 Promise 방식(`await chrome.storage.local.get(...)`)으로 쓴다.
-- 외부 API 호출(`fetch`)은 `lib/loa-api.js`, `lib/patch-api.js` 안에만 둔다.
+- 외부 API 호출(`fetch`)은 `lib/loa-api.js`, `lib/patch-api.js`, `lib/suggest-api.js` 안에만 둔다.
 - `chrome.storage` 키는 `lib/storage.js`의 상수를 쓴다. 문자열 키를 직접 쓰지 않는다.
 - 시간 계산은 `lib/time.js`의 KST 함수를 쓴다. `new Date().getHours()`로 바로 판단하지 않는다.
 
@@ -35,7 +35,9 @@
 - 배경 이미지는 원본 `images/bg-light.png`, `images/bg-dark.png`를 `contain`으로 잘림 없이 보여 준다 (가장자리는 같은 사진을 흐리게). 기본 테마는 라이트 모드.
 - 검색창은 처음에 숨기고 **마우스 누적 이동 거리 40px 이상**일 때 `.show` 클래스로 나타낸다. **키보드 트리거는 넣지 않는다.**
 - 애니메이션에는 항상 `@media (prefers-reduced-motion: reduce)` 처리를 함께 쓴다.
-- 검색 실행은 `chrome.search.query({ text, disposition: 'CURRENT_TAB' })`.
+- 검색 실행은 `chrome.search.query({ text, disposition: 'CURRENT_TAB' })`. 실행 전에 검색 기록부터 저장한다 (현재 탭이 바뀌기 때문).
+- 검색창 목록: 빈 칸이면 검색 기록, 입력하면 기록 + Google 추천 검색어 (`newtab/search.js`). 추천 요청은 디바운스하고 `AbortController`로 이전 요청을 취소한다.
+- 바로가기 주소는 `lib/shortcuts.js`의 `normalizeUrl()`로 검사해 `http`/`https`만 저장한다 (`javascript:` 주소 차단).
 
 ## 숙제 체크리스트
 - 원정대 목록 → 캐릭터별 직업·아이템 레벨·전투력 → 아이템 레벨 내림차순.

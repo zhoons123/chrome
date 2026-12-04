@@ -24,8 +24,8 @@
 
 | 조건 | 이 프로젝트에서 쓰는 것 |
 |---|---|
-| ① 외부 API | 로스트아크 오픈 API (원정대·캐릭터·게임 일정) · 로아 밸패 사이트 (Google Apps Script 웹 앱, JSON) |
-| ② 크롬 내장 API | `chrome.storage` · `chrome.alarms` · `chrome.notifications` · `chrome.search` · `chrome.tabs` |
+| ① 외부 API | 로스트아크 오픈 API (원정대·캐릭터·게임 일정) · 로아 밸패 사이트 (Google Apps Script 웹 앱, JSON) · Google 추천 검색어 (자동 완성) |
+| ② 크롬 내장 API | `chrome.storage` · `chrome.alarms` · `chrome.notifications` · `chrome.search` · `chrome.tabs` · `chrome.topSites` |
 | ③ 브라우저 조작 | 새 탭 교체(`chrome_url_overrides`) · 보고 있는 웹페이지 위에 일정 배너 삽입(content script) · 위젯 클릭 시 탭 열기(`chrome.tabs.create`) |
 
 ---
@@ -88,6 +88,18 @@
 - **옵션 화면**: API 키, 대표 캐릭터 이름, 알림 설정
 - **팝업**: 다음 일정 미리 보기, 알림 빠른 켜기/끄기
 
+### F7. 바로가기 · 검색 기록 · 자동 완성 — P1
+| 항목 | 내용 |
+|---|---|
+| 바로가기 목록 | 검색창 아래에 사이트 타일(아이콘 + 이름) 최대 10개. 검색창과 함께 마우스 이동 시 나타남 |
+| 처음 목록 | 크롬 기본 새 탭의 "내 바로가기"는 확장 프로그램이 읽을 수 없으므로, 처음 한 번만 `chrome.topSites`(자주 방문한 사이트) 8개로 채움 |
+| 관리 | "+ 바로가기 추가" 타일로 추가, 타일에 마우스를 올리면 나오는 `⋯` 버튼으로 이름·주소 수정과 삭제. `http`/`https` 주소만 허용 (주소만 쓰면 `https://`를 붙임) |
+| 아이콘 | 크롬이 저장해 둔 사이트 아이콘(`_favicon`, `favicon` 권한). 없으면 이름 첫 글자 |
+| 검색 기록 | 검색창에서 검색한 단어를 `chrome.storage.local`에 최신순 50개까지 저장. 빈 검색창을 누르면 최근 8개 표시, 항목마다 `×`로 삭제 |
+| 자동 완성 | 글자를 입력하면 일치하는 기록 최대 3개 + Google 추천 검색어를 합쳐 최대 8개 표시. 입력이 0.15초 멈췄을 때만 요청하고 이전 요청은 취소 |
+| 조작 | 클릭하면 바로 검색. ↑/↓로 고르면 검색창에 그 글자가 들어가고 Enter로 검색, Esc로 목록 닫기 |
+| 개인정보 | 검색 기록은 이 PC에만 저장. 자동 완성을 위해 입력한 글자가 Google로 보내짐 |
+
 ---
 
 ## 4. 화면 구성 (새 탭)
@@ -99,6 +111,7 @@
 │          12월 4일 (금)             │ 내용이 여기 │  (👤) │ ← 원정대 숙제 (사람)
 │             14:13                 │ 열림        │  (📅) │ ← 오늘의 일정 (달력)
 │  [ 검색창 — 마우스 이동 시 등장 ]    └────────────┘  (📝) │ ← 이번 주 밸패 (공책+연필)
+│   (🌐)(🌐)(🌐)(🌐)(+)  ← 바로가기 (검색창과 함께 등장)    │
 │                                                      │
 │           (배경: 다크/라이트 성)                  (☀/🌙) │ ← 테마 전환
 └──────────────────────────────────────────────────────┘
@@ -131,6 +144,11 @@
 - 확장 프로그램은 `?view=json`만 읽는다. **스크립트 쪽 코드는 이 프로젝트에서 수정하지 않는다** (수정이 필요하면 별도로 결정)
 - 웹 앱 액세스 권한이 "모든 사용자"여야 로그인 없이 호출된다
 
+### 5.3 Google 추천 검색어 (자동 완성, F7)
+- 주소: `https://suggestqueries.google.com/complete/search?client=chrome&hl=ko&q={검색어}`
+- 응답: `[검색어, [추천1, 추천2, ...], ...]` — 두 번째 배열만 사용
+- 키 없이 호출. 실패하면 자동 완성 없이 검색 기록만 보여 준다
+
 ---
 
 ## 6. 권한 (manifest.json)
@@ -138,8 +156,11 @@
 | 항목 | 값 | 이유 |
 |---|---|---|
 | `permissions` | `storage`, `alarms`, `notifications`, `search`, `tabs` | F1~F6 |
+| | `topSites` | 바로가기 첫 목록을 자주 방문한 사이트로 채움 (F7) |
+| | `favicon` | 바로가기 사이트 아이콘 (F7) |
 | `host_permissions` | `https://developer-lostark.game.onstove.com/*` | 로스트아크 API |
 | | `https://script.google.com/*`, `https://script.googleusercontent.com/*` | 밸패 사이트 JSON (응답이 googleusercontent로 넘어감) |
+| | `https://suggestqueries.google.com/*` | 검색어 자동 완성 (F7) |
 | `content_scripts` | `<all_urls>` | 페이지 일정 배너 (F4) |
 | `chrome_url_overrides` | `newtab: newtab.html` | 새 탭 교체 (F1) |
 
