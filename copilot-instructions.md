@@ -32,7 +32,7 @@
 
 ## 화면 (새 탭)
 - 색은 CSS 변수로 두고, 새 탭의 다크 모드는 `:root[data-theme="dark"]`에서 변수만 바꾼다. 테마 값은 `newtab/theme-init.js`(`window.loaTheme`)만 다룬다.
-- 배경 이미지는 `images/bg-light.png`, `images/bg-dark.png`. 없으면 그라데이션이 보여야 한다.
+- 배경 이미지는 원본 `images/bg-light.png`, `images/bg-dark.png`를 `contain`으로 잘림 없이 보여 준다 (가장자리는 같은 사진을 흐리게). 기본 테마는 라이트 모드.
 - 검색창은 처음에 숨기고 **마우스 누적 이동 거리 40px 이상**일 때 `.show` 클래스로 나타낸다. **키보드 트리거는 넣지 않는다.**
 - 애니메이션에는 항상 `@media (prefers-reduced-motion: reduce)` 처리를 함께 쓴다.
 - 검색 실행은 `chrome.search.query({ text, disposition: 'CURRENT_TAB' })`.

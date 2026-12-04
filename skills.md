@@ -97,15 +97,15 @@
 1. 파일 이름을 정확히 맞춰 `images/`에 넣는다
    - 라이트 모드: `images/bg-light.png`
    - 다크 모드: `images/bg-dark.png`
-2. 원본이 크면(수 MB) 2560×1440 JPG(품질 80 안팎, 500KB 이하)로 줄여 `bg-light.jpg`, `bg-dark.jpg`로 저장한다
-   - 원본 PNG는 `.gitignore`로 저장소에 올리지 않는다 (용량이 커서)
+2. 원본을 줄이거나 자르지 않고 그대로 쓴다 (사용자 결정). 16:9 비율이면 1920×1080 화면에서 잘림 없이 꽉 찬다
 3. `newtab/newtab.css` 맨 위 `:root`의 두 줄이 실제 파일을 가리키는지 확인한다
    ```css
-   --bg-light-image: url('../images/bg-light.jpg');
-   --bg-dark-image: url('../images/bg-dark.jpg');
+   --bg-light-image: url('../images/bg-light.png');
+   --bg-dark-image: url('../images/bg-dark.png');
    ```
+   - 사진은 `contain`으로 잘리지 않게 넣고, 창 비율이 달라 남는 가장자리는 같은 사진을 흐리게 깔아 채운다 (`.bg-layer::before` / `::after`)
 4. 글자가 잘 보이는지 확인. 안 보이면 `newtab.css`의 `--overlay`(배경 위 덮개) 투명도만 조절한다
-5. 확장 프로그램 새로고침 후 OS 테마를 바꿔 가며 확인
+5. 확장 프로그램 새로고침 후 오른쪽 아래 버튼으로 라이트/다크를 바꿔 가며 확인
 
 **확인**: 이미지 출처가 저작권 문제 없는지 확인 (게임 공식 일러스트 그대로 사용 금지)
 

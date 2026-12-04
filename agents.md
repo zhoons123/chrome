@@ -50,7 +50,7 @@ chrome/
 │  └─ dom.js              안전한 DOM 생성 도우미 (textContent만 사용)
 ├─ data/
 │  └─ raids.js            레벨별 주간 레이드 (사용자 제공 예정)
-├─ images/                배경 (bg-light.png, bg-dark.png — 사용자 제공 예정)
+├─ images/                배경 원본 (bg-light.png, bg-dark.png — 3840×2160)
 ├─ icons/                 확장 프로그램 아이콘
 ├─ prd.md · agents.md · skills.md
 ├─ copilot-instructions.md

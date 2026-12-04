@@ -1,18 +1,15 @@
 /* ───────── 색과 배경 (다크/라이트는 변수만 바꾼다) ─────────
  * 테마는 <html data-theme="light|dark">로 정한다.
- * theme-init.js가 저장된 선택(없으면 OS 설정)을 첫 화면이 그려지기 전에 넣는다.
+ * theme-init.js가 저장된 선택(없으면 라이트 모드)을 첫 화면이 그려지기 전에 넣는다.
  */
 :root {
-  /*
-   * 배경 이미지 (skills.md S6)
-   * 원본 PNG(4K, 수 MB)는 새 탭이 느려져서 2560px JPG로 줄인 파일을 쓴다.
-   */
-  --bg-light-image: url('../images/bg-light.jpg');
-  --bg-dark-image: url('../images/bg-dark.jpg');
+  /* 배경 이미지 — 사용자가 준 원본(3840×2160, 16:9) 그대로 (skills.md S6) */
+  --bg-light-image: url('../images/bg-light.png');
+  --bg-dark-image: url('../images/bg-dark.png');
 
   --bg-fallback-light: radial-gradient(120% 90% at 20% 0%, #fdf6e8 0%, #eadfcb 45%, #d9cbb2 100%);
   --bg-fallback-dark: radial-gradient(120% 90% at 20% 0%, #2b2a4a 0%, #171a2e 50%, #0c0e1a 100%);
-  --overlay: rgba(255, 250, 240, 0.25);
+  --overlay: rgba(255, 250, 240, 0.08); /* 원본 사진 색이 바래지 않게 아주 옅게 */
   --hero-shadow: rgba(255, 255, 255, 0.85);
   --panel-solid: #fffcf6;
   /* 동그란 버튼 배경: 거의 불투명하게 해서 뒤 배경 사진에 따라 버튼마다 색이 달라 보이지 않게 */
@@ -36,7 +33,7 @@
 
 :root[data-theme="dark"] {
   color-scheme: dark;
-  --overlay: rgba(8, 10, 20, 0.35);
+  --overlay: rgba(8, 10, 20, 0.18);
   --hero-shadow: rgba(0, 0, 0, 0.75);
   --panel-solid: #161828;
   --btn-bg: rgba(22, 24, 40, 0.94);
@@ -72,15 +69,35 @@ html, body {
   inset: 0;
   z-index: -1;
 }
+/*
+ * 사진이 잘리지 않게 contain으로 화면 안에 통째로 넣는다.
+ * 창 비율이 16:9가 아니면(주소창·탭 때문에 세로가 줄어든 경우 등) 남는 가장자리는
+ * 같은 사진을 흐리게 깔아서 빈 띠가 보이지 않게 채운다.
+ */
 .bg-layer {
   position: absolute;
   inset: 0;
-  background-size: cover;
-  background-position: center;
+  overflow: hidden;
 }
-.bg-layer-light { background-image: var(--bg-light-image), var(--bg-fallback-light); }
+/* 뒤: 가장자리를 채우는 흐린 사진 */
+.bg-layer::before {
+  content: "";
+  position: absolute;
+  inset: -60px;
+  background: var(--img) center / cover no-repeat, var(--fallback);
+  filter: blur(30px) saturate(1.1);
+}
+/* 앞: 잘리지 않는 원본 사진 */
+.bg-layer::after {
+  content: "";
+  position: absolute;
+  inset: 0;
+  background: var(--img) center / contain no-repeat;
+}
+.bg-layer-light { --img: var(--bg-light-image); --fallback: var(--bg-fallback-light); }
 .bg-layer-dark {
-  background-image: var(--bg-dark-image), var(--bg-fallback-dark);
+  --img: var(--bg-dark-image);
+  --fallback: var(--bg-fallback-dark);
   opacity: 0;
   transition: opacity 0.6s ease;
 }
