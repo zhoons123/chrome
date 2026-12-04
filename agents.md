@@ -37,6 +37,7 @@ chrome/
 │  ├─ search.js           검색창 등장 · 자동 완성 목록
 │  ├─ shortcuts-view.js   바로가기 타일 · 추가/수정 창
 │  ├─ panels.js           위젯 패널 열기/닫기 · 끌어 옮기기 · 압핀 고정
+│  ├─ sky.js              라이트 모드 하늘의 하루 흐름 (노을 · 밤 · 창문 불빛)
 │  └─ theme-init.js       테마를 첫 화면 전에 정함 (일반 스크립트)
 ├─ popup/                 팝업 (F6)
 ├─ options/               옵션 화면: API 키, 대표 캐릭터, 알림 설정 (F6)

@@ -10,7 +10,29 @@
 </head>
 <body>
   <div class="bg" aria-hidden="true">
-    <div class="bg-layer bg-layer-light"></div>
+    <div class="bg-layer bg-layer-light">
+      <!-- 라이트 모드의 하루 흐름 (sky.js): 노을빛 → 남색 밤 → 성 창문에 불 -->
+      <div class="sky-dusk"></div>
+      <div class="sky-night"></div>
+      <!-- 창문 위치는 지금 bg-light.png 기준 사진 안의 %(가로, 세로). data-on = 켜지는 밤 진하기 -->
+      <div class="castle-windows">
+        <span class="window-light" style="left:38.93%;top:48.8%" data-on="0.55"></span>
+        <span class="window-light" style="left:47.32%;top:46.95%" data-on="0.7"></span>
+        <span class="window-light" style="left:49.14%;top:46.4%" data-on="0.85"></span>
+        <span class="window-light" style="left:55.13%;top:46.4%" data-on="0.62"></span>
+        <span class="window-light big" style="left:51.6%;top:62.7%" data-on="0.6"></span>
+        <span class="window-light" style="left:57.68%;top:43.2%" data-on="0.75"></span>
+        <span class="window-light" style="left:62.42%;top:54.05%" data-on="0.9"></span>
+        <span class="window-light" style="left:35.99%;top:59.58%" data-on="0.65"></span>
+        <span class="window-light" style="left:43.98%;top:55.1%" data-on="0.95"></span>
+        <span class="window-light" style="left:45.23%;top:43.2%" data-on="0.58"></span>
+        <span class="window-light" style="left:64.77%;top:59.84%" data-on="0.8"></span>
+        <span class="window-light" style="left:67.5%;top:60.37%" data-on="0.68"></span>
+        <span class="window-light big" style="left:36.38%;top:71.95%" data-on="0.88"></span>
+        <span class="window-light big" style="left:65.81%;top:71.42%" data-on="0.72"></span>
+        <span class="window-light big" style="left:51.6%;top:74%" data-on="0.78"></span>
+      </div>
+    </div>
     <div class="bg-layer bg-layer-dark"></div>
   </div>
 
