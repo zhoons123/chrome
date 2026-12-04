@@ -1,6 +1,6 @@
 // 새 탭 화면: 시계 · 검색창(search.js) · 바로가기(shortcuts-view.js) · 원정대 숙제 · 오늘의 일정 · 이번 주 밸패
 
-import { el, replaceChildren, formatNumber } from '../lib/dom.js';
+import { el, replaceChildren, formatNumber, truncateBytes } from '../lib/dom.js';
 import { KEYS, getSettings } from '../lib/storage.js';
 import {
   formatHM, formatDateLabel, formatRemaining, formatAgo, getNextWeeklyReset,
@@ -104,6 +104,9 @@ function openOptions() {
   chrome.runtime.openOptionsPage();
 }
 
+// 닉네임은 18바이트(한글 9자)까지만 보여 주고 나머지는 "..." (전체 이름은 마우스를 올리면 보임)
+const NAME_MAX_BYTES = 18;
+
 const SETTINGS_ERRORS = new Set(['NO_KEY', 'NO_CHARACTER', 'UNAUTHORIZED', 'NOT_FOUND']);
 
 /* ───────── 원정대 숙제 (prd.md F3) ───────── */
@@ -161,7 +164,7 @@ async function drawRoster(cache) {
     const isTop = top.has(c.name);
     const row = el('li', { class: isTop ? 'char top' : 'char' },
       el('span', { class: 'char-rank' }, String(i + 1)),
-      el('span', { class: 'char-name', title: c.name }, c.name),
+      el('span', { class: 'char-name', title: c.name }, truncateBytes(c.name, NAME_MAX_BYTES)),
       el('span', { class: 'char-class' }, c.className || '-'),
       // 전투력은 따로 칸을 두지 않고 아이템 레벨 밑에 작게 (값이 없으면 생략)
       el('span', { class: 'char-level' },

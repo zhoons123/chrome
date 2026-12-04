@@ -579,20 +579,32 @@ body.panel-open .dock-btn::after { display: none; }
 /* ───────── 원정대 숙제 ───────── */
 .reset-info { margin: -4px 0 12px; font-size: 12px; color: var(--text-faint); }
 
-.roster { list-style: none; margin: 0; padding: 0; display: grid; gap: 6px; }
-.char {
+/* 캐릭터 · 직업 · 아이템 레벨 칸은 글자 길이만큼만 차지하고, 칸 사이는 스페이스 두 번 정도(0.6em)만 띄운다.
+   모든 줄이 같은 칸 너비를 쓰도록 목록에 칸을 정의하고 각 줄은 subgrid로 따른다 */
+.roster {
+  list-style: none;
+  margin: 0;
+  padding: 0;
   display: grid;
-  grid-template-columns: 22px minmax(0, 1.3fr) minmax(0, 1fr) 92px;
+  grid-template-columns: 22px max-content max-content max-content 1fr;
+  column-gap: 0.6em;
+  row-gap: 6px;
+  font-size: 14px;
+}
+.char {
+  grid-column: 1 / -1;
+  display: grid;
+  grid-template-columns: subgrid;
   align-items: center;
-  gap: 10px;
+  row-gap: 8px;
   padding: 9px 12px;
   border-radius: 12px;
-  font-size: 14px;
 }
 .char.top { background: var(--accent-soft); }
 .char-rank { color: var(--text-faint); font-size: 12px; text-align: center; }
-.char-name { font-weight: 600; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
-.char-class { color: var(--text-sub); overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+/* 닉네임은 JS에서 18바이트로 잘라 넣으므로 여기서는 줄바꿈만 막는다 */
+.char-name { font-weight: 600; white-space: nowrap; }
+.char-class { color: var(--text-sub); white-space: nowrap; }
 /* 아이템 레벨 아래 줄에 전투력 */
 .char-level {
   display: flex;
@@ -610,12 +622,15 @@ body.panel-open .dock-btn::after { display: none; }
   padding-bottom: 0;
 }
 
+/* 레이드 체크칸은 2개씩 두 줄(2x2). 두 칸은 긴 이름에 맞춰 같은 너비 */
 .raids {
   grid-column: 2 / -1;
-  display: flex;
-  flex-wrap: wrap;
+  justify-self: start;
+  display: grid;
+  grid-template-columns: repeat(2, 1fr);
   gap: 6px;
 }
+.raids .raid-empty { grid-column: 1 / -1; }
 .raid {
   display: inline-flex;
   align-items: center;
