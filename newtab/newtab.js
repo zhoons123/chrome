@@ -13,7 +13,7 @@ import { ensureWeeklyReset, topCharacters, raidsFor, getChecks, toggleCheck } fr
 import { RAIDS } from '../data/raids.js';
 import { upcomingByType } from '../lib/schedule.js';
 import { getEntryChecks, setEntered } from '../lib/daily-checks.js';
-import { PATCH_SITE_URL } from '../lib/patch-api.js';
+import { PATCH_SITE_URL, patchLabel } from '../lib/patch-api.js';
 import { setupSearch } from './search.js';
 import { setupShortcuts, revealShortcuts } from './shortcuts-view.js';
 
@@ -301,7 +301,7 @@ function drawPatchFromCache() {
   const changed = myJobs.filter((j) => patch.jobs[j] && sum(patch.jobs[j]) > 0);
 
   replaceChildren($('patch-body'),
-    el('p', { class: 'patch-title' }, patch.title || '업데이트 내역 안내'),
+    el('p', { class: 'patch-title', title: patch.title || '' }, patchLabel(patch.title)),
     el('p', { class: 'patch-sub' }, `${patch.date} · 밸런스 변경 ${patch.changeCount}건`),
     changed.length
       ? el('div', { class: 'patch-jobs' }, changed.map((job) => el('div', { class: 'patch-job' },
