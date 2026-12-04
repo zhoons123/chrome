@@ -1,0 +1,51 @@
+# 프로젝트 지시사항 — 로아 새 탭 (LOA NewTab)
+
+로스트아크 유저용 크롬 새 탭 확장 프로그램이다. 이 프로젝트는 Claude Code로 개발하며, 코드를 작성하기 전에 아래를 따른다.
+자세한 기능은 `prd.md`, 규칙은 `agents.md`, 반복 작업은 `skills.md`를 참고한다.
+
+## 언어와 응답
+- 설명과 주석은 **한국어**로 쓴다. 코드 식별자는 영어로 쓴다.
+- 주석에는 "왜 이렇게 했는지"를 쓴다.
+
+## 반드시 지킬 것
+- **Manifest V3** 기준으로만 작성한다. `background.page`, `chrome.extension.getURL`, `executeScript`(MV2 방식) 같은 MV2 API를 쓰지 않는다.
+- 순수 JavaScript(ES Module) · HTML · CSS만 사용한다. React, jQuery, TypeScript, 번들러를 제안하지 않는다.
+- CDN에서 스크립트를 불러오지 않는다 (MV3는 원격 코드 금지).
+- 크롬 API는 Promise 방식(`await chrome.storage.local.get(...)`)으로 쓴다.
+- 외부 API 호출(`fetch`)은 `lib/loa-api.js`, `lib/patch-api.js` 안에만 둔다.
+- `chrome.storage` 키는 `lib/storage.js`의 상수를 쓴다. 문자열 키를 직접 쓰지 않는다.
+- 시간 계산은 `lib/time.js`의 KST 함수를 쓴다. `new Date().getHours()`로 바로 판단하지 않는다.
+
+## 보안
+- **API 키를 코드에 쓰지 않는다.** 예시 코드에서도 `'YOUR_API_KEY'` 같은 자리 표시자 대신 `await getApiKey()`처럼 저장소에서 읽는 코드를 쓴다.
+- API 키는 `chrome.storage.local`에만 저장한다 (`sync` 금지).
+- 외부 데이터는 `textContent`로 넣는다. `innerHTML`에 API 응답을 넣지 않는다.
+- 밸패 사이트(Apps Script)는 `?view=json` GET만 호출한다.
+
+## 로스트아크 API
+- 기본 주소: `https://developer-lostark.game.onstove.com`
+- 헤더: `{ accept: 'application/json', authorization: \`bearer ${apiKey}\` }`
+- 캐릭터 이름은 `encodeURIComponent`로 감싼다.
+- 1분 100회 제한 → 여러 캐릭터 조회는 순서대로 보내고 결과를 저장해 둔다.
+- `ItemAvgLevel`은 `"1,640.00"` 형태 문자열 → `Number(s.replace(/,/g, ''))`
+- 상태 코드별 처리: 401(키 오류), 429(호출 제한), 503(점검), 빈 응답(캐릭터 없음)
+
+## 화면 (새 탭)
+- 색은 CSS 변수로 두고, 다크 모드는 `@media (prefers-color-scheme: dark)`에서 변수만 바꾼다.
+- 배경 이미지는 `images/bg-light.png`, `images/bg-dark.png`. 없으면 그라데이션이 보여야 한다.
+- 검색창은 처음에 숨기고 **마우스 누적 이동 거리 40px 이상**일 때 `.show` 클래스로 나타낸다. **키보드 트리거는 넣지 않는다.**
+- 애니메이션에는 항상 `@media (prefers-reduced-motion: reduce)` 처리를 함께 쓴다.
+- 검색 실행은 `chrome.search.query({ text, disposition: 'CURRENT_TAB' })`.
+
+## 숙제 체크리스트
+- 원정대 목록 → 캐릭터별 직업·아이템 레벨·전투력 → 아이템 레벨 내림차순.
+- 레이드 체크칸은 **아이템 레벨 상위 6명**에게만 표시한다.
+- 레이드 데이터는 `data/raids.js`에서만 읽는다. 레이드 이름이나 레벨을 코드에 직접 쓰지 않는다.
+- 주간 초기화는 **수요일 06:00 KST**. 알람 외에도 화면을 열 때 마지막 초기화 시각과 비교해 놓친 초기화를 처리한다.
+
+## content script (일정 배너)
+- 클래스 이름에 `loa-` 접두사를 붙이고, 가능하면 Shadow DOM 안에 그린다.
+- 페이지의 기존 요소를 지우거나 옮기지 않는다. 배너만 추가하고, 닫으면 완전히 제거한다.
+
+## 커밋 메시지
+`feat:` / `fix:` / `style:` / `docs:` / `refactor:` + 한국어 내용. 예: `fix: 주간 초기화가 두 번 실행되던 문제 수정`

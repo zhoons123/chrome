@@ -1,0 +1,105 @@
+# agents.md — 프로젝트 규칙
+
+이 문서는 이 프로젝트에서 코드를 쓰는 **사람과 AI 모두**가 지켜야 할 규칙이다.
+기능의 내용은 `prd.md`, 반복 작업 절차는 `skills.md`를 따른다.
+
+---
+
+## 1. 기본 원칙
+1. **`prd.md`가 기준이다.** PRD에 없는 기능은 만들지 않는다. 필요하면 먼저 PRD를 고친다.
+2. **필수 조건 3가지를 깨뜨리지 않는다.** 외부 API · 크롬 내장 API · 브라우저 조작이 항상 동작해야 한다.
+3. **작게 만들고 바로 확인한다.** 기능 하나를 만들면 `chrome://extensions`에서 새로고침해 직접 확인한 뒤 다음으로 넘어간다.
+4. **미정 사항은 추측하지 않는다.** 주간 레이드 목록, 배경 이미지처럼 사용자가 줄 예정인 것은 빈 자리(placeholder)만 만든다.
+
+---
+
+## 2. 기술 규칙
+| 항목 | 규칙 |
+|---|---|
+| 플랫폼 | Chrome Extension **Manifest V3** |
+| 언어 | 순수 JavaScript (ES2022) · HTML · CSS |
+| 프레임워크 | 사용하지 않는다 (React, jQuery, 빌드 도구 없음) |
+| 모듈 | ES Module (`import` / `export`). 서비스 워커는 `"type": "module"` |
+| 외부 라이브러리 | 원칙적으로 사용하지 않는다. 꼭 필요하면 파일로 내려받아 `lib/vendor/`에 넣는다 (CDN 금지 — MV3는 원격 코드 실행 불가) |
+| 비동기 | `async/await`만 사용 (콜백 방식 크롬 API 대신 Promise 방식 사용) |
+
+---
+
+## 3. 폴더 구조
+```
+loa-newtab/
+├─ manifest.json
+├─ background.js          서비스 워커: 알람, 알림, 주간 초기화
+├─ newtab/                새 탭 화면 (F1, F2, 위젯)
+│  ├─ newtab.html
+│  ├─ newtab.css
+│  └─ newtab.js
+├─ popup/                 팝업 (F6)
+├─ options/               옵션 화면: API 키, 대표 캐릭터, 알림 설정 (F6)
+├─ content/               웹페이지 일정 배너 (F4)
+│  ├─ banner.js
+│  └─ banner.css
+├─ lib/                   공통 코드 (화면에 의존하지 않음)
+│  ├─ loa-api.js          로스트아크 API 호출
+│  ├─ patch-api.js        밸패 사이트 JSON 호출
+│  ├─ storage.js          chrome.storage 읽기/쓰기
+│  └─ time.js             KST 시간, 주간 초기화 시각 계산
+├─ data/
+│  └─ raids.js            레벨별 주간 레이드 (사용자 제공 예정)
+├─ images/                배경 (bg-light.png, bg-dark.png — 사용자 제공 예정)
+├─ icons/                 확장 프로그램 아이콘
+├─ prd.md · agents.md · skills.md
+├─ copilot-instructions.md
+└─ CLAUDE.md               Claude Code가 자동으로 읽는 진입 파일
+```
+- 외부 API 호출은 **`lib/` 안에서만** 한다. 화면 코드(`newtab/`, `popup/`)에서 직접 `fetch`하지 않는다.
+- `chrome.storage` 키 이름은 `lib/storage.js`에 상수로 모아 둔다.
+
+---
+
+## 4. 코드 작성 규칙
+- **이름**: 변수·함수는 `camelCase`, 상수는 `UPPER_SNAKE_CASE`, 파일은 `kebab-case.js`
+- **주석**: 한국어로, "무엇을"보다 **"왜"**를 쓴다
+- **함수**: 한 함수는 한 가지 일만 한다. 30줄이 넘으면 나눌지 검토한다
+- **DOM**: 사용자·API에서 온 문자열은 `textContent`로 넣는다. `innerHTML`에 외부 데이터를 넣지 않는다 (XSS 방지)
+- **CSS**: 색은 CSS 변수로 정의하고 다크/라이트는 `@media (prefers-color-scheme: dark)`에서 변수만 바꾼다
+- **content script CSS**: 페이지 스타일과 섞이지 않도록 모든 클래스에 `loa-` 접두사를 붙이고, 가능하면 Shadow DOM 안에 넣는다
+- **애니메이션**: `prefers-reduced-motion: reduce`를 항상 함께 처리한다
+- **시간**: 모든 시간 계산은 **KST(Asia/Seoul)** 기준. `lib/time.js`의 함수만 사용한다
+
+---
+
+## 5. 보안 규칙 (반드시 지킨다)
+1. **API 키를 코드, 커밋, README, 스크린샷에 넣지 않는다.** 옵션 화면에서 입력받아 `chrome.storage.local`에만 저장한다.
+2. API 키는 `chrome.storage.sync`에 저장하지 않는다 (구글 계정으로 다른 PC에 복사되기 때문).
+3. 로그·`console.log`에 API 키나 요청 헤더를 출력하지 않는다.
+4. `manifest.json`에 PRD 6장에 없는 권한을 추가하지 않는다. 필요하면 PRD를 먼저 고친다.
+5. 밸패 사이트(Apps Script)는 **읽기만** 한다. `sendBugReport` 같은 다른 기능을 호출하지 않는다.
+
+---
+
+## 6. API 사용 규칙
+- 로스트아크 API는 **1분 100회 제한**이 있다. 원정대 캐릭터 정보 조회는 한 번에 몰아서 보내지 말고 순서대로 보낸다.
+- 모든 API 응답은 `chrome.storage.local`에 **저장 시각과 함께** 저장하고, 유효 시간 안이면 다시 호출하지 않는다.
+  - 캐릭터 정보: 6시간 · 게임 일정: 당일 06:00까지 · 밸패: 6시간
+- 오류는 종류별로 화면에 안내한다: 키 없음 / 키 오류(401) / 캐릭터 없음(빈 응답) / 호출 제한(429) / 네트워크 오류
+- 아이템 레벨 문자열(`"1,640.00"`)은 `lib/loa-api.js`에서 숫자로 바꿔 내보낸다.
+
+---
+
+## 7. Git 규칙
+- 기본 브랜치: `main`. 기능마다 `feat/기능이름` 브랜치에서 작업한다.
+- 커밋 메시지: `종류: 내용` (한국어 가능)
+  - `feat:` 기능 추가 · `fix:` 버그 수정 · `style:` 화면/CSS · `docs:` 문서 · `refactor:` 구조 변경
+  - 예: `feat: 원정대 상위 6명 레이드 체크칸 추가`
+- `.gitignore`에 `*.local.*`, `.env`, `secrets*`를 넣는다.
+
+---
+
+## 8. 완료 기준
+기능 하나가 "완료"이려면 아래를 모두 만족해야 한다.
+- [ ] `chrome://extensions`에서 오류 없이 로드된다 (서비스 워커 오류 포함)
+- [ ] 새 탭, 팝업, 옵션 화면의 콘솔에 오류가 없다
+- [ ] 다크 모드와 라이트 모드 모두에서 확인했다
+- [ ] API 키가 없을 때와 잘못됐을 때 안내 문구가 나온다
+- [ ] PRD의 해당 기능 표와 동작이 일치한다
