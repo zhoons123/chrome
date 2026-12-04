@@ -678,8 +678,7 @@ body.panel-open .dock-btn::after { display: none; }
 
 /* ───────── 이번 주 밸패 ───────── */
 
-.patch-title { margin: 0 0 4px; font-size: 15px; font-weight: 600; }
-.patch-sub { margin: 0 0 12px; font-size: 13px; color: var(--text-sub); }
+.patch-title { margin: 0 0 12px; font-size: 15px; font-weight: 600; white-space: nowrap; }
 .patch-jobs { display: grid; gap: 6px; }
 .patch-job { display: flex; justify-content: space-between; align-items: center; font-size: 13px; }
 .badges { display: flex; gap: 4px; }
@@ -693,3 +692,8 @@ body.panel-open .dock-btn::after { display: none; }
 .badge.down { color: var(--down); background: color-mix(in srgb, var(--down) 14%, transparent); }
 .badge.mixed { color: var(--mixed); background: color-mix(in srgb, var(--mixed) 14%, transparent); }
 .patch-none { font-size: 13px; color: var(--text-faint); }
+/* 밸패 패널은 제목("11월 18일(수) 밸패") 너비에 맞춰 줄인다.
+   긴 안내 문구는 패널을 넓히지 않고 그 너비 안에서 줄바꿈 */
+.panel.widget-patch { width: fit-content; max-width: calc(100vw - 104px); padding-left: 16px; padding-right: 16px; }
+.widget-patch .patch-none, .widget-patch .notice { contain: inline-size; }
+.widget-foot { display: flex; justify-content: flex-end; margin-top: 14px; }

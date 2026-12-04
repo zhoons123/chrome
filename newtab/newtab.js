@@ -302,7 +302,6 @@ function drawPatchFromCache() {
 
   replaceChildren($('patch-body'),
     el('p', { class: 'patch-title', title: patch.title || '' }, patchLabel(patch.title)),
-    el('p', { class: 'patch-sub' }, `${patch.date} · 밸런스 변경 ${patch.changeCount}건`),
     changed.length
       ? el('div', { class: 'patch-jobs' }, changed.map((job) => el('div', { class: 'patch-job' },
         el('span', {}, job), badges(patch.jobs[job]))))
