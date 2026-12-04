@@ -598,8 +598,8 @@ body.panel-open .dock-btn::after { display: none; }
   grid-template-columns: subgrid;
   align-items: center;
   row-gap: 8px;
-  /* 아이템 레벨 뒤 여백 = 칸 사이 간격(0.6em) */
-  padding: 9px 0.6em 9px 12px;
+  /* 오른쪽 여백 = 줄 왼쪽 끝에서 캐릭터 번호 글자까지의 거리 (안쪽 여백 12px + 번호 칸 가운데 정렬로 생기는 약 2px) */
+  padding: 9px 14px 9px 12px;
   border-radius: 12px;
 }
 .char.top { background: var(--accent-soft); }
