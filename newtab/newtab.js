@@ -58,6 +58,29 @@ function setupSearch() {
   });
 }
 
+/* ───────── 테마 전환 버튼 (오른쪽 아래) ───────── */
+// 테마 값 자체는 theme-init.js(window.loaTheme)가 관리한다
+function setupThemeToggle() {
+  const btn = $('theme-toggle');
+  const updateLabel = () => {
+    const dark = window.loaTheme.current() === 'dark';
+    btn.setAttribute('aria-label', dark ? '라이트 모드로 전환' : '다크 모드로 전환');
+    btn.title = dark ? '다크 모드 (누르면 라이트 모드)' : '라이트 모드 (누르면 다크 모드)';
+  };
+  let timer = null;
+  btn.addEventListener('click', () => {
+    // 전환하는 동안만 색 전환 애니메이션을 켠다 (평소에는 hover 등 다른 효과에 영향 없음)
+    document.documentElement.classList.add('theme-switching');
+    clearTimeout(timer);
+    timer = setTimeout(() => document.documentElement.classList.remove('theme-switching'), 600);
+    window.loaTheme.set(window.loaTheme.current() === 'dark' ? 'light' : 'dark');
+    updateLabel();
+  });
+  // OS 테마를 따라 바뀌었을 때도 설명 문구를 맞춘다
+  new MutationObserver(updateLabel).observe(document.documentElement, { attributes: true, attributeFilter: ['data-theme'] });
+  updateLabel();
+}
+
 /* ───────── 공통: 안내 문구 ───────── */
 function notice(message, { error = false, withSettings = false } = {}) {
   return el('p', { class: error ? 'notice error' : 'notice' },
@@ -270,6 +293,7 @@ function badges(c) {
 function init() {
   startClock();
   setupSearch();
+  setupThemeToggle();
   $('open-options').addEventListener('click', openOptions);
   $('roster-refresh').addEventListener('click', () => renderRoster({ force: true }));
 

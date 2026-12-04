@@ -33,7 +33,8 @@ chrome/
 ├─ newtab/                새 탭 화면 (F1, F2, 위젯)
 │  ├─ newtab.html
 │  ├─ newtab.css
-│  └─ newtab.js
+│  ├─ newtab.js
+│  └─ theme-init.js       테마를 첫 화면 전에 정함 (일반 스크립트)
 ├─ popup/                 팝업 (F6)
 ├─ options/               옵션 화면: API 키, 대표 캐릭터, 알림 설정 (F6)
 ├─ content/               웹페이지 일정 배너 (F4)
@@ -65,7 +66,8 @@ chrome/
 - **주석**: 한국어로, "무엇을"보다 **"왜"**를 쓴다
 - **함수**: 한 함수는 한 가지 일만 한다. 30줄이 넘으면 나눌지 검토한다
 - **DOM**: 사용자·API에서 온 문자열은 `textContent`로 넣는다. `innerHTML`에 외부 데이터를 넣지 않는다 (XSS 방지)
-- **CSS**: 색은 CSS 변수로 정의하고 다크/라이트는 `@media (prefers-color-scheme: dark)`에서 변수만 바꾼다
+- **CSS**: 색은 CSS 변수로 정의하고 다크/라이트는 새 탭에서 `:root[data-theme="dark"]`, 팝업·옵션에서 `@media (prefers-color-scheme: dark)`로 변수만 바꾼다
+- **테마 저장 예외**: 새 탭 테마 선택만 `localStorage`(`loa-newtab-theme`)에 저장한다. 첫 화면 전에 동기로 읽어야 깜빡임이 없기 때문 (`newtab/theme-init.js`)
 - **content script CSS**: 페이지 스타일과 섞이지 않도록 모든 클래스에 `loa-` 접두사를 붙이고, 가능하면 Shadow DOM 안에 넣는다
 - **애니메이션**: `prefers-reduced-motion: reduce`를 항상 함께 처리한다
 - **시간**: 모든 시간 계산은 **KST(Asia/Seoul)** 기준. `lib/time.js`의 함수만 사용한다

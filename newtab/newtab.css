@@ -1,4 +1,7 @@
-/* ───────── 색과 배경 (다크/라이트는 변수만 바꾼다) ───────── */
+/* ───────── 색과 배경 (다크/라이트는 변수만 바꾼다) ─────────
+ * 테마는 <html data-theme="light|dark">로 정한다.
+ * theme-init.js가 저장된 선택(없으면 OS 설정)을 첫 화면이 그려지기 전에 넣는다.
+ */
 :root {
   /*
    * 배경 이미지 (skills.md S6)
@@ -7,8 +10,8 @@
   --bg-light-image: url('../images/bg-light.jpg');
   --bg-dark-image: url('../images/bg-dark.jpg');
 
-  --bg-image: var(--bg-light-image);
-  --bg-fallback: radial-gradient(120% 90% at 20% 0%, #fdf6e8 0%, #eadfcb 45%, #d9cbb2 100%);
+  --bg-fallback-light: radial-gradient(120% 90% at 20% 0%, #fdf6e8 0%, #eadfcb 45%, #d9cbb2 100%);
+  --bg-fallback-dark: radial-gradient(120% 90% at 20% 0%, #2b2a4a 0%, #171a2e 50%, #0c0e1a 100%);
   --overlay: rgba(255, 250, 240, 0.25);
   --hero-shadow: rgba(255, 255, 255, 0.85);
 
@@ -28,27 +31,25 @@
   --font: "Pretendard", "Apple SD Gothic Neo", "Malgun Gothic", system-ui, sans-serif;
 }
 
-@media (prefers-color-scheme: dark) {
-  :root {
-    --bg-image: var(--bg-dark-image);
-    --bg-fallback: radial-gradient(120% 90% at 20% 0%, #2b2a4a 0%, #171a2e 50%, #0c0e1a 100%);
-    --overlay: rgba(8, 10, 20, 0.35);
-    --hero-shadow: rgba(0, 0, 0, 0.75);
+:root[data-theme="dark"] {
+  color-scheme: dark;
+  --overlay: rgba(8, 10, 20, 0.35);
+  --hero-shadow: rgba(0, 0, 0, 0.75);
 
-    --text: #ece6da;
-    --text-sub: #a9a294;
-    --text-faint: #767065;
-    --card: rgba(22, 24, 40, 0.66);
-    --card-border: rgba(230, 200, 140, 0.14);
-    --card-hover: rgba(30, 33, 54, 0.8);
-    --accent: #e3b866;
-    --accent-soft: rgba(227, 184, 102, 0.14);
-    --up: #4cc38a;
-    --down: #ef6b6b;
-    --mixed: #e0b04a;
-    --shadow: 0 10px 30px rgba(0, 0, 0, 0.35);
-  }
+  --text: #ece6da;
+  --text-sub: #a9a294;
+  --text-faint: #767065;
+  --card: rgba(22, 24, 40, 0.66);
+  --card-border: rgba(230, 200, 140, 0.14);
+  --card-hover: rgba(30, 33, 54, 0.8);
+  --accent: #e3b866;
+  --accent-soft: rgba(227, 184, 102, 0.14);
+  --up: #4cc38a;
+  --down: #ef6b6b;
+  --mixed: #e0b04a;
+  --shadow: 0 10px 30px rgba(0, 0, 0, 0.35);
 }
+:root[data-theme="light"] { color-scheme: light; }
 
 * { box-sizing: border-box; }
 
@@ -60,21 +61,76 @@ html, body {
 }
 /* body에 배경을 주면 z-index:-1인 .bg를 덮어 버리므로 배경은 .bg에만 준다 */
 
+/* 라이트·다크 배경을 겹쳐 두고 다크 층의 투명도만 바꿔서 부드럽게 전환한다 */
 .bg {
   position: fixed;
   inset: 0;
   z-index: -1;
-  background-image: var(--bg-image), var(--bg-fallback);
+}
+.bg-layer {
+  position: absolute;
+  inset: 0;
   background-size: cover;
   background-position: center;
-  transition: background-image 0.4s;
 }
+.bg-layer-light { background-image: var(--bg-light-image), var(--bg-fallback-light); }
+.bg-layer-dark {
+  background-image: var(--bg-dark-image), var(--bg-fallback-dark);
+  opacity: 0;
+  transition: opacity 0.6s ease;
+}
+:root[data-theme="dark"] .bg-layer-dark { opacity: 1; }
 .bg::after {
   /* 배경 위 덮개 — 글자가 안 보이면 --overlay 투명도만 조절 */
   content: "";
   position: absolute;
   inset: 0;
   background: var(--overlay);
+  transition: background-color 0.6s ease;
+}
+
+/* 테마를 바꿀 때 카드·글자 색도 함께 부드럽게 (theme-switching 클래스가 있는 동안만) */
+.theme-switching body,
+.theme-switching body * {
+  transition: background-color 0.5s ease, color 0.5s ease, border-color 0.5s ease !important;
+}
+
+/* ───────── 테마 전환 버튼 (오른쪽 아래) ───────── */
+.theme-toggle {
+  position: fixed;
+  right: 22px;
+  bottom: 22px;
+  z-index: 10;
+  width: 52px;
+  height: 52px;
+  display: grid;
+  place-items: center;
+  padding: 0;
+  border: 1px solid var(--card-border);
+  border-radius: 50%;
+  background: var(--card);
+  color: var(--accent);
+  box-shadow: var(--shadow);
+  backdrop-filter: blur(14px);
+  cursor: pointer;
+  transition: transform 0.2s ease, border-color 0.2s;
+}
+.theme-toggle:hover { transform: scale(1.08); border-color: var(--accent); }
+.theme-toggle:focus-visible { outline: 2px solid var(--accent); outline-offset: 3px; }
+.theme-toggle svg {
+  grid-area: 1 / 1;
+  width: 24px;
+  height: 24px;
+  transition: opacity 0.35s ease, transform 0.5s cubic-bezier(0.2, 0.8, 0.2, 1);
+}
+/* 지금 테마의 아이콘만 보인다: 라이트 = 태양, 다크 = 초승달 */
+.theme-toggle .icon-moon { opacity: 0; transform: rotate(-90deg) scale(0.5); }
+:root[data-theme="dark"] .theme-toggle .icon-sun { opacity: 0; transform: rotate(90deg) scale(0.5); }
+:root[data-theme="dark"] .theme-toggle .icon-moon { opacity: 1; transform: none; }
+
+@media (prefers-reduced-motion: reduce) {
+  .bg-layer-dark, .bg::after, .theme-toggle, .theme-toggle svg { transition: none; }
+  .theme-switching body, .theme-switching body * { transition: none !important; }
 }
 
 button { font: inherit; color: inherit; }

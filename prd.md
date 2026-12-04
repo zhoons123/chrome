@@ -40,7 +40,8 @@
 | 방식 | `manifest.json`의 `chrome_url_overrides.newtab`으로 `newtab.html`을 새 탭으로 사용 |
 | 배경 | 다크/라이트 모드에 따라 자동 전환 (`prefers-color-scheme`) |
 | 배경 이미지 | `images/bg-light.png`, `images/bg-dark.png` — **사용자가 나중에 직접 넣음**. 파일이 없으면 그라데이션으로 대체 |
-| 테마 실시간 반영 | 새 탭을 연 채로 OS 테마를 바꿔도 바로 반영 (`matchMedia` change 이벤트) |
+| 테마 실시간 반영 | 새 탭을 연 채로 OS 테마를 바꿔도 바로 반영 (`matchMedia` change 이벤트) — 직접 고르지 않았을 때만 |
+| 테마 전환 버튼 | 화면 **오른쪽 아래 동그란 버튼**. 라이트 모드면 **태양**, 다크 모드면 **초승달** 아이콘. 누르면 반대 테마로 부드럽게 전환하고, 고른 테마는 다음에 새 탭을 열어도 유지 |
 
 ### F2. 검색창 등장 애니메이션 — P0
 | 항목 | 내용 |
