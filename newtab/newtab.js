@@ -119,7 +119,7 @@ async function renderRoster({ force = false } = {}) {
 
   await ensureWeeklyReset();
   $('reset-info').textContent =
-    `주간 초기화까지 ${formatRemaining(getNextWeeklyReset() - new Date())} · 매주 수요일 06:00`;
+    `주간 초기화까지 ${formatRemaining(getNextWeeklyReset() - new Date())}`;
 
   // 1) 저장된 데이터로 먼저 그린다
   const cached = await getCachedRoster();
@@ -157,14 +157,14 @@ async function drawRoster(cache) {
 
   const list = el('ul', { class: 'roster' });
 
-  // 한 줄 = 왼쪽(캐릭터 · 직업 · 아이템 레벨을 위에서 아래로) + 오른쪽(레이드 체크박스 세로 한 줄)
+  // 한 줄 = 왼쪽(직업 · 캐릭터 · 아이템 레벨을 위에서 아래로) + 오른쪽(레이드 체크박스 세로 한 줄)
   // 무엇인지 보면 알 수 있어서 칸 제목과 순번은 두지 않는다
   for (const c of roster) {
     const isTop = top.has(c.name);
     const row = el('li', { class: isTop ? 'char top' : 'char' },
       el('div', { class: 'char-info' },
-        el('span', { class: 'char-name', title: c.name }, truncateBytes(c.name, NAME_MAX_BYTES)),
         el('span', { class: 'char-class' }, c.className || '-'),
+        el('span', { class: 'char-name', title: c.name }, truncateBytes(c.name, NAME_MAX_BYTES)),
         el('span', { class: 'char-level' },
           el('span', { class: 'char-ilvl' }, formatNumber(c.itemLevel)),
           // 전투력은 따로 표시 없이 아이템 레벨 밑에 작게 (값이 없으면 생략)
