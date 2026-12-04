@@ -81,6 +81,47 @@ function setupThemeToggle() {
   updateLabel();
 }
 
+/* ───────── 오른쪽 위 위젯 버튼 → 패널 열기/닫기 ───────── */
+// 한 번에 패널 하나만 연다. 같은 버튼을 다시 누르거나, 바깥을 누르거나, Esc를 누르면 닫힌다.
+function setupPanels() {
+  const buttons = [...document.querySelectorAll('.dock-btn[data-panel]')];
+  let openId = null;
+
+  const setOpen = (id) => {
+    openId = id;
+    for (const btn of buttons) {
+      const panel = $(btn.dataset.panel);
+      const on = btn.dataset.panel === id;
+      btn.setAttribute('aria-expanded', String(on));
+      panel.classList.toggle('open', on);
+      panel.inert = !on; // 닫힌 패널 안의 버튼에 Tab으로 들어가지 않게
+    }
+    document.body.classList.toggle('panel-open', Boolean(id));
+    if (id) $(id).focus({ preventScroll: true });
+  };
+
+  for (const btn of buttons) {
+    btn.addEventListener('click', (e) => {
+      e.stopPropagation();
+      setOpen(openId === btn.dataset.panel ? null : btn.dataset.panel);
+    });
+  }
+
+  document.addEventListener('keydown', (e) => {
+    if (e.key === 'Escape' && openId) {
+      const btn = buttons.find((b) => b.dataset.panel === openId);
+      setOpen(null);
+      btn?.focus();
+    }
+  });
+
+  document.addEventListener('click', (e) => {
+    if (!openId) return;
+    if (e.target.closest('.panel, .dock')) return;
+    setOpen(null);
+  });
+}
+
 /* ───────── 공통: 안내 문구 ───────── */
 function notice(message, { error = false, withSettings = false } = {}) {
   return el('p', { class: error ? 'notice error' : 'notice' },
@@ -245,7 +286,7 @@ async function drawSchedule() {
 let patchCache = null;
 
 async function renderPatch() {
-  $('widget-patch').addEventListener('click', () => chrome.tabs.create({ url: PATCH_SITE_URL }));
+  $('patch-open').addEventListener('click', () => chrome.tabs.create({ url: PATCH_SITE_URL }));
 
   patchCache = await getCachedPatch();
   if (patchCache) drawPatchFromCache();
@@ -294,6 +335,7 @@ function init() {
   startClock();
   setupSearch();
   setupThemeToggle();
+  setupPanels();
   $('open-options').addEventListener('click', openOptions);
   $('roster-refresh').addEventListener('click', () => renderRoster({ force: true }));
 

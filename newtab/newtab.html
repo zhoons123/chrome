@@ -25,7 +25,76 @@
     </svg>
   </button>
 
-  <button class="settings-btn" id="open-options" type="button" title="설정" aria-label="설정 열기">⚙</button>
+  <!-- 오른쪽 위 버튼 모음: 설정 아래에 위젯 버튼 3개. 누르면 옆에 해당 패널이 열린다 -->
+  <nav class="dock" aria-label="메뉴">
+    <button class="dock-btn" id="open-options" type="button" aria-label="로아 새 탭 설정" data-label="설정">
+      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+        <circle cx="12" cy="12" r="3.2"/>
+        <path d="M19.4 15a1.7 1.7 0 0 0 .3 1.8l.1.1a2 2 0 1 1-2.8 2.8l-.1-.1a1.7 1.7 0 0 0-1.8-.3 1.7 1.7 0 0 0-1 1.5V21a2 2 0 1 1-4 0v-.1a1.7 1.7 0 0 0-1.1-1.5 1.7 1.7 0 0 0-1.8.3l-.1.1a2 2 0 1 1-2.8-2.8l.1-.1a1.7 1.7 0 0 0 .3-1.8 1.7 1.7 0 0 0-1.5-1H3a2 2 0 1 1 0-4h.1a1.7 1.7 0 0 0 1.5-1.1 1.7 1.7 0 0 0-.3-1.8l-.1-.1a2 2 0 1 1 2.8-2.8l.1.1a1.7 1.7 0 0 0 1.8.3H9a1.7 1.7 0 0 0 1-1.5V3a2 2 0 1 1 4 0v.1a1.7 1.7 0 0 0 1 1.5 1.7 1.7 0 0 0 1.8-.3l.1-.1a2 2 0 1 1 2.8 2.8l-.1.1a1.7 1.7 0 0 0-.3 1.8V9a1.7 1.7 0 0 0 1.5 1H21a2 2 0 1 1 0 4h-.1a1.7 1.7 0 0 0-1.5 1z"/>
+      </svg>
+    </button>
+
+    <span class="dock-divider" aria-hidden="true"></span>
+
+    <!-- 원정대 숙제: 사람 -->
+    <button class="dock-btn" type="button" data-panel="panel-roster" aria-controls="panel-roster" aria-expanded="false" aria-label="원정대 숙제" data-label="원정대 숙제">
+      <svg viewBox="0 0 24 24" fill="currentColor" aria-hidden="true">
+        <circle cx="12" cy="7.5" r="4"/>
+        <path d="M4 20.2c0-4.1 3.6-7 8-7s8 2.9 8 7c0 .7-.5 1.1-1.1 1.1H5.1c-.6 0-1.1-.4-1.1-1.1z"/>
+      </svg>
+    </button>
+
+    <!-- 오늘의 일정: 달력 -->
+    <button class="dock-btn" type="button" data-panel="panel-schedule" aria-controls="panel-schedule" aria-expanded="false" aria-label="오늘의 일정" data-label="오늘의 일정">
+      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+        <rect x="3.5" y="5" width="17" height="15.5" rx="2.5"/>
+        <path d="M3.5 10h17M8 3v4M16 3v4"/>
+        <g fill="currentColor" stroke="none">
+          <circle cx="8" cy="13.6" r="1.1"/><circle cx="12" cy="13.6" r="1.1"/><circle cx="16" cy="13.6" r="1.1"/>
+          <circle cx="8" cy="17.2" r="1.1"/><circle cx="12" cy="17.2" r="1.1"/>
+        </g>
+      </svg>
+    </button>
+
+    <!-- 이번 주 밸패: 공책에 글자를 쓰는 연필 -->
+    <button class="dock-btn" type="button" data-panel="panel-patch" aria-controls="panel-patch" aria-expanded="false" aria-label="이번 주 밸패" data-label="이번 주 밸패">
+      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+        <path d="M14 3.5H6A2.5 2.5 0 0 0 3.5 6v13A2.5 2.5 0 0 0 6 21.5h10a2.5 2.5 0 0 0 2.5-2.5v-5"/>
+        <path d="M7 8h5M7 11.5h3.5M7 15h2"/>
+        <path d="M19.6 3.4a1.9 1.9 0 0 1 2.7 2.7l-7.6 7.6-3.4.8.8-3.4z" fill="currentColor" fill-opacity=".18"/>
+        <path d="M17.8 5.2l2.7 2.7"/>
+      </svg>
+    </button>
+  </nav>
+
+  <!-- 버튼을 누르면 열리는 패널 (한 번에 하나만) -->
+  <article class="panel widget widget-roster" id="panel-roster" aria-label="원정대 숙제" tabindex="-1" inert>
+    <header class="widget-head">
+      <h2>원정대 숙제</h2>
+      <div class="widget-tools">
+        <span class="widget-meta" id="roster-meta"></span>
+        <button class="icon-btn" id="roster-refresh" type="button" title="새로고침" aria-label="원정대 새로고침">↻</button>
+      </div>
+    </header>
+    <p class="reset-info" id="reset-info"></p>
+    <div class="widget-body" id="roster-body"></div>
+  </article>
+
+  <article class="panel widget widget-schedule" id="panel-schedule" aria-label="오늘의 일정" tabindex="-1" inert>
+    <header class="widget-head">
+      <h2>오늘의 일정</h2>
+      <span class="widget-meta" id="schedule-meta"></span>
+    </header>
+    <div class="widget-body" id="schedule-body"></div>
+  </article>
+
+  <article class="panel widget widget-patch" id="panel-patch" aria-label="이번 주 밸패" tabindex="-1" inert>
+    <header class="widget-head">
+      <h2>이번 주 밸패</h2>
+      <button class="link-chip" id="patch-open" type="button">밸패 사이트 열기 ↗</button>
+    </header>
+    <div class="widget-body" id="patch-body"></div>
+  </article>
 
   <main class="page">
     <header class="hero">
@@ -39,38 +108,6 @@
       </form>
       <p class="search-hint" id="search-hint">마우스를 움직여 검색창 열기</p>
     </header>
-
-    <section class="widgets">
-      <article class="widget widget-roster" id="widget-roster">
-        <header class="widget-head">
-          <h2>원정대 숙제</h2>
-          <div class="widget-tools">
-            <span class="widget-meta" id="roster-meta"></span>
-            <button class="icon-btn" id="roster-refresh" type="button" title="새로고침" aria-label="원정대 새로고침">↻</button>
-          </div>
-        </header>
-        <p class="reset-info" id="reset-info"></p>
-        <div class="widget-body" id="roster-body"></div>
-      </article>
-
-      <div class="widget-col">
-        <article class="widget widget-schedule" id="widget-schedule">
-          <header class="widget-head">
-            <h2>오늘의 일정</h2>
-            <span class="widget-meta" id="schedule-meta"></span>
-          </header>
-          <div class="widget-body" id="schedule-body"></div>
-        </article>
-
-        <button class="widget widget-patch" id="widget-patch" type="button" title="밸패 사이트 열기">
-          <header class="widget-head">
-            <h2>이번 주 밸패</h2>
-            <span class="widget-link" aria-hidden="true">열기 ↗</span>
-          </header>
-          <div class="widget-body" id="patch-body"></div>
-        </button>
-      </div>
-    </section>
   </main>
 
   <script type="module" src="newtab.js"></script>
