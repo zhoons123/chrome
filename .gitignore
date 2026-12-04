@@ -1,0 +1,12 @@
+# 비밀 값이 들어갈 수 있는 파일
+.env
+*.local.*
+secrets*
+
+# 시스템 파일
+Thumbs.db
+.DS_Store
+desktop.ini
+
+# 압축본
+*.zip

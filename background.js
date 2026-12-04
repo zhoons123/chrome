@@ -1,0 +1,135 @@
+// 서비스 워커: 일정 알림 예약 · 바탕화면 알림 · 페이지 배너 · 주간 초기화 (prd.md F3, F4)
+
+import { KEYS, EVENT_TYPES, getSettings } from './lib/storage.js';
+import { loadCalendar, getCachedCalendar } from './lib/data.js';
+import { namesAt } from './lib/schedule.js';
+import { ensureWeeklyReset } from './lib/checklist.js';
+import { getNextDailyReset, getNextWeeklyReset, formatHM } from './lib/time.js';
+
+const ALARM_DAILY = 'daily-refresh';
+const ALARM_WEEKLY = 'weekly-reset';
+const EVENT_PREFIX = 'event|'; // event|<종류>|<시작 ISO>
+
+/* ───────── 고정 알람: 매일 06:00 일정 갱신 · 매주 수요일 06:00 초기화 ───────── */
+async function setupFixedAlarms() {
+  await chrome.alarms.create(ALARM_DAILY, { when: getNextDailyReset().getTime() + 60 * 1000, periodInMinutes: 24 * 60 });
+  await chrome.alarms.create(ALARM_WEEKLY, { when: getNextWeeklyReset().getTime(), periodInMinutes: 7 * 24 * 60 });
+}
+
+/* ───────── 일정 알림 예약 ───────── */
+async function scheduleEventAlarms({ forceFetch = false } = {}) {
+  // 이전 예약을 모두 지우고 새로 만든다 (설정이 바뀌어도 중복되지 않게)
+  const all = await chrome.alarms.getAll();
+  await Promise.all(all.filter((a) => a.name.startsWith(EVENT_PREFIX)).map((a) => chrome.alarms.clear(a.name)));
+
+  let calendar;
+  try {
+    calendar = (await loadCalendar({ force: forceFetch })).data;
+  } catch (err) {
+    // API 키가 없거나 점검 중이면 조용히 넘어간다 — 다음 06:00이나 설정 변경 때 다시 시도
+    console.warn('[로아 새 탭] 일정 갱신 실패:', err.code || err.message);
+    return;
+  }
+
+  const settings = await getSettings();
+  const lead = Math.max(1, Number(settings.leadMinutes) || 10) * 60 * 1000;
+  const now = Date.now();
+  const horizon = getNextDailyReset().getTime() + 24 * 60 * 60 * 1000; // 내일 06:00 이후 하루까지
+
+  const seen = new Set();
+  for (const entry of calendar) {
+    if (!settings.notify[entry.type]) continue;
+    for (const iso of entry.times) {
+      const start = new Date(iso).getTime();
+      const when = start - lead;
+      const name = `${EVENT_PREFIX}${entry.type}|${iso}`;
+      if (when <= now || start > horizon || seen.has(name)) continue;
+      seen.add(name);
+      await chrome.alarms.create(name, { when });
+    }
+  }
+}
+
+/* ───────── 알람이 울렸을 때 ───────── */
+chrome.alarms.onAlarm.addListener(async (alarm) => {
+  if (alarm.name === ALARM_DAILY) {
+    await scheduleEventAlarms({ forceFetch: true });
+    return;
+  }
+  if (alarm.name === ALARM_WEEKLY) {
+    await ensureWeeklyReset();
+    return;
+  }
+  if (alarm.name.startsWith(EVENT_PREFIX)) {
+    const [, type, iso] = alarm.name.split('|');
+    await announceEvent(type, iso);
+  }
+});
+
+async function announceEvent(type, iso) {
+  const meta = EVENT_TYPES[type];
+  if (!meta) return;
+  const start = new Date(iso);
+  // 알람이 늦게 울렸으면(브라우저가 잠들어 있던 경우 등) 이미 시작한 일정은 알리지 않는다
+  if (start.getTime() <= Date.now()) return;
+
+  const calendar = (await getCachedCalendar())?.data || [];
+  const names = namesAt(calendar, type, start);
+  const minutes = Math.max(1, Math.round((start - Date.now()) / 60000));
+  const title = `${meta.emoji} ${meta.label} ${minutes}분 뒤 시작`;
+  const message = `${formatHM(start)} 시작${names.length ? ` · ${names.join(', ')}` : ''}`;
+
+  await chrome.notifications.create(`notify|${type}|${iso}`, {
+    type: 'basic',
+    iconUrl: chrome.runtime.getURL('icons/icon128.png'),
+    title,
+    message,
+    priority: 1,
+  });
+
+  const settings = await getSettings();
+  if (settings.pageBanner) await showPageBanner({ title, message, startAt: start.getTime() });
+}
+
+/** 각 창에서 보고 있는 탭에 배너를 띄운다 (content/banner.js) */
+async function showPageBanner(payload) {
+  const tabs = await chrome.tabs.query({ active: true });
+  await Promise.all(tabs.map((tab) =>
+    chrome.tabs.sendMessage(tab.id, { type: 'loa-banner', ...payload })
+      // chrome:// 페이지나 설치 전에 열린 탭에는 content script가 없다 — 무시
+      .catch(() => {})));
+}
+
+/* ───────── 시작 · 설치 · 설정 변경 ───────── */
+async function bootstrap() {
+  await ensureWeeklyReset();
+  await setupFixedAlarms();
+  await scheduleEventAlarms();
+}
+
+chrome.runtime.onInstalled.addListener(async ({ reason }) => {
+  await bootstrap();
+  // 처음 설치했으면 API 키를 넣을 수 있게 설정 화면을 연다
+  if (reason === 'install') chrome.runtime.openOptionsPage();
+});
+
+chrome.runtime.onStartup.addListener(bootstrap);
+
+chrome.storage.onChanged.addListener((changes, area) => {
+  if (area !== 'local') return;
+  if (changes[KEYS.SETTINGS] || changes[KEYS.API_KEY]) scheduleEventAlarms();
+});
+
+/* 팝업의 "테스트 알림" 버튼용 */
+chrome.runtime.onMessage.addListener((msg, _sender, sendResponse) => {
+  if (msg?.type === 'loa-test-notification') {
+    const start = new Date(Date.now() + 10 * 60 * 1000);
+    announceEvent('adventureIsland', start.toISOString()).then(() => sendResponse({ ok: true }));
+    return true; // 비동기 응답
+  }
+  if (msg?.type === 'loa-reschedule') {
+    scheduleEventAlarms({ forceFetch: true }).then(() => sendResponse({ ok: true }));
+    return true;
+  }
+  return false;
+});

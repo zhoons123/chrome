@@ -97,9 +97,14 @@
 1. 파일 이름을 정확히 맞춰 `images/`에 넣는다
    - 라이트 모드: `images/bg-light.png`
    - 다크 모드: `images/bg-dark.png`
-2. 권장 크기 1920×1080 이상, 용량 500KB 이하 (크면 WebP로 변환 후 CSS 경로도 함께 변경)
-3. 글자가 잘 보이는지 확인. 안 보이면 `newtab.css`의 배경 위 덮개(overlay) 투명도만 조절한다
-4. 확장 프로그램 새로고침 후 OS 테마를 바꿔 가며 확인
+2. `newtab/newtab.css` 맨 위 `:root`에서 두 줄을 바꾼다 (파일이 없을 때 콘솔 오류가 나지 않도록 기본값은 `none`)
+   ```css
+   --bg-light-image: url('../images/bg-light.png');
+   --bg-dark-image: url('../images/bg-dark.png');
+   ```
+3. 권장 크기 1920×1080 이상, 용량 500KB 이하 (크면 WebP로 변환 후 위 경로도 함께 변경)
+4. 글자가 잘 보이는지 확인. 안 보이면 `newtab.css`의 `--overlay`(배경 위 덮개) 투명도만 조절한다
+5. 확장 프로그램 새로고침 후 OS 테마를 바꿔 가며 확인
 
 **확인**: 이미지 출처가 저작권 문제 없는지 확인 (게임 공식 일러스트 그대로 사용 금지)
 

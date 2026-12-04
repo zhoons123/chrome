@@ -1,0 +1,27 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+  <meta charset="utf-8">
+  <meta name="color-scheme" content="light dark">
+  <title>로아 새 탭</title>
+  <link rel="stylesheet" href="popup.css">
+</head>
+<body>
+  <header class="head">
+    <h1>다음 일정</h1>
+    <button id="open-options" class="ghost" type="button">설정</button>
+  </header>
+
+  <ul id="next" class="next"></ul>
+
+  <section class="toggles" aria-label="알림 켜기/끄기">
+    <label><input type="checkbox" id="notify-adventureIsland"> 🏝️ 모험섬 알림</label>
+    <label><input type="checkbox" id="notify-fieldBoss"> 🐲 필드보스 알림</label>
+    <label><input type="checkbox" id="notify-chaosGate"> 🌀 카오스게이트 알림</label>
+    <label><input type="checkbox" id="page-banner"> 페이지 배너</label>
+  </section>
+
+  <button id="test" class="ghost wide" type="button">테스트 알림 보내기</button>
+  <script type="module" src="popup.js"></script>
+</body>
+</html>

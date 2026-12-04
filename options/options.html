@@ -1,0 +1,64 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+  <meta charset="utf-8">
+  <meta name="color-scheme" content="light dark">
+  <title>로아 새 탭 · 설정</title>
+  <link rel="stylesheet" href="options.css">
+</head>
+<body>
+  <main class="wrap">
+    <h1>로아 새 탭 설정</h1>
+
+    <form id="form" autocomplete="off">
+      <section class="card">
+        <h2>로스트아크 API</h2>
+        <label class="field">
+          <span class="label">API 키</span>
+          <span class="key-row">
+            <input id="api-key" type="password" spellcheck="false" placeholder="developer-lostark.game.onstove.com에서 발급">
+            <button id="toggle-key" type="button" class="ghost">보기</button>
+          </span>
+          <span class="help">API 키는 이 PC의 크롬에만 저장되고 다른 곳으로 보내지 않아요.
+            <a href="https://developer-lostark.game.onstove.com/" target="_blank" rel="noopener">API 키 발급받기 ↗</a></span>
+        </label>
+
+        <label class="field">
+          <span class="label">대표 캐릭터 이름</span>
+          <input id="main-character" type="text" spellcheck="false" placeholder="예: 캐릭터이름">
+          <span class="help">이 캐릭터와 같은 서버의 원정대 캐릭터를 불러와요.</span>
+        </label>
+      </section>
+
+      <section class="card">
+        <h2>일정 알림</h2>
+        <div class="checks">
+          <label><input type="checkbox" id="notify-adventureIsland"> 🏝️ 모험섬</label>
+          <label><input type="checkbox" id="notify-fieldBoss"> 🐲 필드보스</label>
+          <label><input type="checkbox" id="notify-chaosGate"> 🌀 카오스게이트</label>
+        </div>
+        <label class="field inline">
+          <span class="label">시작</span>
+          <select id="lead-minutes">
+            <option value="1">1분</option>
+            <option value="3">3분</option>
+            <option value="5">5분</option>
+            <option value="10">10분</option>
+            <option value="15">15분</option>
+            <option value="30">30분</option>
+          </select>
+          <span class="label">전에 알림</span>
+        </label>
+        <label class="check-line"><input type="checkbox" id="page-banner"> 보고 있는 웹페이지 위쪽에도 배너 띄우기</label>
+      </section>
+
+      <div class="actions">
+        <button id="test" type="button" class="ghost">연결 테스트</button>
+        <button type="submit" class="primary">저장</button>
+      </div>
+      <p id="status" class="status" role="status" aria-live="polite"></p>
+    </form>
+  </main>
+  <script type="module" src="options.js"></script>
+</body>
+</html>

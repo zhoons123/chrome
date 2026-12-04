@@ -1,0 +1,63 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="color-scheme" content="light dark">
+  <title>새 탭</title>
+  <link rel="stylesheet" href="newtab.css">
+</head>
+<body>
+  <div class="bg" aria-hidden="true"></div>
+
+  <button class="settings-btn" id="open-options" type="button" title="설정" aria-label="설정 열기">⚙</button>
+
+  <main class="page">
+    <header class="hero">
+      <p class="hero-date" id="today"></p>
+      <h1 class="hero-clock" id="clock">--:--</h1>
+
+      <!-- 처음엔 숨김. 마우스를 움직이면 .show가 붙으며 나타난다 (prd.md F2) -->
+      <form class="search" id="search" role="search" autocomplete="off" aria-hidden="true">
+        <span class="search-icon" aria-hidden="true">⌕</span>
+        <input class="search-input" id="search-input" type="search" name="q" placeholder="검색어를 입력하세요" aria-label="검색" tabindex="-1">
+      </form>
+      <p class="search-hint" id="search-hint">마우스를 움직여 검색창 열기</p>
+    </header>
+
+    <section class="widgets">
+      <article class="widget widget-roster" id="widget-roster">
+        <header class="widget-head">
+          <h2>원정대 숙제</h2>
+          <div class="widget-tools">
+            <span class="widget-meta" id="roster-meta"></span>
+            <button class="icon-btn" id="roster-refresh" type="button" title="새로고침" aria-label="원정대 새로고침">↻</button>
+          </div>
+        </header>
+        <p class="reset-info" id="reset-info"></p>
+        <div class="widget-body" id="roster-body"></div>
+      </article>
+
+      <div class="widget-col">
+        <article class="widget widget-schedule" id="widget-schedule">
+          <header class="widget-head">
+            <h2>오늘의 일정</h2>
+            <span class="widget-meta" id="schedule-meta"></span>
+          </header>
+          <div class="widget-body" id="schedule-body"></div>
+        </article>
+
+        <button class="widget widget-patch" id="widget-patch" type="button" title="밸패 사이트 열기">
+          <header class="widget-head">
+            <h2>이번 주 밸패</h2>
+            <span class="widget-link" aria-hidden="true">열기 ↗</span>
+          </header>
+          <div class="widget-body" id="patch-body"></div>
+        </button>
+      </div>
+    </section>
+  </main>
+
+  <script type="module" src="newtab.js"></script>
+</body>
+</html>

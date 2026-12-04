@@ -27,7 +27,7 @@
 
 ## 3. 폴더 구조
 ```
-loa-newtab/
+chrome/
 ├─ manifest.json
 ├─ background.js          서비스 워커: 알람, 알림, 주간 초기화
 ├─ newtab/                새 탭 화면 (F1, F2, 위젯)
@@ -37,13 +37,16 @@ loa-newtab/
 ├─ popup/                 팝업 (F6)
 ├─ options/               옵션 화면: API 키, 대표 캐릭터, 알림 설정 (F6)
 ├─ content/               웹페이지 일정 배너 (F4)
-│  ├─ banner.js
-│  └─ banner.css
+│  └─ banner.js           스타일은 Shadow DOM 안에 함께 들어 있음 (모듈 사용 불가)
 ├─ lib/                   공통 코드 (화면에 의존하지 않음)
 │  ├─ loa-api.js          로스트아크 API 호출
 │  ├─ patch-api.js        밸패 사이트 JSON 호출
+│  ├─ data.js             캐시를 거쳐 데이터 불러오기 (유효 시간 관리)
+│  ├─ checklist.js        레이드 체크 상태 · 주간 초기화
+│  ├─ schedule.js         캘린더 → 오늘 남은 일정 계산
 │  ├─ storage.js          chrome.storage 읽기/쓰기
-│  └─ time.js             KST 시간, 주간 초기화 시각 계산
+│  ├─ time.js             KST 시간, 주간 초기화 시각 계산
+│  └─ dom.js              안전한 DOM 생성 도우미 (textContent만 사용)
 ├─ data/
 │  └─ raids.js            레벨별 주간 레이드 (사용자 제공 예정)
 ├─ images/                배경 (bg-light.png, bg-dark.png — 사용자 제공 예정)
