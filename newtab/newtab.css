@@ -186,6 +186,7 @@ button { font: inherit; color: inherit; }
   transform: translateY(-50%);
   font-size: 22px;
   color: var(--text-faint);
+  pointer-events: none; /* 돋보기 위를 눌러도 입력칸이 눌리게 */
 }
 .search-input {
   width: 100%;
@@ -211,6 +212,8 @@ button { font: inherit; color: inherit; }
   font-size: 13px;
   color: var(--text-faint);
   transition: opacity 0.15s;
+  /* 안내 문구는 검색창 아래쪽에 겹쳐 있어서, 투명해진 뒤에도 클릭을 가로채지 않게 한다 */
+  pointer-events: none;
 }
 .search.show + .search-hint { opacity: 0; }
 
