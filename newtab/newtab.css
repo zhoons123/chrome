@@ -15,6 +15,8 @@
   --overlay: rgba(255, 250, 240, 0.25);
   --hero-shadow: rgba(255, 255, 255, 0.85);
   --panel-solid: #fffcf6;
+  /* 동그란 버튼 배경: 거의 불투명하게 해서 뒤 배경 사진에 따라 버튼마다 색이 달라 보이지 않게 */
+  --btn-bg: rgba(255, 252, 246, 0.94);
 
   --text: #2a2620;
   --text-sub: #6d6457;
@@ -37,6 +39,7 @@
   --overlay: rgba(8, 10, 20, 0.35);
   --hero-shadow: rgba(0, 0, 0, 0.75);
   --panel-solid: #161828;
+  --btn-bg: rgba(22, 24, 40, 0.94);
 
   --text: #ece6da;
   --text-sub: #a9a294;
@@ -110,7 +113,7 @@ html, body {
   padding: 0;
   border: 1px solid var(--card-border);
   border-radius: 50%;
-  background: var(--card);
+  background: var(--btn-bg);
   color: var(--accent);
   box-shadow: var(--shadow);
   backdrop-filter: blur(14px);
@@ -247,7 +250,7 @@ button { font: inherit; color: inherit; }
   padding: 0;
   border: 1px solid var(--card-border);
   border-radius: 50%;
-  background: var(--card);
+  background: var(--btn-bg);
   color: var(--text-sub);
   box-shadow: var(--shadow);
   backdrop-filter: blur(14px);
