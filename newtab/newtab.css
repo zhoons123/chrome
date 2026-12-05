@@ -1291,3 +1291,368 @@ body.panel-open .dock-btn::after { display: none; }
 .wx-place-msg { margin: 8px 0 0; font-size: 12px; color: var(--text-sub); }
 .wx-place-msg:empty { display: none; }
 @media (prefers-reduced-motion: reduce) { .wx-tool svg { transition: none; } }
+
+/* ───────── 별궤도 서고 (prd.md F10, newtab/gallery.js) ─────────
+ * 즐겨찾기 카드가 마법진 둘레의 기울어진 궤도 고리를 따라 돈다.
+ * 카드 위치·크기·앞뒤 순서는 gallery.js가 매 프레임 정하고, 여기서는 모양만 정한다.
+ */
+:root {
+  --oc-face-1: #fffaf0;
+  --oc-face-2: #efe3c9;
+  --oc-gem-bg: #fffdf7;
+  /* 펼쳤을 때 배경 위 덮개 — 라이트는 따뜻한 황혼, 다크는 깊은 밤 */
+  --orbit-veil: radial-gradient(ellipse 80% 75% at 50% 55%, rgba(40, 28, 10, 0.18), rgba(22, 14, 4, 0.62));
+  --orbit-ink: #f7eedb;
+}
+:root[data-theme="dark"] {
+  --oc-face-1: #2a2e4f;
+  --oc-face-2: #191c38;
+  --oc-gem-bg: #12142c;
+  --orbit-veil: radial-gradient(ellipse 80% 75% at 50% 55%, rgba(8, 10, 26, 0.12), rgba(3, 4, 14, 0.6));
+}
+
+/* 여는 버튼: 바로가기 아래, 검색창과 함께 나타난다 */
+.orbit-open {
+  display: inline-flex;
+  align-items: center;
+  gap: 10px;
+  margin-top: 16px;
+  padding: 9px 22px;
+  border: 1px solid transparent;
+  border-radius: 999px;
+  background:
+    linear-gradient(var(--btn-bg), var(--btn-bg)) padding-box,
+    linear-gradient(135deg, var(--gold-1), var(--gold-2) 50%, var(--gold-1)) border-box;
+  color: var(--gold-text);
+  font-size: 14px;
+  font-weight: 600;
+  letter-spacing: 0.06em;
+  cursor: pointer;
+  box-shadow: var(--shadow);
+  transition: box-shadow 0.25s, transform 0.25s;
+}
+.orbit-open:hover, .orbit-open:focus-visible { box-shadow: var(--shadow), 0 0 20px var(--gold-glow); transform: translateY(-1px); outline: none; }
+.orbit-open-gem {
+  width: 8px;
+  height: 8px;
+  transform: rotate(45deg);
+  background: linear-gradient(135deg, var(--gold-1), var(--gold-2));
+}
+
+/* 펼치면 배경은 흐리고 어둡게, 원래 화면은 사라진다 */
+.bg { transition: filter 0.7s ease, transform 0.7s ease; }
+html.orbit-open .bg { filter: blur(9px) brightness(0.7) saturate(0.85); transform: scale(1.04); }
+/* 열 때만 전환을 건다 — 평소에도 걸면 패널·버튼의 원래 transition을 덮어써 버린다 (닫을 때는 덮개가 사라지는 동안 가려짐) */
+html.orbit-open body > :not(.bg):not(.orbit):not(dialog):not(script) { opacity: 0; transition: opacity 0.4s ease; }
+
+html.orbit-open { overflow: hidden; }
+.orbit {
+  position: fixed;
+  inset: 0;
+  z-index: 60;
+  background: var(--orbit-veil);
+  color: var(--orbit-ink);
+  opacity: 0;
+  transition: opacity 0.45s ease;
+  user-select: none;
+}
+.orbit.show { opacity: 1; }
+.orbit-stage {
+  position: absolute;
+  inset: 0;
+  overflow: hidden;
+  cursor: grab;
+  touch-action: none;
+}
+.orbit.dragging .orbit-stage, .orbit.dragging .oc { cursor: grabbing; }
+
+/* 궤도 선: 뒤쪽 반은 카드 뒤에 흐리게, 앞쪽 반은 카드 사이에 */
+.orbit-rings {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  overflow: visible;
+  pointer-events: none;
+}
+.orbit-rings path { fill: none; stroke: var(--gold-1); vector-effect: non-scaling-stroke; }
+.orbit-rings.back { z-index: 1; opacity: 0.4; }
+.orbit-rings.back path { stroke-width: 1; stroke-dasharray: 2 7; }
+.orbit-rings.front { z-index: 1001; opacity: 0.75; }
+.orbit-rings.front path { stroke-width: 1.2; filter: drop-shadow(0 0 3px var(--gold-glow)); }
+
+/* 마법진: 고리 평면에 누워 있어 내려다보는 각도만큼 납작하다 (--flat), 천천히 돈다 (--spin) */
+.orbit-sigil {
+  position: absolute;
+  left: 50%;
+  top: calc(50% - 4vh); /* gallery.js SCENE_LIFT와 같게 */
+  z-index: 1000;
+  width: var(--size, 520px);
+  height: var(--size, 520px);
+  transform: translate(-50%, -50%) scaleY(var(--flat, 0.4)) rotate(var(--spin, 0deg));
+  filter: drop-shadow(0 0 10px var(--gold-glow));
+  cursor: pointer;
+  scale: 0.2;
+  opacity: 0;
+  transition: scale 1s cubic-bezier(0.16, 1, 0.3, 1), opacity 0.5s ease;
+}
+.orbit.show .orbit-sigil { scale: 1; opacity: 1; }
+.orbit-sigil svg { width: 100%; height: 100%; overflow: visible; }
+.orbit-sigil :is(circle, path, polygon, rect) { fill: none; stroke: var(--gold-1); stroke-width: 0.7; }
+.orbit-sigil .s-bold { stroke-width: 1.6; }
+.orbit-sigil .s-dash { stroke-dasharray: 2 4; }
+.orbit-sigil .s-ticks path { stroke-width: 1.4; }
+.orbit-sigil .s-star { fill: var(--gold-glow); fill-opacity: 0.25; transform-box: view-box; transform-origin: 0 0; animation: sigil-counter 60s linear infinite; }
+.orbit-sigil .s-square { stroke: var(--gold-line); }
+.orbit-sigil .s-gem { fill: var(--gold-1); }
+@keyframes sigil-counter { to { transform: rotate(-360deg); } }
+
+/* 카드 — 크기·글자는 --card-scale(카드가 많으면 작아짐)을 따른다 */
+.orbit-cards { position: absolute; left: 50%; top: 50%; width: 0; height: 0; }
+.oc {
+  position: absolute;
+  left: 0;
+  top: 0;
+  width: calc(132px * var(--card-scale, 1));
+  height: calc(176px * var(--card-scale, 1));
+  margin: calc(-88px * var(--card-scale, 1)) 0 0 calc(-66px * var(--card-scale, 1));
+  font-size: calc(13px * var(--card-scale, 1));
+  color: var(--text);
+  text-decoration: none;
+  outline: none;
+  -webkit-user-drag: none;
+  will-change: transform, opacity;
+}
+.oc-inner {
+  position: absolute;
+  inset: 0;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  padding: 1.25em 0.85em 0.8em;
+  border: 1px solid transparent;
+  border-radius: 0.75em;
+  background:
+    linear-gradient(170deg, var(--oc-face-1), var(--oc-face-2)) padding-box,
+    linear-gradient(150deg, var(--gold-1), var(--gold-2) 38%, var(--gold-1) 62%, var(--gold-2)) border-box;
+  box-shadow: 0 0.9em 1.8em rgba(0, 0, 0, 0.35);
+  transition: transform 0.35s cubic-bezier(0.2, 0.8, 0.2, 1), box-shadow 0.35s, filter 0.3s, opacity 0.3s;
+}
+/* 안쪽 가는 금선 */
+.oc-inner::before {
+  content: "";
+  position: absolute;
+  inset: 0.32em;
+  border: 1px solid var(--gold-line);
+  border-radius: 0.5em;
+  pointer-events: none;
+}
+/* 위 가운데 마름모 */
+.oc-inner::after {
+  content: "";
+  position: absolute;
+  top: -0.36em;
+  left: 50%;
+  width: 0.62em;
+  height: 0.62em;
+  transform: translateX(-50%) rotate(45deg);
+  background: linear-gradient(135deg, var(--gold-1), var(--gold-2));
+  box-shadow: 0 0 0.4em var(--gold-glow);
+}
+.oc-band {
+  position: absolute;
+  top: 0.62em;
+  left: 1.2em;
+  right: 1.2em;
+  height: 0.2em;
+  border-radius: 9px;
+  background: linear-gradient(90deg, transparent, hsl(var(--hue) 70% 52%), transparent);
+}
+.oc-gem {
+  display: grid;
+  place-items: center;
+  flex: none;
+  width: 3.4em;
+  height: 3.4em;
+  margin-top: 0.55em;
+  transform: rotate(45deg);
+  border: 1px solid var(--gold-1);
+  border-radius: 0.45em;
+  background: radial-gradient(circle, hsl(var(--hue) 65% 58% / 0.28), transparent 72%), var(--oc-gem-bg);
+  box-shadow: inset 0 0 0 0.22em var(--oc-gem-bg), inset 0 0 0 calc(0.22em + 1px) var(--gold-line);
+}
+.oc-gem-in { display: grid; place-items: center; transform: rotate(-45deg); }
+.oc-gem img { width: 1.95em; height: 1.95em; -webkit-user-drag: none; }
+.oc-letter { font: 700 1.5em/1 var(--font-serif); color: var(--gold-text); }
+.oc-title {
+  display: -webkit-box;
+  max-width: 100%;
+  margin-top: 1.05em;
+  overflow: hidden;
+  font: 700 1.06em/1.25 var(--font-serif);
+  text-align: center;
+  word-break: keep-all;
+  overflow-wrap: anywhere;
+  -webkit-line-clamp: 2;
+  -webkit-box-orient: vertical;
+}
+.oc-host, .oc-folder {
+  max-width: 100%;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+.oc-host { margin-top: 0.35em; font-size: 0.74em; color: var(--text-sub); letter-spacing: 0.02em; }
+.oc-folder {
+  width: 80%;
+  margin-top: auto;
+  padding-top: 0.4em;
+  border-top: 1px solid var(--gold-line);
+  font-size: 0.7em;
+  color: var(--gold-text);
+  text-align: center;
+}
+/* 마우스를 올린 카드는 앞으로 떠오르며 금빛 */
+.orbit:not(.dragging) .oc:hover .oc-inner,
+.oc:focus-visible .oc-inner {
+  transform: translateY(-0.6em) scale(1.1);
+  box-shadow: 0 0 0 1px var(--gold-1), 0 0 1.8em var(--gold-glow), 0 1.2em 2.2em rgba(0, 0, 0, 0.45);
+}
+.oc.far .oc-inner { filter: blur(1.2px) brightness(0.82); }
+.orbit.searching .oc.dim .oc-inner { filter: grayscale(1) brightness(0.5); opacity: 0.22; }
+/* 검색에 맞는 카드: 금빛으로 떠오른다 */
+.oc.hit .oc-inner {
+  transform: translateY(-0.4em) scale(1.12);
+  box-shadow: 0 0 0 2px var(--gold-1), 0 0 2.6em var(--gold-glow), 0 0 0.8em var(--gold-glow), 0 0.9em 1.8em rgba(0, 0, 0, 0.35);
+}
+
+/* 위쪽: 제목 · 폴더 · 닫기 */
+.orbit-top {
+  position: absolute;
+  top: 18px;
+  left: 26px;
+  right: 22px;
+  z-index: 3000;
+  display: flex;
+  align-items: center;
+  pointer-events: none;
+}
+.orbit-top > * { pointer-events: auto; }
+.orbit-title {
+  margin: 0;
+  font-family: var(--font-serif);
+  font-size: 20px;
+  letter-spacing: 0.16em;
+  text-shadow: 0 2px 12px rgba(0, 0, 0, 0.6);
+}
+.orbit-count { margin-left: 6px; font-family: var(--font); font-size: 13px; letter-spacing: 0; opacity: 0.7; }
+.orbit-folders {
+  position: absolute;
+  left: 50%;
+  transform: translateX(-50%);
+  display: flex;
+  gap: 4px;
+  max-width: 56vw;
+  padding: 4px;
+  overflow-x: auto;
+  border: 1px solid var(--gold-line);
+  border-radius: 999px;
+  background: rgba(10, 12, 26, 0.5);
+  backdrop-filter: blur(10px);
+  scrollbar-width: none;
+}
+.orbit-folders:empty { display: none; }
+.orbit-folders button {
+  flex: none;
+  padding: 7px 14px;
+  border: 0;
+  border-radius: 999px;
+  background: transparent;
+  color: rgba(247, 238, 219, 0.72);
+  font-size: 13px;
+  font-weight: 600;
+  cursor: pointer;
+  transition: color 0.2s, background 0.2s;
+}
+.orbit-folders button:hover { color: var(--orbit-ink); }
+.orbit-folders button[aria-pressed="true"] { background: linear-gradient(135deg, var(--gold-1), var(--gold-2)); color: #1b1407; }
+.orbit-close {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  margin-left: auto;
+  padding: 8px 10px 8px 16px;
+  border: 1px solid var(--gold-line);
+  border-radius: 999px;
+  background: rgba(10, 12, 26, 0.5);
+  backdrop-filter: blur(10px);
+  color: var(--orbit-ink);
+  font-size: 13px;
+  font-weight: 600;
+  cursor: pointer;
+}
+.orbit-close:hover, .orbit-close:focus-visible { border-color: var(--gold-1); box-shadow: 0 0 14px var(--gold-glow); outline: none; }
+.orbit-close kbd { padding: 2px 7px; border: 1px solid var(--gold-line); border-radius: 6px; font: 11px var(--font); opacity: 0.75; }
+
+.orbit-sample, .orbit-empty {
+  position: absolute;
+  top: 70px;
+  left: 50%;
+  z-index: 3000;
+  transform: translateX(-50%);
+  max-width: min(640px, 90vw);
+  margin: 0;
+  padding: 8px 16px;
+  border: 1px solid var(--gold-line);
+  border-radius: 12px;
+  background: rgba(10, 12, 26, 0.55);
+  backdrop-filter: blur(10px);
+  font-size: 13px;
+  text-align: center;
+}
+.orbit-empty { top: 50%; }
+
+/* 아래쪽: 이 장면 전용 검색칸 (Google로 보내지 않음) */
+.orbit-search {
+  position: absolute;
+  bottom: 26px;
+  left: 50%;
+  z-index: 3000;
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  width: min(540px, 86vw);
+  height: 50px;
+  padding: 0 18px;
+  transform: translateX(-50%);
+  border: 1px solid var(--gold-line);
+  border-radius: 999px;
+  background: rgba(10, 12, 26, 0.55);
+  backdrop-filter: blur(12px);
+  transition: border-color 0.2s, box-shadow 0.2s;
+}
+.orbit-search:focus-within { border-color: var(--gold-1); box-shadow: 0 0 0 3px var(--gold-glow), 0 0 26px var(--gold-glow); }
+.orbit-search-icon { font-size: 20px; opacity: 0.6; }
+.orbit-search input {
+  flex: 1;
+  min-width: 0;
+  border: 0;
+  outline: 0;
+  background: transparent;
+  color: var(--orbit-ink);
+  font: inherit;
+  font-size: 15px;
+}
+.orbit-search input::placeholder { color: rgba(247, 238, 219, 0.55); }
+.orbit-search input::-webkit-search-cancel-button { display: none; }
+.orbit-help { flex: none; font-size: 12px; opacity: 0.55; white-space: nowrap; }
+@media (max-width: 760px) { .orbit-help, .orbit-count { display: none; } }
+/* 좁은 창: 폴더 버튼을 제목 줄 밑으로 내린다 */
+@media (max-width: 900px) { .orbit-folders { top: 46px; max-width: calc(100vw - 32px); } .orbit-sample { top: 100px; } }
+
+@media (prefers-reduced-motion: reduce) {
+  .orbit, .orbit-sigil, .bg, .orbit-open, .oc-inner,
+  html.orbit-open body > :not(.bg):not(.orbit):not(dialog):not(script) { transition: none; }
+  .orbit-sigil .s-star { animation: none; }
+  .oc.far .oc-inner { filter: brightness(0.82); }
+}
