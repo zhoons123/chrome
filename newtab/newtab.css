@@ -19,7 +19,7 @@
   --text-sub: #6d6457;
   --text-faint: #9c9284;
   --card: #f8f0d8;
-  --card-border: rgba(236, 201, 127, 0.75); /* 금색 #ecc97f — 흰 바탕에서 보이게 진하게 */
+  --card-border: rgba(217, 169, 63, 0.75); /* 금색 #d9a93f — 흰 바탕에서 보이게 진하게 */
   --card-hover: #fffaf0;                    /* 마우스를 올리면 금빛이 아주 살짝 */
   --accent: #a87a2c;
   --accent-soft: rgba(168, 122, 44, 0.14);
@@ -33,12 +33,12 @@
   /* 제목도 같은 글꼴을 굵게 (예전 세리프 자리, 사용자 결정 2026-12-05) */
   --font-title: var(--font);
 
-  /* 판타지 UI 금색 (prd.md 4.1) — 라이트 · 다크 같은 금색 #ecc97f (사용자 결정, 2026-12-05) */
-  --gold-1: #ecc97f;      /* 밝은 금 — 테두리 그라데이션의 빛나는 쪽 */
-  --gold-2: #8c6a30;      /* 어두운 금 — 그라데이션의 그늘 쪽, 체크박스 테두리 */
-  --gold-line: rgba(236, 201, 127, 0.85); /* 안쪽 가는 금선 · 구분선 (흰 바탕이라 다크보다 진하게) */
-  --gold-glow: rgba(236, 201, 127, 0.45);
-  --gold-text: #ecc97f;   /* 금색 글자도 다크와 같은 색 (사용자 결정, 2026-12-05) */
+  /* 판타지 UI 금색 (prd.md 4.1) — 라이트 · 다크 같은 금색 #d9a93f (사용자 결정, 2026-12-05) */
+  --gold-1: #d9a93f;      /* 밝은 금 — 테두리 그라데이션의 빛나는 쪽 */
+  --gold-2: #7a5520;      /* 어두운 금 — 그라데이션의 그늘 쪽, 체크박스 테두리 */
+  --gold-line: rgba(217, 169, 63, 0.85); /* 안쪽 가는 금선 · 구분선 (흰 바탕이라 다크보다 진하게) */
+  --gold-glow: rgba(217, 169, 63, 0.45);
+  --gold-text: #d9a93f;   /* 금색 글자도 다크와 같은 색 (사용자 결정, 2026-12-05) */
 }
 
 :root[data-theme="dark"] {
@@ -61,11 +61,11 @@
   --mixed: #e0b04a;
   --shadow: 0 10px 30px rgba(0, 0, 0, 0.35);
 
-  --gold-1: #ecc97f;
-  --gold-2: #8c6a30;
+  --gold-1: #d9a93f;
+  --gold-2: #7a5520;
   --gold-line: rgba(227, 184, 102, 0.34);
-  --gold-glow: rgba(236, 201, 127, 0.3);
-  --gold-text: #ecc97f;
+  --gold-glow: rgba(217, 169, 63, 0.3);
+  --gold-text: #d9a93f;
 }
 :root[data-theme="light"] { color-scheme: light; }
 
@@ -510,7 +510,7 @@ body.panel-open .dock-btn::after { display: none; }
  */
 .panel.widget {
   --fill: color-mix(in srgb, var(--card) 70%, var(--panel-solid));
-  --corner: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 10 10'%3E%3Cpath d='M5 0L10 5L5 10L0 5Z' fill='%23ecc97f'/%3E%3Cpath d='M5 2.6L7.4 5L5 7.4L2.6 5Z' fill='%23fff3d6' fill-opacity='.7'/%3E%3C/svg%3E");
+  --corner: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 10 10'%3E%3Cpath d='M5 0L10 5L5 10L0 5Z' fill='%23d9a93f'/%3E%3Cpath d='M5 2.6L7.4 5L5 7.4L2.6 5Z' fill='%23fff3d6' fill-opacity='.7'/%3E%3C/svg%3E");
   border: 1.5px solid transparent;
   background:
     var(--corner) left 0 top 0 / 9px 9px no-repeat padding-box,
@@ -576,7 +576,7 @@ body.panel-open .dock-btn::after { display: none; }
   height: 9px;
   pointer-events: none;
   background:
-    url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 10 10'%3E%3Cpath d='M5 0L10 5L5 10L0 5Z' fill='%23ecc97f'/%3E%3C/svg%3E") center / 7px 7px no-repeat,
+    url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 10 10'%3E%3Cpath d='M5 0L10 5L5 10L0 5Z' fill='%23d9a93f'/%3E%3C/svg%3E") center / 7px 7px no-repeat,
     linear-gradient(90deg, transparent, var(--gold-line) 15%, var(--gold-1) 46%, transparent 48%, transparent 52%, var(--gold-1) 54%, var(--gold-line) 85%, transparent) center / 100% 1px no-repeat;
 }
 
