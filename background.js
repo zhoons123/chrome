@@ -10,6 +10,8 @@ import { getNextDailyReset, getNextWeeklyReset, formatHM } from './lib/time.js';
 const ALARM_DAILY = 'daily-refresh';
 const ALARM_WEEKLY = 'weekly-reset';
 const EVENT_PREFIX = 'event|'; // event|<종류>|<시작 ISO>
+// 카오스게이트는 매 정시에 열려 설정과 상관없이 정시 5분 전(매시 55분)에 알린다 (prd.md F4)
+const FIXED_LEAD_MINUTES = { chaosGate: 5 };
 
 /* ───────── 고정 알람: 매일 06:00 일정 갱신 · 매주 수요일 06:00 초기화 ───────── */
 async function setupFixedAlarms() {
@@ -33,7 +35,8 @@ async function scheduleEventAlarms({ forceFetch = false } = {}) {
   }
 
   const settings = await getSettings();
-  const lead = Math.max(1, Number(settings.leadMinutes) || 10) * 60 * 1000;
+  const defaultLead = Math.max(1, Number(settings.leadMinutes) || 10);
+  const leadFor = (type) => (FIXED_LEAD_MINUTES[type] ?? defaultLead) * 60 * 1000;
   const now = Date.now();
   const horizon = getNextDailyReset().getTime() + 24 * 60 * 60 * 1000; // 내일 06:00 이후 하루까지
 
@@ -42,7 +45,7 @@ async function scheduleEventAlarms({ forceFetch = false } = {}) {
     if (!settings.notify[entry.type]) continue;
     for (const iso of entry.times) {
       const start = new Date(iso).getTime();
-      const when = start - lead;
+      const when = start - leadFor(entry.type);
       const name = `${EVENT_PREFIX}${entry.type}|${iso}`;
       if (when <= now || start > horizon || seen.has(name)) continue;
       seen.add(name);

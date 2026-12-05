@@ -311,6 +311,13 @@ async function renderSchedule() {
   }
 }
 
+/** 패널 위 알림 안내 — 카오스게이트만 5분 전 고정이라 켠 종류에 따라 문구가 달라진다 (prd.md F4) */
+function scheduleAlertLabel(enabled, leadMinutes) {
+  const others = enabled.filter((t) => t !== 'chaosGate');
+  if (!others.length) return '알림 5분 전';
+  return enabled.includes('chaosGate') ? `알림 ${leadMinutes}분 전 · 카게 5분 전` : `알림 ${leadMinutes}분 전`;
+}
+
 async function drawSchedule() {
   if (!calendarData) return;
   const now = new Date();
@@ -319,7 +326,7 @@ async function drawSchedule() {
   const enabled = Object.entries(settings.notify).filter(([, on]) => on).map(([k]) => k);
   $('schedule-meta').textContent = calendarIsDemo
     ? '체험 · 알림 없음'
-    : enabled.length ? `알림 ${settings.leadMinutes}분 전` : '알림 꺼짐';
+    : enabled.length ? scheduleAlertLabel(enabled, settings.leadMinutes) : '알림 꺼짐';
 
   const entered = calendarIsDemo ? demoEntered : await getEntryChecks(now.getTime());
 
