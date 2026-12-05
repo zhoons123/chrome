@@ -1,5 +1,5 @@
 :root {
-  --bg: #e4e6eb; --card: #f4f5f7; --border: rgba(210,185,138,.85); /* 카드 = Silver White + Champagne Gold 테두리 (prd.md 4.1) */ --text: #1c2a40; --sub: #66728a;
+  --bg: #e4e6eb; --card: #f4f5f7; --border: rgba(112,128,144,.55); /* 카드 = Silver White + 슬레이트 테두리 (prd.md 4.1) */ --text: #1c2a40; --sub: #5f6f84;
   --accent: #1c2a40; /* 저장 버튼 = 딥 네이비 */ --ok: #1f9d63; --err: #c94a4a;
   --font: "Manrope", "Wanted Sans Variable", "Apple SD Gothic Neo", "Malgun Gothic", system-ui, sans-serif; /* fonts/fonts.css */
 }
@@ -17,7 +17,8 @@ h2 { font-size: 16px; margin: 0 0 14px; }
 .field.inline { display: flex; align-items: center; gap: 8px; margin: 14px 0 10px; }
 .label { font-weight: 600; font-size: 14px; }
 .help { font-size: 12px; color: var(--sub); }
-.help a { color: var(--accent); }
+.help a { color: #2a4b7c; } /* 링크 = 로열 네이비 (다크는 아래에서 금색) */
+@media (prefers-color-scheme: dark) { .help a { color: var(--accent); } }
 input[type="text"], input[type="password"], select {
   width: 100%; height: 40px; padding: 0 12px; border-radius: 10px;
   border: 1px solid var(--border); background: var(--bg); color: var(--text); font: inherit;
