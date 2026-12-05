@@ -42,8 +42,8 @@
 - 바로가기 주소는 `lib/shortcuts.js`의 `normalizeUrl()`로 검사해 `http`/`https`만 저장한다 (`javascript:` 주소 차단).
 
 ## 판타지 UI · 체험 모드
-- 금색은 `--gold-1` · `--gold-2` · `--gold-line` · `--gold-glow` · `--gold-text` 변수만 쓴다. 라이트는 테두리 `#C3A66B` · 제목과 일반 아이콘(`--gold-text`) 남색 `#34445A` · 강조 `--accent` `#B18E50` · 설명 글자 `#778396` · 체크 완료 `--check-done` `#758F7B` · 버튼 `--btn-idle` `#EAE4D6` / `--btn-on` `#34445A`, 다크는 금색 `#ecc97f`(그늘 `#8c6a30`)이고 금색 글자도 같은 색. 패널 모서리 · 구분선의 SVG 마름모는 변수를 못 쓰므로 다크용을 따로 둔다. 글꼴은 `fonts/fonts.css` — 영어·숫자 Manrope, 한글 Wanted Sans (`--font`, 제목은 `--font-title`로 굵게, 기본 글자 굵기는 500 — 400 이하로 쓰지 않는다). CDN으로 불러오지 않는다. 새 탭에 날짜·시계는 넣지 않는다 (사용자 결정, 2026-12-05).
-- 카드(패널 · 날씨 위젯 · 버튼 · 별궤도 서고 카드와 조작부(`--orbit-ui-*`) · 팝업 · 옵션 카드) 바탕은 라이트 진한 아이보리 `#F8F0D8` / 다크 `#000000` 불투명, 꾸밈은 금색만 (`--card` · `--panel-solid` · `--btn-bg` · `--oc-face-*`, 사용자 결정 2026-12-05).
+- 색 방향: 라이트 = Royal Ivory `#F7F2E5` 바탕 · 딥 네이비 `#1C2A40` 글자, 다크 = Obsidian Black `#0F1014` 바탕, 공통 포인트 = Champagne Gold (`--gold-1` 라이트 `#D2B98A` / 다크 `#D7C08F`). 금색은 `--gold-1` · `--gold-2` · `--gold-line` · `--gold-glow` 변수로 **테두리**에, `--gold-ink`로 **중요한 정보**(다음 일정 시각 · 진행률 · 상위 6명 아이템 레벨)에만 쓴다. `--gold-text`는 이름만 남은 제목색(`--title`)이다. 그 밖에 `--check-done` · `--btn-idle` · `--btn-on`. 글꼴은 `fonts/fonts.css` — 영어·숫자 Manrope, 한글 Wanted Sans (`--font`, 제목은 `--font-title`로 굵게, 기본 글자 굵기는 500 — 400 이하로 쓰지 않는다). CDN으로 불러오지 않는다. 새 탭에 날짜·시계는 넣지 않는다 (사용자 결정, 2026-12-05).
+- 카드(패널 · 날씨 위젯 · 버튼 · 별궤도 서고 카드와 조작부(`--orbit-ui-*`) · 팝업 · 옵션 카드) 바탕은 라이트 Royal Ivory `#F7F2E5` / 다크 Obsidian Black `#0F1014` 불투명 (`--card` · `--panel-solid` · `--btn-bg` · `--oc-face-*`, 사용자 결정 2026-12-05). 패널 모서리 · 구분선의 SVG 마름모는 변수를 못 쓰므로 색을 직접 쓴다 (라이트 `%23d2b98a`, 다크 `%23d7c08f`).
 - SVG 요소는 `lib/dom.js`의 `svgEl()`로 만든다 (`el()`로 만들면 그려지지 않음).
 - API 키가 없으면 새 탭은 **체험 모드**: `lib/demo.js`의 샘플 원정대·일정을 쓰고, 체크는 저장하지 않는다. 서비스 워커·팝업에서는 샘플 데이터를 쓰지 않는다 (가짜 알림 방지).
 

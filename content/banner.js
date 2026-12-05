@@ -20,8 +20,8 @@
       max-width: min(560px, calc(100vw - 32px));
       padding: 12px 14px 12px 18px;
       border-radius: 14px;
-      background: rgba(22, 24, 40, 0.92); color: #ece6da;
-      border: 1px solid rgba(227, 184, 102, 0.35);
+      background: rgba(15, 16, 20, 0.94); color: #eee8db; /* Obsidian Black (prd.md 4.1) */
+      border: 1px solid rgba(215, 192, 143, 0.4);  /* Champagne Gold */
       box-shadow: 0 12px 32px rgba(0, 0, 0, 0.35);
       font: 500 14px/1.45 "Pretendard", "Apple SD Gothic Neo", "Malgun Gothic", system-ui, sans-serif;
       transform: translateY(-140%); opacity: 0;
@@ -29,15 +29,15 @@
     }
     .loa-banner.loa-show { transform: none; opacity: 1; }
     .loa-text { display: grid; gap: 2px; min-width: 0; }
-    .loa-title { font-weight: 700; color: #e3b866; }
-    .loa-msg { color: #c9c2b4; font-size: 13px; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
-    .loa-count { margin-left: auto; font-variant-numeric: tabular-nums; color: #e3b866; font-weight: 600; white-space: nowrap; }
+    .loa-title { font-weight: 700; color: #d7c08f; }
+    .loa-msg { color: #b9bdc6; font-size: 13px; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+    .loa-count { margin-left: auto; font-variant-numeric: tabular-nums; color: #d7c08f; font-weight: 600; white-space: nowrap; }
     .loa-close {
       all: unset; cursor: pointer; width: 26px; height: 26px; border-radius: 8px;
       display: grid; place-items: center; color: #a9a294; font-size: 16px;
     }
     .loa-close:hover { background: rgba(255,255,255,.08); color: #fff; }
-    .loa-close:focus-visible { outline: 2px solid #e3b866; }
+    .loa-close:focus-visible { outline: 2px solid #d7c08f; }
     @media (prefers-reduced-motion: reduce) { .loa-banner { transition: none; } }
   `;
 

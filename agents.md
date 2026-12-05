@@ -82,7 +82,7 @@ chrome/
 - **주석**: 한국어로, "무엇을"보다 **"왜"**를 쓴다
 - **함수**: 한 함수는 한 가지 일만 한다. 30줄이 넘으면 나눌지 검토한다
 - **DOM**: 사용자·API에서 온 문자열은 `textContent`로 넣는다. `innerHTML`에 외부 데이터를 넣지 않는다 (XSS 방지)
-- **판타지 UI**: 금색은 `--gold-*` 변수만 쓰고, 패널·버튼은 금테(그라데이션 테두리) 규칙을 따른다 (prd.md 4.1). 새 패널도 `.panel.widget`을 쓰면 장식이 자동으로 붙는다
+- **판타지 UI**: 금색(Champagne Gold)은 `--gold-*` 변수만 쓰고 테두리와 중요한 정보에만 쓴다 (`--gold-ink`). 글자는 딥 네이비(`--text` · `--title`), 패널·버튼은 금테(그라데이션 테두리) 규칙을 따른다 (prd.md 4.1). 새 패널도 `.panel.widget`을 쓰면 장식이 자동으로 붙는다
 - **CSS**: 색은 CSS 변수로 정의하고 다크/라이트는 새 탭에서 `:root[data-theme="dark"]`, 팝업·옵션에서 `@media (prefers-color-scheme: dark)`로 변수만 바꾼다
 - **localStorage 예외**: 첫 화면 전에 동기로 읽어야 깜빡임이 없는 값만 `localStorage`에 둔다 — 새 탭 테마(`loa-newtab-theme`), 마지막으로 고른 배경 장면(`loa-newtab-scenes`). 둘 다 `newtab/theme-init.js`가 읽는다
 - **content script CSS**: 페이지 스타일과 섞이지 않도록 모든 클래스에 `loa-` 접두사를 붙이고, 가능하면 Shadow DOM 안에 넣는다

@@ -11,65 +11,71 @@
   --bg-fallback-dark: radial-gradient(120% 90% at 20% 0%, #2b2a4a 0%, #171a2e 50%, #0c0e1a 100%);
   --overlay: rgba(255, 250, 240, 0.08); /* 원본 사진 색이 바래지 않게 아주 옅게 */
   --hero-shadow: rgba(255, 255, 255, 0.85);
-  /* 카드 색 (prd.md 4.1, 사용자 결정 2026-12-05): 라이트 = 아이보리 #F8F0D8, 다크 = #000000 + 금색. 사진이 비치지 않게 불투명 */
-  --panel-solid: #f8f0d8;
-  --btn-bg: #f8f0d8;
+  /* 색 방향 (prd.md 4.1, (사용자 결정, 2026-12-05)): 라이트 = Royal Ivory 바탕 + 딥 네이비 글자, 다크 = Obsidian Black 바탕,
+   * 두 테마 공통 포인트 = Champagne Gold. 금색은 테두리와 중요한 정보(다음 일정 시각 · 진행률 · 아이템 레벨)에만. 카드는 불투명 */
+  --panel-solid: #f7f2e5;
+  --btn-bg: #f7f2e5;
 
-  --text: #2a2620;
-  --text-sub: #778396;    /* 설명 글자: 푸른 회색 (사용자 결정, 2026-12-05) */
-  --text-faint: #9c9284;
-  --card: #f8f0d8;
-  --card-border: rgba(195, 166, 107, 0.9); /* 카드 테두리 #C3A66B */
-  --card-hover: #fffaf0;                    /* 마우스를 올리면 금빛이 아주 살짝 */
-  --accent: #b18e50;      /* 강조 아이콘 · 링크 · 남은 시간 (사용자 결정, 2026-12-05) */
-  --accent-soft: rgba(177, 142, 80, 0.14);
+  --text: #1c2a40;        /* 딥 네이비 (검정 대신) */
+  --title: #1c2a40;       /* 제목 */
+  --text-sub: #66728a;
+  --text-faint: #98a0ae;
+  --card: #f7f2e5;
+  --card-border: rgba(210, 185, 138, 0.9);
+  --card-hover: #fbf8ef;
+  --accent: #9c7c45;      /* 링크 · 남은 시간 · 압핀 (샴페인 골드를 아이보리 위에서 읽히게 진하게) */
+  --accent-soft: rgba(156, 124, 69, 0.12);
   --up: #1f9d63;
   --down: #c94a4a;
   --mixed: #c08a1e;
-  --shadow: 0 10px 30px rgba(60, 45, 20, 0.12);
+  --shadow: 0 10px 30px rgba(28, 42, 64, 0.12);
   --radius: 18px;
   /* 영어·숫자 = Manrope, 한글 = Wanted Sans (fonts/fonts.css, prd.md 4.1) */
   --font: "Manrope", "Wanted Sans Variable", "Apple SD Gothic Neo", "Malgun Gothic", system-ui, sans-serif;
   /* 제목도 같은 글꼴을 굵게 (예전 세리프 자리, 사용자 결정 2026-12-05) */
   --font-title: var(--font);
 
-  /* 판타지 UI (prd.md 4.1) — 라이트는 차분한 금테 #C3A66B + 남색 글자 · 아이콘 #34445A, 다크는 금색 #ecc97f (사용자 결정, 2026-12-05) */
-  --gold-1: #c3a66b;      /* 테두리 그라데이션의 밝은 쪽 */
-  --gold-2: #9a8150;      /* 그라데이션의 그늘 쪽, 체크박스 테두리 */
-  --gold-line: rgba(195, 166, 107, 0.85); /* 안쪽 가는 금선 · 구분선 */
-  --gold-glow: rgba(195, 166, 107, 0.4);
-  --gold-text: #34445a;   /* 제목 · 일반 아이콘은 남색 (변수 이름은 예전 금색 글자 자리) */
+  /* Champagne Gold */
+  --gold-1: #d2b98a;      /* 테두리 그라데이션의 밝은 쪽 */
+  --gold-2: #a88e5e;      /* 그라데이션의 그늘 쪽, 체크박스 테두리 */
+  --gold-line: rgba(210, 185, 138, 0.85); /* 안쪽 가는 금선 · 구분선 */
+  --gold-glow: rgba(210, 185, 138, 0.4);
+  --gold-ink: #9c7c45;    /* 중요한 정보를 금색 글자로 쓸 때 (아이보리 위에서 읽히게 진하게) */
+  --gold-text: var(--title); /* 예전에 금색이던 제목 · 아이콘 · 날짜 글자 — 이제 제목색 (금색은 테두리 · 중요한 정보에만) */
   --check-done: #758f7b;  /* 체크 완료 */
-  --btn-idle: #eae4d6;    /* 고르지 않은 버튼 바탕 */
-  --btn-on: #34445a;      /* 고른 버튼 바탕 (글자는 아이보리) */
+  --btn-idle: #ece5d3;    /* 고르지 않은 버튼 바탕 */
+  --btn-on: #1c2a40;      /* 고른 버튼 바탕 (글자는 아이보리) */
 }
 
 :root[data-theme="dark"] {
   color-scheme: dark;
   --overlay: rgba(8, 10, 20, 0.18);
   --hero-shadow: rgba(0, 0, 0, 0.75);
-  --panel-solid: #000000;
-  --btn-bg: #000000;
+  /* Obsidian Black — 완전한 검정보다 아주 살짝 푸른 흑요석 */
+  --panel-solid: #0f1014;
+  --btn-bg: #0f1014;
 
-  --text: #ece6da;
-  --text-sub: #a9a294;
-  --text-faint: #767065;
-  --card: #000000;
-  --card-border: rgba(227, 184, 102, 0.3); /* 금색 */
-  --card-hover: #140f05;                   /* 마우스를 올리면 금빛이 아주 살짝 */
-  --accent: #e3b866;
-  --accent-soft: rgba(227, 184, 102, 0.14);
+  --text: #eee8db;
+  --title: #f3eee3;
+  --text-sub: #9ea3ae;
+  --text-faint: #6c7079;
+  --card: #0f1014;
+  --card-border: rgba(215, 192, 143, 0.32);
+  --card-hover: #17181e;
+  --accent: #d7c08f;
+  --accent-soft: rgba(215, 192, 143, 0.12);
   --up: #4cc38a;
   --down: #ef6b6b;
   --mixed: #e0b04a;
   --shadow: 0 10px 30px rgba(0, 0, 0, 0.35);
 
-  /* 다크는 처음 금색 그대로 (라이트만 진하게, 사용자 결정 2026-12-05) */
-  --gold-1: #ecc97f;
-  --gold-2: #8c6a30;
-  --gold-line: rgba(227, 184, 102, 0.34);
-  --gold-glow: rgba(236, 201, 127, 0.3);
-  --gold-text: #ecc97f;
+  /* Champagne Gold (어두운 바탕이라 글자로 써도 그대로 읽힌다) */
+  --gold-1: #d7c08f;
+  --gold-2: #8e7750;
+  --gold-line: rgba(215, 192, 143, 0.32);
+  --gold-glow: rgba(215, 192, 143, 0.28);
+  --gold-ink: #d7c08f;
+  --gold-text: var(--title);
   --check-done: var(--up);
 }
 :root[data-theme="light"] { color-scheme: light; }
@@ -519,7 +525,7 @@ body.panel-open .dock-btn::after { display: none; }
  */
 .panel.widget {
   --fill: color-mix(in srgb, var(--card) 70%, var(--panel-solid));
-  --corner: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 10 10'%3E%3Cpath d='M5 0L10 5L5 10L0 5Z' fill='%23c3a66b'/%3E%3Cpath d='M5 2.6L7.4 5L5 7.4L2.6 5Z' fill='%23fff3d6' fill-opacity='.7'/%3E%3C/svg%3E");
+  --corner: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 10 10'%3E%3Cpath d='M5 0L10 5L5 10L0 5Z' fill='%23d2b98a'/%3E%3Cpath d='M5 2.6L7.4 5L5 7.4L2.6 5Z' fill='%23fff3d6' fill-opacity='.7'/%3E%3C/svg%3E");
   border: 1.5px solid transparent;
   background:
     var(--corner) left 0 top 0 / 9px 9px no-repeat padding-box,
@@ -570,14 +576,14 @@ body.panel-open .dock-btn::after { display: none; }
 .widget-head h2 {
   margin: 0;
   font-family: var(--font-title);
-  font-size: 17px;
-  font-weight: 700;
-  letter-spacing: 0.06em;
+  font-size: 18px;
+  font-weight: 800;
+  letter-spacing: 0.03em;
   color: var(--gold-text);
 }
 /* 다크는 SVG 마름모도 다크 금색으로 (SVG 안에서는 CSS 변수를 못 쓴다) */
 :root[data-theme="dark"] .panel.widget {
-  --corner: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 10 10'%3E%3Cpath d='M5 0L10 5L5 10L0 5Z' fill='%23ecc97f'/%3E%3Cpath d='M5 2.6L7.4 5L5 7.4L2.6 5Z' fill='%23fff3d6' fill-opacity='.7'/%3E%3C/svg%3E");
+  --corner: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 10 10'%3E%3Cpath d='M5 0L10 5L5 10L0 5Z' fill='%23d7c08f'/%3E%3Cpath d='M5 2.6L7.4 5L5 7.4L2.6 5Z' fill='%23fff3d6' fill-opacity='.7'/%3E%3C/svg%3E");
 }
 /* 제목 아래 가운데 ◆가 있는 금색 구분선 */
 .widget-head::after {
@@ -589,12 +595,12 @@ body.panel-open .dock-btn::after { display: none; }
   height: 9px;
   pointer-events: none;
   background:
-    url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 10 10'%3E%3Cpath d='M5 0L10 5L5 10L0 5Z' fill='%23c3a66b'/%3E%3C/svg%3E") center / 7px 7px no-repeat,
+    url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 10 10'%3E%3Cpath d='M5 0L10 5L5 10L0 5Z' fill='%23d2b98a'/%3E%3C/svg%3E") center / 7px 7px no-repeat,
     linear-gradient(90deg, transparent, var(--gold-line) 15%, var(--gold-1) 46%, transparent 48%, transparent 52%, var(--gold-1) 54%, var(--gold-line) 85%, transparent) center / 100% 1px no-repeat;
 }
 :root[data-theme="dark"] .widget-head::after {
   background:
-    url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 10 10'%3E%3Cpath d='M5 0L10 5L5 10L0 5Z' fill='%23ecc97f'/%3E%3C/svg%3E") center / 7px 7px no-repeat,
+    url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 10 10'%3E%3Cpath d='M5 0L10 5L5 10L0 5Z' fill='%23d7c08f'/%3E%3C/svg%3E") center / 7px 7px no-repeat,
     linear-gradient(90deg, transparent, var(--gold-line) 15%, var(--gold-1) 46%, transparent 48%, transparent 52%, var(--gold-1) 54%, var(--gold-line) 85%, transparent) center / 100% 1px no-repeat;
 }
 
@@ -723,9 +729,9 @@ body.panel-open .dock-btn::after { display: none; }
   filter: drop-shadow(0 0 3px var(--gold-glow));
 }
 .ring-wrap.complete .ring-value { stroke: var(--up); }
-.ring-text { font-family: var(--font-title); font-size: 13px; font-weight: 700; color: var(--gold-text); font-variant-numeric: tabular-nums; }
+.ring-text { font-family: var(--font-title); font-size: 14px; font-weight: 800; color: var(--gold-ink); font-variant-numeric: tabular-nums; }
 .summary-text { display: grid; gap: 1px; line-height: 1.35; }
-.summary-title { font-family: var(--font-title); font-size: 15px; color: var(--text); }
+.summary-title { font-family: var(--font-title); font-size: 15px; color: var(--title); }
 .ring-wrap.complete + .summary-text .summary-title { color: var(--gold-text); }
 .summary-count { font-size: 13px; color: var(--text-sub); font-variant-numeric: tabular-nums; }
 .summary-reset { font-size: 12px; color: var(--text-faint); }
@@ -812,8 +818,10 @@ body.panel-open .dock-btn::after { display: none; }
 .char-name { font-weight: 700; white-space: nowrap; }
 .char-class { color: var(--text-sub); font-size: 13px; font-weight: 700; white-space: nowrap; }
 .char-level { display: grid; font-variant-numeric: tabular-nums; white-space: nowrap; }
-.char-ilvl { font-weight: 700; }
-.char-power { color: var(--text-sub); font-size: 12px; font-weight: 700; }
+.char-ilvl { font-weight: 700; font-variant-numeric: tabular-nums; }
+/* 상위 6명의 아이템 레벨은 중요한 숫자 — 샴페인 골드로 조금 크게 (prd.md 4.1 위계) */
+.char.top .char-ilvl { font-size: 15px; color: var(--gold-ink); }
+.char-power { color: var(--text-sub); font-size: 11.5px; font-weight: 700; font-variant-numeric: tabular-nums; }
 
 /* 상위 6명이 아닌 캐릭터: 두 줄짜리 작은 카드 — 왼쪽 직업 · 닉네임, 오른쪽 끝에 같은 줄로 아이템 레벨 · 전투력 */
 .char:not(.top) { padding: 4px 12px; font-size: 13px; }
@@ -904,7 +912,7 @@ body.panel-open .dock-btn::after { display: none; }
 }
 .next-kind { font-size: 12px; color: var(--text-sub); }
 .next-main { display: flex; align-items: baseline; gap: 10px; }
-.next-time { font-family: var(--font-title); font-size: 30px; font-weight: 700; color: var(--gold-text); font-variant-numeric: tabular-nums; line-height: 1.15; }
+.next-time { font-family: var(--font-title); font-size: 32px; font-weight: 800; color: var(--gold-ink); font-variant-numeric: tabular-nums; line-height: 1.15; }
 .next-left { font-size: 14px; font-weight: 600; color: var(--accent); }
 .next-names { font-size: 12px; color: var(--text-faint); }
 .next-empty { font-size: 15px; font-weight: 500; color: var(--text-sub); }
@@ -1035,7 +1043,7 @@ body.panel-open .dock-btn::after { display: none; }
 .wx-temp { display: grid; line-height: 1.1; }
 /* 오늘 날짜: 기온 위에 작게 (prd.md F9) */
 .wx-date { margin-bottom: 2px; font-size: 12px; font-weight: 600; color: var(--gold-text); white-space: nowrap; font-variant-numeric: tabular-nums; }
-.wx-now { font-family: var(--font-title); font-size: 30px; font-weight: 700; font-variant-numeric: tabular-nums; }
+.wx-now { font-family: var(--font-title); font-size: 30px; font-weight: 800; color: var(--title); font-variant-numeric: tabular-nums; }
 .wx-now-row { display: flex; align-items: center; gap: 9px; }
 .wx-range { display: grid; gap: 1px; font-size: 12px; font-weight: 700; line-height: 1.2; font-variant-numeric: tabular-nums; white-space: nowrap; }
 .wx-min { color: #4a86c9; }
@@ -1262,24 +1270,24 @@ body.panel-open .dock-btn::after { display: none; }
  * 여기서는 3D 무대와 카드 모양 · 등장 효과만 정한다.
  */
 :root {
-  /* 카드 바탕 = 아이보리 (다크 = 검정), 꾸밈은 금색 (prd.md 4.1 카드 색) */
-  --oc-face-1: #f8f0d8;
-  --oc-face-2: #f8f0d8;
-  --oc-gem-bg: #f8f0d8;
+  /* 카드 바탕 = Royal Ivory (다크 = Obsidian Black), 꾸밈은 샴페인 골드 (prd.md 4.1 카드 색) */
+  --oc-face-1: #f7f2e5;
+  --oc-face-2: #f7f2e5;
+  --oc-gem-bg: #f7f2e5;
   /* 펼쳤을 때 배경 위 덮개 — 라이트는 따뜻한 황혼, 다크는 깊은 밤 */
   --orbit-veil: radial-gradient(ellipse 80% 75% at 50% 55%, rgba(40, 28, 10, 0.18), rgba(22, 14, 4, 0.62));
   --orbit-ink: #f7eedb;
   /* 장면 위 조작부(폴더 · 닫기 · 안내 · 검색칸)도 카드 색을 따른다: 라이트 = 아이보리, 다크 = 검정 + 금색 (prd.md 4.1) */
-  --orbit-ui-bg: #f8f0d8;
+  --orbit-ui-bg: #f7f2e5;
   --orbit-ui-ink: var(--text);
   --orbit-ui-sub: var(--text-sub);
 }
 :root[data-theme="dark"] {
-  --oc-face-1: #000000;
-  --oc-face-2: #000000;
-  --oc-gem-bg: #000000;
+  --oc-face-1: #0f1014;
+  --oc-face-2: #0f1014;
+  --oc-gem-bg: #0f1014;
   --orbit-veil: radial-gradient(ellipse 80% 75% at 50% 55%, rgba(8, 10, 26, 0.12), rgba(3, 4, 14, 0.6));
-  --orbit-ui-bg: #000000;
+  --orbit-ui-bg: #0f1014;
   --orbit-ui-ink: #f7eedb;
   --orbit-ui-sub: rgba(247, 238, 219, 0.72);
 }
@@ -1691,5 +1699,5 @@ html.orbit-mode { overflow: hidden; }
 :root[data-theme="light"] :is(.quick-btn:not([aria-expanded="true"]), .dock-btn:not([aria-expanded="true"])) { --btn-bg: var(--btn-idle); }
 :root[data-theme="light"] .orbit-folders .orbit-folder-name:not([aria-pressed="true"]) { background-color: var(--btn-idle); }
 :root[data-theme="light"] :is(.quick-btn, .dock-btn)[aria-expanded="true"] { --btn-bg: var(--btn-on); color: var(--panel-solid); }
-:root[data-theme="light"] .quick-btn[aria-expanded="true"] .quick-icon { color: var(--panel-solid); border-color: rgba(248, 240, 216, 0.5); }
+:root[data-theme="light"] .quick-btn[aria-expanded="true"] .quick-icon { color: var(--panel-solid); border-color: rgba(247, 242, 229, 0.5); }
 :root[data-theme="light"] .orbit-folders .orbit-folder-name[aria-pressed="true"] { background: var(--btn-on); color: var(--panel-solid); }

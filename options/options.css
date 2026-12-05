@@ -1,10 +1,10 @@
 :root {
-  --bg: #f4efe6; --card: #f8f0d8; --border: rgba(195,166,107,.85); /* 카드 = 아이보리 + 금테 #C3A66B (prd.md 4.1) */ --text: #2a2620; --sub: #778396;
-  --accent: #34445a; --ok: #1f9d63; --err: #c94a4a;
+  --bg: #ece5d3; --card: #f7f2e5; --border: rgba(210,185,138,.85); /* 카드 = Royal Ivory + Champagne Gold 테두리 (prd.md 4.1) */ --text: #1c2a40; --sub: #66728a;
+  --accent: #1c2a40; /* 저장 버튼 = 딥 네이비 */ --ok: #1f9d63; --err: #c94a4a;
   --font: "Manrope", "Wanted Sans Variable", "Apple SD Gothic Neo", "Malgun Gothic", system-ui, sans-serif; /* fonts/fonts.css */
 }
 @media (prefers-color-scheme: dark) {
-  :root { --bg: #11131f; --card: #000000; --border: rgba(227,184,102,.3); --text: #ece6da; --sub: #a9a294; --accent: #e3b866; --ok: #4cc38a; --err: #ef6b6b; }
+  :root { --bg: #08090c; --card: #0f1014; --border: rgba(215,192,143,.32); --text: #eee8db; --sub: #9ea3ae; --accent: #d7c08f; --ok: #4cc38a; --err: #ef6b6b; }
 }
 * { box-sizing: border-box; }
 body { margin: 0; background: var(--bg); color: var(--text); font: 500 15px/1.5 var(--font); } /* 기본 글자(400)가 사진 · 금색 위에서 얇아 잘 안 보여 살짝 굵게 — 400 이하는 모두 500 (사용자 결정, 2026-12-05) */
@@ -28,7 +28,7 @@ input:focus, select:focus { outline: 2px solid var(--accent); outline-offset: 1p
 .checks { display: flex; flex-wrap: wrap; gap: 18px; }
 .checks label, .check-line { display: inline-flex; align-items: center; gap: 6px; cursor: pointer; }
 button { font: inherit; height: 40px; padding: 0 18px; border-radius: 10px; cursor: pointer; white-space: nowrap; }
-.primary { border: 0; background: var(--accent); color: #fff; font-weight: 600; }
+.primary { border: 0; background: var(--accent); color: var(--card); font-weight: 600; } /* 라이트 = 네이비 위 아이보리, 다크 = 골드 위 흑요석 */
 .ghost { border: 1px solid var(--border); background: transparent; color: var(--text); }
 .actions { display: flex; justify-content: flex-end; gap: 8px; }
 .status { min-height: 22px; text-align: right; font-size: 14px; color: var(--sub); }
