@@ -1,10 +1,10 @@
-// 새 탭 화면: 시계 · 검색창(search.js) · 바로가기(shortcuts-view.js) · 원정대 숙제 · 오늘의 일정 · 이번 주 밸패
+// 새 탭 화면: 검색창(search.js) · 바로가기(shortcuts-view.js) · 원정대 숙제 · 오늘의 일정 · 이번 주 밸패
 
 import { el, svgEl, replaceChildren, formatNumber, truncateBytes } from '../lib/dom.js';
 import { KEYS, getSettings, getApiKey } from '../lib/storage.js';
 import { DEMO_ROSTER, createDemoCheckStore, demoCalendar } from '../lib/demo.js';
 import {
-  formatHM, formatDateLabel, formatRemaining, formatAgo, getNextWeeklyReset,
+  formatHM, formatRemaining, formatAgo, getNextWeeklyReset,
 } from '../lib/time.js';
 import { errorMessage } from '../lib/loa-api.js';
 import {
@@ -23,16 +23,6 @@ import { setupWeather } from './weather-view.js';
 import { setupGallery } from './gallery.js';
 
 const $ = (id) => document.getElementById(id);
-
-/* ───────── 시계 ───────── */
-function startClock() {
-  const tick = () => {
-    $('clock').textContent = formatHM(new Date());
-    $('today').textContent = formatDateLabel(new Date());
-  };
-  tick();
-  setInterval(tick, 1000);
-}
 
 /* ───────── 테마 전환 버튼 (오른쪽 아래) ───────── */
 // 테마 값 자체는 theme-init.js(window.loaTheme)가 관리한다
@@ -478,7 +468,6 @@ function badgeLegend() {
 
 /* ───────── 시작 ───────── */
 function init() {
-  startClock();
   setupSearch({ onReveal: revealShortcuts });
   setupShortcuts();
   setupThemeToggle();

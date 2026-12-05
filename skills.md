@@ -97,7 +97,7 @@
 1. 사진을 `images/`에 넣고 `newtab/background.js`의 `SCENES`에 등록한다
    - 라이트 모드(베른): `clear-day` · `cloudy-day` · `sunset` · `clear-evening` · `cloudy-night`
    - 다크 모드(페트라니아): `day` · `night`
-   - `tone`: 어두운 사진이면 `'dark'` (라이트 모드에서 시계·날짜 글자가 밝아짐)
+   - `tone`: 어두운 사진이면 `'dark'` (라이트 모드에서 검색 안내·바로가기 글자가 밝아짐)
 2. 원본을 줄이거나 자르지 않고 그대로 쓴다 (사용자 결정)
 3. 기본 장면을 바꿨다면 `newtab/newtab.css` 맨 위 `:root`의 두 줄도 같은 파일로 맞춘다 (첫 화면 깜빡임 방지)
    ```css

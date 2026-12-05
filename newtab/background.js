@@ -17,7 +17,7 @@ const SCENE_MEMORY_KEY = 'loa-newtab-scenes'; // theme-init.js와 같은 이름
 const RECHECK_MS = 60 * 1000; // 시간대가 바뀌었는지 1분마다 확인
 
 /**
- * tone: 사진이 어두운지. 라이트 모드에서 어두운 사진을 쓰면 시계·날짜 글자를 밝게 바꾼다.
+ * tone: 사진이 어두운지. 라이트 모드에서 어두운 사진을 쓰면 검색 안내·바로가기 글자를 밝게 바꾼다.
  * (다크 모드는 원래 밝은 글자라 tone을 따로 쓰지 않는다)
  */
 export const SCENES = {

@@ -120,12 +120,12 @@ html, body {
 }
 :root[data-theme="dark"] .bg-layer-dark { opacity: 1; }
 
-/* 라이트 모드에서 어두운 사진(노을·저녁·밤)을 쓰면 시계·날짜·바로가기 이름을 밝은 글자 + 어두운 그림자로 */
+/* 라이트 모드에서 어두운 사진(노을·저녁·밤)을 쓰면 검색 안내·바로가기 이름을 밝은 글자 + 어두운 그림자로 */
 :root:not([data-theme="dark"])[data-light-tone="dark"] {
   --hero-shadow: rgba(6, 10, 30, 0.85);
 }
-:root:not([data-theme="dark"])[data-light-tone="dark"] :is(.hero-date, .search-hint) { color: #d9dcef; }
-:root:not([data-theme="dark"])[data-light-tone="dark"] :is(.hero-clock, .shortcut-title) { color: #f6f2ea; }
+:root:not([data-theme="dark"])[data-light-tone="dark"] .search-hint { color: #d9dcef; }
+:root:not([data-theme="dark"])[data-light-tone="dark"] .shortcut-title { color: #f6f2ea; }
 :root:not([data-theme="dark"])[data-light-tone="dark"] .shortcut-add .shortcut-icon { color: #d9dcef; }
 .bg::after {
   /* 배경 위 덮개 — 글자가 안 보이면 --overlay 투명도만 조절 */
@@ -184,8 +184,8 @@ html, body {
 
 button { font: inherit; color: inherit; }
 
-/* ───────── 상단: 날짜 · 시계 · 검색 ───────── */
-/* 위젯이 패널로 빠졌으므로 시계·검색을 화면 가운데(약간 위)에 둔다 */
+/* ───────── 가운데: 검색 · 바로가기 ───────── */
+/* 위젯은 패널로 빠졌고 날짜·시계는 없앴으므로(2026-12-05) 검색창을 화면 가운데(약간 위)에 둔다 */
 .page {
   min-height: 100vh;
   display: grid;
@@ -195,28 +195,16 @@ button { font: inherit; color: inherit; }
 
 .hero { text-align: center; width: 100%; }
 /* 배경 사진 위에서도 글자가 읽히도록 은은한 그림자 */
-.hero-date, .hero-clock, .search-hint { text-shadow: 0 1px 12px var(--hero-shadow), 0 0 2px var(--hero-shadow); }
+.search-hint { text-shadow: 0 1px 12px var(--hero-shadow), 0 0 2px var(--hero-shadow); }
 .search-hint { color: var(--text-sub); font-weight: 500; }
-.hero-date { margin: 0; color: var(--text-sub); font-family: var(--font-serif); font-size: 16px; letter-spacing: 0.12em; }
-/* 날짜와 시계 사이 ─ ◆ ─ 장식 (prd.md 4.1) */
-.hero-date::after {
-  content: "";
-  display: block;
-  width: 170px;
-  height: 9px;
-  margin: 10px auto 0;
-  background:
-    url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 10 10'%3E%3Cpath d='M5 0L10 5L5 10L0 5Z' fill='%23c9a052'/%3E%3C/svg%3E") center / 9px 9px no-repeat,
-    linear-gradient(90deg, transparent, var(--gold-1) 30%, transparent 44%, transparent 56%, var(--gold-1) 70%, transparent) center / 100% 1px no-repeat;
-  filter: drop-shadow(0 0 4px var(--hero-shadow));
-}
-.hero-clock {
-  margin: 2px 0 26px;
-  font-family: var(--font-serif);
-  font-size: clamp(60px, 9.5vw, 104px);
-  font-weight: 400;
-  letter-spacing: 0.06em;
-  font-variant-numeric: tabular-nums;
+/* 화면에는 안 보이지만 화면 읽기 프로그램에는 페이지 제목으로 읽힌다 */
+.visually-hidden {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  overflow: hidden;
+  clip: rect(0 0 0 0);
+  white-space: nowrap;
 }
 
 .search {
