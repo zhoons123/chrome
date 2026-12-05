@@ -418,7 +418,7 @@ button { font: inherit; color: inherit; }
   .search, .search-hint, .bg, .shortcuts { transition: none; }
 }
 
-/* ───────── 오른쪽 아래 설정 버튼: 테마 전환 버튼(52px, right 22px) 왼쪽에 나란히 (prd.md 4장) ───────── */
+/* ───────── 오른쪽 아래: 설정 · 날씨 켜기/끄기 버튼을 테마 전환 버튼(52px, right 22px) 왼쪽에 나란히 (prd.md 4장) ───────── */
 /* 높이가 6px 작아 bottom을 3px 올려 두 버튼의 가운데를 맞춘다 */
 .dock {
   position: fixed;
@@ -426,7 +426,6 @@ button { font: inherit; color: inherit; }
   right: 86px;
   z-index: 20;
   display: flex;
-  flex-direction: column;
   align-items: center;
   gap: 10px;
 }
@@ -457,12 +456,12 @@ button { font: inherit; color: inherit; }
   color: var(--gold-text);
   box-shadow: var(--shadow), 0 0 0 3px var(--gold-glow), 0 0 20px var(--gold-glow);
 }
-/* 마우스를 올리면 왼쪽에 이름표 */
+/* 마우스를 올리면 위쪽에 이름표 (버튼이 가로로 나란해 옆에 두면 이웃 버튼을 가린다) */
 .dock-btn::after {
   content: attr(data-label);
   position: absolute;
-  right: calc(100% + 10px);
-  top: 50%;
+  bottom: calc(100% + 10px);
+  left: 50%;
   padding: 4px 10px;
   border-radius: 8px;
   background: var(--card);
@@ -472,11 +471,16 @@ button { font: inherit; color: inherit; }
   white-space: nowrap;
   backdrop-filter: blur(12px);
   opacity: 0;
-  transform: translate(6px, -50%);
+  transform: translate(-50%, 6px);
   pointer-events: none;
   transition: opacity 0.15s, transform 0.15s;
 }
-.dock-btn:hover::after { opacity: 1; transform: translate(0, -50%); }
+.dock-btn:hover::after { opacity: 1; transform: translate(-50%, 0); }
+/* 날씨 켜기/끄기: 켜져 있으면 금색, 끄면 흐린 색에 사선 */
+.wx-toggle[aria-pressed="true"] { color: var(--gold-text); }
+.wx-toggle-slash { opacity: 0; transition: opacity 0.2s; }
+.wx-toggle[aria-pressed="false"] .wx-toggle-slash { opacity: 1; }
+.wx-toggle[aria-pressed="false"] .wx-toggle-mercury { opacity: 0; }
 /* 패널이 열려 있으면 이름표가 패널을 가리지 않게 숨김 */
 body.panel-open .dock-btn::after { display: none; }
 
@@ -976,6 +980,9 @@ body.panel-open .dock-btn::after { display: none; }
   color: var(--text);
 }
 .weather[hidden] { display: none; }
+/* 온도계 버튼으로 끈 상태: 부드럽게 사라진다 (prd.md F9) */
+.weather { transition: opacity 0.3s ease, scale 0.3s ease, visibility 0s; }
+.weather.off { opacity: 0; scale: 0.96; visibility: hidden; pointer-events: none; transition: opacity 0.3s ease, scale 0.3s ease, visibility 0s 0.3s; }
 
 /* ① 아이콘 */
 .wx-icon { display: grid; width: 48px; height: 48px; flex: none; }
@@ -994,12 +1001,13 @@ body.panel-open .dock-btn::after { display: none; }
 .wx-svg.clear .wx-rays { transform-origin: 24px 24px; animation: wx-spin 24s linear infinite; }
 @keyframes wx-spin { to { transform: rotate(360deg); } }
 
-/* ② 현재 기온 + 밑에 작게 최저/최고 */
+/* ② 현재 기온 + 오른쪽에 굵게 최저/최고 (prd.md F9) */
 .wx-temp { display: grid; line-height: 1.1; }
 /* 오늘 날짜: 기온 위에 작게 (prd.md F9) */
 .wx-date { margin-bottom: 2px; font-size: 12px; font-weight: 600; color: var(--gold-text); white-space: nowrap; font-variant-numeric: tabular-nums; }
 .wx-now { font-family: var(--font-title); font-size: 30px; font-weight: 700; font-variant-numeric: tabular-nums; }
-.wx-range { margin-top: 3px; font-size: 12px; color: var(--text-sub); font-variant-numeric: tabular-nums; white-space: nowrap; }
+.wx-now-row { display: flex; align-items: center; gap: 9px; }
+.wx-range { display: grid; gap: 1px; font-size: 12px; font-weight: 700; line-height: 1.2; font-variant-numeric: tabular-nums; white-space: nowrap; }
 .wx-min { color: #4a86c9; }
 .wx-max { color: #d0613f; }
 :root[data-theme="dark"] .wx-min { color: #7fb2ea; }
@@ -1216,7 +1224,7 @@ body.panel-open .dock-btn::after { display: none; }
 .wx-place-item:hover, .wx-place-item:focus-visible { background: var(--accent-soft); outline: none; }
 .wx-place-msg { margin: 8px 0 0; font-size: 12px; color: var(--text-sub); }
 .wx-place-msg:empty { display: none; }
-@media (prefers-reduced-motion: reduce) { .wx-tool svg { transition: none; } }
+@media (prefers-reduced-motion: reduce) { .wx-tool svg, .weather, .weather.off, .wx-toggle-slash { transition: none; } }
 
 /* ───────── 별궤도 서고 (prd.md F10, newtab/gallery.js) ─────────
  * 바로가기 + 즐겨찾기 카드가 보는 사람을 둘러싼 구체 안쪽 면에 붙어 있다 (처음 만든 Moment 방식).

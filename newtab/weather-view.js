@@ -1,5 +1,6 @@
 // 새 탭 왼쪽 위 날씨 위젯 (prd.md F9)
-// 왼쪽부터: 날씨 아이콘 · 오늘 날짜와 현재 기온(밑에 작게 최저/최고) · 강수확률(60% 이상이면 밑에 우산 말풍선)
+// 왼쪽부터: 날씨 아이콘 · 오늘 날짜와 현재 기온(오른쪽에 굵게 최저/최고) · 강수확률(60% 이상이면 밑에 우산 말풍선)
+// 오른쪽 아래 온도계 버튼으로 위젯을 켜고 끈다 (KEYS.WEATHER_HIDDEN)
 
 import { el, svgEl, replaceChildren } from '../lib/dom.js';
 import { KEYS, getValue, setValue, getSettings, saveSettings } from '../lib/storage.js';
@@ -13,6 +14,7 @@ const DATE_CHECK_MS = 60 * 1000;   // 날짜는 1분마다 확인 — 자정을 
 let current = null; // 지금 그린 캐시 { savedAt, data, location }
 
 export async function setupWeather() {
+  await setupToggle();
   await restorePin(); // 고정 위치를 먼저 놓고 나서 보여 줘야 기본 자리에서 튀어 오지 않는다
   setupPin();
   setupPlacePicker();
@@ -22,6 +24,25 @@ export async function setupWeather() {
   chrome.storage.onChanged.addListener((changes, area) => {
     // 옵션에서 지역을 바꾸면 바로 그 지역 날씨로
     if (area === 'local' && changes[KEYS.SETTINGS]) renderWeather();
+  });
+}
+
+/* ───────── 켜기 · 끄기 (오른쪽 아래 온도계 버튼, prd.md F9) ───────── */
+
+/** 꺼 두어도 날씨는 계속 받는다 — 배경 장면 · 날씨 효과가 같은 날씨를 쓰기 때문 */
+async function setupToggle() {
+  const btn = document.getElementById('weather-toggle');
+  const apply = (hidden) => {
+    document.getElementById('weather').classList.toggle('off', hidden);
+    btn.setAttribute('aria-pressed', String(!hidden));
+    btn.dataset.label = hidden ? '날씨 켜기' : '날씨 끄기';
+  };
+  apply(await getValue(KEYS.WEATHER_HIDDEN, false));
+  btn.addEventListener('click', async () => {
+    const hidden = !document.getElementById('weather').classList.contains('off');
+    if (hidden) document.getElementById('weather-place').hidden = true; // 열린 지역 창도 함께 닫는다
+    apply(hidden);
+    await setValue(KEYS.WEATHER_HIDDEN, hidden);
   });
 }
 
@@ -67,11 +88,12 @@ async function drawWeather(cache) {
     el('span', { class: 'wx-icon', 'aria-hidden': 'true' }, weatherIcon(kind, w.isDay)),
     el('div', { class: 'wx-temp' },
       el('span', { class: 'wx-date', id: 'weather-date' }, formatDateLabel()),
-      el('strong', { class: 'wx-now' }, degree(w.temp)),
-      el('span', { class: 'wx-range' },
-        el('span', { class: 'wx-min' }, degree(w.min)),
-        ' / ',
-        el('span', { class: 'wx-max' }, degree(w.max)))),
+      // 현재 기온 오른쪽에 최저(위) · 최고(아래)
+      el('div', { class: 'wx-now-row' },
+        el('strong', { class: 'wx-now' }, degree(w.temp)),
+        el('span', { class: 'wx-range' },
+          el('span', { class: 'wx-min' }, `최저 ${degree(w.min)}`),
+          el('span', { class: 'wx-max' }, `최고 ${degree(w.max)}`)))),
     el('div', { class: 'wx-rain' },
       el('span', { class: 'wx-rain-label' }, '강수확률'),
       el('strong', { class: 'wx-rain-value' }, w.rainChance == null ? '-' : `${w.rainChance}%`),

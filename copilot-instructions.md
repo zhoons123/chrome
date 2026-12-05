@@ -53,6 +53,7 @@
 - 날씨 아이콘은 `newtab/weather-view.js`에서 SVG로 직접 그리고, 색은 `--wx-*` 변수로 둔다.
 - 날씨 위젯은 `newtab/drag.js`로 끌고, 압핀 위치는 `KEYS.WEATHER_PIN`(패널의 `PANEL_PINS`와 따로 — 서로 덮어쓰지 않게).
 - 위젯의 오늘 날짜는 `formatDateLabel()`(KST)로 그리고 1분마다 확인해 자정에 바뀐다.
+- 최저/최고 기온은 현재 기온 오른쪽에 굵게(`.wx-now-row`). 오른쪽 아래 온도계 버튼(`#weather-toggle`)으로 위젯을 켜고 끄며 상태는 `KEYS.WEATHER_HIDDEN`. 꺼도 날씨는 계속 받는다 (배경 장면 · 날씨 효과가 씀).
 - 우산 말풍선 기준은 `UMBRELLA_THRESHOLD`(60%). X로 닫은 날짜(KST)는 `KEYS.UMBRELLA_HIDDEN_DAY`.
 
 ## 별궤도 서고 (바로가기 · 즐겨찾기 갤러리, prd.md F10)

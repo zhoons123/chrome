@@ -61,12 +61,22 @@
     </div>
   </aside>
 
-  <!-- 오른쪽 아래: 테마 전환 버튼 왼쪽의 설정 버튼 (위젯 버튼 3개는 가운데, prd.md 4장) -->
+  <!-- 오른쪽 아래: 설정 · 날씨 켜기/끄기(온도계) · 테마 전환 순서 (위젯 버튼 3개는 가운데, prd.md 4장) -->
   <nav class="dock" aria-label="메뉴">
     <button class="dock-btn" id="open-options" type="button" aria-label="로아 새 탭 설정" data-label="설정">
       <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
         <circle cx="12" cy="12" r="3.2"/>
         <path d="M19.4 15a1.7 1.7 0 0 0 .3 1.8l.1.1a2 2 0 1 1-2.8 2.8l-.1-.1a1.7 1.7 0 0 0-1.8-.3 1.7 1.7 0 0 0-1 1.5V21a2 2 0 1 1-4 0v-.1a1.7 1.7 0 0 0-1.1-1.5 1.7 1.7 0 0 0-1.8.3l-.1.1a2 2 0 1 1-2.8-2.8l.1-.1a1.7 1.7 0 0 0 .3-1.8 1.7 1.7 0 0 0-1.5-1H3a2 2 0 1 1 0-4h.1a1.7 1.7 0 0 0 1.5-1.1 1.7 1.7 0 0 0-.3-1.8l-.1-.1a2 2 0 1 1 2.8-2.8l.1.1a1.7 1.7 0 0 0 1.8.3H9a1.7 1.7 0 0 0 1-1.5V3a2 2 0 1 1 4 0v.1a1.7 1.7 0 0 0 1 1.5 1.7 1.7 0 0 0 1.8-.3l.1-.1a2 2 0 1 1 2.8 2.8l-.1.1a1.7 1.7 0 0 0-.3 1.8V9a1.7 1.7 0 0 0 1.5 1H21a2 2 0 1 1 0 4h-.1a1.7 1.7 0 0 0-1.5 1z"/>
+      </svg>
+    </button>
+    <!-- 날씨 위젯 켜기/끄기 (prd.md F9, newtab/weather-view.js) — 끄면 사선이 그어진다 -->
+    <button class="dock-btn wx-toggle" id="weather-toggle" type="button" aria-pressed="true" aria-label="날씨 위젯 보이기" data-label="날씨 끄기">
+      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+        <path d="M14 14.8V4.5a2 2 0 0 0-4 0v10.3a4 4 0 1 0 4 0z"/>
+        <circle class="wx-toggle-bulb" cx="12" cy="17.8" r="1.7" fill="currentColor" stroke="none"/>
+        <path class="wx-toggle-mercury" d="M12 16V9"/>
+        <path d="M16.5 6h2M16.5 9h1.5M16.5 12h2"/>
+        <path class="wx-toggle-slash" d="M4 3.5l16 17"/>
       </svg>
     </button>
   </nav>
