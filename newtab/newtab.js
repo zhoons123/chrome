@@ -12,7 +12,7 @@ import {
 } from '../lib/data.js';
 import { ensureWeeklyReset, topCharacters, raidsFor, getChecks, toggleCheck } from '../lib/checklist.js';
 import { RAIDS } from '../data/raids.js';
-import { upcomingByType, dayTimeline } from '../lib/schedule.js';
+import { upcomingByType } from '../lib/schedule.js';
 import { getEntryChecks, setEntered } from '../lib/daily-checks.js';
 import { PATCH_SITE_URL, patchLabel } from '../lib/patch-api.js';
 import { setupSearch } from './search.js';
@@ -351,7 +351,6 @@ async function drawSchedule() {
   replaceChildren($('schedule-body'),
     calendarIsDemo && demoNotice('오늘 날짜에 맞춘 샘플 일정이에요. 알림은 보내지 않아요.'),
     nextEventCard(groups, entered, now),
-    dayTimelineView(entered, now),
     list);
 }
 
@@ -374,23 +373,6 @@ function nextEventCard(groups, entered, now) {
       el('strong', { class: 'next-time' }, formatHM(time)),
       el('span', { class: 'next-left' }, `${formatRemaining(time - now)} 뒤`)),
     names && el('span', { class: 'next-names' }, names));
-}
-
-/** 오늘 06:00 ~ 다음 06:00 가로 막대. 종류별 줄에 시작 시각 점, 지금 시각은 세로선 */
-function dayTimelineView(entered, now) {
-  const { now: nowPos, rows } = dayTimeline(calendarData, now);
-  return el('div', { class: 'timeline', style: `--now: ${nowPos.toFixed(4)}`, role: 'img', 'aria-label': '오늘 일정 타임라인' },
-    rows.map((row) => el('div', { class: entered[row.type] ? 'tl-row entered' : 'tl-row' },
-      el('span', { class: 'tl-label', title: row.label }, row.emoji),
-      el('div', { class: 'tl-track' },
-        row.points.map((p) => el('span', {
-          class: p.past ? 'tl-dot past' : 'tl-dot',
-          style: `--p: ${p.position.toFixed(4)}`,
-          title: `${row.label} ${formatHM(p.time)}`,
-        }))))),
-    el('div', { class: 'tl-axis', 'aria-hidden': 'true' },
-      ['06', '12', '18', '24', '06'].map((h) => el('span', {}, h))),
-    el('span', { class: 'tl-now', title: `지금 ${formatHM(now)}` }));
 }
 
 /** "오늘 입장" 체크박스 — 체크하면 다음 05:55까지 이 종류의 알림·배너를 보내지 않는다 */

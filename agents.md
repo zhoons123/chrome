@@ -66,6 +66,7 @@ chrome/
 ├─ data/
 │  └─ raids.js            레벨별 주간 레이드 (사용자 제공 예정)
 ├─ images/                배경 원본 (라이트 = 베른*.png 5장, 다크 = 페트라니아*.png 2장 — 1457×720)
+├─ fonts/                글꼴: Manrope(영어·숫자) · Wanted Sans(한글) + fonts.css + 라이선스(OFL)
 ├─ icons/                 확장 프로그램 아이콘
 ├─ prd.md · agents.md · skills.md
 ├─ copilot-instructions.md

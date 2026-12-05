@@ -9,7 +9,7 @@ import { KEYS, getValue, setValue } from '../lib/storage.js';
 import { makeDraggable, clampPosition, resetPosition } from './drag.js';
 
 const $ = (id) => document.getElementById(id);
-const Z_BASE = 19; // 패널끼리의 앞뒤 순서는 19부터 (오른쪽 위 설정 버튼은 그보다 위)
+const Z_BASE = 19; // 패널끼리의 앞뒤 순서는 19부터 (설정 버튼은 그보다 위)
 
 export async function setupPanels() {
   const buttons = [...document.querySelectorAll('.quick-btn[data-panel]')];
