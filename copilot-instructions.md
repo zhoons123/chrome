@@ -12,7 +12,7 @@
 - 순수 JavaScript(ES Module) · HTML · CSS만 사용한다. React, jQuery, TypeScript, 번들러를 제안하지 않는다.
 - CDN에서 스크립트를 불러오지 않는다 (MV3는 원격 코드 금지).
 - 크롬 API는 Promise 방식(`await chrome.storage.local.get(...)`)으로 쓴다.
-- 외부 API 호출(`fetch`)은 `lib/loa-api.js`, `lib/patch-api.js`, `lib/suggest-api.js` 안에만 둔다.
+- 외부 API 호출(`fetch`)은 `lib/loa-api.js`, `lib/patch-api.js`, `lib/suggest-api.js`, `lib/weather-api.js` 안에만 둔다.
 - `chrome.storage` 키는 `lib/storage.js`의 상수를 쓴다. 문자열 키를 직접 쓰지 않는다.
 - 시간 계산은 `lib/time.js`의 KST 함수를 쓴다. `new Date().getHours()`로 바로 판단하지 않는다.
 
@@ -44,6 +44,12 @@
 - 금색은 `--gold-1` · `--gold-2` · `--gold-line` · `--gold-glow` · `--gold-text` 변수만 쓴다. 시계·패널 제목은 `--font-serif`.
 - SVG 요소는 `lib/dom.js`의 `svgEl()`로 만든다 (`el()`로 만들면 그려지지 않음).
 - API 키가 없으면 새 탭은 **체험 모드**: `lib/demo.js`의 샘플 원정대·일정을 쓰고, 체크는 저장하지 않는다. 서비스 워커·팝업에서는 샘플 데이터를 쓰지 않는다 (가짜 알림 방지).
+
+## 날씨 위젯
+- Open-Meteo는 키 없이 호출한다. 지역은 설정의 `location`(없으면 `DEFAULT_LOCATION` 서울), 캐시는 30분.
+- 한국 도시 검색은 "서울특별시"처럼 정식 이름으로만 잡히므로 `searchPlaces()`가 뒤붙임(시·광역시·특별시…)을 붙여 함께 찾고 인구순으로 정렬한다.
+- 날씨 아이콘은 `newtab/weather-view.js`에서 SVG로 직접 그리고, 색은 `--wx-*` 변수로 둔다.
+- 우산 말풍선 기준은 `UMBRELLA_THRESHOLD`(60%). X로 닫은 날짜(KST)는 `KEYS.UMBRELLA_HIDDEN_DAY`.
 
 ## 숙제 체크리스트
 - 원정대 목록 → 캐릭터별 직업·아이템 레벨·전투력 → 아이템 레벨 내림차순.
