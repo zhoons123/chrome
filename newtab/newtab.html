@@ -179,10 +179,9 @@
       </form>
       <p class="search-hint" id="search-hint">마우스를 움직여 검색창 열기</p>
 
-      <!-- 바로가기: 검색창과 함께 나타난다 (prd.md F7) -->
-      <section class="shortcuts" id="shortcuts" aria-label="바로가기" aria-hidden="true" inert>
-        <ul class="shortcut-list" id="shortcut-list"></ul>
-        <!-- 별궤도 서고 열기 (prd.md F10) — 휠을 아래로 내려도 열린다 -->
+      <!-- 별궤도 서고 열기 (prd.md F10): 검색창과 함께 나타난다. 휠을 아래로 내려도 열린다.
+           바로가기는 여기 타일로 두지 않고 별궤도 서고 안에서 즐겨찾기와 함께 카드로 보여 준다 (prd.md F7) -->
+      <section class="shortcuts" id="shortcuts" aria-label="즐겨찾기 펼치기" aria-hidden="true" inert>
         <button class="orbit-open" id="orbit-open" type="button" title="휠을 아래로 내려도 열려요">
           <span class="orbit-open-gem" aria-hidden="true"></span>즐겨찾기 펼치기
         </button>
@@ -190,44 +189,27 @@
     </header>
   </main>
 
-  <!-- 별궤도 서고: 즐겨찾기 카드가 마법진 둘레의 궤도 고리를 따라 돈다 (prd.md F10, newtab/gallery.js) -->
-  <section class="orbit" id="orbit" aria-label="별궤도 서고 — 즐겨찾기. 끌어서 돌리고 Esc로 닫기" hidden>
+  <!-- 별궤도 서고 (prd.md F10, newtab/gallery.js): 바로가기 + 즐겨찾기 카드가 구체 안쪽 면에 붙어 돈다 -->
+  <section class="orbit" id="orbit" aria-label="별궤도 서고 — 바로가기와 즐겨찾기. 끌어서 둘러보고 Esc로 닫기" hidden>
     <div class="orbit-stage" id="orbit-stage">
-      <svg class="orbit-rings back" id="orbit-rings-back" aria-hidden="true"></svg>
-      <!-- 마법진: 고리 평면에 누워 천천히 돈다. 누르면 닫힘 -->
-      <div class="orbit-sigil" id="orbit-sigil" title="눌러서 닫기">
-        <svg viewBox="-100 -100 200 200" aria-hidden="true">
-          <circle r="97" class="s-thin"/>
-          <circle r="91" class="s-bold"/>
-          <circle r="84" class="s-dash"/>
-          <g class="s-ticks">
-            <path d="M0-91v-6M0 91v6M-91 0h-6M91 0h6M64.3-64.3l4.3-4.3M-64.3 64.3l-4.3 4.3M64.3 64.3l4.3 4.3M-64.3-64.3l-4.3-4.3"/>
-          </g>
-          <polygon class="s-star" points="0,-78 18,-43 55,-55 43,-18 78,0 43,18 55,55 18,43 0,78 -18,43 -55,55 -43,18 -78,0 -43,-18 -55,-55 -18,-43"/>
-          <rect class="s-square" x="-46" y="-46" width="92" height="92"/>
-          <rect class="s-square" x="-46" y="-46" width="92" height="92" transform="rotate(45)"/>
-          <circle r="40" class="s-thin"/>
-          <circle r="30" class="s-dash"/>
-          <path class="s-gem" d="M0-14L14 0L0 14L-14 0Z"/>
-        </svg>
-      </div>
-      <svg class="orbit-rings front" id="orbit-rings-front" aria-hidden="true"></svg>
-      <div class="orbit-cards" id="orbit-cards"></div>
+      <div class="orbit-world" id="orbit-cards"></div>
     </div>
 
     <header class="orbit-top">
       <p class="orbit-title">별궤도 서고 <span class="orbit-count" id="orbit-count"></span></p>
-      <nav class="orbit-folders" id="orbit-folders" aria-label="즐겨찾기 폴더"></nav>
+      <nav class="orbit-folders" id="orbit-folders" aria-label="폴더"></nav>
+      <!-- 바로가기 추가 (prd.md F7) — 수정 · 삭제는 바로가기 카드의 ⋯ -->
+      <button class="orbit-add" id="orbit-add" type="button">+ 바로가기</button>
       <button class="orbit-close" id="orbit-close" type="button" aria-label="별궤도 서고 닫기">닫기 <kbd>Esc</kbd></button>
     </header>
 
     <p class="orbit-sample" id="orbit-sample" hidden>즐겨찾기가 없어서 바로가기와 샘플 사이트를 보여 드려요. 사이트를 즐겨찾기(★)에 추가하면 여기에 카드로 생겨요.</p>
-    <p class="orbit-empty" id="orbit-empty" hidden>이 폴더에는 즐겨찾기가 없어요.</p>
+    <p class="orbit-empty" id="orbit-empty" hidden>이 폴더에는 카드가 없어요.</p>
 
     <form class="orbit-search" id="orbit-search" role="search" autocomplete="off">
       <span class="orbit-search-icon" aria-hidden="true">⌕</span>
-      <input id="orbit-search-input" type="search" spellcheck="false" placeholder="즐겨찾기 찾기 — Enter로 열기" aria-label="즐겨찾기 찾기">
-      <span class="orbit-help" aria-hidden="true">끌어서 돌리기 · 위아래로 기울이기</span>
+      <input id="orbit-search-input" type="search" spellcheck="false" placeholder="바로가기 · 즐겨찾기 찾기 — Enter로 열기" aria-label="바로가기와 즐겨찾기 찾기">
+      <span class="orbit-help" aria-hidden="true">끌어서 둘러보기 · Ctrl+휠 다가가기</span>
     </form>
   </section>
 

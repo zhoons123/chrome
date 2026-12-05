@@ -55,11 +55,12 @@
 - 위젯의 오늘 날짜는 `formatDateLabel()`(KST)로 그리고 1분마다 확인해 자정에 바뀐다.
 - 우산 말풍선 기준은 `UMBRELLA_THRESHOLD`(60%). X로 닫은 날짜(KST)는 `KEYS.UMBRELLA_HIDDEN_DAY`.
 
-## 별궤도 서고 (즐겨찾기 갤러리, prd.md F10)
-- 즐겨찾기는 `lib/bookmarks.js`의 `getGalleryItems()`로만 읽는다. `chrome.bookmarks`는 **읽기만** 한다 (추가·수정·삭제 금지).
-- 장면은 `newtab/gallery.js`. 3D는 CSS 3D 대신 직접 원근 계산(`project()`)으로 카드 위치·크기·앞뒤 순서를 정한다 — 카드는 항상 정면을 본다.
-- 참고한 사이트(garcy.studio)와 겹치지 않게: **구체 안쪽 배치 · 사진 카드 · 반복 채우기는 쓰지 않는다.** 궤도 고리(최대 3개) · 마법진 · 금테 카드 · 나선 등장을 유지한다.
-- 카드 크기는 고리 크기(`state.fit`)에 비례시킨다. 따로 키우면 카드끼리 겹친다.
+## 별궤도 서고 (바로가기 · 즐겨찾기 갤러리, prd.md F10)
+- 카드 목록은 `lib/bookmarks.js`의 `getGalleryItems()`로만 읽는다 = 바로가기(앞, 폴더 "바로가기") + 즐겨찾기, 같은 주소는 한 번만. `chrome.bookmarks`는 **읽기만** 한다 (추가·수정·삭제 금지).
+- 바로가기는 검색창 아래에 타일로 두지 않는다. 추가는 서고 위쪽 "+ 바로가기"(`#orbit-add`), 수정·삭제는 바로가기 카드의 ⋯ → `newtab/shortcuts-view.js`의 `openShortcutDialog()` (사용자 결정, 2026-12-05).
+- 장면은 `newtab/gallery.js`: 처음 만든 Moment 방식(garcy.studio/#/moment 효과, 사용자 결정 2026-12-05). CSS 3D(`preserve-3d`)로 카드마다 `rotateY · rotateX · translateZ(-R)`를 주어 구체 안쪽 면에 붙이고, 구체(`#orbit-cards`)만 매 프레임 돌린다. 뒤쪽 · 가장자리 카드는 `frontness()`로 숨기거나 흐리게.
+- **마법진 · 궤도 고리는 쓰지 않는다** (사용자 결정, 2026-12-05). 카드는 이 프로젝트의 금테 카드.
+- 카드가 36장(`MIN_SLOTS`)보다 적으면 같은 카드를 되풀이해 구체를 채운다. 화면에는 최대 120개(`MAX_GALLERY_ITEMS`).
 - 즐겨찾기가 없으면 바로가기 + 샘플 사이트(`SAMPLE_SITES`)와 "샘플" 띠.
 
 ## 숙제 체크리스트

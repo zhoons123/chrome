@@ -126,8 +126,6 @@ html, body {
   --hero-shadow: rgba(6, 10, 30, 0.85);
 }
 :root:not([data-theme="dark"])[data-light-tone="dark"] .search-hint { color: #d9dcef; }
-:root:not([data-theme="dark"])[data-light-tone="dark"] .shortcut-title { color: #f6f2ea; }
-:root:not([data-theme="dark"])[data-light-tone="dark"] .shortcut-add .shortcut-icon { color: #d9dcef; }
 .bg::after {
   /* 배경 위 덮개 — 글자가 안 보이면 --overlay 투명도만 조절 */
   content: "";
@@ -362,10 +360,10 @@ button { font: inherit; color: inherit; }
 .suggest-icon { width: 20px; text-align: center; color: var(--text-faint); font-size: 16px; flex: none; }
 .suggest-text { flex: 1; min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; font-size: 15px; }
 
-/* ───────── 바로가기 (prd.md F7) ───────── */
+/* ───────── 검색창 아래: 별궤도 서고 여는 버튼 자리 (바로가기 타일은 서고 안 카드로 옮김, prd.md F7) ───────── */
 .shortcuts {
   max-width: 620px;
-  margin: 26px auto 0;
+  margin: 14px auto 0;
   /* 검색창과 같이 처음엔 숨김 */
   opacity: 0;
   transform: translateY(18px);
@@ -375,76 +373,6 @@ button { font: inherit; color: inherit; }
     transform 0.5s cubic-bezier(0.2, 0.8, 0.2, 1) 0.08s;
 }
 .shortcuts.show { opacity: 1; transform: none; pointer-events: auto; }
-.shortcut-list {
-  display: flex;
-  flex-wrap: wrap;
-  justify-content: center;
-  gap: 6px;
-  margin: 0;
-  padding: 0;
-  list-style: none;
-}
-.shortcut-cell { position: relative; }
-.shortcut {
-  display: flex;
-  flex-direction: column;
-  align-items: center;
-  gap: 8px;
-  width: 112px;
-  padding: 14px 6px 10px;
-  border: 0;
-  border-radius: 14px;
-  background: none;
-  color: var(--text);
-  text-decoration: none;
-  cursor: pointer;
-  transition: background 0.15s;
-}
-.shortcut:hover, .shortcut:focus-visible { background: var(--card); outline: none; }
-.shortcut:focus-visible { box-shadow: 0 0 0 2px var(--accent); }
-.shortcut-icon {
-  display: grid;
-  place-items: center;
-  width: 52px;
-  height: 52px;
-  border-radius: 50%;
-  border: 1px solid var(--gold-line);
-  background: var(--btn-bg);
-  box-shadow: var(--shadow);
-  color: var(--gold-text);
-  font-size: 22px;
-  font-weight: 600;
-}
-.shortcut-icon img { width: 28px; height: 28px; }
-.shortcut-title {
-  max-width: 100%;
-  overflow: hidden;
-  text-overflow: ellipsis;
-  white-space: nowrap;
-  font-size: 13px;
-  text-shadow: 0 1px 8px var(--hero-shadow), 0 0 2px var(--hero-shadow);
-}
-.shortcut-add .shortcut-icon { color: var(--text-sub); font-weight: 300; font-size: 26px; }
-.shortcut-edit {
-  position: absolute;
-  top: 4px;
-  right: 6px;
-  width: 26px;
-  height: 26px;
-  border: 0;
-  border-radius: 50%;
-  background: none;
-  color: var(--text-sub);
-  font-size: 16px;
-  line-height: 1;
-  cursor: pointer;
-  opacity: 0;
-  transition: opacity 0.15s;
-}
-.shortcut-cell:hover .shortcut-edit, .shortcut-edit:focus-visible { opacity: 1; }
-.shortcut-edit:hover { background: var(--card-border); color: var(--text); }
-.shortcut-edit:focus-visible { outline: 2px solid var(--accent); }
-
 /* 바로가기 추가·수정 창 */
 .shortcut-dialog {
   width: min(400px, calc(100vw - 40px));
@@ -487,7 +415,7 @@ button { font: inherit; color: inherit; }
 .btn[hidden] { display: none; }
 
 @media (prefers-reduced-motion: reduce) {
-  .search, .search-hint, .bg, .shortcuts, .shortcut, .shortcut-edit { transition: none; }
+  .search, .search-hint, .bg, .shortcuts { transition: none; }
 }
 
 /* ───────── 오른쪽 아래 설정 버튼: 테마 전환 버튼(52px, right 22px) 왼쪽에 나란히 (prd.md 4장) ───────── */
@@ -1291,8 +1219,9 @@ body.panel-open .dock-btn::after { display: none; }
 @media (prefers-reduced-motion: reduce) { .wx-tool svg { transition: none; } }
 
 /* ───────── 별궤도 서고 (prd.md F10, newtab/gallery.js) ─────────
- * 즐겨찾기 카드가 마법진 둘레의 기울어진 궤도 고리를 따라 돈다.
- * 카드 위치·크기·앞뒤 순서는 gallery.js가 매 프레임 정하고, 여기서는 모양만 정한다.
+ * 바로가기 + 즐겨찾기 카드가 보는 사람을 둘러싼 구체 안쪽 면에 붙어 있다 (처음 만든 Moment 방식).
+ * 구체(.orbit-world)의 회전 · 다가가기와 카드마다 흐림 정도는 gallery.js가 매 프레임 정하고,
+ * 여기서는 3D 무대와 카드 모양 · 등장 효과만 정한다.
  */
 :root {
   /* 카드 바탕 = 흰색 (다크 = 검정), 꾸밈은 금색 (prd.md 4.1 카드 색) */
@@ -1317,7 +1246,7 @@ body.panel-open .dock-btn::after { display: none; }
   --orbit-ui-sub: rgba(247, 238, 219, 0.72);
 }
 
-/* 여는 버튼: 바로가기 아래, 검색창과 함께 나타난다 */
+/* 여는 버튼: 검색창 아래, 검색창과 함께 나타난다 */
 .orbit-open {
   display: inline-flex;
   align-items: center;
@@ -1369,137 +1298,145 @@ html.orbit-open { overflow: hidden; }
   overflow: hidden;
   cursor: grab;
   touch-action: none;
+  /* perspective는 창 크기에 맞춰 gallery.js가 정한다 */
+  perspective: 800px;
 }
 .orbit.dragging .orbit-stage, .orbit.dragging .oc { cursor: grabbing; }
 
-/* 궤도 선: 뒤쪽 반은 카드 뒤에 흐리게, 앞쪽 반은 카드 사이에 */
-.orbit-rings {
-  position: absolute;
-  inset: 0;
-  width: 100%;
-  height: 100%;
-  overflow: visible;
-  pointer-events: none;
-}
-.orbit-rings path { fill: none; stroke: var(--gold-1); vector-effect: non-scaling-stroke; }
-.orbit-rings.back { z-index: 1; opacity: 0.4; }
-.orbit-rings.back path { stroke-width: 1; stroke-dasharray: 2 7; }
-.orbit-rings.front { z-index: 1001; opacity: 0.75; }
-.orbit-rings.front path { stroke-width: 1.2; filter: drop-shadow(0 0 3px var(--gold-glow)); }
-
-/* 마법진: 고리 평면에 누워 있어 내려다보는 각도만큼 납작하다 (--flat), 천천히 돈다 (--spin) */
-.orbit-sigil {
+/* 구체: 보는 사람(화면 가운데) 둘레를 돈다. 카드는 각자 rotateY · rotateX · translateZ로 안쪽 면에 붙는다 */
+.orbit-world {
   position: absolute;
   left: 50%;
-  top: calc(50% - 4vh); /* gallery.js SCENE_LIFT와 같게 */
-  z-index: 1000;
-  width: var(--size, 520px);
-  height: var(--size, 520px);
-  transform: translate(-50%, -50%) scaleY(var(--flat, 0.4)) rotate(var(--spin, 0deg));
-  filter: drop-shadow(0 0 10px var(--gold-glow));
-  cursor: pointer;
-  scale: 0.2;
-  opacity: 0;
-  transition: scale 1s cubic-bezier(0.16, 1, 0.3, 1), opacity 0.5s ease;
+  top: 50%;
+  width: 0;
+  height: 0;
+  transform-style: preserve-3d;
+  will-change: transform;
 }
-.orbit.show .orbit-sigil { scale: 1; opacity: 1; }
-.orbit-sigil svg { width: 100%; height: 100%; overflow: visible; }
-.orbit-sigil :is(circle, path, polygon, rect) { fill: none; stroke: var(--gold-1); stroke-width: 0.7; }
-.orbit-sigil .s-bold { stroke-width: 1.6; }
-.orbit-sigil .s-dash { stroke-dasharray: 2 4; }
-.orbit-sigil .s-ticks path { stroke-width: 1.4; }
-.orbit-sigil .s-star { fill: var(--gold-glow); fill-opacity: 0.25; transform-box: view-box; transform-origin: 0 0; animation: sigil-counter 60s linear infinite; }
-.orbit-sigil .s-square { stroke: var(--gold-line); }
-.orbit-sigil .s-gem { fill: var(--gold-1); }
-@keyframes sigil-counter { to { transform: rotate(-360deg); } }
-
-/* 카드 — 크기·글자는 --card-scale(카드가 많으면 작아짐)을 따른다 */
-.orbit-cards { position: absolute; left: 50%; top: 50%; width: 0; height: 0; }
 .oc {
   position: absolute;
   left: 0;
   top: 0;
-  width: calc(132px * var(--card-scale, 1));
-  height: calc(176px * var(--card-scale, 1));
-  margin: calc(-88px * var(--card-scale, 1)) 0 0 calc(-66px * var(--card-scale, 1));
-  font-size: calc(13px * var(--card-scale, 1));
+  width: var(--w);
+  height: var(--h);
+  margin: calc(var(--h) / -2) 0 0 calc(var(--w) / -2);
+  font-size: calc(var(--w) * 0.0985);
   color: var(--text);
-  text-decoration: none;
-  outline: none;
+  transform-style: preserve-3d;
+  backface-visibility: hidden;
   -webkit-user-drag: none;
-  will-change: transform, opacity;
 }
+/* 열 때: 카드가 멀리서 앞으로 날아와 제자리에 붙는다 (카드마다 --delay만큼 늦게) */
+.oc-body {
+  position: absolute;
+  inset: 0;
+  opacity: 0;
+  transform: translateZ(-2600px) scale(0.6);
+  transition:
+    transform 1.4s cubic-bezier(0.16, 1, 0.3, 1) var(--delay, 0s),
+    opacity 0.9s ease var(--delay, 0s);
+}
+.oc.in .oc-body { opacity: 1; transform: none; }
+/* 마우스를 올린 카드는 앞으로 떠오른다 (등장이 끝난 뒤에는 지연 없이) */
+.orbit:not(.dragging) .oc.in:hover .oc-body,
+.oc.in:focus-within .oc-body {
+  transform: translateZ(70px) scale(1.04);
+  transition-delay: 0s;
+  transition-duration: 0.35s;
+}
+
 .oc-inner {
   position: absolute;
   inset: 0;
   display: flex;
   flex-direction: column;
   align-items: center;
-  padding: 1.25em 0.85em 0.8em;
+  padding: 1.35em 0.95em 0.9em;
+  overflow: hidden;
   border: 1px solid transparent;
-  border-radius: 0.75em;
+  border-radius: 0.8em;
   background:
     linear-gradient(170deg, var(--oc-face-1), var(--oc-face-2)) padding-box,
     linear-gradient(150deg, var(--gold-1), var(--gold-2) 38%, var(--gold-1) 62%, var(--gold-2)) border-box;
   box-shadow: 0 0.9em 1.8em rgba(0, 0, 0, 0.35);
-  transition: transform 0.35s cubic-bezier(0.2, 0.8, 0.2, 1), box-shadow 0.35s, filter 0.3s, opacity 0.3s;
+  color: inherit;
+  text-decoration: none;
+  outline: none;
+  -webkit-user-drag: none;
+  transition: box-shadow 0.35s, filter 0.3s, opacity 0.3s;
 }
 /* 안쪽 가는 금선 */
 .oc-inner::before {
   content: "";
   position: absolute;
   inset: 0.32em;
+  z-index: 1;
   border: 1px solid var(--gold-line);
-  border-radius: 0.5em;
+  border-radius: 0.55em;
   pointer-events: none;
 }
 /* 위 가운데 마름모 */
 .oc-inner::after {
   content: "";
   position: absolute;
-  top: -0.36em;
+  top: 0.12em;
   left: 50%;
-  width: 0.62em;
-  height: 0.62em;
+  z-index: 1;
+  width: 0.5em;
+  height: 0.5em;
   transform: translateX(-50%) rotate(45deg);
   background: linear-gradient(135deg, var(--gold-1), var(--gold-2));
   box-shadow: 0 0 0.4em var(--gold-glow);
 }
+/* 바탕에 크게 흐린 첫 글자 */
+.oc-glyph {
+  position: absolute;
+  inset: 0;
+  display: grid;
+  place-items: end center;
+  overflow: hidden;
+  pointer-events: none;
+}
+.oc-glyph span {
+  margin-bottom: -0.22em;
+  font: 800 9em/1 var(--font-title);
+  color: var(--gold-1);
+  opacity: 0.13;
+}
 .oc-band {
   position: absolute;
-  top: 0.62em;
-  left: 1.2em;
-  right: 1.2em;
+  top: 0.75em;
+  left: 1.3em;
+  right: 1.3em;
   height: 0.2em;
   border-radius: 9px;
   background: linear-gradient(90deg, transparent, hsl(var(--hue) 70% 52%), transparent);
 }
+.oc-gem, .oc-title, .oc-host, .oc-folder { position: relative; }
 .oc-gem {
   display: grid;
   place-items: center;
   flex: none;
-  width: 3.4em;
-  height: 3.4em;
-  margin-top: 0.55em;
-  transform: rotate(45deg);
+  width: 3.6em;
+  height: 3.6em;
+  margin-top: 0.6em;
   border: 1px solid var(--gold-1);
-  border-radius: 0.45em;
+  border-radius: 0.9em;
   background: radial-gradient(circle, hsl(var(--hue) 65% 58% / 0.28), transparent 72%), var(--oc-gem-bg);
   box-shadow: inset 0 0 0 0.22em var(--oc-gem-bg), inset 0 0 0 calc(0.22em + 1px) var(--gold-line);
 }
-.oc-gem-in { display: grid; place-items: center; transform: rotate(-45deg); }
-.oc-gem img { width: 1.95em; height: 1.95em; -webkit-user-drag: none; }
-.oc-letter { font: 700 1.5em/1 var(--font-title); color: var(--gold-text); }
+.oc-gem img { width: 2em; height: 2em; -webkit-user-drag: none; }
+.oc-letter { font: 700 1.6em/1 var(--font-title); color: var(--gold-text); }
 .oc-title {
   display: -webkit-box;
   max-width: 100%;
-  margin-top: 1.05em;
+  margin-top: 0.95em;
   overflow: hidden;
-  font: 700 1.06em/1.25 var(--font-title);
+  font: 700 1.12em/1.25 var(--font-title);
   text-align: center;
   word-break: keep-all;
   overflow-wrap: anywhere;
-  -webkit-line-clamp: 2;
+  -webkit-line-clamp: 3;
   -webkit-box-orient: vertical;
 }
 .oc-host, .oc-folder {
@@ -1508,27 +1445,47 @@ html.orbit-open { overflow: hidden; }
   text-overflow: ellipsis;
   white-space: nowrap;
 }
-.oc-host { margin-top: 0.35em; font-size: 0.74em; color: var(--text-sub); letter-spacing: 0.02em; }
+.oc-host { margin-top: 0.4em; font-size: 0.76em; color: var(--text-sub); letter-spacing: 0.02em; }
 .oc-folder {
   width: 80%;
   margin-top: auto;
-  padding-top: 0.4em;
+  padding-top: 0.45em;
   border-top: 1px solid var(--gold-line);
-  font-size: 0.7em;
+  font-size: 0.72em;
   color: var(--gold-text);
   text-align: center;
 }
-/* 마우스를 올린 카드는 앞으로 떠오르며 금빛 */
+/* 바로가기 카드의 ⋯ (수정 · 삭제) — 마우스를 올리면 나타난다 */
+.oc-edit {
+  position: absolute;
+  top: 0.7em;
+  right: 0.7em;
+  z-index: 2;
+  display: grid;
+  place-items: center;
+  width: 2.1em;
+  height: 2.1em;
+  padding: 0;
+  border: 1px solid var(--gold-1);
+  border-radius: 50%;
+  background: var(--oc-gem-bg);
+  color: var(--gold-text);
+  font-size: 1em;
+  line-height: 1;
+  cursor: pointer;
+  opacity: 0;
+  transition: opacity 0.2s, box-shadow 0.2s;
+}
+.oc:hover .oc-edit, .oc-edit:focus-visible { opacity: 1; }
+.oc-edit:hover, .oc-edit:focus-visible { box-shadow: 0 0 0.8em var(--gold-glow); outline: none; }
+/* 마우스를 올린 카드 · 키보드로 고른 카드는 금빛 */
 .orbit:not(.dragging) .oc:hover .oc-inner,
-.oc:focus-visible .oc-inner {
-  transform: translateY(-0.6em) scale(1.1);
+.oc-inner:focus-visible {
   box-shadow: 0 0 0 1px var(--gold-1), 0 0 1.8em var(--gold-glow), 0 1.2em 2.2em rgba(0, 0, 0, 0.45);
 }
-.oc.far .oc-inner { filter: blur(1.2px) brightness(0.82); }
 .orbit.searching .oc.dim .oc-inner { filter: grayscale(1) brightness(0.5); opacity: 0.22; }
-/* 검색에 맞는 카드: 금빛으로 떠오른다 */
+/* 검색에 맞는 카드: 금빛으로 빛난다 */
 .oc.hit .oc-inner {
-  transform: translateY(-0.4em) scale(1.12);
   box-shadow: 0 0 0 2px var(--gold-1), 0 0 2.6em var(--gold-glow), 0 0 0.8em var(--gold-glow), 0 0.9em 1.8em rgba(0, 0, 0, 0.35);
 }
 
@@ -1582,7 +1539,7 @@ html.orbit-open { overflow: hidden; }
 }
 .orbit-folders button:hover { color: var(--orbit-ui-ink); }
 .orbit-folders button[aria-pressed="true"] { background: linear-gradient(135deg, var(--gold-1), var(--gold-2)); color: #1b1407; }
-.orbit-close {
+.orbit-add, .orbit-close {
   display: inline-flex;
   align-items: center;
   gap: 8px;
@@ -1597,6 +1554,9 @@ html.orbit-open { overflow: hidden; }
   font-weight: 600;
   cursor: pointer;
 }
+.orbit-add { padding: 8px 16px; color: var(--gold-text); }
+.orbit-add + .orbit-close { margin-left: 8px; }
+.orbit-add:hover, .orbit-add:focus-visible,
 .orbit-close:hover, .orbit-close:focus-visible { border-color: var(--gold-1); box-shadow: 0 0 14px var(--gold-glow); outline: none; }
 .orbit-close kbd { padding: 2px 7px; border: 1px solid var(--gold-line); border-radius: 6px; font: 11px var(--font); opacity: 0.75; }
 
@@ -1659,8 +1619,8 @@ html.orbit-open { overflow: hidden; }
 @media (max-width: 900px) { .orbit-folders { top: 46px; max-width: calc(100vw - 32px); } .orbit-sample { top: 100px; } }
 
 @media (prefers-reduced-motion: reduce) {
-  .orbit, .orbit-sigil, .bg, .orbit-open, .oc-inner,
+  .orbit, .bg, .orbit-open, .oc-body, .oc-inner, .oc-edit,
   html.orbit-open body > :not(.bg):not(.orbit):not(dialog):not(script) { transition: none; }
-  .orbit-sigil .s-star { animation: none; }
-  .oc.far .oc-inner { filter: brightness(0.82); }
+  /* 날아오는 등장 없이 바로 제자리 */
+  .oc-body { opacity: 1; transform: none; }
 }

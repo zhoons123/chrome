@@ -35,12 +35,12 @@ chrome/
 │  ├─ newtab.css
 │  ├─ newtab.js
 │  ├─ search.js           검색창 등장 · 자동 완성 목록
-│  ├─ shortcuts-view.js   바로가기 타일 · 추가/수정 창
+│  ├─ shortcuts-view.js   바로가기 추가 · 수정 · 삭제 창 (타일은 없음 — 별궤도 서고 카드로)
 │  ├─ weather-view.js     날씨 위젯 · 우산 말풍선 · 톱니바퀴 지역 설정 · 끌기/압핀
 │  ├─ weather-fx.js       배경 위 날씨 효과 (비 · 눈 · 뇌우 · 안개)
 │  ├─ panels.js           위젯 패널 열기/닫기 · 끌어 옮기기 · 압핀 고정
 │  ├─ drag.js             끌어 옮기기 공통 (패널 · 날씨 위젯)
-│  ├─ gallery.js          별궤도 서고: 즐겨찾기 카드가 마법진 둘레 궤도 고리를 따라 도는 장면 (F10)
+│  ├─ gallery.js          별궤도 서고: 바로가기 + 즐겨찾기 카드가 구체 안쪽 면에 붙어 도는 장면 (F10)
 │  ├─ background.js       배경 사진 장면 목록 · 시간대·날씨로 고른 장면 적용
 │  └─ theme-init.js       테마를 첫 화면 전에 정함 (일반 스크립트)
 ├─ popup/                 팝업 (F6)
@@ -53,7 +53,7 @@ chrome/
 │  ├─ suggest-api.js      Google 추천 검색어 호출 (자동 완성)
 │  ├─ weather-api.js      Open-Meteo 날씨 · 지역 검색 호출 (날씨 위젯)
 │  ├─ shortcuts.js        바로가기 목록 저장 · 주소 검사
-│  ├─ bookmarks.js        즐겨찾기 읽기(chrome.bookmarks, 읽기만) · 없을 때 샘플 (F10)
+│  ├─ bookmarks.js        서고 카드 목록 = 바로가기 + 즐겨찾기(chrome.bookmarks, 읽기만) · 없을 때 샘플 (F10)
 │  ├─ daily-checks.js     오늘의 일정 "오늘 입장" 체크 (다음 05:55까지 알림 끔)
 │  ├─ demo.js             체험 모드 샘플 원정대·일정 (API 키가 없을 때 새 탭에서만 사용)
 │  ├─ data.js             캐시를 거쳐 데이터 불러오기 (유효 시간 관리)
