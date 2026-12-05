@@ -7,10 +7,10 @@
 // 카메라 뒤 · 옆 카드는 매 프레임 숨기고, 가장자리로 갈수록 흐리게 한다.
 
 import { el, replaceChildren } from '../lib/dom.js';
-import { getGalleryItems, onBookmarksChanged, MAX_GALLERY_ITEMS } from '../lib/bookmarks.js';
-import { faviconUrl, titleFromUrl } from '../lib/shortcuts.js';
+import { getGalleryItems, onBookmarksChanged } from '../lib/bookmarks.js';
+import { faviconUrl, titleFromUrl, getFolderOrder, saveFolderOrder, removeCategory } from '../lib/shortcuts.js';
 import { KEYS } from '../lib/storage.js';
-import { openShortcutDialog } from './shortcuts-view.js';
+import { openShortcutDialog, openCategoryDialog } from './shortcuts-view.js';
 
 const $ = (id) => document.getElementById(id);
 const TAU = Math.PI * 2;
@@ -42,7 +42,8 @@ const state = {
   items: [],
   sample: false,
   total: 0,
-  countText: '',
+  categories: [],                  // 내가 만든 카테고리 (비어 있어도 폴더 버튼을 보여 준다)
+  folderOrder: [],                 // 끌어서 바꾼 폴더 순서
   folder: '__all__',
   cards: [],                       // { el, item, theta, phi, dx, dy, dz, visible, op, match }
   perspective: 800,
@@ -194,10 +195,8 @@ function build() {
   const list = visibleItems();
   const world = $('orbit-cards');
   state.cards = [];
-  $('orbit-empty').hidden = list.length > 0;
-  const more = state.total > MAX_GALLERY_ITEMS ? ` (전체 ${state.total}개 중 앞 ${MAX_GALLERY_ITEMS}개)` : '';
-  state.countText = `${list.length}장${more}`;
-  $('orbit-count').textContent = state.countText;
+  // 제목 · 개수 표기는 두지 않는다 (사용자 결정, 2026-12-05) — 빈 폴더일 때만 안내
+  showEmpty(list.length ? '' : '이 폴더에는 카드가 없어요.');
   if (!list.length) { replaceChildren(world); return; }
 
   const { slots, W, H } = pickLayout(list.length);
@@ -217,28 +216,97 @@ function build() {
   requestAnimationFrame(() => requestAnimationFrame(() => state.cards.forEach((c) => c.el.classList.add('in'))));
 }
 
+function showEmpty(text) {
+  $('orbit-empty').textContent = text;
+  $('orbit-empty').hidden = !text;
+}
+
+/* ───────── 폴더 버튼: "전체"는 맨 왼쪽 고정, 나머지는 끌어서 순서 바꾸기 (prd.md F10) ───────── */
+
+/** 폴더 이름들을 저장된 순서대로 (저장된 순서에 없는 새 폴더는 뒤에) */
+function orderedFolders() {
+  const names = [...new Set([...state.items.map((i) => i.folder).filter(Boolean), ...state.categories])];
+  const rank = (n) => { const i = state.folderOrder.indexOf(n); return i < 0 ? Infinity : i; };
+  return names.map((n, i) => ({ n, i })).sort((a, b) => rank(a.n) - rank(b.n) || a.i - b.i).map((x) => x.n);
+}
+
+function selectFolder(key) {
+  state.folder = key;
+  drawFolders();
+  build();
+}
+
 function drawFolders() {
   const nav = $('orbit-folders');
-  const names = [...new Set(state.items.map((i) => i.folder).filter(Boolean))];
+  const names = orderedFolders();
   if (!names.includes(state.folder)) state.folder = '__all__';
   if (names.length < 2) { replaceChildren(nav); return; }
-  replaceChildren(nav, [['__all__', '전체'], ...names.map((n) => [n, n])].map(([key, label]) =>
+  const chip = (key, label, movable) => el('span', { class: `orbit-folder${movable ? ' movable' : ''}`, dataset: movable ? { folder: key } : {} },
     el('button', {
       type: 'button',
+      class: 'orbit-folder-name',
       'aria-pressed': String(key === state.folder),
-      onclick: () => {
-        state.folder = key;
-        drawFolders();
-        build();
-      },
-    }, label)));
+      title: movable ? '끌어서 순서 바꾸기' : '',
+      onclick: () => { if (!folderDrag.justMoved) selectFolder(key); },
+    }, label),
+    // 내가 만든 카테고리만 지울 수 있다 (즐겨찾기 폴더는 읽기만)
+    movable && state.categories.includes(key) && el('button', {
+      type: 'button',
+      class: 'orbit-folder-del',
+      title: '카테고리 지우기',
+      'aria-label': `${label} 카테고리 지우기`,
+      onclick: () => removeCategory(key),
+    }, '×'));
+  replaceChildren(nav, chip('__all__', '전체', false), ...names.map((n) => chip(n, n, true)));
+}
+
+const folderDrag = { chip: null, startX: 0, baseLeft: 0, moved: false, justMoved: false };
+
+function setupFolderDrag() {
+  const nav = $('orbit-folders');
+  nav.addEventListener('pointerdown', (e) => {
+    const chip = e.target.closest('.orbit-folder.movable');
+    if (!chip || e.button !== 0 || e.target.closest('.orbit-folder-del')) return;
+    Object.assign(folderDrag, { chip, startX: e.clientX, baseLeft: chip.offsetLeft, moved: false });
+    // 끄는 동안 버튼을 DOM에서 옮기므로 포인터는 옮기지 않는 목록(nav)이 잡는다
+    nav.setPointerCapture(e.pointerId);
+  });
+  nav.addEventListener('pointermove', (e) => {
+    const { chip } = folderDrag;
+    if (!chip) return;
+    if (!folderDrag.moved && Math.abs(e.clientX - folderDrag.startX) < 5) return;
+    folderDrag.moved = true;
+    chip.classList.add('moving');
+    // 포인터가 지나간 버튼의 가운데를 기준으로 자리를 바꾼다 ("전체"는 건드리지 않는다)
+    const others = [...nav.querySelectorAll('.orbit-folder.movable')].filter((c) => c !== chip);
+    const before = others.find((c) => { const r = c.getBoundingClientRect(); return e.clientX < r.left + r.width / 2; });
+    if (before ? chip.nextElementSibling !== before : nav.lastElementChild !== chip) nav.insertBefore(chip, before || null);
+    chip.style.transform = `translateX(${e.clientX - folderDrag.startX - (chip.offsetLeft - folderDrag.baseLeft)}px)`;
+  });
+  const end = async () => {
+    const { chip, moved } = folderDrag;
+    if (!chip) return;
+    folderDrag.chip = null;
+    chip.classList.remove('moving');
+    chip.style.transform = '';
+    if (!moved) return;
+    // 끌고 놓은 것은 폴더 고르기로 보지 않는다
+    folderDrag.justMoved = true;
+    setTimeout(() => { folderDrag.justMoved = false; }, 0);
+    state.folderOrder = [...nav.querySelectorAll('.orbit-folder.movable')].map((c) => c.dataset.folder);
+    await saveFolderOrder(state.folderOrder);
+  };
+  nav.addEventListener('pointerup', end);
+  nav.addEventListener('pointercancel', end);
 }
 
 async function load() {
-  const { items, sample, total } = await getGalleryItems();
+  const [{ items, sample, total, categories }, folderOrder] = await Promise.all([getGalleryItems(), getFolderOrder()]);
   state.items = items;
   state.sample = sample;
   state.total = total;
+  state.categories = categories;
+  state.folderOrder = folderOrder;
   $('orbit-sample').hidden = !sample;
   drawFolders();
   build();
@@ -269,7 +337,9 @@ function applySearch() {
     }
   }
   if (best) lookAt(best);
-  $('orbit-count').textContent = q ? (hitItems.size ? `${hitItems.size}장 찾음` : '찾는 카드가 없어요') : state.countText;
+  // 개수는 보여 주지 않고, 맞는 카드가 없을 때만 안내
+  if (q) showEmpty(hitItems.size ? '' : '찾는 카드가 없어요');
+  else showEmpty(state.cards.length ? '' : '이 폴더에는 카드가 없어요.');
   return best;
 }
 
@@ -361,7 +431,7 @@ export async function openGallery() {
   Object.assign(view, { yaw: 0, pitch: 0, vYaw: 0, vPitch: 0, zoom: 0, zoomTarget: 0, target: null, lastInput: performance.now() });
   const overlay = $('orbit');
   overlay.hidden = false;
-  document.documentElement.classList.add('orbit-open');
+  document.documentElement.classList.add('orbit-mode');
   // 뒤쪽 화면은 Tab으로 가지 않게 잠근다 (바로가기 창 <dialog>는 서고 위에서 열려야 하니 제외)
   inertTargets = [...document.body.children].filter((n) => n !== overlay && !n.matches('.bg, script, dialog') && !n.inert);
   inertTargets.forEach((n) => { n.inert = true; });
@@ -380,7 +450,7 @@ export function closeGallery() {
   state.closing = true;
   state.closingAt = performance.now();
   $('orbit').classList.remove('show');
-  document.documentElement.classList.remove('orbit-open');
+  document.documentElement.classList.remove('orbit-mode');
 }
 
 function finishClose() {
@@ -531,6 +601,8 @@ export function setupGallery() {
   $('orbit-open').addEventListener('click', openGallery);
   $('orbit-close').addEventListener('click', closeGallery);
   $('orbit-add').addEventListener('click', () => openShortcutDialog());
+  $('orbit-cat-add').addEventListener('click', () => openCategoryDialog());
+  setupFolderDrag();
   setupPointer();
   setupKeys();
   setupSearchBox();
@@ -539,6 +611,6 @@ export function setupGallery() {
   onBookmarksChanged(reload);
   // 바로가기를 추가 · 수정 · 삭제하면 바로 반영
   chrome.storage.onChanged.addListener((changes, area) => {
-    if (area === 'local' && changes[KEYS.SHORTCUTS]) reload();
+    if (area === 'local' && (changes[KEYS.SHORTCUTS] || changes[KEYS.SHORTCUT_CATEGORIES])) reload();
   });
 }

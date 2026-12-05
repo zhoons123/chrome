@@ -42,8 +42,8 @@
 - 바로가기 주소는 `lib/shortcuts.js`의 `normalizeUrl()`로 검사해 `http`/`https`만 저장한다 (`javascript:` 주소 차단).
 
 ## 판타지 UI · 체험 모드
-- 금색은 `--gold-1` · `--gold-2` · `--gold-line` · `--gold-glow` · `--gold-text` 변수만 쓴다. 금색은 라이트 `#9E7B22`(그늘 `#6b5214`) · 다크 `#ecc97f`(그늘 `#8c6a30`), 금색 글자(`--gold-text`)도 모드마다 같은 색. CSS 변수를 못 쓰는 SVG 그림(마름모)은 `--gem-svg`처럼 모드마다 따로 둔다. 글꼴은 `fonts/fonts.css` — 영어·숫자 Manrope, 한글 Wanted Sans (`--font`, 제목은 `--font-title`로 굵게). CDN으로 불러오지 않는다. 새 탭에 날짜·시계는 넣지 않는다 (사용자 결정, 2026-12-05).
-- 카드(패널 · 날씨 위젯 · 버튼 · 별궤도 서고 카드와 조작부(`--orbit-ui-*`) · 팝업 · 옵션 카드) 바탕은 라이트 `#FFFFFF` / 다크 `#000000` 불투명, 꾸밈은 금색만 (`--card` · `--panel-solid` · `--btn-bg` · `--oc-face-*`, 사용자 결정 2026-12-05).
+- 금색은 `--gold-1` · `--gold-2` · `--gold-line` · `--gold-glow` · `--gold-text` 변수만 쓴다. 금색은 라이트 · 다크 모두 `#ecc97f`(그늘 `#8c6a30`), 금색 글자(`--gold-text`)도 같은 색. 글꼴은 `fonts/fonts.css` — 영어·숫자 Manrope, 한글 Wanted Sans (`--font`, 제목은 `--font-title`로 굵게). CDN으로 불러오지 않는다. 새 탭에 날짜·시계는 넣지 않는다 (사용자 결정, 2026-12-05).
+- 카드(패널 · 날씨 위젯 · 버튼 · 별궤도 서고 카드와 조작부(`--orbit-ui-*`) · 팝업 · 옵션 카드) 바탕은 라이트 아이보리 `#FFFFF0` / 다크 `#000000` 불투명, 꾸밈은 금색만 (`--card` · `--panel-solid` · `--btn-bg` · `--oc-face-*`, 사용자 결정 2026-12-05).
 - SVG 요소는 `lib/dom.js`의 `svgEl()`로 만든다 (`el()`로 만들면 그려지지 않음).
 - API 키가 없으면 새 탭은 **체험 모드**: `lib/demo.js`의 샘플 원정대·일정을 쓰고, 체크는 저장하지 않는다. 서비스 워커·팝업에서는 샘플 데이터를 쓰지 않는다 (가짜 알림 방지).
 
@@ -60,6 +60,8 @@
 - 카드 목록은 `lib/bookmarks.js`의 `getGalleryItems()`로만 읽는다 = 바로가기(앞, 폴더 "바로가기") + 즐겨찾기, 같은 주소는 한 번만. `chrome.bookmarks`는 **읽기만** 한다 (추가·수정·삭제 금지).
 - 바로가기는 검색창 아래에 타일로 두지 않는다. 추가는 서고 위쪽 "+ 바로가기"(`#orbit-add`), 수정·삭제는 바로가기 카드의 ⋯ → `newtab/shortcuts-view.js`의 `openShortcutDialog()` (사용자 결정, 2026-12-05).
 - 장면은 `newtab/gallery.js`: 처음 만든 Moment 방식(garcy.studio/#/moment 효과, 사용자 결정 2026-12-05). CSS 3D(`preserve-3d`)로 카드마다 `rotateY · rotateX · translateZ(-R)`를 주어 구체 안쪽 면에 붙이고, 구체(`#orbit-cards`)만 매 프레임 돌린다. 뒤쪽 · 가장자리 카드는 `frontness()`로 숨기거나 흐리게.
+- 위쪽 "+ 카테고리"(`#orbit-cat-add`)로 바로가기를 담는 카테고리를 만들고(`lib/shortcuts.js` `addCategory` · `KEYS.SHORTCUT_CATEGORIES`), 바로가기 창에서 고른다. 폴더 버튼은 "전체" 고정 + 나머지는 끌어서 순서 변경(`KEYS.GALLERY_FOLDER_ORDER`). 장면에 제목 · 개수 표기는 두지 않는다 (사용자 결정, 2026-12-05).
+- 서고가 열렸을 때 `<html>`에 붙이는 클래스는 `orbit-mode`. 여는 버튼의 `.orbit-open`과 이름이 같으면 버튼 스타일(여백 · hover transform)이 페이지 전체에 걸려 장면이 밀린다.
 - **마법진 · 궤도 고리는 쓰지 않는다** (사용자 결정, 2026-12-05). 카드는 이 프로젝트의 금테 카드.
 - 같은 카드를 되풀이해 채우지 않는다. 자리 순서는 `fillOrder()`: 가운데 줄 3장 → 위 2장 → 아래 2장 → 이후 가운데 · 위 · 아래 한 장씩 (사용자 결정, 2026-12-05). 화면에는 최대 120개(`MAX_GALLERY_ITEMS`).
 - 즐겨찾기가 없으면 바로가기 + 샘플 사이트(`SAMPLE_SITES`)와 "샘플" 띠.

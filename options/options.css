@@ -1,5 +1,5 @@
 :root {
-  --bg: #f4efe6; --card: #ffffff; --border: rgba(158,123,34,.6); /* 카드 = 흰색 + 라이트 금색 #9E7B22 (prd.md 4.1) */ --text: #2a2620; --sub: #6d6457;
+  --bg: #f4efe6; --card: #fffff0; --border: rgba(236,201,127,.75); /* 카드 = 아이보리 + 금색 (prd.md 4.1) */ --text: #2a2620; --sub: #6d6457;
   --accent: #a87a2c; --ok: #1f9d63; --err: #c94a4a;
   --font: "Manrope", "Wanted Sans Variable", "Apple SD Gothic Neo", "Malgun Gothic", system-ui, sans-serif; /* fonts/fonts.css */
 }

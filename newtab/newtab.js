@@ -444,7 +444,7 @@ function drawPatchFromCache() {
     badgeLegend(),
     changed.length
       ? el('div', { class: 'patch-jobs' }, changed.map((job) => el('div', { class: 'patch-job' },
-        el('span', {}, job), badges(patch.jobs[job]))))
+        el('span', { class: 'patch-job-name' }, job), badges(patch.jobs[job]))))
       : el('p', { class: 'patch-none' },
         myJobs.length ? '내 원정대 직업은 이번 패치에 변경이 없어요.' : '원정대를 불러오면 내 직업 변경을 보여 드려요.'),
   );

@@ -11,15 +11,15 @@
   --bg-fallback-dark: radial-gradient(120% 90% at 20% 0%, #2b2a4a 0%, #171a2e 50%, #0c0e1a 100%);
   --overlay: rgba(255, 250, 240, 0.08); /* 원본 사진 색이 바래지 않게 아주 옅게 */
   --hero-shadow: rgba(255, 255, 255, 0.85);
-  /* 카드 색 (prd.md 4.1, 사용자 결정 2026-12-05): 라이트 = #FFFFFF, 다크 = #000000 + 금색. 사진이 비치지 않게 불투명 */
-  --panel-solid: #ffffff;
-  --btn-bg: #ffffff;
+  /* 카드 색 (prd.md 4.1, 사용자 결정 2026-12-05): 라이트 = 아이보리 #FFFFF0, 다크 = #000000 + 금색. 사진이 비치지 않게 불투명 */
+  --panel-solid: #fffff0;
+  --btn-bg: #fffff0;
 
   --text: #2a2620;
   --text-sub: #6d6457;
   --text-faint: #9c9284;
-  --card: #ffffff;
-  --card-border: rgba(158, 123, 34, 0.6); /* 라이트 금색 #9E7B22 */
+  --card: #fffff0;
+  --card-border: rgba(236, 201, 127, 0.75); /* 금색 #ecc97f — 흰 바탕에서 보이게 진하게 */
   --card-hover: #fffaf0;                    /* 마우스를 올리면 금빛이 아주 살짝 */
   --accent: #a87a2c;
   --accent-soft: rgba(168, 122, 44, 0.14);
@@ -33,15 +33,12 @@
   /* 제목도 같은 글꼴을 굵게 (예전 세리프 자리, 사용자 결정 2026-12-05) */
   --font-title: var(--font);
 
-  /* 판타지 UI 금색 (prd.md 4.1) — 라이트 #9E7B22, 다크 #ecc97f (사용자 결정, 2026-12-05) */
-  --gold-1: #9e7b22;      /* 금 — 테두리 그라데이션의 빛나는 쪽 */
-  --gold-2: #6b5214;      /* 어두운 금 — 그라데이션의 그늘 쪽, 체크박스 테두리 */
-  --gold-line: rgba(158, 123, 34, 0.55); /* 안쪽 가는 금선 · 구분선 */
-  --gold-glow: rgba(158, 123, 34, 0.35);
-  --gold-text: #9e7b22;   /* 금색 글자도 같은 색 */
-  /* 마름모 그림은 SVG라 CSS 변수를 못 써서 모드마다 색을 넣어 둔다 */
-  --gem-svg: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 10 10'%3E%3Cpath d='M5 0L10 5L5 10L0 5Z' fill='%239e7b22'/%3E%3C/svg%3E");
-  --corner-svg: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 10 10'%3E%3Cpath d='M5 0L10 5L5 10L0 5Z' fill='%239e7b22'/%3E%3Cpath d='M5 2.6L7.4 5L5 7.4L2.6 5Z' fill='%23fff3d6' fill-opacity='.7'/%3E%3C/svg%3E");
+  /* 판타지 UI 금색 (prd.md 4.1) — 라이트 · 다크 같은 금색 #ecc97f (사용자 결정, 2026-12-05) */
+  --gold-1: #ecc97f;      /* 밝은 금 — 테두리 그라데이션의 빛나는 쪽 */
+  --gold-2: #8c6a30;      /* 어두운 금 — 그라데이션의 그늘 쪽, 체크박스 테두리 */
+  --gold-line: rgba(236, 201, 127, 0.85); /* 안쪽 가는 금선 · 구분선 (흰 바탕이라 다크보다 진하게) */
+  --gold-glow: rgba(236, 201, 127, 0.45);
+  --gold-text: #ecc97f;   /* 금색 글자도 다크와 같은 색 (사용자 결정, 2026-12-05) */
 }
 
 :root[data-theme="dark"] {
@@ -69,8 +66,6 @@
   --gold-line: rgba(227, 184, 102, 0.34);
   --gold-glow: rgba(236, 201, 127, 0.3);
   --gold-text: #ecc97f;
-  --gem-svg: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 10 10'%3E%3Cpath d='M5 0L10 5L5 10L0 5Z' fill='%23ecc97f'/%3E%3C/svg%3E");
-  --corner-svg: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 10 10'%3E%3Cpath d='M5 0L10 5L5 10L0 5Z' fill='%23ecc97f'/%3E%3Cpath d='M5 2.6L7.4 5L5 7.4L2.6 5Z' fill='%23fff3d6' fill-opacity='.7'/%3E%3C/svg%3E");
 }
 :root[data-theme="light"] { color-scheme: light; }
 
@@ -212,67 +207,61 @@ button { font: inherit; color: inherit; }
 }
 
 /* ───────── 가운데 위젯 버튼 3개 (예전 날짜·시계 자리, prd.md 4장) ───────── */
-/* 검색창과 달리 처음부터 보인다. 누르면 오른쪽 위에 패널이 열린다 (newtab/panels.js) */
+/* 아이콘과 이름을 한 장에 담은 작은 금테 카드 (사용자 결정, 2026-12-05). 처음부터 보이고,
+   누르면 오른쪽 위에 패널이 열린다 (newtab/panels.js) */
 .quick {
   display: flex;
   justify-content: center;
-  gap: clamp(28px, 4vw, 52px);
+  gap: clamp(12px, 1.6vw, 20px);
   margin-bottom: 34px;
 }
 .quick-btn {
   display: flex;
-  flex-direction: column;
   align-items: center;
   gap: 9px;
-  padding: 0;
-  border: 0;
-  background: none;
-  cursor: pointer;
-}
-.quick-icon {
-  width: 56px;
-  height: 56px;
-  display: grid;
-  place-items: center;
-  /* 금테 (prd.md 4.1): 오른쪽 위 설정 버튼과 같은 방식 */
+  padding: 7px 16px 7px 8px;
   border: 1.5px solid transparent;
-  border-radius: 50%;
+  border-radius: 14px;
   background:
     linear-gradient(var(--btn-bg), var(--btn-bg)) padding-box,
     linear-gradient(150deg, var(--gold-1), var(--gold-2) 55%, var(--gold-1)) border-box;
-  color: var(--text-sub);
+  color: var(--text);
   box-shadow: var(--shadow);
-  backdrop-filter: blur(14px);
-  transition: transform 0.2s ease, color 0.2s, box-shadow 0.25s;
+  cursor: pointer;
+  transition: transform 0.2s ease, box-shadow 0.25s, color 0.2s;
 }
-.quick-icon svg { width: 26px; height: 26px; }
+/* 카드 안 아이콘: 가는 금선 동그라미 */
+.quick-icon {
+  width: 32px;
+  height: 32px;
+  display: grid;
+  place-items: center;
+  flex: none;
+  border: 1px solid var(--gold-line);
+  border-radius: 50%;
+  color: var(--text-sub);
+  transition: color 0.2s;
+}
+.quick-icon svg { width: 18px; height: 18px; }
 .quick-label {
   font-family: var(--font-title);
   font-size: 14px;
   font-weight: 700;
-  color: var(--text);
   letter-spacing: 0.02em;
-  /* 사진의 첨탑·구름 위에서도 읽히도록 반투명 알약 바탕 */
-  padding: 3px 11px;
-  border-radius: 999px;
-  border: 1px solid var(--gold-line);
-  background: var(--card);
-  backdrop-filter: blur(12px);
-  box-shadow: var(--shadow);
-  transition: color 0.2s;
+  white-space: nowrap;
 }
-.quick-btn:hover .quick-icon { transform: translateY(-2px) scale(1.06); color: var(--gold-text); box-shadow: var(--shadow), 0 0 20px var(--gold-glow); }
-.quick-btn:focus-visible { outline: none; }
-.quick-btn:focus-visible .quick-icon { outline: 2px solid var(--accent); outline-offset: 3px; }
-/* 열려 있는 패널의 버튼: 테두리 빛 + 아이콘·이름 금색 */
-.quick-btn[aria-expanded="true"] .quick-icon {
+.quick-btn:hover { transform: translateY(-2px); box-shadow: var(--shadow), 0 0 18px var(--gold-glow); }
+.quick-btn:hover .quick-icon { color: var(--gold-text); }
+.quick-btn:focus-visible { outline: 2px solid var(--accent); outline-offset: 3px; }
+/* 열려 있는 패널의 카드: 테두리 빛 + 아이콘·이름 금색 */
+.quick-btn[aria-expanded="true"] {
   color: var(--gold-text);
-  box-shadow: var(--shadow), 0 0 0 3px var(--gold-glow), 0 0 22px var(--gold-glow);
+  box-shadow: var(--shadow), 0 0 0 3px var(--gold-glow), 0 0 20px var(--gold-glow);
 }
-.quick-btn[aria-expanded="true"] .quick-label { color: var(--gold-text); }
+.quick-btn[aria-expanded="true"] .quick-icon { color: var(--gold-text); }
 @media (prefers-reduced-motion: reduce) {
-  .quick-icon, .quick-label { transition: none; }
-  .quick-btn:hover .quick-icon { transform: none; }
+  .quick-btn, .quick-icon { transition: none; }
+  .quick-btn:hover { transform: none; }
 }
 
 .search {
@@ -391,7 +380,7 @@ button { font: inherit; color: inherit; }
 .shortcut-dialog::backdrop { background: rgba(0, 0, 0, 0.35); }
 .shortcut-dialog h2 { margin: 0 0 16px; font-size: 17px; }
 .shortcut-dialog .field { display: grid; gap: 6px; margin-bottom: 12px; font-size: 13px; color: var(--text-sub); }
-.shortcut-dialog input {
+.shortcut-dialog :is(input, select) {
   height: 40px;
   padding: 0 12px;
   border: 1px solid var(--card-border);
@@ -402,7 +391,7 @@ button { font: inherit; color: inherit; }
   font-size: 14px;
   outline: none;
 }
-.shortcut-dialog input:focus { border-color: var(--accent); }
+.shortcut-dialog :is(input, select):focus { border-color: var(--accent); }
 .field-error { min-height: 18px; margin: 0 0 8px; color: #d0533f; font-size: 12px; }
 .dialog-actions { display: flex; gap: 8px; align-items: center; }
 .dialog-actions .spacer { flex: 1; }
@@ -521,7 +510,7 @@ body.panel-open .dock-btn::after { display: none; }
  */
 .panel.widget {
   --fill: color-mix(in srgb, var(--card) 70%, var(--panel-solid));
-  --corner: var(--corner-svg);
+  --corner: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 10 10'%3E%3Cpath d='M5 0L10 5L5 10L0 5Z' fill='%23ecc97f'/%3E%3Cpath d='M5 2.6L7.4 5L5 7.4L2.6 5Z' fill='%23fff3d6' fill-opacity='.7'/%3E%3C/svg%3E");
   border: 1.5px solid transparent;
   background:
     var(--corner) left 0 top 0 / 9px 9px no-repeat padding-box,
@@ -587,7 +576,7 @@ body.panel-open .dock-btn::after { display: none; }
   height: 9px;
   pointer-events: none;
   background:
-    var(--gem-svg) center / 7px 7px no-repeat,
+    url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 10 10'%3E%3Cpath d='M5 0L10 5L5 10L0 5Z' fill='%23ecc97f'/%3E%3C/svg%3E") center / 7px 7px no-repeat,
     linear-gradient(90deg, transparent, var(--gold-line) 15%, var(--gold-1) 46%, transparent 48%, transparent 52%, var(--gold-1) 54%, var(--gold-line) 85%, transparent) center / 100% 1px no-repeat;
 }
 
@@ -774,8 +763,9 @@ body.panel-open .dock-btn::after { display: none; }
   padding: 7px 12px;
   border-radius: 12px;
 }
-/* 캐릭터 카드도 흰색(다크 = 검정) 바탕 + 가는 금테 (prd.md 4.1 카드 색) */
-.char.top { position: relative; background: var(--card); box-shadow: inset 0 0 0 1px var(--gold-line); transition: box-shadow 0.3s, background 0.3s; }
+/* 모든 캐릭터 카드(상위 6명 밖 포함)를 아이보리(다크 = 검정) 바탕 + 가는 금테로 감싼다 (prd.md F3 · 4.1) */
+.char { position: relative; background: var(--card); box-shadow: inset 0 0 0 1px var(--gold-line); }
+.char.top { transition: box-shadow 0.3s, background 0.3s; }
 /* 레이드를 모두 끝낸 캐릭터: 금테 + 오른쪽 위 ✓ 표식 */
 .char.cleared {
   background: var(--card);
@@ -800,19 +790,12 @@ body.panel-open .dock-btn::after { display: none; }
 @media (prefers-reduced-motion: reduce) { .char.top { transition: none; } }
 .char-info { display: grid; gap: 1px; line-height: 1.25; }
 /* 닉네임은 JS에서 18바이트로 잘라 넣으므로 여기서는 줄바꿈만 막는다 */
-/* 닉네임은 모든 캐릭터에서 가는 금테 안에 (prd.md F3) */
-.char-name {
-  justify-self: start;
-  padding: 0 7px;
-  border: 1px solid var(--gold-line);
-  border-radius: 6px;
-  font-weight: 600;
-  white-space: nowrap;
-}
-.char-class { color: var(--text-sub); font-size: 13px; white-space: nowrap; }
+/* 직업 · 닉네임 · 아이템 레벨 · 전투력 · 레이드 이름은 모두 굵게 (prd.md F3) */
+.char-name { font-weight: 700; white-space: nowrap; }
+.char-class { color: var(--text-sub); font-size: 13px; font-weight: 700; white-space: nowrap; }
 .char-level { display: grid; font-variant-numeric: tabular-nums; white-space: nowrap; }
-.char-ilvl { font-weight: 600; }
-.char-power { color: var(--text-sub); font-size: 12px; }
+.char-ilvl { font-weight: 700; }
+.char-power { color: var(--text-sub); font-size: 12px; font-weight: 700; }
 
 /* 상위 6명이 아닌 캐릭터: 두 줄짜리 작은 카드 — 왼쪽 직업 · 닉네임, 오른쪽 끝에 같은 줄로 아이템 레벨 · 전투력 */
 .char:not(.top) { padding: 4px 12px; font-size: 13px; }
@@ -847,6 +830,7 @@ body.panel-open .dock-btn::after { display: none; }
   border-radius: 999px;
   background: var(--card);
   font-size: 12px;
+  font-weight: 700;
   line-height: 1.3;
   cursor: pointer;
 }
@@ -946,7 +930,8 @@ body.panel-open .dock-btn::after { display: none; }
 
 /* ───────── 이번 주 밸패 ───────── */
 
-.patch-title { margin: 0 0 12px; font-size: 15px; font-weight: 600; white-space: nowrap; }
+.patch-title { margin: 0 0 12px; font-size: 15px; font-weight: 700; white-space: nowrap; }
+.patch-job-name { font-weight: 700; } /* 직업 이름 굵게 (prd.md F5) */
 .patch-jobs { display: grid; gap: 6px; }
 .patch-job { display: flex; justify-content: space-between; align-items: center; gap: 10px; font-size: 13px; }
 .badges { display: flex; gap: 4px; }
@@ -1259,15 +1244,15 @@ body.panel-open .dock-btn::after { display: none; }
  * 여기서는 3D 무대와 카드 모양 · 등장 효과만 정한다.
  */
 :root {
-  /* 카드 바탕 = 흰색 (다크 = 검정), 꾸밈은 금색 (prd.md 4.1 카드 색) */
-  --oc-face-1: #ffffff;
-  --oc-face-2: #ffffff;
-  --oc-gem-bg: #ffffff;
+  /* 카드 바탕 = 아이보리 (다크 = 검정), 꾸밈은 금색 (prd.md 4.1 카드 색) */
+  --oc-face-1: #fffff0;
+  --oc-face-2: #fffff0;
+  --oc-gem-bg: #fffff0;
   /* 펼쳤을 때 배경 위 덮개 — 라이트는 따뜻한 황혼, 다크는 깊은 밤 */
   --orbit-veil: radial-gradient(ellipse 80% 75% at 50% 55%, rgba(40, 28, 10, 0.18), rgba(22, 14, 4, 0.62));
   --orbit-ink: #f7eedb;
-  /* 장면 위 조작부(폴더 · 닫기 · 안내 · 검색칸)도 카드 색을 따른다: 라이트 = 흰색, 다크 = 검정 + 금색 (prd.md 4.1) */
-  --orbit-ui-bg: #ffffff;
+  /* 장면 위 조작부(폴더 · 닫기 · 안내 · 검색칸)도 카드 색을 따른다: 라이트 = 아이보리, 다크 = 검정 + 금색 (prd.md 4.1) */
+  --orbit-ui-bg: #fffff0;
   --orbit-ui-ink: var(--text);
   --orbit-ui-sub: var(--text-sub);
 }
@@ -1311,11 +1296,11 @@ body.panel-open .dock-btn::after { display: none; }
 
 /* 펼치면 배경은 흐리고 어둡게, 원래 화면은 사라진다 */
 .bg { transition: filter 0.7s ease, transform 0.7s ease; }
-html.orbit-open .bg { filter: blur(9px) brightness(0.7) saturate(0.85); transform: scale(1.04); }
+html.orbit-mode .bg { filter: blur(9px) brightness(0.7) saturate(0.85); transform: scale(1.04); }
 /* 열 때만 전환을 건다 — 평소에도 걸면 패널·버튼의 원래 transition을 덮어써 버린다 (닫을 때는 덮개가 사라지는 동안 가려짐) */
-html.orbit-open body > :not(.bg):not(.orbit):not(dialog):not(script) { opacity: 0; transition: opacity 0.4s ease; }
+html.orbit-mode body > :not(.bg):not(.orbit):not(dialog):not(script) { opacity: 0; transition: opacity 0.4s ease; }
 
-html.orbit-open { overflow: hidden; }
+html.orbit-mode { overflow: hidden; }
 .orbit {
   position: fixed;
   inset: 0;
@@ -1536,14 +1521,6 @@ html.orbit-open { overflow: hidden; }
   pointer-events: none;
 }
 .orbit-top > * { pointer-events: auto; }
-.orbit-title {
-  margin: 0;
-  font-family: var(--font-title);
-  font-size: 20px;
-  letter-spacing: 0.16em;
-  text-shadow: 0 2px 12px rgba(0, 0, 0, 0.6);
-}
-.orbit-count { margin-left: 6px; font-family: var(--font); font-size: 13px; letter-spacing: 0; opacity: 0.7; }
 .orbit-folders {
   position: absolute;
   left: 50%;
@@ -1560,7 +1537,12 @@ html.orbit-open { overflow: hidden; }
   scrollbar-width: none;
 }
 .orbit-folders:empty { display: none; }
-.orbit-folders button {
+/* 폴더 버튼 한 개 = 이름 (+ 내가 만든 카테고리면 지우기 ×) */
+.orbit-folder { position: relative; display: flex; flex: none; border-radius: 999px; }
+.orbit-folder.movable { cursor: grab; touch-action: none; }
+.orbit-folder.moving { z-index: 1; cursor: grabbing; opacity: 0.9; box-shadow: 0 0 0 1px var(--gold-1), 0 0 14px var(--gold-glow); }
+.orbit-folder.moving * { cursor: grabbing; }
+.orbit-folders .orbit-folder-name {
   flex: none;
   padding: 7px 14px;
   border: 0;
@@ -1572,8 +1554,32 @@ html.orbit-open { overflow: hidden; }
   cursor: pointer;
   transition: color 0.2s, background 0.2s;
 }
-.orbit-folders button:hover { color: var(--orbit-ui-ink); }
-.orbit-folders button[aria-pressed="true"] { background: linear-gradient(135deg, var(--gold-1), var(--gold-2)); color: #1b1407; }
+.orbit-folder.movable .orbit-folder-name { cursor: inherit; }
+.orbit-folders .orbit-folder-name:hover { color: var(--orbit-ui-ink); }
+.orbit-folders .orbit-folder-del {
+  position: absolute;
+  top: 50%;
+  right: 6px;
+  transform: translateY(-50%);
+  width: 16px;
+  height: 16px;
+  display: grid;
+  place-items: center;
+  padding: 0;
+  border: 1px solid var(--gold-1);
+  border-radius: 50%;
+  background: var(--orbit-ui-bg);
+  color: var(--gold-text);
+  font-size: 11px;
+  line-height: 1;
+  cursor: pointer;
+  opacity: 0;
+  transition: opacity 0.15s;
+}
+.orbit-folder:hover .orbit-folder-del, .orbit-folder-del:focus-visible { opacity: 1; }
+/* 지우기 × 자리를 이름 오른쪽에 비워 둔다 */
+.orbit-folders .orbit-folder:has(.orbit-folder-del) .orbit-folder-name { padding-right: 26px; }
+.orbit-folders .orbit-folder-name[aria-pressed="true"] { background: linear-gradient(135deg, var(--gold-1), var(--gold-2)); color: #1b1407; }
 .orbit-add, .orbit-close {
   display: inline-flex;
   align-items: center;
@@ -1590,7 +1596,7 @@ html.orbit-open { overflow: hidden; }
   cursor: pointer;
 }
 .orbit-add { padding: 8px 16px; color: var(--gold-text); }
-.orbit-add + .orbit-close { margin-left: 8px; }
+.orbit-add + .orbit-add, .orbit-add + .orbit-close { margin-left: 8px; }
 .orbit-add:hover, .orbit-add:focus-visible,
 .orbit-close:hover, .orbit-close:focus-visible { border-color: var(--gold-1); box-shadow: 0 0 14px var(--gold-glow); outline: none; }
 .orbit-close kbd { padding: 2px 7px; border: 1px solid var(--gold-line); border-radius: 6px; font: 11px var(--font); opacity: 0.75; }
@@ -1649,13 +1655,13 @@ html.orbit-open { overflow: hidden; }
 .orbit-search input::placeholder { color: var(--orbit-ui-sub); }
 .orbit-search input::-webkit-search-cancel-button { display: none; }
 .orbit-help { flex: none; font-size: 12px; opacity: 0.55; white-space: nowrap; }
-@media (max-width: 760px) { .orbit-help, .orbit-count { display: none; } }
+@media (max-width: 760px) { .orbit-help { display: none; } }
 /* 좁은 창: 폴더 버튼을 제목 줄 밑으로 내린다 */
 @media (max-width: 900px) { .orbit-folders { top: 46px; max-width: calc(100vw - 32px); } .orbit-sample { top: 100px; } }
 
 @media (prefers-reduced-motion: reduce) {
   .orbit, .bg, .orbit-open, .oc-body, .oc-inner, .oc-edit,
-  html.orbit-open body > :not(.bg):not(.orbit):not(dialog):not(script) { transition: none; }
+  html.orbit-mode body > :not(.bg):not(.orbit):not(dialog):not(script) { transition: none; }
   /* 날아오는 등장 없이 바로 제자리 */
   .oc-body { opacity: 1; transform: none; }
 }
