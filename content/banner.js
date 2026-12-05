@@ -16,7 +16,7 @@
       background: rgba(22, 24, 40, 0.92); color: #ece6da;
       border: 1px solid rgba(227, 184, 102, 0.35);
       box-shadow: 0 12px 32px rgba(0, 0, 0, 0.35);
-      font: 14px/1.45 "Pretendard", "Apple SD Gothic Neo", "Malgun Gothic", system-ui, sans-serif;
+      font: 500 14px/1.45 "Pretendard", "Apple SD Gothic Neo", "Malgun Gothic", system-ui, sans-serif;
       transform: translate(-50%, -140%); opacity: 0;
       transition: transform .45s cubic-bezier(.2,.8,.2,1), opacity .45s;
     }

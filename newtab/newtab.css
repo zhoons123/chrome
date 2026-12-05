@@ -76,6 +76,8 @@ html, body {
   margin: 0;
   min-height: 100%;
   font-family: var(--font);
+  /* 기본 글자(400)가 사진 · 금색 위에서 얇아 잘 안 보여 살짝 굵게 — 400 이하는 모두 500 (사용자 결정, 2026-12-05) */
+  font-weight: 500;
   color: var(--text);
 }
 /* body에 배경을 주면 z-index:-1인 .bg를 덮어 버리므로 배경은 .bg에만 준다 */
@@ -183,6 +185,8 @@ html, body {
 }
 
 button { font: inherit; color: inherit; }
+/* 입력칸은 글꼴 굵기를 물려받지 않으므로 직접 물려받게 한다 */
+:is(input, select, textarea) { font-weight: inherit; }
 
 /* ───────── 가운데: 검색 · 바로가기 ───────── */
 /* 위젯은 패널로 빠졌고 날짜·시계는 없앴으므로(2026-12-05) 검색창을 화면 가운데(약간 위)에 둔다 */
@@ -1205,7 +1209,7 @@ body.panel-open .dock-btn::after { display: none; }
 }
 .wx-place[hidden] { display: none; }
 .wx-place-title { margin: 0 0 8px; font-family: var(--font-title); font-size: 14px; font-weight: 700; color: var(--gold-text); }
-.wx-place-now { margin-left: 6px; font-family: var(--font); font-size: 12px; font-weight: 400; color: var(--text-sub); }
+.wx-place-now { margin-left: 6px; font-family: var(--font); font-size: 12px; font-weight: 500; color: var(--text-sub); }
 .wx-place-form { display: flex; gap: 6px; }
 .wx-place-input {
   flex: 1;
@@ -1609,7 +1613,7 @@ html.orbit-mode { overflow: hidden; }
 .orbit-add + .orbit-add, .orbit-add + .orbit-close { margin-left: 8px; }
 .orbit-add:hover, .orbit-add:focus-visible,
 .orbit-close:hover, .orbit-close:focus-visible { border-color: var(--gold-1); box-shadow: 0 0 14px var(--gold-glow); outline: none; }
-.orbit-close kbd { padding: 2px 7px; border: 1px solid var(--gold-line); border-radius: 6px; font: 11px var(--font); opacity: 0.75; }
+.orbit-close kbd { padding: 2px 7px; border: 1px solid var(--gold-line); border-radius: 6px; font: 500 11px var(--font); opacity: 0.75; }
 
 .orbit-sample, .orbit-empty {
   position: absolute;

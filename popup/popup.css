@@ -6,7 +6,7 @@
   :root { --bg: #000000; --border: rgba(227,184,102,.3); --text: #ece6da; --sub: #a9a294; --accent: #e3b866; --soft: rgba(227,184,102,.12); }
 }
 * { box-sizing: border-box; }
-body { width: 300px; margin: 0; padding: 16px; background: var(--bg); color: var(--text); font: 14px/1.5 var(--font); }
+body { width: 300px; margin: 0; padding: 16px; background: var(--bg); color: var(--text); font: 500 14px/1.5 var(--font); } /* 기본 글자(400)가 사진 · 금색 위에서 얇아 잘 안 보여 살짝 굵게 — 400 이하는 모두 500 (사용자 결정, 2026-12-05) */
 .head { display: flex; justify-content: space-between; align-items: center; margin-bottom: 10px; }
 h1 { font-size: 16px; margin: 0; }
 .next { list-style: none; margin: 0 0 14px; padding: 0; display: grid; gap: 6px; }

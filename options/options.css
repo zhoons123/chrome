@@ -7,7 +7,7 @@
   :root { --bg: #11131f; --card: #000000; --border: rgba(227,184,102,.3); --text: #ece6da; --sub: #a9a294; --accent: #e3b866; --ok: #4cc38a; --err: #ef6b6b; }
 }
 * { box-sizing: border-box; }
-body { margin: 0; background: var(--bg); color: var(--text); font: 15px/1.5 var(--font); }
+body { margin: 0; background: var(--bg); color: var(--text); font: 500 15px/1.5 var(--font); } /* 기본 글자(400)가 사진 · 금색 위에서 얇아 잘 안 보여 살짝 굵게 — 400 이하는 모두 500 (사용자 결정, 2026-12-05) */
 .wrap { max-width: 620px; margin: 0 auto; padding: 40px 20px 60px; }
 h1 { font-size: 24px; margin: 0 0 20px; }
 h2 { font-size: 16px; margin: 0 0 14px; }
