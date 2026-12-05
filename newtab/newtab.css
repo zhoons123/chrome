@@ -530,15 +530,15 @@ body.panel-open .dock-btn::after { display: none; }
   box-shadow: var(--shadow), 0 0 24px rgba(0, 0, 0, 0.08);
 }
 /* 원정대 패널은 목록 너비에 맞춰 줄어든다 (아이템 레벨 뒤에 빈 공간이 남지 않게) */
-/* 캐릭터가 많아 세로 스크롤바가 생겨도 좌우 여백이 같도록 스크롤바 자리를 양쪽에 똑같이 잡는다 */
+/* 캐릭터가 많으면 스크롤은 되지만 스크롤바는 그리지 않는다 (prd.md F3) — 바 자리가 없어 좌우 여백도 같다 */
 .panel.widget-roster {
   width: fit-content;
   max-width: calc(100vw - 36px);
   padding-left: 6px;
   padding-right: 6px;
-  scrollbar-width: thin;
-  scrollbar-gutter: stable both-edges;
+  scrollbar-width: none;
 }
+.panel.widget-roster::-webkit-scrollbar { display: none; }
 
 @media (prefers-reduced-motion: reduce) {
   .dock-btn, .dock-btn::after, .panel, .panel.open { transition: none; }
