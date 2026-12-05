@@ -933,6 +933,9 @@ body.panel-open .dock-btn::after { display: none; }
   color: var(--text-sub);
 }
 .time-chip.next { background: var(--accent); color: #fff; }
+/* 라이트는 시간과 관련된 숫자 · 글자를 딥 네이비로 (금색 대신, 사용자 결정 2026-12-05). 다크는 흑요석 위라 금색 그대로 */
+:root[data-theme="light"] :is(.next-time, .next-left, .event-next:not(.none), .time-chip) { color: var(--title); }
+:root[data-theme="light"] .time-chip.next { background: var(--title); color: var(--panel-solid); }
 .event-islands { font-size: 12px; color: var(--text-faint); }
 
 /* "오늘 입장" 체크 — 종류 이름 바로 옆, 남은 시간은 오른쪽 끝 */
