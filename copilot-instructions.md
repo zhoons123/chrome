@@ -60,7 +60,7 @@
 - 바로가기는 검색창 아래에 타일로 두지 않는다. 추가는 서고 위쪽 "+ 바로가기"(`#orbit-add`), 수정·삭제는 바로가기 카드의 ⋯ → `newtab/shortcuts-view.js`의 `openShortcutDialog()` (사용자 결정, 2026-12-05).
 - 장면은 `newtab/gallery.js`: 처음 만든 Moment 방식(garcy.studio/#/moment 효과, 사용자 결정 2026-12-05). CSS 3D(`preserve-3d`)로 카드마다 `rotateY · rotateX · translateZ(-R)`를 주어 구체 안쪽 면에 붙이고, 구체(`#orbit-cards`)만 매 프레임 돌린다. 뒤쪽 · 가장자리 카드는 `frontness()`로 숨기거나 흐리게.
 - **마법진 · 궤도 고리는 쓰지 않는다** (사용자 결정, 2026-12-05). 카드는 이 프로젝트의 금테 카드.
-- 카드가 36장(`MIN_SLOTS`)보다 적으면 같은 카드를 되풀이해 구체를 채운다. 화면에는 최대 120개(`MAX_GALLERY_ITEMS`).
+- 같은 카드를 되풀이해 채우지 않는다. 자리 순서는 `fillOrder()`: 가운데 줄 3장 → 위 2장 → 아래 2장 → 이후 가운데 · 위 · 아래 한 장씩 (사용자 결정, 2026-12-05). 화면에는 최대 120개(`MAX_GALLERY_ITEMS`).
 - 즐겨찾기가 없으면 바로가기 + 샘플 사이트(`SAMPLE_SITES`)와 "샘플" 띠.
 
 ## 숙제 체크리스트

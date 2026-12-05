@@ -16,7 +16,6 @@ const $ = (id) => document.getElementById(id);
 const TAU = Math.PI * 2;
 
 const R = 1000;                    // 구 반지름 (px)
-const MIN_SLOTS = 36;              // 카드가 적으면 되풀이해서 구를 채운다
 const PITCH_LIMIT = 0.95;          // 위아래로 볼 수 있는 한계 (라디안)
 const CARD_W = 200;
 const CARD_H = 260;
@@ -47,6 +46,8 @@ const state = {
   folder: '__all__',
   cards: [],                       // { el, item, theta, phi, dx, dy, dz, visible, op, match }
   perspective: 800,
+  sway: 0,                         // 카드가 적을 때 가만히 오가는 폭 (0 = 한 바퀴씩 돈다)
+  spinDir: 1,
   raf: 0,
   last: 0,
 };
@@ -63,36 +64,77 @@ function hueOf(text) {
 
 /* ───────── 구 표면 격자 ───────── */
 
-/** 카드 크기 scale로 구 안쪽에 격자 자리를 만든다. 앞쪽 가운데 자리부터 채우도록 정렬 */
-function makeSlots(scale) {
+/**
+ * 카드 크기 scale로 구 안쪽에 줄마다 자리를 만든다.
+ * 줄 번호 i: 0 = 가운데, 음수 = 위, 양수 = 아래 (rotateX가 양수면 아래로 간다).
+ * 줄 안의 자리는 가운데에서 가까운 순서(같으면 오른쪽 먼저)로 정렬해 둔다.
+ */
+function makeRows(scale) {
   const W = CARD_W * scale;
   const H = CARD_H * scale;
   const gapX = 54 * scale;
   const gapY = 46 * scale;
   const dPhi = (H + gapY) / R;
-  const rows = Math.floor((62 * Math.PI / 180) / dPhi);   // 위아래 62°까지만 — 더 가면 카드가 심하게 눕는다
-  const slots = [];
-  for (let i = -rows; i <= rows; i++) {
+  const maxRow = Math.floor((62 * Math.PI / 180) / dPhi);  // 위아래 62°까지만 — 더 가면 카드가 심하게 눕는다
+  const rows = new Map();
+  for (let i = -maxRow; i <= maxRow; i++) {
     const phi = i * dPhi;
     const cols = Math.max(1, Math.floor((TAU * R * Math.cos(phi)) / (W + gapX)));
-    const offset = (Math.abs(i) % 2) * 0.5;                 // 줄마다 반 칸씩 엇갈려 벽돌처럼
+    const offset = (Math.abs(i) % 2) * 0.5;                 // 줄마다 반 칸씩 엇갈려 벽돌처럼 (위아래 줄은 가운데에 2장)
+    const slots = [];
     for (let j = 0; j < cols; j++) {
       let theta = ((j + offset) / cols) * TAU;
       if (theta > Math.PI) theta -= TAU;
-      slots.push({ theta, phi, front: Math.cos(phi) * Math.cos(theta) });
+      slots.push({ theta, phi });
+    }
+    // rotateY가 양수면 왼쪽이라 θ가 작은(음수) 쪽이 오른쪽. 반올림해 비교해야 ±같은 거리가 같다고 본다
+    const dist = (s) => Math.round(Math.abs(s.theta) * 1e6);
+    slots.sort((a, b) => dist(a) - dist(b) || a.theta - b.theta);
+    rows.set(i, slots);
+  }
+  return { rows, maxRow, W, H, capacity: [...rows.values()].reduce((n, r) => n + r.length, 0) };
+}
+
+/**
+ * 카드 n장을 붙일 자리 순서 (prd.md F10 "구체 채우기", 사용자 결정 2026-12-05):
+ * 가운데 줄 3장 → 위 줄 2장 → 아래 줄 2장 → 그다음부터 가운데 · 위 · 아래 한 장씩.
+ * 세 줄이 다 차면 그 위 · 아래 줄을 더해 같은 순서로 돈다. 같은 카드는 되풀이하지 않는다.
+ */
+function fillOrder({ rows, maxRow }, n) {
+  const used = new Map([...rows.keys()].map((i) => [i, 0]));
+  const out = [];
+  const take = (i, count) => {
+    const row = rows.get(i);
+    while (row && count-- > 0 && out.length < n && used.get(i) < row.length) {
+      out.push(row[used.get(i)]);
+      used.set(i, used.get(i) + 1);
+    }
+  };
+  take(0, 3);
+  take(-1, 2);
+  take(1, 2);
+  let depth = 1;                                            // 지금 돌고 있는 줄: 가운데 ± depth
+  while (out.length < n) {
+    const cycle = [0];
+    for (let d = 1; d <= depth; d++) cycle.push(-d, d);
+    const before = out.length;
+    for (const i of cycle) take(i, 1);
+    if (out.length === before) {                            // 지금 줄들이 다 찼으면 바깥 줄을 더한다
+      if (depth >= maxRow) break;
+      depth += 1;
     }
   }
-  slots.sort((a, b) => b.front - a.front);
-  return { slots, W, H };
+  return out;
 }
 
 /** 카드 n장이 들어가는 가장 큰 카드 크기 */
 function pickLayout(n) {
+  let layout = makeRows(0.5);
   for (let s = 1; s >= 0.5; s -= 0.05) {
-    const layout = makeSlots(s);
-    if (layout.slots.length >= n) return layout;
+    const l = makeRows(s);
+    if (l.capacity >= n) { layout = l; break; }
   }
-  return makeSlots(0.5);
+  return { slots: fillOrder(layout, n), W: layout.W, H: layout.H };
 }
 
 /** rotateY(θ) rotateX(φ) translateZ(-1)이 가리키는 방향 (카드가 앞에 있는지 계산용) */
@@ -158,10 +200,13 @@ function build() {
   $('orbit-count').textContent = state.countText;
   if (!list.length) { replaceChildren(world); return; }
 
-  const { slots, W, H } = pickLayout(Math.max(list.length, MIN_SLOTS));
+  const { slots, W, H } = pickLayout(list.length);
+  // 카드가 구체를 다 두르지 못하면 가만히 둘 때 한 바퀴 돌지 않고 카드가 있는 쪽 안에서 오간다
+  const span = Math.max(...slots.map((s) => Math.abs(s.theta)));
+  state.sway = span < Math.PI * 0.75 ? Math.max(0.12, span * 0.8) : 0;
   const frag = document.createDocumentFragment();
   slots.forEach((slot, i) => {
-    const item = list[i % list.length];
+    const item = list[i];
     const node = cardFor(item, slot, W, H, i, slots.length);
     frag.append(node);
     state.cards.push({ el: node, item, theta: slot.theta, phi: slot.phi, ...cardDirection(slot.theta, slot.phi), visible: true, op: -1, match: true });
@@ -261,7 +306,13 @@ function frame(now) {
     view.vPitch *= friction;
     // 가만히 두면 천천히 흐르듯 돌고, 위아래 시선은 가운데로 돌아온다
     if (!reduced && idle && !query) {
-      view.vYaw += (AUTO_SPIN - view.vYaw) * 0.02 * dt;
+      // 카드가 적으면 끝에 닿을 때마다 방향을 바꿔 오간다 (시선 yaw = -카드 θ)
+      if (state.sway) {
+        if (view.yaw > state.sway) state.spinDir = 1;
+        else if (view.yaw < -state.sway) state.spinDir = -1;
+      }
+      const spin = state.sway ? AUTO_SPIN * state.spinDir * 0.6 : AUTO_SPIN;
+      view.vYaw += (spin - view.vYaw) * 0.02 * dt;
       view.vPitch += (-view.pitch * 0.004 - view.vPitch) * 0.02 * dt;
     }
     view.yaw += view.vYaw * dt;
