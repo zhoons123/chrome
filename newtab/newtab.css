@@ -1302,12 +1302,19 @@ body.panel-open .dock-btn::after { display: none; }
   /* 펼쳤을 때 배경 위 덮개 — 라이트는 따뜻한 황혼, 다크는 깊은 밤 */
   --orbit-veil: radial-gradient(ellipse 80% 75% at 50% 55%, rgba(40, 28, 10, 0.18), rgba(22, 14, 4, 0.62));
   --orbit-ink: #f7eedb;
+  /* 장면 위 조작부(폴더 · 닫기 · 안내 · 검색칸)도 카드 색을 따른다: 라이트 = 흰색, 다크 = 검정 + 금색 (prd.md 4.1) */
+  --orbit-ui-bg: #ffffff;
+  --orbit-ui-ink: var(--text);
+  --orbit-ui-sub: var(--text-sub);
 }
 :root[data-theme="dark"] {
   --oc-face-1: #000000;
   --oc-face-2: #000000;
   --oc-gem-bg: #000000;
   --orbit-veil: radial-gradient(ellipse 80% 75% at 50% 55%, rgba(8, 10, 26, 0.12), rgba(3, 4, 14, 0.6));
+  --orbit-ui-bg: #000000;
+  --orbit-ui-ink: #f7eedb;
+  --orbit-ui-sub: rgba(247, 238, 219, 0.72);
 }
 
 /* 여는 버튼: 바로가기 아래, 검색창과 함께 나타난다 */
@@ -1556,8 +1563,8 @@ html.orbit-open { overflow: hidden; }
   overflow-x: auto;
   border: 1px solid var(--gold-line);
   border-radius: 999px;
-  background: rgba(0, 0, 0, 0.55);
-  backdrop-filter: blur(10px);
+  background: var(--orbit-ui-bg);
+  box-shadow: var(--shadow);
   scrollbar-width: none;
 }
 .orbit-folders:empty { display: none; }
@@ -1567,13 +1574,13 @@ html.orbit-open { overflow: hidden; }
   border: 0;
   border-radius: 999px;
   background: transparent;
-  color: rgba(247, 238, 219, 0.72);
+  color: var(--orbit-ui-sub);
   font-size: 13px;
   font-weight: 600;
   cursor: pointer;
   transition: color 0.2s, background 0.2s;
 }
-.orbit-folders button:hover { color: var(--orbit-ink); }
+.orbit-folders button:hover { color: var(--orbit-ui-ink); }
 .orbit-folders button[aria-pressed="true"] { background: linear-gradient(135deg, var(--gold-1), var(--gold-2)); color: #1b1407; }
 .orbit-close {
   display: inline-flex;
@@ -1583,9 +1590,9 @@ html.orbit-open { overflow: hidden; }
   padding: 8px 10px 8px 16px;
   border: 1px solid var(--gold-line);
   border-radius: 999px;
-  background: rgba(0, 0, 0, 0.55);
-  backdrop-filter: blur(10px);
-  color: var(--orbit-ink);
+  background: var(--orbit-ui-bg);
+  box-shadow: var(--shadow);
+  color: var(--orbit-ui-ink);
   font-size: 13px;
   font-weight: 600;
   cursor: pointer;
@@ -1604,8 +1611,9 @@ html.orbit-open { overflow: hidden; }
   padding: 8px 16px;
   border: 1px solid var(--gold-line);
   border-radius: 12px;
-  background: rgba(0, 0, 0, 0.6);
-  backdrop-filter: blur(10px);
+  background: var(--orbit-ui-bg);
+  box-shadow: var(--shadow);
+  color: var(--orbit-ui-ink);
   font-size: 13px;
   text-align: center;
 }
@@ -1626,8 +1634,9 @@ html.orbit-open { overflow: hidden; }
   transform: translateX(-50%);
   border: 1px solid var(--gold-line);
   border-radius: 999px;
-  background: rgba(0, 0, 0, 0.6);
-  backdrop-filter: blur(12px);
+  background: var(--orbit-ui-bg);
+  box-shadow: var(--shadow);
+  color: var(--orbit-ui-ink);
   transition: border-color 0.2s, box-shadow 0.2s;
 }
 .orbit-search:focus-within { border-color: var(--gold-1); box-shadow: 0 0 0 3px var(--gold-glow), 0 0 26px var(--gold-glow); }
@@ -1638,11 +1647,11 @@ html.orbit-open { overflow: hidden; }
   border: 0;
   outline: 0;
   background: transparent;
-  color: var(--orbit-ink);
+  color: var(--orbit-ui-ink);
   font: inherit;
   font-size: 15px;
 }
-.orbit-search input::placeholder { color: rgba(247, 238, 219, 0.55); }
+.orbit-search input::placeholder { color: var(--orbit-ui-sub); }
 .orbit-search input::-webkit-search-cancel-button { display: none; }
 .orbit-help { flex: none; font-size: 12px; opacity: 0.55; white-space: nowrap; }
 @media (max-width: 760px) { .orbit-help, .orbit-count { display: none; } }
