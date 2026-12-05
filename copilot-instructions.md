@@ -33,7 +33,8 @@
 ## 화면 (새 탭)
 - 색은 CSS 변수로 두고, 새 탭의 다크 모드는 `:root[data-theme="dark"]`에서 변수만 바꾼다. 테마 값은 `newtab/theme-init.js`(`window.loaTheme`)만 다룬다.
 - 배경 이미지는 원본(라이트 = `images/베른*.png`, 다크 = `images/페트라니아*.png`)을 `contain`으로 잘림 없이 보여 준다 (가장자리는 같은 사진을 흐리게). 기본 테마는 라이트 모드.
-- 어떤 사진을 쓸지는 `newtab/background.js`의 `SCENES`와 `setBackgroundScene(theme, sceneId)`로만 정한다. 지금은 테마마다 기본 장면(베른 맑은 낮 / 페트라니아 밤)만 쓴다.
+- 어떤 사진을 쓸지는 `lib/scene.js`의 `pickScene(날씨, 시각)`이 정하고(prd.md F1 "배경 장면 규칙"), `newtab/background.js`가 적용한다. 규칙을 바꿀 때는 PRD 표와 `scene.js`를 같이 고친다.
+- 날씨 효과는 `newtab/weather-fx.js`의 `setWeatherEffect()`만 쓴다. 맑음 · 구름 조금 · 흐림은 효과 없음.
 - 검색창은 처음에 숨기고 **마우스 누적 이동 거리 40px 이상**일 때 `.show` 클래스로 나타낸다. **키보드 트리거는 넣지 않는다.**
 - 애니메이션에는 항상 `@media (prefers-reduced-motion: reduce)` 처리를 함께 쓴다.
 - 검색 실행은 `chrome.search.query({ text, disposition: 'CURRENT_TAB' })`. 검색 기록은 저장하지 않는다.
@@ -49,6 +50,7 @@
 - Open-Meteo는 키 없이 호출한다. 지역은 설정의 `location`(없으면 `DEFAULT_LOCATION` 서울), 캐시는 30분.
 - 한국 도시 검색은 "서울특별시"처럼 정식 이름으로만 잡히므로 `searchPlaces()`가 뒤붙임(시·광역시·특별시…)을 붙여 함께 찾고 인구순으로 정렬한다.
 - 날씨 아이콘은 `newtab/weather-view.js`에서 SVG로 직접 그리고, 색은 `--wx-*` 변수로 둔다.
+- 날씨 위젯은 `newtab/drag.js`로 끌고, 압핀 위치는 `KEYS.WEATHER_PIN`(패널의 `PANEL_PINS`와 따로 — 서로 덮어쓰지 않게).
 - 우산 말풍선 기준은 `UMBRELLA_THRESHOLD`(60%). X로 닫은 날짜(KST)는 `KEYS.UMBRELLA_HIDDEN_DAY`.
 
 ## 숙제 체크리스트

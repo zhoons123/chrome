@@ -1202,3 +1202,92 @@ body.panel-open .dock-btn::after { display: none; }
   .bg-layer::before, .bg-layer::after { transition: none; }
   .fx-fog, .weather-fx, .fx-flash { display: none !important; }
 }
+
+/* ───────── 날씨 위젯: 톱니바퀴 · 압핀 · 끌기 · 지역 설정 창 (prd.md F9) ───────── */
+.wx-main { display: flex; align-items: center; gap: 14px; }
+/* 위젯 아무 곳이나 잡고 끈다 (버튼 · 입력칸은 원래 커서) */
+.weather { cursor: grab; user-select: none; touch-action: none; padding-right: 10px; }
+.weather.dragging, .weather.dragging * { cursor: grabbing !important; }
+.weather :is(button, input) { cursor: pointer; }
+.weather input { cursor: text; }
+.weather.pinned { box-shadow: var(--shadow), 0 0 0 2px var(--gold-glow); }
+
+/* 오른쪽 끝 세로로 톱니바퀴 · 압핀 */
+.wx-tools { display: grid; gap: 2px; align-self: stretch; align-content: center; margin-left: -2px; }
+.wx-tool {
+  display: grid;
+  place-items: center;
+  width: 24px;
+  height: 24px;
+  padding: 0;
+  border: 0;
+  border-radius: 7px;
+  background: none;
+  color: var(--text-faint);
+}
+.wx-tool svg { width: 16px; height: 16px; transition: transform 0.4s ease; }
+.wx-tool:hover, .wx-tool[aria-expanded="true"] { color: var(--gold-text); background: var(--accent-soft); }
+.wx-tool:hover svg, .wx-tool[aria-expanded="true"] svg { transform: rotate(60deg); }
+.wx-tool:focus-visible { outline: 2px solid var(--accent); outline-offset: 1px; }
+
+/* 지역 설정 창: 위젯 바로 밑 (말풍선보다 위에 덮인다) */
+.wx-place {
+  position: absolute;
+  top: calc(100% + 10px);
+  left: 0;
+  z-index: 2;
+  width: 280px;
+  padding: 12px;
+  border-radius: 14px;
+  border: 1.5px solid transparent;
+  background:
+    linear-gradient(var(--panel-solid), var(--panel-solid)) padding-box,
+    linear-gradient(150deg, var(--gold-1), var(--gold-2) 55%, var(--gold-1)) border-box;
+  box-shadow: var(--shadow);
+  cursor: default;
+  user-select: text;
+}
+.wx-place[hidden] { display: none; }
+.wx-place-title { margin: 0 0 8px; font-family: var(--font-serif); font-size: 14px; font-weight: 700; color: var(--gold-text); }
+.wx-place-now { margin-left: 6px; font-family: var(--font); font-size: 12px; font-weight: 400; color: var(--text-sub); }
+.wx-place-form { display: flex; gap: 6px; }
+.wx-place-input {
+  flex: 1;
+  min-width: 0;
+  height: 34px;
+  padding: 0 10px;
+  border: 1px solid var(--card-border);
+  border-radius: 9px;
+  background: var(--card);
+  color: var(--text);
+  font: inherit;
+  font-size: 13px;
+  outline: none;
+}
+.wx-place-input:focus { border-color: var(--gold-1); box-shadow: 0 0 0 2px var(--gold-glow); }
+.wx-place-search {
+  height: 34px;
+  padding: 0 12px;
+  border: 0;
+  border-radius: 9px;
+  background: linear-gradient(150deg, var(--gold-1), var(--gold-2));
+  color: #fff;
+  font-size: 13px;
+  font-weight: 600;
+}
+.wx-place-list { list-style: none; margin: 8px 0 0; padding: 0; display: grid; gap: 2px; }
+.wx-place-list:empty { display: none; }
+.wx-place-item {
+  width: 100%;
+  padding: 7px 10px;
+  border: 0;
+  border-radius: 8px;
+  background: none;
+  color: var(--text);
+  font-size: 13px;
+  text-align: left;
+}
+.wx-place-item:hover, .wx-place-item:focus-visible { background: var(--accent-soft); outline: none; }
+.wx-place-msg { margin: 8px 0 0; font-size: 12px; color: var(--text-sub); }
+.wx-place-msg:empty { display: none; }
+@media (prefers-reduced-motion: reduce) { .wx-tool svg { transition: none; } }

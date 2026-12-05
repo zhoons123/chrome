@@ -106,7 +106,9 @@
    ```
    - 사진은 `contain`으로 잘리지 않게 넣고, 창 비율이 달라 남는 가장자리는 같은 사진을 흐리게 깔아 채운다 (`.bg-layer::before` / `::after`)
 4. 글자가 잘 보이는지 확인. 안 보이면 `newtab.css`의 `--overlay`(배경 위 덮개) 투명도만 조절한다
-5. 장면 확인: 새 탭 Console에서 `(await import('./background.js')).setBackgroundScene('light', 'sunset')`
+5. 장면 확인: 새 탭 Console에서 `(await import('./background.js')).setBackgroundScene('light', 'sunset')` (1분 안에 시간대·날씨 규칙으로 되돌아감)
+   - 효과 확인: `(await import('./weather-fx.js')).setWeatherEffect('rain')` — `drizzle` · `thunder` · `snow` · `fog` · `null`
+   - 규칙 자체를 바꾸면 prd.md F1 "배경 장면 규칙" 표와 `lib/scene.js`를 함께 고친다
 6. 확장 프로그램 새로고침 후 오른쪽 아래 버튼으로 라이트/다크를 바꿔 가며 확인
 
 **확인**: 이미지 출처가 저작권 문제 없는지 확인 (게임 공식 일러스트 그대로 사용 금지)
@@ -140,7 +142,8 @@
 ## S10. 날씨 위젯 확인
 **언제**: 날씨 위젯이나 지역 설정을 고쳤을 때
 
-1. 옵션 화면 → 날씨 위치에서 도시를 검색해 고르고 저장 → 새 탭 왼쪽 위가 그 지역 날씨로 바뀌는지
+1. 위젯의 톱니바퀴(또는 옵션 화면)에서 도시를 검색해 고르기 → 위젯과 배경이 그 지역 날씨로 바뀌는지
+   - 위젯을 끌어 옮기고 압핀 → 새 탭을 다시 열어도 그 자리인지, 압핀을 풀면 다음 새 탭부터 왼쪽 위인지
 2. 우산 말풍선 확인: 서비스 워커 Console에서 `cache.weather`의 `data.rainChance`를 80으로 바꾸고 `umbrellaHiddenDay`를 지운 뒤 새 탭 열기 → 말풍선이 뜨고, X를 누르면 다시 열어도 그날은 안 뜨는지
 3. 오프라인에서 새 탭 열기 → 저장된 날씨가 그대로 보이는지 (저장된 것이 없으면 "날씨를 불러오지 못했어요")
 4. 라이트/다크 모두에서 아이콘(특히 흰 구름)이 잘 보이는지

@@ -2,15 +2,19 @@
 // 왼쪽부터: 날씨 아이콘 · 현재 기온(밑에 작게 최저/최고) · 강수확률(60% 이상이면 밑에 우산 말풍선)
 
 import { el, svgEl, replaceChildren } from '../lib/dom.js';
-import { KEYS, getValue, setValue } from '../lib/storage.js';
+import { KEYS, getValue, setValue, getSettings, saveSettings } from '../lib/storage.js';
 import { getCachedWeather, loadWeather } from '../lib/data.js';
-import { weatherKind, WEATHER_LABELS, UMBRELLA_THRESHOLD } from '../lib/weather-api.js';
+import { weatherKind, WEATHER_LABELS, UMBRELLA_THRESHOLD, DEFAULT_LOCATION, searchPlaces } from '../lib/weather-api.js';
+import { makeDraggable, clampPosition } from './drag.js';
 import { formatAgo, kstDateKey } from '../lib/time.js';
 
 const REFRESH_MS = 30 * 60 * 1000; // 캐시 유효 시간(30분)과 맞춘다
 let current = null; // 지금 그린 캐시 { savedAt, data, location }
 
 export async function setupWeather() {
+  await restorePin(); // 고정 위치를 먼저 놓고 나서 보여 줘야 기본 자리에서 튀어 오지 않는다
+  setupPin();
+  setupPlacePicker();
   await renderWeather();
   setInterval(renderWeather, REFRESH_MS);
   chrome.storage.onChanged.addListener((changes, area) => {
@@ -37,7 +41,7 @@ async function renderWeather() {
     // 3) 실패: 저장된 날씨가 있으면 그대로 두고, 없으면 카드 안에 안내
     if (!current?.data) {
       box.hidden = false;
-      replaceChildren(box, el('span', { class: 'wx-error' }, '날씨를 불러오지 못했어요'));
+      replaceChildren(document.getElementById('weather-main'), el('span', { class: 'wx-error' }, '날씨를 불러오지 못했어요'));
     }
   }
 }
@@ -52,11 +56,12 @@ async function drawWeather(cache) {
   const place = cache.location?.name || '';
 
   box.hidden = false;
+  if (pinned) clampPosition(box, pinned.left, pinned.top); // 내용 크기가 정해진 뒤 화면 안으로
   box.title = `${place} · ${label} · ${formatAgo(cache.savedAt)} 갱신`;
   box.setAttribute('aria-label',
     `${place} 날씨 ${label}, 현재 ${degree(w.temp)}, 최저 ${degree(w.min)} 최고 ${degree(w.max)}, 강수확률 ${w.rainChance ?? '-'}%`);
 
-  replaceChildren(box,
+  replaceChildren(document.getElementById('weather-main'),
     el('span', { class: 'wx-icon', 'aria-hidden': 'true' }, weatherIcon(kind, w.isDay)),
     el('div', { class: 'wx-temp' },
       el('strong', { class: 'wx-now' }, degree(w.temp)),
@@ -136,4 +141,115 @@ function weatherIcon(kind, isDay) {
     thunder: () => [cloud('wx-cloud dark', 'translate(0 -4)'), svgEl('path', { class: 'wx-bolt', d: 'M25 33l-5 8h5l-3 7 8-10h-5l3-5z' })],
   };
   return svgEl('svg', { viewBox: '0 0 48 48', class: `wx-svg ${kind}` }, (parts[kind] || parts.cloudy)());
+}
+
+/* ───────── 끌어 옮기기 · 압핀 고정 (prd.md F9) ───────── */
+let pinned = null; // 고정 위치 { left, top } — 없으면 왼쪽 위 기본 자리
+
+async function restorePin() {
+  pinned = await getValue(KEYS.WEATHER_PIN, null);
+  const box = document.getElementById('weather');
+  if (!pinned) return;
+  // 아직 내용이 없어 크기를 모르므로 자리만 옮겨 두고, 화면 안으로 맞추는 것은 날씨를 그린 뒤에 한다
+  box.style.left = `${pinned.left}px`;
+  box.style.top = `${pinned.top}px`;
+}
+
+function setupPin() {
+  const box = document.getElementById('weather');
+  const pin = document.getElementById('weather-pin');
+  const sync = () => {
+    pin.setAttribute('aria-pressed', String(Boolean(pinned)));
+    pin.title = pinned ? '위치 고정 해제 (다음 새 탭부터 왼쪽 위)' : '이 위치에 고정 (새 탭에서도 여기에)';
+    box.classList.toggle('pinned', Boolean(pinned));
+  };
+  pin.addEventListener('click', async () => {
+    if (pinned) {
+      pinned = null;
+      await setValue(KEYS.WEATHER_PIN, null);
+    } else {
+      const rect = box.getBoundingClientRect();
+      pinned = clampPosition(box, rect.left, rect.top);
+      await setValue(KEYS.WEATHER_PIN, pinned);
+    }
+    sync();
+  });
+  makeDraggable(box, {
+    // 지역 설정 창 안에서는 끌지 않는다 (글자 선택 · 목록 스크롤)
+    canStart: (e) => !e.target.closest('.wx-place'),
+    onMove: (pos) => {
+      if (pinned) pinned = pos;
+    },
+    onEnd: async (moved) => {
+      if (moved && pinned) await setValue(KEYS.WEATHER_PIN, pinned); // 고정된 채로 옮기면 새 고정 위치
+    },
+  });
+  // 창 크기가 바뀌어도 화면 밖으로 나가지 않게
+  window.addEventListener('resize', () => {
+    if (pinned) clampPosition(box, pinned.left, pinned.top);
+  });
+  sync();
+}
+
+/* ───────── 톱니바퀴: 날씨 위치 설정 (prd.md F9) ───────── */
+function setupPlacePicker() {
+  const box = document.getElementById('weather');
+  const btn = document.getElementById('weather-place-btn');
+  const pop = document.getElementById('weather-place');
+  const input = document.getElementById('weather-place-query');
+  const list = document.getElementById('weather-place-list');
+  const msg = document.getElementById('weather-place-msg');
+
+  const open = async () => {
+    const { location } = await getSettings();
+    document.getElementById('weather-place-now').textContent = `지금: ${(location || DEFAULT_LOCATION).name}`;
+    replaceChildren(list);
+    msg.textContent = '';
+    pop.hidden = false;
+    btn.setAttribute('aria-expanded', 'true');
+    input.focus();
+  };
+  const close = () => {
+    pop.hidden = true;
+    btn.setAttribute('aria-expanded', 'false');
+  };
+
+  btn.addEventListener('click', () => (pop.hidden ? open() : close()));
+  document.addEventListener('keydown', (e) => {
+    if (e.key === 'Escape' && !pop.hidden) {
+      close();
+      btn.focus();
+    }
+  });
+  document.addEventListener('pointerdown', (e) => {
+    if (!pop.hidden && !box.contains(e.target)) close();
+  });
+
+  document.getElementById('weather-place-form').addEventListener('submit', async (e) => {
+    e.preventDefault();
+    msg.textContent = '찾는 중…';
+    replaceChildren(list);
+    let places;
+    try {
+      places = await searchPlaces(input.value);
+    } catch (err) {
+      msg.textContent = err.message;
+      return;
+    }
+    if (!places.length) {
+      msg.textContent = '찾지 못했어요. 시·군 이름이나 영어 이름으로 찾아보세요.';
+      return;
+    }
+    msg.textContent = '';
+    replaceChildren(list, places.map((p) => el('li', {},
+      el('button', {
+        class: 'wx-place-item',
+        type: 'button',
+        onclick: async () => {
+          // 저장하면 storage 변경을 받아 위젯 · 배경이 그 지역 날씨로 바뀐다
+          await saveSettings({ location: { name: p.name, lat: p.lat, lon: p.lon } });
+          close();
+        },
+      }, p.label))));
+  });
 }

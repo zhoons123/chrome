@@ -30,7 +30,35 @@
   </button>
 
   <!-- 왼쪽 위 날씨 위젯 (prd.md F9, newtab/weather-view.js) -->
-  <aside class="weather" id="weather" role="group" hidden></aside>
+  <!-- 잡고 끌어 옮기고, 압핀으로 그 자리에 고정. 톱니바퀴로 지역 설정 -->
+  <aside class="weather" id="weather" role="group" aria-label="날씨" hidden>
+    <div class="wx-main" id="weather-main"></div>
+    <div class="wx-tools">
+      <button class="wx-tool" id="weather-place-btn" type="button" aria-label="날씨 위치 설정" title="날씨 위치 설정"
+              aria-expanded="false" aria-controls="weather-place">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+          <circle cx="12" cy="12" r="3.2"/>
+          <path d="M19.4 15a1.7 1.7 0 0 0 .3 1.8l.1.1a2 2 0 1 1-2.8 2.8l-.1-.1a1.7 1.7 0 0 0-1.8-.3 1.7 1.7 0 0 0-1 1.5V21a2 2 0 1 1-4 0v-.1a1.7 1.7 0 0 0-1.1-1.5 1.7 1.7 0 0 0-1.8.3l-.1.1a2 2 0 1 1-2.8-2.8l.1-.1a1.7 1.7 0 0 0 .3-1.8 1.7 1.7 0 0 0-1.5-1H3a2 2 0 1 1 0-4h.1a1.7 1.7 0 0 0 1.5-1.1 1.7 1.7 0 0 0-.3-1.8l-.1-.1a2 2 0 1 1 2.8-2.8l.1.1a1.7 1.7 0 0 0 1.8.3H9a1.7 1.7 0 0 0 1-1.5V3a2 2 0 1 1 4 0v.1a1.7 1.7 0 0 0 1 1.5 1.7 1.7 0 0 0 1.8-.3l.1-.1a2 2 0 1 1 2.8 2.8l-.1.1a1.7 1.7 0 0 0-.3 1.8V9a1.7 1.7 0 0 0 1.5 1H21a2 2 0 1 1 0 4h-.1a1.7 1.7 0 0 0-1.5 1z"/>
+        </svg>
+      </button>
+      <button class="pin-btn" id="weather-pin" type="button" aria-pressed="false" aria-label="날씨 위젯 위치 고정">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+          <path class="pin-head" d="M8.5 3.5h7M10 3.5v5.2L7 12.5h10l-3-3.8V3.5"/>
+          <path d="M12 12.5v8"/>
+        </svg>
+      </button>
+    </div>
+    <!-- 톱니바퀴를 누르면 위젯 밑에 열리는 지역 설정 창 -->
+    <div class="wx-place" id="weather-place" role="dialog" aria-label="날씨 위치 설정" hidden>
+      <p class="wx-place-title">날씨 위치 <span class="wx-place-now" id="weather-place-now"></span></p>
+      <form class="wx-place-form" id="weather-place-form" autocomplete="off">
+        <input class="wx-place-input" id="weather-place-query" type="text" spellcheck="false" placeholder="도시 이름 (예: 부산, 수원)" aria-label="도시 이름">
+        <button class="wx-place-search" type="submit">검색</button>
+      </form>
+      <ul class="wx-place-list" id="weather-place-list"></ul>
+      <p class="wx-place-msg" id="weather-place-msg" role="status"></p>
+    </div>
+  </aside>
 
   <!-- 오른쪽 위 버튼 모음: 설정 아래에 위젯 버튼 3개. 누르면 옆에 해당 패널이 열린다 -->
   <nav class="dock" aria-label="메뉴">
