@@ -15,13 +15,35 @@
   const KST_SHIFT_MS = (9 - 6) * 60 * 60 * 1000;
   const today = new Date(Date.now() + KST_SHIFT_MS).toISOString().slice(0, 10);
 
-  const mode = localStorage.getItem(MODE_KEY) || 'daily';
-  const reduced = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
-  const play = !reduced && (mode === 'always' || (mode === 'daily' && localStorage.getItem(DAY_KEY) !== today));
+  const CLOSE_MS = 650;     // 테마 전환 때 문이 닫히는 시간 (CSS door-close-*)
+  const REOPEN_MS = 1900;   // 다시 열려서 문 층이 사라질 때까지 (CSS --dd 0.1초 + 배경 확대 1.9초)
+
+  const root = document.documentElement;
+  const mode = () => localStorage.getItem(MODE_KEY) || 'daily';
+  const reduced = () => window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+  const wait = (ms) => new Promise((resolve) => setTimeout(resolve, ms));
+
+  // newtab.js의 테마 전환 버튼이 쓴다: 문을 닫고 → 닫힌 사이에 change()로 테마를 바꾸고 → 다시 연다 (prd.md F1)
+  // 효과를 끈 경우 · 움직임 줄이기 · 이미 문이 움직이는 중이면 바로 change()만 한다
+  window.loaDoor = {
+    async transition(change) {
+      if (mode() === 'off' || reduced() || root.dataset.door) {
+        change();
+        return;
+      }
+      root.dataset.door = 'closing';
+      await wait(CLOSE_MS);
+      change();
+      root.dataset.door = 'reopening';
+      await wait(REOPEN_MS);
+      if (root.dataset.door === 'reopening') delete root.dataset.door;
+    },
+  };
+
+  const play = !reduced() && (mode() === 'always' || (mode() === 'daily' && localStorage.getItem(DAY_KEY) !== today));
   if (!play) return;
 
   localStorage.setItem(DAY_KEY, today);
-  const root = document.documentElement;
   root.dataset.door = 'opening';
 
   let done = false;

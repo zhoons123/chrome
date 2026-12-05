@@ -1030,10 +1030,21 @@ body.panel-open .dock-btn::after { display: none; }
   overflow: hidden;
   cursor: pointer;
 }
-:root[data-door] .door {
-  display: block;
-  animation: door-fade 0.45s ease-in 1.45s forwards;
+/*
+ * data-door 값
+ *   opening   : 새 탭 첫 화면 — 닫힌 문에서 0.35초 멈췄다가 열린다
+ *   closing   : 테마 전환 1단계 — 열린 문이 닫힌다 (이때 door-init.js가 테마를 바꾼다)
+ *   reopening : 테마 전환 2단계 — 바로(0.1초 뒤) 다시 열린다
+ * --dd = 문이 열리기 시작할 때까지 기다리는 시간. 나머지 시각은 이 값에 맞춰 밀린다.
+ */
+:root[data-door] .door { display: block; }
+:root[data-door="opening"] { --dd: 0.35s; }
+:root[data-door="reopening"] { --dd: 0.1s; }
+:root:is([data-door="opening"], [data-door="reopening"]) .door {
+  animation: door-fade 0.45s ease-in calc(var(--dd) + 1.1s) forwards;
 }
+/* 문이 닫힌 사이에 테마를 바꾸므로 배경이 서서히 바뀌는 전환은 끈다 (문이 열릴 때 이미 새 대륙) */
+:root[data-door] .bg-layer-dark { transition: none; }
 .door-leaf {
   --wood-1: #1b130c;
   --wood-2: #2e2116;
@@ -1121,13 +1132,30 @@ body.panel-open .dock-btn::after { display: none; }
   opacity: 0;
 }
 
-:root[data-door] .door-left { animation: door-open-left 1.25s cubic-bezier(0.55, 0.05, 0.3, 1) 0.35s forwards; }
-:root[data-door] .door-right { animation: door-open-right 1.25s cubic-bezier(0.55, 0.05, 0.3, 1) 0.35s forwards; }
-:root[data-door] .door-light { animation: door-light 1.3s ease-out 0.2s forwards; }
+:root:is([data-door="opening"], [data-door="reopening"]) .door-left { animation: door-open-left 1.25s cubic-bezier(0.55, 0.05, 0.3, 1) var(--dd) forwards; }
+:root:is([data-door="opening"], [data-door="reopening"]) .door-right { animation: door-open-right 1.25s cubic-bezier(0.55, 0.05, 0.3, 1) var(--dd) forwards; }
+:root:is([data-door="opening"], [data-door="reopening"]) .door-light { animation: door-light 1.3s ease-out calc(var(--dd) - 0.15s) forwards; }
 /* 배경은 확대된 채로 시작해 문이 열리는 동안 제자리로 — 안으로 걸어 들어가는 느낌 */
-:root[data-door] .bg { animation: door-enter 1.9s cubic-bezier(0.3, 0.1, 0.2, 1) both; }
+:root:is([data-door="opening"], [data-door="reopening"]) .bg { animation: door-enter 1.9s cubic-bezier(0.3, 0.1, 0.2, 1) both; }
 /* 시계·버튼은 문이 거의 열린 뒤에 나타난다 */
-:root[data-door] :is(.page, .dock, .theme-toggle) { animation: door-content 0.6s ease-out 1.15s both; }
+:root:is([data-door="opening"], [data-door="reopening"]) :is(.page, .dock, .theme-toggle) { animation: door-content 0.6s ease-out calc(var(--dd) + 0.8s) both; }
+
+/* 테마 전환 1단계: 열려 있던(화면 속으로 젖혀진) 문이 다가와 쾅 닫힌다 */
+:root[data-door="closing"] .door-left { animation: door-close-left 0.65s cubic-bezier(0.5, 0, 0.75, 0) both; }
+:root[data-door="closing"] .door-right { animation: door-close-right 0.65s cubic-bezier(0.5, 0, 0.75, 0) both; }
+/* 닫히는 동안 화면은 살짝 어두워진다 */
+:root[data-door="closing"] .bg { animation: door-dim 0.65s ease-in both; }
+@keyframes door-close-left {
+  0% { transform: rotateY(96deg); filter: brightness(0.45); }
+  88% { transform: rotateY(-1.5deg); filter: brightness(1); } /* 닫히는 순간 살짝 튕김 */
+  100% { transform: none; filter: brightness(1); }
+}
+@keyframes door-close-right {
+  0% { transform: rotateY(-96deg); filter: brightness(0.45); }
+  88% { transform: rotateY(1.5deg); filter: brightness(1); }
+  100% { transform: none; filter: brightness(1); }
+}
+@keyframes door-dim { to { filter: brightness(0.5); } }
 
 /* 안쪽(화면 속)으로 열린다: 왼쪽 짝은 +, 오른쪽 짝은 − 방향으로 돌면 가운데 쪽 모서리가 멀어진다 */
 @keyframes door-open-left {

@@ -42,14 +42,16 @@ function setupThemeToggle() {
     btn.title = dark ? '다크 모드 (누르면 라이트 모드)' : '라이트 모드 (누르면 다크 모드)';
   };
   let timer = null;
-  btn.addEventListener('click', () => {
+  const switchTheme = () => {
     // 전환하는 동안만 색 전환 애니메이션을 켠다 (평소에는 hover 등 다른 효과에 영향 없음)
     document.documentElement.classList.add('theme-switching');
     clearTimeout(timer);
     timer = setTimeout(() => document.documentElement.classList.remove('theme-switching'), 600);
     window.loaTheme.set(window.loaTheme.current() === 'dark' ? 'light' : 'dark');
     updateLabel();
-  });
+  };
+  // 문 열림 효과가 켜져 있으면 성문이 닫힌 사이에 바꾸고 다시 열어 다른 대륙으로 넘어간다 (door-init.js)
+  btn.addEventListener('click', () => window.loaDoor.transition(switchTheme));
   // OS 테마를 따라 바뀌었을 때도 설명 문구를 맞춘다
   new MutationObserver(updateLabel).observe(document.documentElement, { attributes: true, attributeFilter: ['data-theme'] });
   updateLabel();
