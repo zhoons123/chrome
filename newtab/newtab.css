@@ -11,16 +11,16 @@
   --bg-fallback-dark: radial-gradient(120% 90% at 20% 0%, #2b2a4a 0%, #171a2e 50%, #0c0e1a 100%);
   --overlay: rgba(255, 250, 240, 0.08); /* 원본 사진 색이 바래지 않게 아주 옅게 */
   --hero-shadow: rgba(255, 255, 255, 0.85);
-  --panel-solid: #fffcf6;
-  /* 동그란 버튼 배경: 거의 불투명하게 해서 뒤 배경 사진에 따라 버튼마다 색이 달라 보이지 않게 */
-  --btn-bg: rgba(255, 252, 246, 0.94);
+  /* 카드 색 (prd.md 4.1, 사용자 결정 2026-12-05): 라이트 = #FFFFFF, 다크 = #000000 + 금색. 사진이 비치지 않게 불투명 */
+  --panel-solid: #ffffff;
+  --btn-bg: #ffffff;
 
   --text: #2a2620;
   --text-sub: #6d6457;
   --text-faint: #9c9284;
-  --card: rgba(255, 252, 246, 0.72);
-  --card-border: rgba(120, 96, 60, 0.18);
-  --card-hover: rgba(255, 252, 246, 0.86);
+  --card: #ffffff;
+  --card-border: rgba(168, 122, 44, 0.32); /* 금색 */
+  --card-hover: #fffaf0;                    /* 마우스를 올리면 금빛이 아주 살짝 */
   --accent: #a87a2c;
   --accent-soft: rgba(168, 122, 44, 0.14);
   --up: #1f9d63;
@@ -30,7 +30,6 @@
   --radius: 18px;
   /* 영어·숫자 = Manrope, 한글 = Wanted Sans (fonts/fonts.css, prd.md 4.1) */
   --font: "Manrope", "Wanted Sans Variable", "Apple SD Gothic Neo", "Malgun Gothic", system-ui, sans-serif;
-  /* 시계·패널 제목용 세리프 — 글꼴 파일 없이 윈도우 기본 바탕 계열을 쓴다 (prd.md 4.1) */
   /* 제목도 같은 글꼴을 굵게 (예전 세리프 자리, 사용자 결정 2026-12-05) */
   --font-title: var(--font);
 
@@ -46,15 +45,15 @@
   color-scheme: dark;
   --overlay: rgba(8, 10, 20, 0.18);
   --hero-shadow: rgba(0, 0, 0, 0.75);
-  --panel-solid: #161828;
-  --btn-bg: rgba(22, 24, 40, 0.94);
+  --panel-solid: #000000;
+  --btn-bg: #000000;
 
   --text: #ece6da;
   --text-sub: #a9a294;
   --text-faint: #767065;
-  --card: rgba(22, 24, 40, 0.66);
-  --card-border: rgba(230, 200, 140, 0.14);
-  --card-hover: rgba(30, 33, 54, 0.8);
+  --card: #000000;
+  --card-border: rgba(227, 184, 102, 0.3); /* 금색 */
+  --card-hover: #140f05;                   /* 마우스를 올리면 금빛이 아주 살짝 */
   --accent: #e3b866;
   --accent-soft: rgba(227, 184, 102, 0.14);
   --up: #4cc38a;
@@ -715,7 +714,8 @@ body.panel-open .dock-btn::after { display: none; }
   margin: 6px 0;
   padding: 14px 16px;
   border-radius: 12px;
-  background: var(--accent-soft);
+  border: 1px solid var(--gold-line);
+  background: var(--card);
   color: var(--text-sub);
   font-size: 14px;
   line-height: 1.55;
@@ -741,7 +741,7 @@ body.panel-open .dock-btn::after { display: none; }
   padding: 8px 12px;
   border-radius: 10px;
   border: 1px dashed var(--gold-line);
-  background: color-mix(in srgb, var(--gold-1) 10%, transparent);
+  background: var(--card);
   font-size: 12px;
   color: var(--text-sub);
   /* 띠가 패널을 넓히지 않게 (패널 너비 안에서 줄바꿈) */
@@ -837,10 +837,11 @@ body.panel-open .dock-btn::after { display: none; }
   padding: 7px 12px;
   border-radius: 12px;
 }
-.char.top { position: relative; background: var(--accent-soft); transition: box-shadow 0.3s, background 0.3s; }
+/* 캐릭터 카드도 흰색(다크 = 검정) 바탕 + 가는 금테 (prd.md 4.1 카드 색) */
+.char.top { position: relative; background: var(--card); box-shadow: inset 0 0 0 1px var(--gold-line); transition: box-shadow 0.3s, background 0.3s; }
 /* 레이드를 모두 끝낸 캐릭터: 금테 + 오른쪽 위 ✓ 표식 */
 .char.cleared {
-  background: color-mix(in srgb, var(--gold-1) 16%, transparent);
+  background: var(--card);
   box-shadow: inset 0 0 0 1.5px var(--gold-1), 0 0 12px var(--gold-glow);
 }
 .char.cleared::after {
@@ -938,7 +939,7 @@ body.panel-open .dock-btn::after { display: none; }
   padding: 12px 16px;
   border-radius: 12px;
   border: 1px solid var(--gold-line);
-  background: linear-gradient(120deg, color-mix(in srgb, var(--gold-1) 18%, transparent), transparent 70%);
+  background: var(--card);
 }
 .next-kind { font-size: 12px; color: var(--text-sub); }
 .next-main { display: flex; align-items: baseline; gap: 10px; }
@@ -1294,17 +1295,18 @@ body.panel-open .dock-btn::after { display: none; }
  * 카드 위치·크기·앞뒤 순서는 gallery.js가 매 프레임 정하고, 여기서는 모양만 정한다.
  */
 :root {
-  --oc-face-1: #fffaf0;
-  --oc-face-2: #efe3c9;
-  --oc-gem-bg: #fffdf7;
+  /* 카드 바탕 = 흰색 (다크 = 검정), 꾸밈은 금색 (prd.md 4.1 카드 색) */
+  --oc-face-1: #ffffff;
+  --oc-face-2: #ffffff;
+  --oc-gem-bg: #ffffff;
   /* 펼쳤을 때 배경 위 덮개 — 라이트는 따뜻한 황혼, 다크는 깊은 밤 */
   --orbit-veil: radial-gradient(ellipse 80% 75% at 50% 55%, rgba(40, 28, 10, 0.18), rgba(22, 14, 4, 0.62));
   --orbit-ink: #f7eedb;
 }
 :root[data-theme="dark"] {
-  --oc-face-1: #2a2e4f;
-  --oc-face-2: #191c38;
-  --oc-gem-bg: #12142c;
+  --oc-face-1: #000000;
+  --oc-face-2: #000000;
+  --oc-gem-bg: #000000;
   --orbit-veil: radial-gradient(ellipse 80% 75% at 50% 55%, rgba(8, 10, 26, 0.12), rgba(3, 4, 14, 0.6));
 }
 
@@ -1554,7 +1556,7 @@ html.orbit-open { overflow: hidden; }
   overflow-x: auto;
   border: 1px solid var(--gold-line);
   border-radius: 999px;
-  background: rgba(10, 12, 26, 0.5);
+  background: rgba(0, 0, 0, 0.55);
   backdrop-filter: blur(10px);
   scrollbar-width: none;
 }
@@ -1581,7 +1583,7 @@ html.orbit-open { overflow: hidden; }
   padding: 8px 10px 8px 16px;
   border: 1px solid var(--gold-line);
   border-radius: 999px;
-  background: rgba(10, 12, 26, 0.5);
+  background: rgba(0, 0, 0, 0.55);
   backdrop-filter: blur(10px);
   color: var(--orbit-ink);
   font-size: 13px;
@@ -1602,7 +1604,7 @@ html.orbit-open { overflow: hidden; }
   padding: 8px 16px;
   border: 1px solid var(--gold-line);
   border-radius: 12px;
-  background: rgba(10, 12, 26, 0.55);
+  background: rgba(0, 0, 0, 0.6);
   backdrop-filter: blur(10px);
   font-size: 13px;
   text-align: center;
@@ -1624,7 +1626,7 @@ html.orbit-open { overflow: hidden; }
   transform: translateX(-50%);
   border: 1px solid var(--gold-line);
   border-radius: 999px;
-  background: rgba(10, 12, 26, 0.55);
+  background: rgba(0, 0, 0, 0.6);
   backdrop-filter: blur(12px);
   transition: border-color 0.2s, box-shadow 0.2s;
 }
