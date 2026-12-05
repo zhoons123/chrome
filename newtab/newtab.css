@@ -29,6 +29,15 @@
   --shadow: 0 10px 30px rgba(60, 45, 20, 0.12);
   --radius: 18px;
   --font: "Pretendard", "Apple SD Gothic Neo", "Malgun Gothic", system-ui, sans-serif;
+  /* 시계·패널 제목용 세리프 — 글꼴 파일 없이 윈도우 기본 바탕 계열을 쓴다 (prd.md 4.1) */
+  --font-serif: "Nanum Myeongjo", "NanumMyeongjo", "Batang", "바탕", "AppleMyungjo", serif;
+
+  /* 판타지 UI 금색 (prd.md 4.1) */
+  --gold-1: #c9a052;      /* 밝은 금 — 테두리 그라데이션의 빛나는 쪽 */
+  --gold-2: #8f6a2a;      /* 어두운 금 — 그라데이션의 그늘 쪽, 체크박스 테두리 */
+  --gold-line: rgba(168, 122, 44, 0.42); /* 안쪽 가는 금선 · 구분선 */
+  --gold-glow: rgba(214, 170, 80, 0.38);
+  --gold-text: #8a6322;   /* 금색 제목 글자 (밝은 배경에서 읽히게 어둡게) */
 }
 
 :root[data-theme="dark"] {
@@ -50,6 +59,12 @@
   --down: #ef6b6b;
   --mixed: #e0b04a;
   --shadow: 0 10px 30px rgba(0, 0, 0, 0.35);
+
+  --gold-1: #ecc97f;
+  --gold-2: #8c6a30;
+  --gold-line: rgba(227, 184, 102, 0.34);
+  --gold-glow: rgba(236, 201, 127, 0.3);
+  --gold-text: #e9c67c;
 }
 :root[data-theme="light"] { color-scheme: light; }
 
@@ -136,16 +151,18 @@ html, body {
   display: grid;
   place-items: center;
   padding: 0;
-  border: 1px solid var(--card-border);
+  border: 1.5px solid transparent;
   border-radius: 50%;
-  background: var(--btn-bg);
-  color: var(--accent);
+  background:
+    linear-gradient(var(--btn-bg), var(--btn-bg)) padding-box,
+    linear-gradient(150deg, var(--gold-1), var(--gold-2) 55%, var(--gold-1)) border-box;
+  color: var(--gold-text);
   box-shadow: var(--shadow);
   backdrop-filter: blur(14px);
   cursor: pointer;
-  transition: transform 0.2s ease, border-color 0.2s;
+  transition: transform 0.2s ease, box-shadow 0.25s;
 }
-.theme-toggle:hover { transform: scale(1.08); border-color: var(--accent); }
+.theme-toggle:hover { transform: scale(1.08); box-shadow: var(--shadow), 0 0 18px var(--gold-glow); }
 .theme-toggle:focus-visible { outline: 2px solid var(--accent); outline-offset: 3px; }
 .theme-toggle svg {
   grid-area: 1 / 1;
@@ -178,12 +195,25 @@ button { font: inherit; color: inherit; }
 /* 배경 사진 위에서도 글자가 읽히도록 은은한 그림자 */
 .hero-date, .hero-clock, .search-hint { text-shadow: 0 1px 12px var(--hero-shadow), 0 0 2px var(--hero-shadow); }
 .search-hint { color: var(--text-sub); font-weight: 500; }
-.hero-date { margin: 0; color: var(--text-sub); font-size: 15px; letter-spacing: 0.04em; }
+.hero-date { margin: 0; color: var(--text-sub); font-family: var(--font-serif); font-size: 16px; letter-spacing: 0.12em; }
+/* 날짜와 시계 사이 ─ ◆ ─ 장식 (prd.md 4.1) */
+.hero-date::after {
+  content: "";
+  display: block;
+  width: 170px;
+  height: 9px;
+  margin: 10px auto 0;
+  background:
+    url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 10 10'%3E%3Cpath d='M5 0L10 5L5 10L0 5Z' fill='%23c9a052'/%3E%3C/svg%3E") center / 9px 9px no-repeat,
+    linear-gradient(90deg, transparent, var(--gold-1) 30%, transparent 44%, transparent 56%, var(--gold-1) 70%, transparent) center / 100% 1px no-repeat;
+  filter: drop-shadow(0 0 4px var(--hero-shadow));
+}
 .hero-clock {
-  margin: 4px 0 26px;
-  font-size: clamp(56px, 9vw, 96px);
-  font-weight: 300;
-  letter-spacing: 0.02em;
+  margin: 2px 0 26px;
+  font-family: var(--font-serif);
+  font-size: clamp(60px, 9.5vw, 104px);
+  font-weight: 400;
+  letter-spacing: 0.06em;
   font-variant-numeric: tabular-nums;
 }
 
@@ -230,7 +260,7 @@ button { font: inherit; color: inherit; }
   backdrop-filter: blur(14px);
   outline: none;
 }
-.search-input:focus { border-color: var(--accent); }
+.search-input:focus { border-color: var(--gold-1); box-shadow: var(--shadow), 0 0 0 3px var(--gold-glow), 0 0 26px var(--gold-glow); }
 .search-input::placeholder { color: var(--text-faint); }
 
 .search-hint {
@@ -323,10 +353,10 @@ button { font: inherit; color: inherit; }
   width: 52px;
   height: 52px;
   border-radius: 50%;
-  border: 1px solid var(--card-border);
+  border: 1px solid var(--gold-line);
   background: var(--btn-bg);
   box-shadow: var(--shadow);
-  color: var(--accent);
+  color: var(--gold-text);
   font-size: 22px;
   font-weight: 600;
 }
@@ -429,23 +459,25 @@ button { font: inherit; color: inherit; }
   display: grid;
   place-items: center;
   padding: 0;
-  border: 1px solid var(--card-border);
+  /* 금테 (prd.md 4.1): 바탕색 위에 금색 그라데이션을 테두리 자리에만 보이게 */
+  border: 1.5px solid transparent;
   border-radius: 50%;
-  background: var(--btn-bg);
+  background:
+    linear-gradient(var(--btn-bg), var(--btn-bg)) padding-box,
+    linear-gradient(150deg, var(--gold-1), var(--gold-2) 55%, var(--gold-1)) border-box;
   color: var(--text-sub);
   box-shadow: var(--shadow);
   backdrop-filter: blur(14px);
   cursor: pointer;
-  transition: transform 0.2s ease, color 0.2s, border-color 0.2s, background 0.2s;
+  transition: transform 0.2s ease, color 0.2s, box-shadow 0.25s;
 }
 .dock-btn svg { width: 22px; height: 22px; }
-.dock-btn:hover { transform: scale(1.08); color: var(--accent); border-color: var(--accent); }
+.dock-btn:hover { transform: scale(1.08); color: var(--gold-text); box-shadow: var(--shadow), 0 0 18px var(--gold-glow); }
 .dock-btn:focus-visible { outline: 2px solid var(--accent); outline-offset: 3px; }
 /* 열려 있는 패널의 버튼: 배경은 설정 버튼과 같게 두고, 테두리·아이콘 색으로만 표시 */
 .dock-btn[aria-expanded="true"] {
-  border-color: var(--accent);
-  color: var(--accent);
-  box-shadow: var(--shadow), 0 0 0 2px var(--accent-soft);
+  color: var(--gold-text);
+  box-shadow: var(--shadow), 0 0 0 3px var(--gold-glow), 0 0 20px var(--gold-glow);
 }
 /* 마우스를 올리면 왼쪽에 이름표 */
 .dock-btn::after {
@@ -493,8 +525,27 @@ body.panel-open .dock-btn::after { display: none; }
   transition: opacity 0.3s cubic-bezier(0.2, 0.8, 0.2, 1), transform 0.3s cubic-bezier(0.2, 0.8, 0.2, 1), visibility 0s;
 }
 .panel:focus { outline: none; }
-/* 패널은 시계·배경 위에 겹치므로 일반 카드보다 덜 투명하게 */
-.panel.widget { background: color-mix(in srgb, var(--card) 70%, var(--panel-solid)); }
+/*
+ * 패널 = 금테 액자 (prd.md 4.1)
+ * 배경 층(위에서부터): 네 모서리 마름모 → 패널 바탕 → 테두리 자리에만 보이는 금색 그라데이션.
+ * 안쪽 가는 금선은 outline을 안으로 들여서 그린다. 마름모는 그 금선의 네 모서리에 놓인다.
+ * 요소 자신의 배경이라 목록을 스크롤해도 장식은 패널 모서리에 그대로 붙어 있다.
+ */
+.panel.widget {
+  --fill: color-mix(in srgb, var(--card) 70%, var(--panel-solid));
+  --corner: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 10 10'%3E%3Cpath d='M5 0L10 5L5 10L0 5Z' fill='%23c9a052'/%3E%3Cpath d='M5 2.6L7.4 5L5 7.4L2.6 5Z' fill='%23fff3d6' fill-opacity='.7'/%3E%3C/svg%3E");
+  border: 1.5px solid transparent;
+  background:
+    var(--corner) left 0 top 0 / 9px 9px no-repeat padding-box,
+    var(--corner) right 0 top 0 / 9px 9px no-repeat padding-box,
+    var(--corner) left 0 bottom 0 / 9px 9px no-repeat padding-box,
+    var(--corner) right 0 bottom 0 / 9px 9px no-repeat padding-box,
+    linear-gradient(var(--fill), var(--fill)) padding-box,
+    linear-gradient(155deg, var(--gold-1), var(--gold-2) 40%, var(--gold-1) 70%, var(--gold-2)) border-box;
+  outline: 1px solid var(--gold-line);
+  outline-offset: -6px;
+  box-shadow: var(--shadow), 0 0 24px rgba(0, 0, 0, 0.08);
+}
 /* 원정대 패널은 목록 너비에 맞춰 줄어든다 (아이템 레벨 뒤에 빈 공간이 남지 않게) */
 /* 캐릭터가 많아 세로 스크롤바가 생겨도 좌우 여백이 같도록 스크롤바 자리를 양쪽에 똑같이 잡는다 */
 .panel.widget-roster {
@@ -526,9 +577,31 @@ body.panel-open .dock-btn::after { display: none; }
   align-items: center;
   justify-content: space-between;
   gap: 12px;
-  margin-bottom: 12px;
+  position: relative;
+  margin-bottom: 14px;
+  padding-bottom: 11px;
 }
-.widget-head h2 { margin: 0; font-size: 16px; font-weight: 700; }
+.widget-head h2 {
+  margin: 0;
+  font-family: var(--font-serif);
+  font-size: 17px;
+  font-weight: 700;
+  letter-spacing: 0.06em;
+  color: var(--gold-text);
+}
+/* 제목 아래 가운데 ◆가 있는 금색 구분선 */
+.widget-head::after {
+  content: "";
+  position: absolute;
+  left: 0;
+  right: 0;
+  bottom: -4px;
+  height: 9px;
+  pointer-events: none;
+  background:
+    url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 10 10'%3E%3Cpath d='M5 0L10 5L5 10L0 5Z' fill='%23c9a052'/%3E%3C/svg%3E") center / 7px 7px no-repeat,
+    linear-gradient(90deg, transparent, var(--gold-line) 15%, var(--gold-1) 46%, transparent 48%, transparent 52%, var(--gold-1) 54%, var(--gold-line) 85%, transparent) center / 100% 1px no-repeat;
+}
 
 /* 패널은 아무 곳이나 잡고 끌어서 옮긴다 (버튼·체크박스는 원래 손가락 커서) */
 .panel { cursor: grab; user-select: none; touch-action: none; }
@@ -663,12 +736,34 @@ body.panel-open .dock-btn::after { display: none; }
   cursor: pointer;
 }
 .raid:hover { border-color: var(--accent); }
-.raid-check {
+/* 금테 체크박스 (prd.md 4.1) — 원정대 레이드 · 오늘 입장 공통 */
+.raid-check, .entry-check {
+  appearance: none;
+  flex: none;
   width: 14px;
   height: 14px;
   margin: 0;
-  accent-color: var(--up);
+  border: 1.5px solid var(--gold-2);
+  border-radius: 3px;
+  background: var(--fill, var(--card)) center / 0 0 no-repeat;
   cursor: pointer;
+  transition: background-color 0.15s, border-color 0.15s;
+}
+.raid-check:checked, .entry-check:checked {
+  border-color: var(--up);
+  background-color: var(--up);
+  background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 12 12'%3E%3Cpath d='M2.5 6.3l2.3 2.3 4.7-5' fill='none' stroke='white' stroke-width='1.8' stroke-linecap='round' stroke-linejoin='round'/%3E%3C/svg%3E");
+  background-size: 100% 100%;
+  animation: check-pop 0.28s cubic-bezier(0.2, 0.8, 0.2, 1.4);
+}
+.raid-check:focus-visible, .entry-check:focus-visible { outline: none; }
+@keyframes check-pop {
+  0% { transform: scale(0.55); }
+  60% { transform: scale(1.2); }
+  100% { transform: none; }
+}
+@media (prefers-reduced-motion: reduce) {
+  .raid-check:checked, .entry-check:checked { animation: none; }
 }
 .raid.done { border-color: var(--up); color: var(--up); }
 .raid.done span { text-decoration: line-through; text-decoration-thickness: 1px; }
@@ -705,7 +800,6 @@ body.panel-open .dock-btn::after { display: none; }
   cursor: pointer;
   user-select: none;
 }
-.entry-check { width: 14px; height: 14px; margin: 0; accent-color: var(--up); cursor: pointer; }
 .entry:has(.entry-check:focus-visible) { outline: 2px solid var(--accent); outline-offset: 2px; border-radius: 4px; }
 /* 입장한 종류는 흐리게 (알림도 꺼진 상태) */
 .event-row.entered .event-name { text-decoration: line-through; color: var(--text-faint); }
