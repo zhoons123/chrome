@@ -24,7 +24,7 @@
 
 | 조건 | 이 프로젝트에서 쓰는 것 |
 |---|---|
-| ① 외부 API | 로스트아크 오픈 API (원정대·캐릭터·게임 일정) · 로아 밸패 사이트 (Google Apps Script 웹 앱, JSON) · Google 추천 검색어 (자동 완성) |
+| ① 외부 API | 로스트아크 오픈 API (원정대·캐릭터·게임 일정) · 로아 밸패 사이트 (Google Apps Script 웹 앱, JSON) · Google 추천 검색어 (자동 완성) · Open-Meteo 날씨 (날씨 위젯) |
 | ② 크롬 내장 API | `chrome.storage` · `chrome.alarms` · `chrome.notifications` · `chrome.search` · `chrome.tabs` · `chrome.topSites` |
 | ③ 브라우저 조작 | 새 탭 교체(`chrome_url_overrides`) · 보고 있는 웹페이지 위에 일정 배너 삽입(content script) · 위젯 클릭 시 탭 열기(`chrome.tabs.create`) |
 
@@ -91,7 +91,7 @@
 | 캐시 | 응답을 `chrome.storage.local`에 저장. 저장 후 6시간 이내면 다시 받지 않음 |
 
 ### F6. 팝업 / 옵션 화면 — P0(옵션) / P1(팝업)
-- **옵션 화면**: API 키, 대표 캐릭터 이름, 알림 설정
+- **옵션 화면**: API 키, 대표 캐릭터 이름, 알림 설정, 날씨 위치(도시 검색)
 - **팝업**: 다음 일정 미리 보기, 알림 빠른 켜기/끄기
 
 ### F8. 체험 모드 — P1
@@ -104,6 +104,18 @@
 | 오늘의 일정 | 오늘 날짜에 맞춰 만든 샘플 일정. **알림·배너는 예약하지 않음** (서비스 워커·팝업은 체험 데이터를 쓰지 않음) |
 | 이번 주 밸패 | 키가 필요 없으므로 실제 데이터 그대로. 샘플 원정대 직업 기준으로 배지 표시 |
 | 안내 | 원정대·일정 패널 맨 위에 "체험 모드 — 샘플 데이터예요" 띠와 **설정 열기** 버튼 |
+
+### F9. 날씨 위젯 — P1
+| 항목 | 내용 |
+|---|---|
+| 위치 | 새 탭 **왼쪽 위**에 항상 떠 있는 작은 카드 (판타지 UI 금테) |
+| 내용 (왼쪽부터) | ① **현재 날씨 아이콘** (맑음·구름 조금·흐림·안개·이슬비·비·눈·뇌우, 밤이면 해 대신 달) ② **현재 기온**, 그 밑에 작게 **오늘 최저/최고 기온** ③ **강수확률** (오늘 중 가장 높은 강수확률) |
+| 우산 말풍선 | 강수확률이 **60% 이상**이면 강수확률 밑에 **"우산을 챙겨볼까요?"** 말풍선. 말풍선의 **X**를 누르면 닫히고, 그날(KST 날짜)은 다시 뜨지 않음. 다음 날 다시 60% 이상이면 또 뜸 |
+| 데이터 | Open-Meteo 예보 API (5.4). 키가 없어도 되므로 체험 모드에서도 실제 날씨 |
+| 지역 | 옵션 화면에서 도시 이름으로 검색해 고름. 고르지 않았으면 **서울** |
+| 캐시 | `chrome.storage.local`에 저장, **30분** 안이면 다시 받지 않음. 새 탭이 열려 있으면 30분마다 갱신. 지역을 바꾸면 바로 다시 받음 |
+| 오류 | 저장된 날씨가 있으면 그대로 보여 주고, 없으면 카드에 "날씨를 불러오지 못했어요" |
+| 마우스 올리면 | 지역 · 날씨 이름 · 갱신 시각 |
 
 ### F7. 바로가기 · 자동 완성 — P1
 | 항목 | 내용 |
@@ -185,6 +197,11 @@
 
 ---
 
+### 5.4 Open-Meteo 날씨 (F9)
+- 예보: `https://api.open-meteo.com/v1/forecast?latitude={위도}&longitude={경도}&current=temperature_2m,weather_code,is_day&daily=temperature_2m_max,temperature_2m_min,precipitation_probability_max&timezone=Asia/Seoul&forecast_days=1`
+- 지역 검색: `https://geocoding-api.open-meteo.com/v1/search?name={도시}&count=5&language=ko`
+- 키 없이 호출 (비상업 무료). 날씨 종류는 WMO `weather_code`를 아이콘 8종으로 묶는다
+
 ## 6. 권한 (manifest.json)
 
 | 항목 | 값 | 이유 |
@@ -195,6 +212,7 @@
 | `host_permissions` | `https://developer-lostark.game.onstove.com/*` | 로스트아크 API |
 | | `https://script.google.com/*`, `https://script.googleusercontent.com/*` | 밸패 사이트 JSON (응답이 googleusercontent로 넘어감) |
 | | `https://suggestqueries.google.com/*` | 검색어 자동 완성 (F7) |
+| | `https://api.open-meteo.com/*`, `https://geocoding-api.open-meteo.com/*` | 날씨 · 지역 검색 (F9) |
 | `content_scripts` | `<all_urls>` | 페이지 일정 배너 (F4) |
 | `chrome_url_overrides` | `newtab: newtab.html` | 새 탭 교체 (F1) |
 

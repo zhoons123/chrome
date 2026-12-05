@@ -19,6 +19,7 @@ import { setupSearch } from './search.js';
 import { setupPanels } from './panels.js';
 import { setupBackground } from './background.js';
 import { setupShortcuts, revealShortcuts } from './shortcuts-view.js';
+import { setupWeather } from './weather-view.js';
 
 const $ = (id) => document.getElementById(id);
 
@@ -488,6 +489,7 @@ function init() {
   renderRoster();
   renderSchedule();
   renderPatch();
+  setupWeather();
 
   // 남은 시간 표시는 30초마다 갱신
   setInterval(drawSchedule, 30 * 1000);

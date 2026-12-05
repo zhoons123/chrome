@@ -1,0 +1,139 @@
+// 새 탭 왼쪽 위 날씨 위젯 (prd.md F9)
+// 왼쪽부터: 날씨 아이콘 · 현재 기온(밑에 작게 최저/최고) · 강수확률(60% 이상이면 밑에 우산 말풍선)
+
+import { el, svgEl, replaceChildren } from '../lib/dom.js';
+import { KEYS, getValue, setValue } from '../lib/storage.js';
+import { getCachedWeather, loadWeather } from '../lib/data.js';
+import { weatherKind, WEATHER_LABELS, UMBRELLA_THRESHOLD } from '../lib/weather-api.js';
+import { formatAgo, kstDateKey } from '../lib/time.js';
+
+const REFRESH_MS = 30 * 60 * 1000; // 캐시 유효 시간(30분)과 맞춘다
+let current = null; // 지금 그린 캐시 { savedAt, data, location }
+
+export async function setupWeather() {
+  await renderWeather();
+  setInterval(renderWeather, REFRESH_MS);
+  chrome.storage.onChanged.addListener((changes, area) => {
+    // 옵션에서 지역을 바꾸면 바로 그 지역 날씨로
+    if (area === 'local' && changes[KEYS.SETTINGS]) renderWeather();
+  });
+}
+
+async function renderWeather() {
+  const box = document.getElementById('weather');
+  // 1) 저장된 날씨로 먼저 그린다
+  if (!current) {
+    current = await getCachedWeather();
+    if (current?.data) await drawWeather(current);
+  }
+  // 2) 오래됐거나 지역이 바뀌었으면 새로 받아 다시 그린다
+  try {
+    const fresh = await loadWeather();
+    if (fresh !== current) {
+      current = fresh;
+      await drawWeather(fresh);
+    }
+  } catch {
+    // 3) 실패: 저장된 날씨가 있으면 그대로 두고, 없으면 카드 안에 안내
+    if (!current?.data) {
+      box.hidden = false;
+      replaceChildren(box, el('span', { class: 'wx-error' }, '날씨를 불러오지 못했어요'));
+    }
+  }
+}
+
+const degree = (n) => (n == null ? '-' : `${n}°`);
+
+async function drawWeather(cache) {
+  const box = document.getElementById('weather');
+  const w = cache.data;
+  const kind = weatherKind(w.code);
+  const label = WEATHER_LABELS[kind];
+  const place = cache.location?.name || '';
+
+  box.hidden = false;
+  box.title = `${place} · ${label} · ${formatAgo(cache.savedAt)} 갱신`;
+  box.setAttribute('aria-label',
+    `${place} 날씨 ${label}, 현재 ${degree(w.temp)}, 최저 ${degree(w.min)} 최고 ${degree(w.max)}, 강수확률 ${w.rainChance ?? '-'}%`);
+
+  replaceChildren(box,
+    el('span', { class: 'wx-icon', 'aria-hidden': 'true' }, weatherIcon(kind, w.isDay)),
+    el('div', { class: 'wx-temp' },
+      el('strong', { class: 'wx-now' }, degree(w.temp)),
+      el('span', { class: 'wx-range' },
+        el('span', { class: 'wx-min' }, degree(w.min)),
+        ' / ',
+        el('span', { class: 'wx-max' }, degree(w.max)))),
+    el('div', { class: 'wx-rain' },
+      el('span', { class: 'wx-rain-label' }, '강수확률'),
+      el('strong', { class: 'wx-rain-value' }, w.rainChance == null ? '-' : `${w.rainChance}%`),
+      await umbrellaBubble(w.rainChance)),
+  );
+}
+
+/** 강수확률 60% 이상이면 "우산을 챙겨볼까요?" — X로 닫으면 그날(KST)은 다시 띄우지 않는다 */
+async function umbrellaBubble(rainChance) {
+  if (rainChance == null || rainChance < UMBRELLA_THRESHOLD) return null;
+  const today = kstDateKey();
+  if ((await getValue(KEYS.UMBRELLA_HIDDEN_DAY, '')) === today) return null;
+
+  const bubble = el('div', { class: 'wx-bubble', role: 'status' },
+    el('span', {}, '☂ 우산을 챙겨볼까요?'),
+    el('button', {
+      class: 'wx-bubble-close',
+      type: 'button',
+      'aria-label': '우산 알림 닫기',
+      onclick: async () => {
+        bubble.remove();
+        await setValue(KEYS.UMBRELLA_HIDDEN_DAY, today);
+      },
+    }, '×'));
+  return bubble;
+}
+
+/* ───────── 날씨 아이콘 (직접 그린 SVG, 색은 CSS 클래스로) ───────── */
+const CLOUD = 'M15 38h20a8 8 0 0 0 1-15.9A11 11 0 0 0 14.6 20 9 9 0 0 0 15 38z';
+
+function sun(cx, cy, r) {
+  const rays = Array.from({ length: 8 }, (_, i) => {
+    const a = (Math.PI / 4) * i;
+    const x1 = cx + Math.cos(a) * (r + 3);
+    const y1 = cy + Math.sin(a) * (r + 3);
+    const x2 = cx + Math.cos(a) * (r + 7);
+    const y2 = cy + Math.sin(a) * (r + 7);
+    return svgEl('line', { x1: x1.toFixed(1), y1: y1.toFixed(1), x2: x2.toFixed(1), y2: y2.toFixed(1) });
+  });
+  return svgEl('g', { class: 'wx-sun' }, svgEl('circle', { cx, cy, r }), svgEl('g', { class: 'wx-rays' }, rays));
+}
+
+function moon(cx, cy, r) {
+  // 큰 원에서 오른쪽 위로 비킨 원을 빼서 초승달
+  return svgEl('path', {
+    class: 'wx-moon',
+    d: `M${cx + r * 0.35} ${cy - r}A${r} ${r} 0 1 0 ${cx + r} ${cy + r * 0.35}A${r * 0.8} ${r * 0.8} 0 0 1 ${cx + r * 0.35} ${cy - r}z`,
+  });
+}
+
+const cloud = (cls = 'wx-cloud', transform) => svgEl('path', { class: cls, d: CLOUD, transform });
+
+function drops(cls, count) {
+  const xs = count === 2 ? [19, 29] : [16, 24, 32];
+  return svgEl('g', { class: cls }, xs.map((x) => svgEl('line', { x1: x, y1: 41, x2: x - 2, y2: 46 })));
+}
+
+function weatherIcon(kind, isDay) {
+  const sky = (cx, cy, r) => (isDay ? sun(cx, cy, r) : moon(cx, cy, r));
+  const parts = {
+    clear: () => [sky(24, 24, 9)],
+    partly: () => [sky(17, 16, 7), cloud('wx-cloud', 'translate(4 2)')],
+    cloudy: () => [cloud('wx-cloud back', 'translate(-5 -6) scale(0.8)'), cloud()],
+    fog: () => [cloud('wx-cloud', 'translate(0 -6)'), svgEl('g', { class: 'wx-fog' },
+      svgEl('line', { x1: 10, y1: 38, x2: 38, y2: 38 }), svgEl('line', { x1: 14, y1: 44, x2: 34, y2: 44 }))],
+    drizzle: () => [cloud('wx-cloud', 'translate(0 -4)'), drops('wx-drops', 2)],
+    rain: () => [cloud('wx-cloud', 'translate(0 -4)'), drops('wx-drops', 3)],
+    snow: () => [cloud('wx-cloud', 'translate(0 -4)'), svgEl('g', { class: 'wx-flakes' },
+      [16, 24, 32].map((x, i) => svgEl('circle', { cx: x, cy: i % 2 ? 45 : 42, r: 2 })))],
+    thunder: () => [cloud('wx-cloud dark', 'translate(0 -4)'), svgEl('path', { class: 'wx-bolt', d: 'M25 33l-5 8h5l-3 7 8-10h-5l3-5z' })],
+  };
+  return svgEl('svg', { viewBox: '0 0 48 48', class: `wx-svg ${kind}` }, (parts[kind] || parts.cloudy)());
+}

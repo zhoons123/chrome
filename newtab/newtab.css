@@ -1014,3 +1014,136 @@ body.panel-open .dock-btn::after { display: none; }
 .panel.widget-patch { width: fit-content; max-width: calc(100vw - 104px); padding-left: 16px; padding-right: 16px; }
 .widget-patch .patch-none, .widget-patch .notice { contain: inline-size; }
 .widget-foot { display: flex; justify-content: flex-end; margin-top: 14px; }
+
+/* ───────── 날씨 위젯 (왼쪽 위, prd.md F9) ───────── */
+:root {
+  --wx-sun: #f2b43c;
+  --wx-moon: #e9d49a;
+  --wx-cloud: #ffffff;
+  --wx-cloud-edge: #9aa6b8;
+  --wx-cloud-back: #d5dce6;
+  --wx-rain: #3f8fd8;
+  --wx-snow: #8fb8e0;
+}
+:root[data-theme="dark"] {
+  --wx-cloud: #c9cfdb;
+  --wx-cloud-edge: #6f7a8e;
+  --wx-cloud-back: #8f98a9;
+  --wx-rain: #6fb0ee;
+}
+.weather {
+  position: fixed;
+  top: 18px;
+  left: 18px;
+  z-index: 15; /* 패널(19~)보다 아래 — 패널을 끌어 와도 날씨가 패널을 가리지 않게 */
+  display: flex;
+  align-items: center;
+  gap: 14px;
+  padding: 10px 18px 10px 12px;
+  border: 1.5px solid transparent;
+  border-radius: 16px;
+  background:
+    linear-gradient(var(--btn-bg), var(--btn-bg)) padding-box,
+    linear-gradient(150deg, var(--gold-1), var(--gold-2) 55%, var(--gold-1)) border-box;
+  box-shadow: var(--shadow);
+  backdrop-filter: blur(14px);
+  color: var(--text);
+}
+.weather[hidden] { display: none; }
+
+/* ① 아이콘 */
+.wx-icon { display: grid; width: 48px; height: 48px; flex: none; }
+.wx-svg { width: 48px; height: 48px; overflow: visible; }
+.wx-sun circle { fill: var(--wx-sun); }
+.wx-rays line { stroke: var(--wx-sun); stroke-width: 2.4; stroke-linecap: round; }
+.wx-moon { fill: var(--wx-moon); }
+.wx-cloud { fill: var(--wx-cloud); stroke: var(--wx-cloud-edge); stroke-width: 1.4; }
+.wx-cloud.back { fill: var(--wx-cloud-back); }
+.wx-cloud.dark { fill: var(--wx-cloud-back); }
+.wx-drops line { stroke: var(--wx-rain); stroke-width: 2.4; stroke-linecap: round; }
+.wx-flakes circle { fill: var(--wx-snow); }
+.wx-fog line { stroke: var(--wx-cloud-edge); stroke-width: 2.4; stroke-linecap: round; }
+.wx-bolt { fill: var(--wx-sun); stroke: #b07a18; stroke-width: 0.8; }
+/* 맑은 낮의 해는 아주 천천히 돈다 */
+.wx-svg.clear .wx-rays { transform-origin: 24px 24px; animation: wx-spin 24s linear infinite; }
+@keyframes wx-spin { to { transform: rotate(360deg); } }
+
+/* ② 현재 기온 + 밑에 작게 최저/최고 */
+.wx-temp { display: grid; line-height: 1.1; }
+.wx-now { font-family: var(--font-serif); font-size: 30px; font-weight: 700; font-variant-numeric: tabular-nums; }
+.wx-range { margin-top: 3px; font-size: 12px; color: var(--text-sub); font-variant-numeric: tabular-nums; white-space: nowrap; }
+.wx-min { color: #4a86c9; }
+.wx-max { color: #d0613f; }
+:root[data-theme="dark"] .wx-min { color: #7fb2ea; }
+:root[data-theme="dark"] .wx-max { color: #f08a6a; }
+
+/* ③ 강수확률 (+ 말풍선) — 기온과 사이에 가는 금선 */
+.wx-rain {
+  position: relative;
+  display: grid;
+  justify-items: center;
+  padding-left: 14px;
+  border-left: 1px solid var(--gold-line);
+  line-height: 1.2;
+}
+.wx-rain-label { font-size: 11px; color: var(--text-sub); white-space: nowrap; }
+.wx-rain-value { font-size: 18px; font-weight: 700; color: var(--wx-rain); font-variant-numeric: tabular-nums; }
+
+/* 우산 말풍선: 강수확률 밑에 꼬리가 위를 가리키도록 */
+.wx-bubble {
+  position: absolute;
+  top: calc(100% + 16px);
+  left: calc(50% + 7px);
+  transform: translateX(-50%);
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  padding: 7px 6px 7px 12px;
+  border-radius: 12px;
+  border: 1px solid var(--gold-line);
+  background: var(--panel-solid);
+  box-shadow: var(--shadow);
+  font-size: 13px;
+  font-weight: 600;
+  white-space: nowrap;
+  color: var(--text);
+  animation: wx-bubble-in 0.35s cubic-bezier(0.2, 0.8, 0.2, 1.3) both;
+}
+.wx-bubble::before {
+  content: "";
+  position: absolute;
+  top: -6px;
+  left: 50%;
+  width: 10px;
+  height: 10px;
+  margin-left: -5px;
+  background: var(--panel-solid);
+  border-left: 1px solid var(--gold-line);
+  border-top: 1px solid var(--gold-line);
+  transform: rotate(45deg);
+}
+.wx-bubble-close {
+  display: grid;
+  place-items: center;
+  width: 22px;
+  height: 22px;
+  padding: 0;
+  border: 0;
+  border-radius: 50%;
+  background: none;
+  color: var(--text-faint);
+  font-size: 16px;
+  line-height: 1;
+  cursor: pointer;
+}
+.wx-bubble-close:hover { background: var(--accent-soft); color: var(--text); }
+.wx-bubble-close:focus-visible { outline: 2px solid var(--accent); }
+@keyframes wx-bubble-in {
+  from { opacity: 0; transform: translate(-50%, -6px) scale(0.9); }
+  to { opacity: 1; transform: translateX(-50%); }
+}
+.wx-error { font-size: 13px; color: var(--text-sub); }
+
+@media (prefers-reduced-motion: reduce) {
+  .wx-svg.clear .wx-rays, .wx-bubble { animation: none; }
+}
