@@ -1,4 +1,4 @@
-// 오른쪽 위 위젯 버튼 → 패널 열기/닫기 + 아무 곳이나 끌어서 옮기기 + 압핀으로 위치 고정 (prd.md 4장)
+// 가운데 위젯 버튼(.quick) → 오른쪽 위에 패널 열기/닫기 + 아무 곳이나 끌어서 옮기기 + 압핀으로 위치 고정 (prd.md 4장)
 //
 // - 고정 안 한 패널: 한 번에 하나만 열린다. 같은 버튼 · 바깥 클릭 · Esc로 닫힘. 닫으면 다음엔 기본 위치에서 열림
 // - 압핀으로 고정한 패널: 새 탭을 열 때마다 고정한 위치에 열려 있다.
@@ -9,10 +9,10 @@ import { KEYS, getValue, setValue } from '../lib/storage.js';
 import { makeDraggable, clampPosition, resetPosition } from './drag.js';
 
 const $ = (id) => document.getElementById(id);
-const Z_BASE = 19; // 패널끼리의 앞뒤 순서는 19부터 (오른쪽 위 버튼 모음은 그보다 위)
+const Z_BASE = 19; // 패널끼리의 앞뒤 순서는 19부터 (오른쪽 위 설정 버튼은 그보다 위)
 
 export async function setupPanels() {
-  const buttons = [...document.querySelectorAll('.dock-btn[data-panel]')];
+  const buttons = [...document.querySelectorAll('.quick-btn[data-panel]')];
   const ids = buttons.map((b) => b.dataset.panel);
   const buttonOf = (id) => buttons.find((b) => b.dataset.panel === id);
 
@@ -89,7 +89,7 @@ export async function setupPanels() {
     buttonOf(floating[floating.length - 1])?.focus();
   });
   document.addEventListener('click', (e) => {
-    if (e.target.closest('.panel, .dock, .shortcut-dialog')) return;
+    if (e.target.closest('.panel, .dock, .quick, .shortcut-dialog')) return;
     hideFloating();
   });
 

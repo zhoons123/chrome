@@ -207,6 +207,70 @@ button { font: inherit; color: inherit; }
   white-space: nowrap;
 }
 
+/* ───────── 가운데 위젯 버튼 3개 (예전 날짜·시계 자리, prd.md 4장) ───────── */
+/* 검색창과 달리 처음부터 보인다. 누르면 오른쪽 위에 패널이 열린다 (newtab/panels.js) */
+.quick {
+  display: flex;
+  justify-content: center;
+  gap: clamp(28px, 4vw, 52px);
+  margin-bottom: 34px;
+}
+.quick-btn {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 9px;
+  padding: 0;
+  border: 0;
+  background: none;
+  cursor: pointer;
+}
+.quick-icon {
+  width: 56px;
+  height: 56px;
+  display: grid;
+  place-items: center;
+  /* 금테 (prd.md 4.1): 오른쪽 위 설정 버튼과 같은 방식 */
+  border: 1.5px solid transparent;
+  border-radius: 50%;
+  background:
+    linear-gradient(var(--btn-bg), var(--btn-bg)) padding-box,
+    linear-gradient(150deg, var(--gold-1), var(--gold-2) 55%, var(--gold-1)) border-box;
+  color: var(--text-sub);
+  box-shadow: var(--shadow);
+  backdrop-filter: blur(14px);
+  transition: transform 0.2s ease, color 0.2s, box-shadow 0.25s;
+}
+.quick-icon svg { width: 26px; height: 26px; }
+.quick-label {
+  font-family: var(--font-serif);
+  font-size: 14px;
+  font-weight: 700;
+  color: var(--text);
+  letter-spacing: 0.02em;
+  /* 사진의 첨탑·구름 위에서도 읽히도록 반투명 알약 바탕 */
+  padding: 3px 11px;
+  border-radius: 999px;
+  border: 1px solid var(--gold-line);
+  background: var(--card);
+  backdrop-filter: blur(12px);
+  box-shadow: var(--shadow);
+  transition: color 0.2s;
+}
+.quick-btn:hover .quick-icon { transform: translateY(-2px) scale(1.06); color: var(--gold-text); box-shadow: var(--shadow), 0 0 20px var(--gold-glow); }
+.quick-btn:focus-visible { outline: none; }
+.quick-btn:focus-visible .quick-icon { outline: 2px solid var(--accent); outline-offset: 3px; }
+/* 열려 있는 패널의 버튼: 테두리 빛 + 아이콘·이름 금색 */
+.quick-btn[aria-expanded="true"] .quick-icon {
+  color: var(--gold-text);
+  box-shadow: var(--shadow), 0 0 0 3px var(--gold-glow), 0 0 22px var(--gold-glow);
+}
+.quick-btn[aria-expanded="true"] .quick-label { color: var(--gold-text); }
+@media (prefers-reduced-motion: reduce) {
+  .quick-icon, .quick-label { transition: none; }
+  .quick-btn:hover .quick-icon { transform: none; }
+}
+
 .search {
   position: relative;
   max-width: 620px;
@@ -425,7 +489,7 @@ button { font: inherit; color: inherit; }
   .search, .search-hint, .bg, .shortcuts, .shortcut, .shortcut-edit { transition: none; }
 }
 
-/* ───────── 오른쪽 위 버튼 모음 (설정 + 위젯 버튼 3개) ───────── */
+/* ───────── 오른쪽 위 설정 버튼 (위젯 버튼 3개는 가운데 .quick) ───────── */
 .dock {
   position: fixed;
   top: 18px;
@@ -435,12 +499,6 @@ button { font: inherit; color: inherit; }
   flex-direction: column;
   align-items: center;
   gap: 10px;
-}
-.dock-divider {
-  width: 22px;
-  height: 1px;
-  margin: 2px 0;
-  background: var(--card-border);
 }
 .dock-btn {
   position: relative;
@@ -492,7 +550,7 @@ button { font: inherit; color: inherit; }
 /* 패널이 열려 있으면 이름표가 패널을 가리지 않게 숨김 */
 body.panel-open .dock-btn::after { display: none; }
 
-/* ───────── 패널 (버튼을 누르면 버튼 왼쪽에 열림) ───────── */
+/* ───────── 패널 (가운데 버튼을 누르면 오른쪽 위, 설정 버튼 왼쪽에 열림) ───────── */
 .panel {
   position: fixed;
   top: 18px;

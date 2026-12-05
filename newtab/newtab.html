@@ -60,44 +60,12 @@
     </div>
   </aside>
 
-  <!-- 오른쪽 위 버튼 모음: 설정 아래에 위젯 버튼 3개. 누르면 옆에 해당 패널이 열린다 -->
+  <!-- 오른쪽 위: 설정 버튼 (위젯 버튼 3개는 가운데로 옮김, prd.md 4장) -->
   <nav class="dock" aria-label="메뉴">
     <button class="dock-btn" id="open-options" type="button" aria-label="로아 새 탭 설정" data-label="설정">
       <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
         <circle cx="12" cy="12" r="3.2"/>
         <path d="M19.4 15a1.7 1.7 0 0 0 .3 1.8l.1.1a2 2 0 1 1-2.8 2.8l-.1-.1a1.7 1.7 0 0 0-1.8-.3 1.7 1.7 0 0 0-1 1.5V21a2 2 0 1 1-4 0v-.1a1.7 1.7 0 0 0-1.1-1.5 1.7 1.7 0 0 0-1.8.3l-.1.1a2 2 0 1 1-2.8-2.8l.1-.1a1.7 1.7 0 0 0 .3-1.8 1.7 1.7 0 0 0-1.5-1H3a2 2 0 1 1 0-4h.1a1.7 1.7 0 0 0 1.5-1.1 1.7 1.7 0 0 0-.3-1.8l-.1-.1a2 2 0 1 1 2.8-2.8l.1.1a1.7 1.7 0 0 0 1.8.3H9a1.7 1.7 0 0 0 1-1.5V3a2 2 0 1 1 4 0v.1a1.7 1.7 0 0 0 1 1.5 1.7 1.7 0 0 0 1.8-.3l.1-.1a2 2 0 1 1 2.8 2.8l-.1.1a1.7 1.7 0 0 0-.3 1.8V9a1.7 1.7 0 0 0 1.5 1H21a2 2 0 1 1 0 4h-.1a1.7 1.7 0 0 0-1.5 1z"/>
-      </svg>
-    </button>
-
-    <span class="dock-divider" aria-hidden="true"></span>
-
-    <!-- 원정대 숙제: 사람 -->
-    <button class="dock-btn" type="button" data-panel="panel-roster" aria-controls="panel-roster" aria-expanded="false" aria-label="원정대 숙제" data-label="원정대 숙제">
-      <svg viewBox="0 0 24 24" fill="currentColor" aria-hidden="true">
-        <circle cx="12" cy="7.5" r="4"/>
-        <path d="M4 20.2c0-4.1 3.6-7 8-7s8 2.9 8 7c0 .7-.5 1.1-1.1 1.1H5.1c-.6 0-1.1-.4-1.1-1.1z"/>
-      </svg>
-    </button>
-
-    <!-- 오늘의 일정: 달력 -->
-    <button class="dock-btn" type="button" data-panel="panel-schedule" aria-controls="panel-schedule" aria-expanded="false" aria-label="오늘의 일정" data-label="오늘의 일정">
-      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
-        <rect x="3.5" y="5" width="17" height="15.5" rx="2.5"/>
-        <path d="M3.5 10h17M8 3v4M16 3v4"/>
-        <g fill="currentColor" stroke="none">
-          <circle cx="8" cy="13.6" r="1.1"/><circle cx="12" cy="13.6" r="1.1"/><circle cx="16" cy="13.6" r="1.1"/>
-          <circle cx="8" cy="17.2" r="1.1"/><circle cx="12" cy="17.2" r="1.1"/>
-        </g>
-      </svg>
-    </button>
-
-    <!-- 이번 주 밸패: 공책에 글자를 쓰는 연필 -->
-    <button class="dock-btn" type="button" data-panel="panel-patch" aria-controls="panel-patch" aria-expanded="false" aria-label="이번 주 밸패" data-label="이번 주 밸패">
-      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
-        <path d="M14 3.5H6A2.5 2.5 0 0 0 3.5 6v13A2.5 2.5 0 0 0 6 21.5h10a2.5 2.5 0 0 0 2.5-2.5v-5"/>
-        <path d="M7 8h5M7 11.5h3.5M7 15h2"/>
-        <path d="M19.6 3.4a1.9 1.9 0 0 1 2.7 2.7l-7.6 7.6-3.4.8.8-3.4z" fill="currentColor" fill-opacity=".18"/>
-        <path d="M17.8 5.2l2.7 2.7"/>
       </svg>
     </button>
   </nav>
@@ -159,6 +127,46 @@
     <header class="hero">
       <!-- 날짜·시계는 넣지 않는다 (사용자 결정, 2026-12-05) -->
       <h1 class="visually-hidden">새 탭</h1>
+
+      <!-- 위젯 버튼 3개: 예전 날짜·시계 자리. 누르면 오른쪽 위에 패널이 열린다 (prd.md 4장, newtab/panels.js) -->
+      <nav class="quick" aria-label="위젯">
+        <!-- 원정대 숙제: 사람 -->
+        <button class="quick-btn" type="button" data-panel="panel-roster" aria-controls="panel-roster" aria-expanded="false">
+          <span class="quick-icon">
+          <svg viewBox="0 0 24 24" fill="currentColor" aria-hidden="true">
+            <circle cx="12" cy="7.5" r="4"/>
+            <path d="M4 20.2c0-4.1 3.6-7 8-7s8 2.9 8 7c0 .7-.5 1.1-1.1 1.1H5.1c-.6 0-1.1-.4-1.1-1.1z"/>
+          </svg>
+          </span>
+          <span class="quick-label">원정대 숙제</span>
+        </button>
+        <!-- 오늘의 일정: 달력 -->
+        <button class="quick-btn" type="button" data-panel="panel-schedule" aria-controls="panel-schedule" aria-expanded="false">
+          <span class="quick-icon">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+            <rect x="3.5" y="5" width="17" height="15.5" rx="2.5"/>
+            <path d="M3.5 10h17M8 3v4M16 3v4"/>
+            <g fill="currentColor" stroke="none">
+              <circle cx="8" cy="13.6" r="1.1"/><circle cx="12" cy="13.6" r="1.1"/><circle cx="16" cy="13.6" r="1.1"/>
+              <circle cx="8" cy="17.2" r="1.1"/><circle cx="12" cy="17.2" r="1.1"/>
+            </g>
+          </svg>
+          </span>
+          <span class="quick-label">오늘의 일정</span>
+        </button>
+        <!-- 이번 주 밸패: 공책에 글자를 쓰는 연필 -->
+        <button class="quick-btn" type="button" data-panel="panel-patch" aria-controls="panel-patch" aria-expanded="false">
+          <span class="quick-icon">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+            <path d="M14 3.5H6A2.5 2.5 0 0 0 3.5 6v13A2.5 2.5 0 0 0 6 21.5h10a2.5 2.5 0 0 0 2.5-2.5v-5"/>
+            <path d="M7 8h5M7 11.5h3.5M7 15h2"/>
+            <path d="M19.6 3.4a1.9 1.9 0 0 1 2.7 2.7l-7.6 7.6-3.4.8.8-3.4z" fill="currentColor" fill-opacity=".18"/>
+            <path d="M17.8 5.2l2.7 2.7"/>
+          </svg>
+          </span>
+          <span class="quick-label">이번 주 밸패</span>
+        </button>
+      </nav>
 
       <!-- 처음엔 숨김. 마우스를 움직이면 .show가 붙으며 나타난다 (prd.md F2) -->
       <form class="search" id="search" role="search" autocomplete="off" aria-hidden="true">
