@@ -926,7 +926,9 @@ body.panel-open .dock-btn::after { display: none; }
 .event-name { font-weight: 600; font-size: 14px; }
 .event-next { font-size: 13px; color: var(--accent); font-variant-numeric: tabular-nums; }
 .event-next.none { color: var(--text-faint); }
-.event-times { display: flex; flex-wrap: wrap; gap: 5px; }
+/* 시간 칩은 한 줄에 4개까지, 넘치면 다음 줄로 (패널 너비를 줄이려고, 사용자 결정 2026-12-05) */
+.event-times { display: grid; grid-template-columns: repeat(4, max-content); gap: 5px; }
+.time-chip { text-align: center; }
 .time-chip {
   padding: 2px 8px;
   border-radius: 6px;
@@ -985,6 +987,8 @@ body.panel-open .dock-btn::after { display: none; }
 .patch-none { font-size: 13px; color: var(--text-faint); }
 /* 밸패 패널은 제목("11월 18일(수) 밸패") 너비에 맞춰 줄인다.
    긴 안내 문구는 패널을 넓히지 않고 그 너비 안에서 줄바꿈 */
+/* 일정 패널도 내용 너비에 맞춘다 (시간 칩이 4개씩 줄바꿈되어 400px까지 필요 없음) */
+.panel.widget-schedule { width: fit-content; min-width: 300px; max-width: calc(100vw - 36px); }
 .panel.widget-patch { width: fit-content; max-width: calc(100vw - 36px); padding-left: 16px; padding-right: 16px; }
 .widget-patch .patch-none, .widget-patch .notice { contain: inline-size; }
 .widget-foot { display: flex; justify-content: flex-end; margin-top: 14px; }
