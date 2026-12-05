@@ -94,7 +94,7 @@ async function announceEvent(type, iso) {
   });
 
   const settings = await getSettings();
-  if (settings.pageBanner) await showPageBanner({ title, message, startAt: start.getTime() });
+  if (settings.pageBanner) await showPageBanner({ key: `${type}|${iso}`, title, message, startAt: start.getTime() });
 }
 
 /** 각 창에서 보고 있는 탭에 배너를 띄운다 (content/banner.js) */

@@ -7,8 +7,15 @@
 
   const STYLE = `
     :host { all: initial; }
+    /* 일정이 겹치면(예: 모험섬 · 카오스게이트) 카드가 위에서부터 차례로 쌓인다 */
+    .loa-stack {
+      /* 좌우를 화면 끝까지 잡아야 카드가 좁게 접히지 않는다 (가운데 정렬은 align-items) */
+      position: fixed; top: 16px; left: 16px; right: 16px; z-index: 2147483647;
+      display: flex; flex-direction: column; align-items: center; gap: 10px;
+      pointer-events: none;
+    }
     .loa-banner {
-      position: fixed; top: 16px; left: 50%; z-index: 2147483647;
+      pointer-events: auto;
       display: flex; align-items: center; gap: 14px;
       max-width: min(560px, calc(100vw - 32px));
       padding: 12px 14px 12px 18px;
@@ -17,10 +24,10 @@
       border: 1px solid rgba(227, 184, 102, 0.35);
       box-shadow: 0 12px 32px rgba(0, 0, 0, 0.35);
       font: 500 14px/1.45 "Pretendard", "Apple SD Gothic Neo", "Malgun Gothic", system-ui, sans-serif;
-      transform: translate(-50%, -140%); opacity: 0;
+      transform: translateY(-140%); opacity: 0;
       transition: transform .45s cubic-bezier(.2,.8,.2,1), opacity .45s;
     }
-    .loa-banner.loa-show { transform: translate(-50%, 0); opacity: 1; }
+    .loa-banner.loa-show { transform: none; opacity: 1; }
     .loa-text { display: grid; gap: 2px; min-width: 0; }
     .loa-title { font-weight: 700; color: #e3b866; }
     .loa-msg { color: #c9c2b4; font-size: 13px; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
@@ -34,11 +41,34 @@
     @media (prefers-reduced-motion: reduce) { .loa-banner { transition: none; } }
   `;
 
-  let timer = null;
+  // 카드마다 따로 세는 타이머 (키 = 종류|시작 시각)
+  const timers = new Map();
+  let stack = null;
 
-  function remove() {
-    clearInterval(timer);
-    document.getElementById(HOST_ID)?.remove();
+  /** 배너들을 담는 Shadow DOM 상자 — 처음 카드가 뜰 때 한 번만 만든다 */
+  function ensureStack() {
+    if (stack?.isConnected) return stack;
+    const host = document.createElement('div');
+    host.id = HOST_ID;
+    const root = host.attachShadow({ mode: 'closed' });
+    const style = document.createElement('style');
+    style.textContent = STYLE;
+    stack = document.createElement('div');
+    stack.className = 'loa-stack';
+    root.append(style, stack);
+    document.documentElement.append(host);
+    return stack;
+  }
+
+  /** 카드 하나를 치우고, 남은 카드가 없으면 상자까지 지워 페이지에 아무것도 남기지 않는다 */
+  function remove(key) {
+    clearInterval(timers.get(key));
+    timers.delete(key);
+    [...(stack?.children || [])].find((c) => c.dataset.key === key)?.remove();
+    if (stack && !stack.children.length) {
+      document.getElementById(HOST_ID)?.remove();
+      stack = null;
+    }
   }
 
   function formatCountdown(ms) {
@@ -47,18 +77,14 @@
     return `${Math.floor(s / 60)}:${String(s % 60).padStart(2, '0')}`;
   }
 
-  function show({ title, message, startAt }) {
-    remove(); // 이전 배너가 있으면 바꿔 끼운다
-
-    const host = document.createElement('div');
-    host.id = HOST_ID;
-    const root = host.attachShadow({ mode: 'closed' });
-
-    const style = document.createElement('style');
-    style.textContent = STYLE;
+  function show({ key, title, message, startAt }) {
+    key = key || title;
+    remove(key); // 같은 일정이 다시 오면 그 카드만 바꿔 끼운다 (다른 일정 카드는 그대로)
+    const parent = ensureStack();
 
     const box = document.createElement('div');
     box.className = 'loa-banner';
+    box.dataset.key = key;
     box.setAttribute('role', 'status');
 
     const text = document.createElement('div');
@@ -78,21 +104,23 @@
     close.className = 'loa-close';
     close.setAttribute('aria-label', '배너 닫기');
     close.textContent = '✕';
-    close.addEventListener('click', remove);
+    close.addEventListener('click', () => remove(key));
 
     box.append(text, count, close);
-    root.append(style, box);
-    document.documentElement.append(host);
+    // 시작이 빠른 일정이 위에 오도록 자리를 찾아 넣는다
+    box.dataset.start = String(startAt);
+    const after = [...parent.children].find((c) => Number(c.dataset.start) > startAt);
+    parent.insertBefore(box, after || null);
     requestAnimationFrame(() => requestAnimationFrame(() => box.classList.add('loa-show')));
 
-    // 남은 시간을 1초마다 줄이고, 시작 시각이 되면 배너를 치운다
+    // 남은 시간을 1초마다 줄이고, 시작 시각이 되면 그 카드만 치운다
     const tick = () => {
       const left = startAt - Date.now();
       count.textContent = formatCountdown(left);
-      if (left <= -3000) remove();
+      if (left <= -3000) remove(key);
     };
     tick();
-    timer = setInterval(tick, 1000);
+    timers.set(key, setInterval(tick, 1000));
   }
 
   chrome.runtime.onMessage.addListener((msg) => {
