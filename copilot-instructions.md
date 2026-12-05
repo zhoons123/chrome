@@ -60,7 +60,7 @@
 - 카드 목록은 `lib/bookmarks.js`의 `getGalleryItems()`로만 읽는다 = 바로가기(앞, 폴더 "바로가기") + 즐겨찾기, 같은 주소는 한 번만. `chrome.bookmarks`는 **읽기만** 한다 (추가·수정·삭제 금지).
 - 바로가기는 검색창 아래에 타일로 두지 않는다. 추가는 서고 위쪽 "+ 바로가기"(`#orbit-add`), 수정·삭제는 바로가기 카드의 ⋯ → `newtab/shortcuts-view.js`의 `openShortcutDialog()` (사용자 결정, 2026-12-05).
 - 장면은 `newtab/gallery.js`: 처음 만든 Moment 방식(garcy.studio/#/moment 효과, 사용자 결정 2026-12-05). CSS 3D(`preserve-3d`)로 카드마다 `rotateY · rotateX · translateZ(-R)`를 주어 구체 안쪽 면에 붙이고, 구체(`#orbit-cards`)만 매 프레임 돌린다. 뒤쪽 · 가장자리 카드는 `frontness()`로 숨기거나 흐리게.
-- 위쪽 "+ 카테고리"(`#orbit-cat-add`)로 바로가기를 담는 카테고리를 만들고(`lib/shortcuts.js` `addCategory` · `KEYS.SHORTCUT_CATEGORIES`), 바로가기 창에서 고른다. 폴더 버튼은 "전체" 고정 + 나머지는 끌어서 순서 변경(`KEYS.GALLERY_FOLDER_ORDER`). 장면에 제목 · 개수 표기는 두지 않는다 (사용자 결정, 2026-12-05).
+- "+ 카테고리" 버튼과 카테고리 만들기 창은 없앴다 (사용자 결정, 2026-12-05). 전에 만든 카테고리(`KEYS.SHORTCUT_CATEGORIES`)는 바로가기 창에서 고르고 폴더 버튼의 × 로 지울 수만 있다. 폴더 버튼은 "전체" 고정 + 나머지는 끌어서 순서 변경(`KEYS.GALLERY_FOLDER_ORDER`). 장면에 제목 · 개수 표기는 두지 않는다 (사용자 결정, 2026-12-05). 서고를 여는 버튼 이름은 "즐겨찾기 • 북마크".
 - 서고가 열렸을 때 `<html>`에 붙이는 클래스는 `orbit-mode`. 여는 버튼의 `.orbit-open`과 이름이 같으면 버튼 스타일(여백 · hover transform)이 페이지 전체에 걸려 장면이 밀린다.
 - **마법진 · 궤도 고리는 쓰지 않는다** (사용자 결정, 2026-12-05). 카드는 이 프로젝트의 금테 카드.
 - 같은 카드를 되풀이해 채우지 않는다. 자리 순서는 `fillOrder()`: 가운데 줄 3장 → 위 2장 → 아래 2장 → 이후 가운데 · 위 · 아래 한 장씩 (사용자 결정, 2026-12-05). 화면에는 최대 120개(`MAX_GALLERY_ITEMS`).

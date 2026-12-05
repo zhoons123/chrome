@@ -191,9 +191,9 @@
 
       <!-- 별궤도 서고 열기 (prd.md F10): 검색창과 함께 나타난다. 휠을 아래로 내려도 열린다.
            바로가기는 여기 타일로 두지 않고 별궤도 서고 안에서 즐겨찾기와 함께 카드로 보여 준다 (prd.md F7) -->
-      <section class="shortcuts" id="shortcuts" aria-label="즐겨찾기 펼치기" aria-hidden="true" inert>
+      <section class="shortcuts" id="shortcuts" aria-label="즐겨찾기 • 북마크" aria-hidden="true" inert>
         <button class="orbit-open" id="orbit-open" type="button" title="휠을 아래로 내려도 열려요">
-          <span class="orbit-open-gem" aria-hidden="true"></span>즐겨찾기 펼치기
+          <span class="orbit-open-gem" aria-hidden="true"></span>즐겨찾기 • 북마크
         </button>
       </section>
     </header>
@@ -209,8 +209,7 @@
       <h2 class="visually-hidden">별궤도 서고</h2>
       <!-- "전체"는 맨 왼쪽 고정, 나머지 폴더는 이름을 잡고 끌어 순서를 바꾼다 -->
       <nav class="orbit-folders" id="orbit-folders" aria-label="폴더"></nav>
-      <!-- 카테고리 추가 (바로가기를 담는 폴더) · 바로가기 추가 (prd.md F7 · F10) — 바로가기 수정 · 삭제는 카드의 ⋯ -->
-      <button class="orbit-add" id="orbit-cat-add" type="button">+ 카테고리</button>
+      <!-- 바로가기 추가 (prd.md F7 · F10) — 바로가기 수정 · 삭제는 카드의 ⋯ -->
       <button class="orbit-add" id="orbit-add" type="button">+ 바로가기</button>
       <button class="orbit-close" id="orbit-close" type="button" aria-label="별궤도 서고 닫기">닫기 <kbd>Esc</kbd></button>
     </header>
@@ -246,23 +245,6 @@
         <span class="spacer"></span>
         <button class="btn" id="shortcut-cancel" type="button">취소</button>
         <button class="btn btn-primary" type="submit">저장</button>
-      </div>
-    </form>
-  </dialog>
-
-  <!-- 별궤도 서고 "+ 카테고리" 창 -->
-  <dialog class="shortcut-dialog" id="category-dialog" aria-labelledby="category-dialog-title">
-    <form id="category-form" novalidate>
-      <h2 id="category-dialog-title">카테고리 추가</h2>
-      <label class="field">
-        <span>이름</span>
-        <input id="category-name" type="text" maxlength="20" placeholder="예: 로스트아크, 공부">
-      </label>
-      <p class="field-error" id="category-error" role="alert"></p>
-      <div class="dialog-actions">
-        <span class="spacer"></span>
-        <button class="btn" id="category-cancel" type="button">취소</button>
-        <button class="btn btn-primary" type="submit">만들기</button>
       </div>
     </form>
   </dialog>

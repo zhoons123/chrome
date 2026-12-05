@@ -1637,7 +1637,7 @@ html.orbit-mode { overflow: hidden; }
   cursor: pointer;
 }
 .orbit-add { padding: 8px 16px; color: var(--gold-text); }
-.orbit-add + .orbit-add, .orbit-add + .orbit-close { margin-left: 8px; }
+.orbit-add + .orbit-close { margin-left: 8px; }
 .orbit-add:hover, .orbit-add:focus-visible,
 .orbit-close:hover, .orbit-close:focus-visible { border-color: var(--gold-1); box-shadow: 0 0 14px var(--gold-glow); outline: none; }
 .orbit-close kbd { padding: 2px 7px; border: 1px solid var(--gold-line); border-radius: 6px; font: 500 11px var(--font); opacity: 0.75; }

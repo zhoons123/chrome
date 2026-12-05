@@ -10,7 +10,7 @@ import { el, replaceChildren } from '../lib/dom.js';
 import { getGalleryItems, onBookmarksChanged } from '../lib/bookmarks.js';
 import { faviconUrl, titleFromUrl, getFolderOrder, saveFolderOrder, removeCategory } from '../lib/shortcuts.js';
 import { KEYS } from '../lib/storage.js';
-import { openShortcutDialog, openCategoryDialog } from './shortcuts-view.js';
+import { openShortcutDialog } from './shortcuts-view.js';
 
 const $ = (id) => document.getElementById(id);
 const TAU = Math.PI * 2;
@@ -604,7 +604,6 @@ export function setupGallery() {
   $('orbit-open').addEventListener('click', openGallery);
   $('orbit-close').addEventListener('click', closeGallery);
   $('orbit-add').addEventListener('click', () => openShortcutDialog());
-  $('orbit-cat-add').addEventListener('click', () => openCategoryDialog());
   setupFolderDrag();
   setupPointer();
   setupKeys();

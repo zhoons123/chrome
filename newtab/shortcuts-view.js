@@ -5,27 +5,20 @@
 // 서고 위쪽 "+ 바로가기" 버튼 → 추가, 바로가기 카드의 ⋯ 버튼 → 수정·삭제(카테고리도 여기서 고름).
 // "+ 카테고리" 버튼 → 바로가기를 담을 새 카테고리(폴더) 만들기 (prd.md F10).
 
-import { saveShortcut, removeShortcut, normalizeUrl, getCategories, addCategory, DEFAULT_CATEGORY } from '../lib/shortcuts.js';
+import { saveShortcut, removeShortcut, normalizeUrl, getCategories, DEFAULT_CATEGORY } from '../lib/shortcuts.js';
 import { el, replaceChildren } from '../lib/dom.js';
 
 const $ = (id) => document.getElementById(id);
 
 let openDialog = () => {};
-let openCatDialog = () => {};
 
 /** 바로가기 창 열기 — item이 있으면 수정, 없으면 추가 */
 export function openShortcutDialog(item = null) {
   openDialog(item);
 }
 
-/** 카테고리 만들기 창 열기 */
-export function openCategoryDialog() {
-  openCatDialog();
-}
-
 export function setupShortcuts() {
   setupShortcutDialog();
-  setupCategoryDialog();
 }
 
 function setupShortcutDialog() {
@@ -77,35 +70,7 @@ function setupShortcutDialog() {
   dialog.addEventListener('keydown', (e) => { if (e.key === 'Escape') e.stopPropagation(); });
 }
 
-function setupCategoryDialog() {
-  const dialog = $('category-dialog');
-  const input = $('category-name');
-  const error = $('category-error');
-
-  openCatDialog = () => {
-    input.value = '';
-    error.textContent = '';
-    dialog.showModal();
-    input.focus();
-  };
-
-  $('category-form').addEventListener('submit', async (e) => {
-    e.preventDefault();
-    const result = await addCategory(input.value);
-    if (result.error) {
-      error.textContent = result.error;
-      input.focus();
-      return;
-    }
-    dialog.close();
-  });
-  $('category-cancel').addEventListener('click', () => dialog.close());
-  dialog.addEventListener('click', (e) => { if (e.target === dialog) dialog.close(); });
-  // 별궤도 서고가 열려 있을 때 Esc가 서고까지 닫지 않게
-  dialog.addEventListener('keydown', (e) => { if (e.key === 'Escape') e.stopPropagation(); });
-}
-
-/** 검색창과 함께 "즐겨찾기 펼치기" 버튼을 나타나게 한다 */
+/** 검색창과 함께 "즐겨찾기 • 북마크" 버튼을 나타나게 한다 */
 export function revealShortcuts() {
   const section = $('shortcuts');
   section.classList.add('show');
