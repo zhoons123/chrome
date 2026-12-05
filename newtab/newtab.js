@@ -1,6 +1,6 @@
 // 새 탭 화면: 시계 · 검색창(search.js) · 바로가기(shortcuts-view.js) · 원정대 숙제 · 오늘의 일정 · 이번 주 밸패
 
-import { el, replaceChildren, formatNumber, truncateBytes } from '../lib/dom.js';
+import { el, svgEl, replaceChildren, formatNumber, truncateBytes } from '../lib/dom.js';
 import { KEYS, getSettings } from '../lib/storage.js';
 import {
   formatHM, formatDateLabel, formatRemaining, formatAgo, getNextWeeklyReset,
@@ -11,7 +11,7 @@ import {
 } from '../lib/data.js';
 import { ensureWeeklyReset, topCharacters, raidsFor, getChecks, toggleCheck } from '../lib/checklist.js';
 import { RAIDS } from '../data/raids.js';
-import { upcomingByType } from '../lib/schedule.js';
+import { upcomingByType, dayTimeline } from '../lib/schedule.js';
 import { getEntryChecks, setEntered } from '../lib/daily-checks.js';
 import { PATCH_SITE_URL, patchLabel } from '../lib/patch-api.js';
 import { setupSearch } from './search.js';
@@ -79,8 +79,6 @@ async function renderRoster({ force = false } = {}) {
   const refreshBtn = $('roster-refresh');
 
   await ensureWeeklyReset();
-  $('reset-info').textContent =
-    `주간 초기화까지 ${formatRemaining(getNextWeeklyReset() - new Date())}`;
 
   // 1) 저장된 데이터로 먼저 그린다
   const cached = await getCachedRoster();
@@ -110,11 +108,96 @@ async function renderRoster({ force = false } = {}) {
   }
 }
 
+/** 레이드 체크 상태를 읽고 바꾸는 곳 */
+const checkStore = { get: getChecks, toggle: toggleCheck };
+
+let rosterChecks = {}; // 지금 화면에 그린 체크 상태 { 캐릭터: { 레이드 id: true } }
+let raidMembers = [];  // 레이드 체크 대상 (아이템 레벨 상위 6명)
+
+/** 캐릭터의 레이드를 모두 체크했는지 */
+function isCleared(character) {
+  const raids = raidsFor(character.itemLevel);
+  return raids.length > 0 && raids.every((r) => rosterChecks[character.name]?.[r.id]);
+}
+
+/** 이번 주 진행률: 상위 6명에게 보여 준 레이드 중 체크한 수 */
+function weeklyProgress() {
+  let done = 0;
+  let total = 0;
+  for (const c of raidMembers) {
+    const raids = raidsFor(c.itemLevel);
+    total += raids.length;
+    done += raids.filter((r) => rosterChecks[c.name]?.[r.id]).length;
+  }
+  return { done, total };
+}
+
+function isAllComplete() {
+  const { done, total } = weeklyProgress();
+  return total > 0 && done === total;
+}
+
+const RING_R = 22;
+const RING_LEN = 2 * Math.PI * RING_R;
+
+/** 진행률 링 + 남은 시간 (처음 한 번 만들고 이후에는 값만 바꿔서 링이 부드럽게 차오르게) */
+function drawRosterSummary({ celebrate = false } = {}) {
+  const box = $('roster-summary');
+  const { done, total } = weeklyProgress();
+  box.hidden = total === 0;
+  if (!box.firstChild) {
+    box.append(
+      el('div', { class: 'ring-wrap' },
+        svgEl('svg', { class: 'ring', viewBox: '0 0 56 56', 'aria-hidden': 'true' },
+          svgEl('circle', { class: 'ring-track', cx: 28, cy: 28, r: RING_R }),
+          svgEl('circle', {
+            class: 'ring-value', cx: 28, cy: 28, r: RING_R,
+            'stroke-dasharray': RING_LEN.toFixed(2), 'stroke-dashoffset': RING_LEN.toFixed(2),
+          })),
+        el('span', { class: 'ring-text' })),
+      el('div', { class: 'summary-text' },
+        el('strong', { class: 'summary-title' }),
+        el('span', { class: 'summary-count' }),
+        el('span', { class: 'summary-reset' })),
+    );
+  }
+  const ratio = total ? done / total : 0;
+  const complete = total > 0 && done === total;
+  const wrap = box.querySelector('.ring-wrap');
+  wrap.classList.toggle('complete', complete);
+  // 빈 링에서 시작해 값까지 차오르도록 다음 프레임에 바꾼다
+  requestAnimationFrame(() => {
+    box.querySelector('.ring-value').style.strokeDashoffset = (RING_LEN * (1 - ratio)).toFixed(2);
+  });
+  box.querySelector('.ring-text').textContent = `${Math.round(ratio * 100)}%`;
+  box.querySelector('.summary-title').textContent = complete ? '이번 주 숙제 완료!' : '이번 주 숙제';
+  box.querySelector('.summary-count').textContent = `레이드 ${done} / ${total}`;
+  box.querySelector('.summary-reset').textContent =
+    `주간 초기화까지 ${formatRemaining(getNextWeeklyReset() - new Date())}`;
+  box.setAttribute('aria-label', `이번 주 숙제 ${total}개 중 ${done}개 완료`);
+  if (celebrate) burstSparkles(wrap);
+}
+
+/** 원정대 숙제를 다 끝낸 순간 링에서 금빛 조각이 퍼지는 효과 (움직임 줄이기 설정이면 CSS에서 숨김) */
+function burstSparkles(wrap) {
+  const SPARK_COUNT = 10;
+  const sparks = Array.from({ length: SPARK_COUNT }, (_, i) =>
+    el('span', { class: 'spark', style: `--a: ${(360 / SPARK_COUNT) * i}deg` }));
+  wrap.classList.add('celebrate');
+  wrap.append(...sparks);
+  setTimeout(() => {
+    sparks.forEach((s) => s.remove());
+    wrap.classList.remove('celebrate');
+  }, 1200);
+}
+
 async function drawRoster(cache) {
   const roster = cache.data || [];
-  const checks = await getChecks();
-  const top = new Set(topCharacters(roster).map((c) => c.name));
+  rosterChecks = await checkStore.get();
+  raidMembers = RAIDS.length ? topCharacters(roster) : [];
+  const top = new Set(raidMembers.map((c) => c.name));
   $('roster-meta').textContent = `${roster.length}명 · ${formatAgo(cache.savedAt)} 갱신`;
+  drawRosterSummary();
 
   const list = el('ul', { class: 'roster' });
 
@@ -122,7 +205,7 @@ async function drawRoster(cache) {
   // 무엇인지 보면 알 수 있어서 칸 제목과 순번은 두지 않는다
   for (const c of roster) {
     const isTop = top.has(c.name);
-    const row = el('li', { class: isTop ? 'char top' : 'char' },
+    const row = el('li', { class: `char${isTop ? ' top' : ''}${isTop && isCleared(c) ? ' cleared' : ''}` },
       el('div', { class: 'char-info' },
         el('span', { class: 'char-class' }, c.className || '-'),
         el('span', { class: 'char-name', title: c.name }, truncateBytes(c.name, NAME_MAX_BYTES)),
@@ -131,7 +214,7 @@ async function drawRoster(cache) {
           // 전투력은 따로 표시 없이 아이템 레벨 밑에 작게 (값이 없으면 생략)
           c.combatPower != null && el('span', { class: 'char-power', title: '전투력' }, formatNumber(c.combatPower)))),
     );
-    if (isTop) row.append(raidChips(c, checks[c.name] || {}));
+    if (isTop) row.append(raidChips(c, rosterChecks[c.name] || {}));
     list.append(row);
   }
 
@@ -157,9 +240,17 @@ function raidChips(character, checked) {
     const label = el('label', { class: 'raid', title: `입장 ${raid.minLevel}` }, box, el('span', {}, raid.name));
     label.classList.toggle('done', box.checked);
     box.addEventListener('change', async () => {
-      const on = await toggleCheck(character.name, raid.id);
+      const wasComplete = isAllComplete();
+      const on = await checkStore.toggle(character.name, raid.id);
       box.checked = on;
       label.classList.toggle('done', on);
+      // 화면의 체크 상태도 맞춰 두고 카드 금테 · 진행률 링을 갱신한다
+      const mine = { ...(rosterChecks[character.name] || {}) };
+      if (on) mine[raid.id] = true;
+      else delete mine[raid.id];
+      rosterChecks = { ...rosterChecks, [character.name]: mine };
+      label.closest('.char')?.classList.toggle('cleared', isCleared(character));
+      drawRosterSummary({ celebrate: !wasComplete && isAllComplete() });
     });
     wrap.append(label);
   }
@@ -217,7 +308,48 @@ async function drawSchedule() {
       next && g.type === 'adventureIsland' && el('div', { class: 'event-islands' }, g.namesAt(next).join(' · ')),
     ));
   }
-  replaceChildren($('schedule-body'), list);
+  replaceChildren($('schedule-body'),
+    nextEventCard(groups, entered, now),
+    dayTimelineView(entered, now),
+    list);
+}
+
+/** 패널 맨 위: 가장 가까운 일정 하나를 크게 ("오늘 입장"을 체크한 종류는 건너뜀) */
+function nextEventCard(groups, entered, now) {
+  const next = groups
+    .filter((g) => !entered[g.type] && g.times.length)
+    .map((g) => ({ group: g, time: g.times[0] }))
+    .sort((a, b) => a.time - b.time)[0];
+  if (!next) {
+    return el('div', { class: 'next-card none' },
+      el('span', { class: 'next-kind' }, '다음 일정'),
+      el('strong', { class: 'next-empty' }, '오늘 남은 일정이 없어요'));
+  }
+  const { group, time } = next;
+  const names = group.type === 'adventureIsland' ? group.namesAt(time).join(' · ') : '';
+  return el('div', { class: 'next-card', dataset: { type: group.type } },
+    el('span', { class: 'next-kind' }, `다음 일정 · ${group.emoji} ${group.label}`),
+    el('div', { class: 'next-main' },
+      el('strong', { class: 'next-time' }, formatHM(time)),
+      el('span', { class: 'next-left' }, `${formatRemaining(time - now)} 뒤`)),
+    names && el('span', { class: 'next-names' }, names));
+}
+
+/** 오늘 06:00 ~ 다음 06:00 가로 막대. 종류별 줄에 시작 시각 점, 지금 시각은 세로선 */
+function dayTimelineView(entered, now) {
+  const { now: nowPos, rows } = dayTimeline(calendarData, now);
+  return el('div', { class: 'timeline', style: `--now: ${nowPos.toFixed(4)}`, role: 'img', 'aria-label': '오늘 일정 타임라인' },
+    rows.map((row) => el('div', { class: entered[row.type] ? 'tl-row entered' : 'tl-row' },
+      el('span', { class: 'tl-label', title: row.label }, row.emoji),
+      el('div', { class: 'tl-track' },
+        row.points.map((p) => el('span', {
+          class: p.past ? 'tl-dot past' : 'tl-dot',
+          style: `--p: ${p.position.toFixed(4)}`,
+          title: `${row.label} ${formatHM(p.time)}`,
+        }))))),
+    el('div', { class: 'tl-axis', 'aria-hidden': 'true' },
+      ['06', '12', '18', '24', '06'].map((h) => el('span', {}, h))),
+    el('span', { class: 'tl-now', title: `지금 ${formatHM(now)}` }));
 }
 
 /** "오늘 입장" 체크박스 — 체크하면 다음 05:55까지 이 종류의 알림·배너를 보내지 않는다 */
