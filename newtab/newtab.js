@@ -372,21 +372,28 @@ async function drawSchedule() {
     list);
 }
 
-/** 패널 맨 위: 가장 가까운 일정 하나를 크게 ("오늘 입장"을 체크한 종류는 건너뜀) */
+/** 패널 맨 위: 가장 가까운 일정을 크게 ("오늘 입장"을 체크한 종류는 건너뜀).
+ *  같은 시각에 시작하는 종류가 여럿이면 모두 보여 준다 (예: 필드보스 · 카오스게이트 20:00, 사용자 결정 2026-12-05) */
 function nextEventCard(groups, entered, now) {
-  const next = groups
+  const candidates = groups
     .filter((g) => !entered[g.type] && g.times.length)
-    .map((g) => ({ group: g, time: g.times[0] }))
-    .sort((a, b) => a.time - b.time)[0];
-  if (!next) {
+    .map((g) => ({ group: g, time: g.times[0] }));
+  if (!candidates.length) {
     return el('div', { class: 'next-card none' },
       el('span', { class: 'next-kind' }, '다음 일정'),
       el('strong', { class: 'next-empty' }, '오늘 남은 일정이 없어요'));
   }
-  const { group, time } = next;
-  const names = group.type === 'adventureIsland' ? group.namesAt(time).join(' · ') : '';
-  return el('div', { class: 'next-card', dataset: { type: group.type } },
-    el('span', { class: 'next-kind' }, `다음 일정 · ${group.emoji} ${group.label}`),
+  const first = Math.min(...candidates.map((c) => c.time.getTime()));
+  // 분 단위로 같으면 겹치는 일정으로 본다 (캘린더 시각에 초가 섞여 와도 같이 묶이게)
+  const sameMinute = (t) => Math.floor(t.getTime() / 60000) === Math.floor(first / 60000);
+  const together = candidates.filter((c) => sameMinute(c.time));
+  const time = together[0].time;
+  const island = together.find((c) => c.group.type === 'adventureIsland');
+  const names = island ? island.group.namesAt(time).join(' · ') : '';
+  return el('div', { class: 'next-card', dataset: { types: together.map((c) => c.group.type).join(' ') } },
+    el('span', { class: 'next-kind' }, '다음 일정'),
+    el('div', { class: 'next-kinds' },
+      together.map(({ group }) => el('span', { class: 'next-kind-chip' }, `${group.emoji} ${group.label}`))),
     el('div', { class: 'next-main' },
       el('strong', { class: 'next-time' }, formatHM(time)),
       el('span', { class: 'next-left' }, `${formatRemaining(time - now)} 뒤`)),
