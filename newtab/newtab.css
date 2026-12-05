@@ -11,14 +11,14 @@
   --bg-fallback-dark: radial-gradient(120% 90% at 20% 0%, #2b2a4a 0%, #171a2e 50%, #0c0e1a 100%);
   --overlay: rgba(255, 250, 240, 0.08); /* 원본 사진 색이 바래지 않게 아주 옅게 */
   --hero-shadow: rgba(255, 255, 255, 0.85);
-  /* 카드 색 (prd.md 4.1, 사용자 결정 2026-12-05): 라이트 = 아이보리 #FFFFF0, 다크 = #000000 + 금색. 사진이 비치지 않게 불투명 */
-  --panel-solid: #fffff0;
-  --btn-bg: #fffff0;
+  /* 카드 색 (prd.md 4.1, 사용자 결정 2026-12-05): 라이트 = 아이보리 #F8F0D8, 다크 = #000000 + 금색. 사진이 비치지 않게 불투명 */
+  --panel-solid: #f8f0d8;
+  --btn-bg: #f8f0d8;
 
   --text: #2a2620;
   --text-sub: #6d6457;
   --text-faint: #9c9284;
-  --card: #fffff0;
+  --card: #f8f0d8;
   --card-border: rgba(236, 201, 127, 0.75); /* 금색 #ecc97f — 흰 바탕에서 보이게 진하게 */
   --card-hover: #fffaf0;                    /* 마우스를 올리면 금빛이 아주 살짝 */
   --accent: #a87a2c;
@@ -1245,14 +1245,14 @@ body.panel-open .dock-btn::after { display: none; }
  */
 :root {
   /* 카드 바탕 = 아이보리 (다크 = 검정), 꾸밈은 금색 (prd.md 4.1 카드 색) */
-  --oc-face-1: #fffff0;
-  --oc-face-2: #fffff0;
-  --oc-gem-bg: #fffff0;
+  --oc-face-1: #f8f0d8;
+  --oc-face-2: #f8f0d8;
+  --oc-gem-bg: #f8f0d8;
   /* 펼쳤을 때 배경 위 덮개 — 라이트는 따뜻한 황혼, 다크는 깊은 밤 */
   --orbit-veil: radial-gradient(ellipse 80% 75% at 50% 55%, rgba(40, 28, 10, 0.18), rgba(22, 14, 4, 0.62));
   --orbit-ink: #f7eedb;
   /* 장면 위 조작부(폴더 · 닫기 · 안내 · 검색칸)도 카드 색을 따른다: 라이트 = 아이보리, 다크 = 검정 + 금색 (prd.md 4.1) */
-  --orbit-ui-bg: #fffff0;
+  --orbit-ui-bg: #f8f0d8;
   --orbit-ui-ink: var(--text);
   --orbit-ui-sub: var(--text-sub);
 }

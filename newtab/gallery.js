@@ -268,14 +268,17 @@ function setupFolderDrag() {
     const chip = e.target.closest('.orbit-folder.movable');
     if (!chip || e.button !== 0 || e.target.closest('.orbit-folder-del')) return;
     Object.assign(folderDrag, { chip, startX: e.clientX, baseLeft: chip.offsetLeft, moved: false });
-    // 끄는 동안 버튼을 DOM에서 옮기므로 포인터는 옮기지 않는 목록(nav)이 잡는다
-    nav.setPointerCapture(e.pointerId);
+    // 여기서 바로 포인터를 잡으면 click이 버튼 대신 nav로 가서 폴더가 안 골라진다 → 실제로 끌기 시작할 때 잡는다
   });
   nav.addEventListener('pointermove', (e) => {
     const { chip } = folderDrag;
     if (!chip) return;
     if (!folderDrag.moved && Math.abs(e.clientX - folderDrag.startX) < 5) return;
-    folderDrag.moved = true;
+    if (!folderDrag.moved) {
+      folderDrag.moved = true;
+      // 끄는 동안 버튼을 DOM에서 옮기므로 포인터는 옮기지 않는 목록(nav)이 잡는다
+      nav.setPointerCapture(e.pointerId);
+    }
     chip.classList.add('moving');
     // 포인터가 지나간 버튼의 가운데를 기준으로 자리를 바꾼다 ("전체"는 건드리지 않는다)
     const others = [...nav.querySelectorAll('.orbit-folder.movable')].filter((c) => c !== chip);
