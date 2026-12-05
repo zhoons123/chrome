@@ -534,8 +534,8 @@ body.panel-open .dock-btn::after { display: none; }
 .panel.widget-roster {
   width: fit-content;
   max-width: calc(100vw - 36px);
-  padding-left: 6px;
-  padding-right: 6px;
+  padding-left: 18px;
+  padding-right: 18px;
   scrollbar-width: none;
 }
 .panel.widget-roster::-webkit-scrollbar { display: none; }
@@ -795,11 +795,33 @@ body.panel-open .dock-btn::after { display: none; }
 @media (prefers-reduced-motion: reduce) { .char.top { transition: none; } }
 .char-info { display: grid; gap: 1px; line-height: 1.25; }
 /* 닉네임은 JS에서 18바이트로 잘라 넣으므로 여기서는 줄바꿈만 막는다 */
-.char-name { font-weight: 600; white-space: nowrap; }
+/* 닉네임은 모든 캐릭터에서 가는 금테 안에 (prd.md F3) */
+.char-name {
+  justify-self: start;
+  padding: 0 7px;
+  border: 1px solid var(--gold-line);
+  border-radius: 6px;
+  font-weight: 600;
+  white-space: nowrap;
+}
 .char-class { color: var(--text-sub); font-size: 13px; white-space: nowrap; }
 .char-level { display: grid; font-variant-numeric: tabular-nums; white-space: nowrap; }
 .char-ilvl { font-weight: 600; }
 .char-power { color: var(--text-sub); font-size: 12px; }
+
+/* 상위 6명이 아닌 캐릭터: 두 줄짜리 작은 카드 — 왼쪽 직업 · 닉네임, 오른쪽 끝에 같은 줄로 아이템 레벨 · 전투력 */
+.char:not(.top) { padding: 4px 12px; font-size: 13px; }
+.char:not(.top) .char-info {
+  grid-column: 1 / -1;
+  grid-template-columns: max-content 1fr;
+  column-gap: 14px;
+  row-gap: 2px;
+}
+.char:not(.top) .char-class { grid-area: 1 / 1; font-size: 12px; }
+.char:not(.top) .char-name { grid-area: 2 / 1; }
+.char:not(.top) .char-level { display: contents; }
+.char:not(.top) .char-ilvl { grid-area: 1 / 2; justify-self: end; }
+.char:not(.top) .char-power { grid-area: 2 / 2; justify-self: end; align-self: center; }
 
 /* 레이드 체크박스는 오른쪽 칸에 세로 한 줄. 칸 너비는 가장 긴 레이드 이름에 맞춘다 */
 .raids {
