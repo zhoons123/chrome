@@ -1,14 +1,15 @@
 // 새 탭 왼쪽 위 날씨 위젯 (prd.md F9)
-// 왼쪽부터: 날씨 아이콘 · 현재 기온(밑에 작게 최저/최고) · 강수확률(60% 이상이면 밑에 우산 말풍선)
+// 왼쪽부터: 날씨 아이콘 · 오늘 날짜와 현재 기온(밑에 작게 최저/최고) · 강수확률(60% 이상이면 밑에 우산 말풍선)
 
 import { el, svgEl, replaceChildren } from '../lib/dom.js';
 import { KEYS, getValue, setValue, getSettings, saveSettings } from '../lib/storage.js';
 import { getCachedWeather, loadWeather } from '../lib/data.js';
 import { weatherKind, WEATHER_LABELS, UMBRELLA_THRESHOLD, DEFAULT_LOCATION, searchPlaces } from '../lib/weather-api.js';
 import { makeDraggable, clampPosition } from './drag.js';
-import { formatAgo, kstDateKey } from '../lib/time.js';
+import { formatAgo, kstDateKey, formatDateLabel } from '../lib/time.js';
 
 const REFRESH_MS = 30 * 60 * 1000; // 캐시 유효 시간(30분)과 맞춘다
+const DATE_CHECK_MS = 60 * 1000;   // 날짜는 1분마다 확인 — 자정을 넘기면 날씨 갱신(30분)을 기다리지 않고 바꾼다
 let current = null; // 지금 그린 캐시 { savedAt, data, location }
 
 export async function setupWeather() {
@@ -17,6 +18,7 @@ export async function setupWeather() {
   setupPlacePicker();
   await renderWeather();
   setInterval(renderWeather, REFRESH_MS);
+  setInterval(updateDate, DATE_CHECK_MS);
   chrome.storage.onChanged.addListener((changes, area) => {
     // 옵션에서 지역을 바꾸면 바로 그 지역 날씨로
     if (area === 'local' && changes[KEYS.SETTINGS]) renderWeather();
@@ -64,6 +66,7 @@ async function drawWeather(cache) {
   replaceChildren(document.getElementById('weather-main'),
     el('span', { class: 'wx-icon', 'aria-hidden': 'true' }, weatherIcon(kind, w.isDay)),
     el('div', { class: 'wx-temp' },
+      el('span', { class: 'wx-date', id: 'weather-date' }, formatDateLabel()),
       el('strong', { class: 'wx-now' }, degree(w.temp)),
       el('span', { class: 'wx-range' },
         el('span', { class: 'wx-min' }, degree(w.min)),
@@ -74,6 +77,13 @@ async function drawWeather(cache) {
       el('strong', { class: 'wx-rain-value' }, w.rainChance == null ? '-' : `${w.rainChance}%`),
       await umbrellaBubble(w.rainChance)),
   );
+}
+
+/** 오늘 날짜(KST)가 바뀌었으면 글자만 바꾼다 */
+function updateDate() {
+  const node = document.getElementById('weather-date');
+  const label = formatDateLabel();
+  if (node && node.textContent !== label) node.textContent = label;
 }
 
 /** 강수확률 60% 이상이면 "우산을 챙겨볼까요?" — X로 닫으면 그날(KST)은 다시 띄우지 않는다 */

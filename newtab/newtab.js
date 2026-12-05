@@ -10,7 +10,7 @@ import { errorMessage } from '../lib/loa-api.js';
 import {
   loadRoster, getCachedRoster, loadCalendar, getCachedCalendar, loadPatch, getCachedPatch,
 } from '../lib/data.js';
-import { ensureWeeklyReset, topCharacters, raidsFor, getChecks, toggleCheck } from '../lib/checklist.js';
+import { ensureWeeklyReset, topCharacters, raidsFor, raidQuota, clearedCount, getChecks, toggleCheck } from '../lib/checklist.js';
 import { RAIDS } from '../data/raids.js';
 import { upcomingByType } from '../lib/schedule.js';
 import { getEntryChecks, setEntered } from '../lib/daily-checks.js';
@@ -133,20 +133,20 @@ let demoCheckStore = null; // 새 탭 하나에서는 같은 체험 체크 상�
 let rosterChecks = {}; // 지금 화면에 그린 체크 상태 { 캐릭터: { 레이드 id: true } }
 let raidMembers = [];  // 레이드 체크 대상 (아이템 레벨 상위 6명)
 
-/** 캐릭터의 레이드를 모두 체크했는지 */
+/** 캐릭터가 이번 주 숙제(최대 3개)를 다 했는지 */
 function isCleared(character) {
   const raids = raidsFor(character.itemLevel);
-  return raids.length > 0 && raids.every((r) => rosterChecks[character.name]?.[r.id]);
+  return raids.length > 0 && clearedCount(raids, rosterChecks[character.name]) >= raidQuota(raids);
 }
 
-/** 이번 주 진행률: 상위 6명에게 보여 준 레이드 중 체크한 수 */
+/** 이번 주 진행률: 상위 6명 각자 최대 3개씩 (6명이 모두 3개 이상이면 전체 18개) */
 function weeklyProgress() {
   let done = 0;
   let total = 0;
   for (const c of raidMembers) {
     const raids = raidsFor(c.itemLevel);
-    total += raids.length;
-    done += raids.filter((r) => rosterChecks[c.name]?.[r.id]).length;
+    total += raidQuota(raids);
+    done += clearedCount(raids, rosterChecks[c.name]);
   }
   return { done, total };
 }
@@ -259,7 +259,7 @@ function raidChips(character, checked) {
     // 이름 옆 체크박스. 체크 상태는 바로 저장되고 다음 수요일 06:00에 초기화된다
     const box = el('input', { type: 'checkbox', class: 'raid-check' });
     box.checked = Boolean(checked[raid.id]);
-    const label = el('label', { class: 'raid', title: `입장 ${raid.minLevel}` }, box, el('span', {}, raid.name));
+    const label = el('label', { class: 'raid', title: `입장 ${raid.minLevel}`, dataset: { title: `입장 ${raid.minLevel}` } }, box, el('span', {}, raid.name));
     label.classList.toggle('done', box.checked);
     box.addEventListener('change', async () => {
       const wasComplete = isAllComplete();
@@ -272,11 +272,29 @@ function raidChips(character, checked) {
       else delete mine[raid.id];
       rosterChecks = { ...rosterChecks, [character.name]: mine };
       label.closest('.char')?.classList.toggle('cleared', isCleared(character));
+      lockExtraRaids(wrap, raids);
       drawRosterSummary({ celebrate: !wasComplete && isAllComplete() });
     });
     wrap.append(label);
   }
+  lockExtraRaids(wrap, raids);
   return wrap;
+}
+
+/**
+ * 한 주에 3개까지만 (prd.md F3): 3개를 체크하면 체크 안 된 나머지 체크박스를 비활성화하고,
+ * 하나를 풀면 다시 켠다. 레이드가 3개 이하인 캐릭터는 아무것도 잠기지 않는다.
+ */
+function lockExtraRaids(wrap, raids) {
+  const boxes = [...wrap.querySelectorAll('.raid-check')];
+  const full = boxes.filter((b) => b.checked).length >= raidQuota(raids);
+  for (const box of boxes) {
+    const locked = full && !box.checked;
+    box.disabled = locked;
+    const label = box.closest('.raid');
+    label.classList.toggle('locked', locked);
+    label.title = locked ? '이번 주 3개를 모두 체크했어요' : label.dataset.title;
+  }
 }
 
 /* ───────── 오늘의 일정 (prd.md F4) ───────── */
