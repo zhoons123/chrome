@@ -16,13 +16,13 @@
   --btn-bg: #f8f0d8;
 
   --text: #2a2620;
-  --text-sub: #6d6457;
+  --text-sub: #778396;    /* 설명 글자: 푸른 회색 (사용자 결정, 2026-12-05) */
   --text-faint: #9c9284;
   --card: #f8f0d8;
-  --card-border: rgba(217, 169, 63, 0.75); /* 금색 #d9a93f — 흰 바탕에서 보이게 진하게 */
+  --card-border: rgba(195, 166, 107, 0.9); /* 카드 테두리 #C3A66B */
   --card-hover: #fffaf0;                    /* 마우스를 올리면 금빛이 아주 살짝 */
-  --accent: #a87a2c;
-  --accent-soft: rgba(168, 122, 44, 0.14);
+  --accent: #b18e50;      /* 강조 아이콘 · 링크 · 남은 시간 (사용자 결정, 2026-12-05) */
+  --accent-soft: rgba(177, 142, 80, 0.14);
   --up: #1f9d63;
   --down: #c94a4a;
   --mixed: #c08a1e;
@@ -33,12 +33,15 @@
   /* 제목도 같은 글꼴을 굵게 (예전 세리프 자리, 사용자 결정 2026-12-05) */
   --font-title: var(--font);
 
-  /* 판타지 UI 금색 (prd.md 4.1) — 라이트는 진한 금색 #d9a93f, 다크는 #ecc97f (사용자 결정, 2026-12-05) */
-  --gold-1: #d9a93f;      /* 밝은 금 — 테두리 그라데이션의 빛나는 쪽 */
-  --gold-2: #7a5520;      /* 어두운 금 — 그라데이션의 그늘 쪽, 체크박스 테두리 */
-  --gold-line: rgba(217, 169, 63, 0.85); /* 안쪽 가는 금선 · 구분선 (흰 바탕이라 다크보다 진하게) */
-  --gold-glow: rgba(217, 169, 63, 0.45);
-  --gold-text: #d9a93f;   /* 금색 글자도 테두리와 같은 색 (사용자 결정, 2026-12-05) */
+  /* 판타지 UI (prd.md 4.1) — 라이트는 차분한 금테 #C3A66B + 남색 글자 · 아이콘 #34445A, 다크는 금색 #ecc97f (사용자 결정, 2026-12-05) */
+  --gold-1: #c3a66b;      /* 테두리 그라데이션의 밝은 쪽 */
+  --gold-2: #9a8150;      /* 그라데이션의 그늘 쪽, 체크박스 테두리 */
+  --gold-line: rgba(195, 166, 107, 0.85); /* 안쪽 가는 금선 · 구분선 */
+  --gold-glow: rgba(195, 166, 107, 0.4);
+  --gold-text: #34445a;   /* 제목 · 일반 아이콘은 남색 (변수 이름은 예전 금색 글자 자리) */
+  --check-done: #758f7b;  /* 체크 완료 */
+  --btn-idle: #eae4d6;    /* 고르지 않은 버튼 바탕 */
+  --btn-on: #34445a;      /* 고른 버튼 바탕 (글자는 아이보리) */
 }
 
 :root[data-theme="dark"] {
@@ -67,6 +70,7 @@
   --gold-line: rgba(227, 184, 102, 0.34);
   --gold-glow: rgba(236, 201, 127, 0.3);
   --gold-text: #ecc97f;
+  --check-done: var(--up);
 }
 :root[data-theme="light"] { color-scheme: light; }
 
@@ -515,7 +519,7 @@ body.panel-open .dock-btn::after { display: none; }
  */
 .panel.widget {
   --fill: color-mix(in srgb, var(--card) 70%, var(--panel-solid));
-  --corner: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 10 10'%3E%3Cpath d='M5 0L10 5L5 10L0 5Z' fill='%23d9a93f'/%3E%3Cpath d='M5 2.6L7.4 5L5 7.4L2.6 5Z' fill='%23fff3d6' fill-opacity='.7'/%3E%3C/svg%3E");
+  --corner: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 10 10'%3E%3Cpath d='M5 0L10 5L5 10L0 5Z' fill='%23c3a66b'/%3E%3Cpath d='M5 2.6L7.4 5L5 7.4L2.6 5Z' fill='%23fff3d6' fill-opacity='.7'/%3E%3C/svg%3E");
   border: 1.5px solid transparent;
   background:
     var(--corner) left 0 top 0 / 9px 9px no-repeat padding-box,
@@ -585,7 +589,7 @@ body.panel-open .dock-btn::after { display: none; }
   height: 9px;
   pointer-events: none;
   background:
-    url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 10 10'%3E%3Cpath d='M5 0L10 5L5 10L0 5Z' fill='%23d9a93f'/%3E%3C/svg%3E") center / 7px 7px no-repeat,
+    url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 10 10'%3E%3Cpath d='M5 0L10 5L5 10L0 5Z' fill='%23c3a66b'/%3E%3C/svg%3E") center / 7px 7px no-repeat,
     linear-gradient(90deg, transparent, var(--gold-line) 15%, var(--gold-1) 46%, transparent 48%, transparent 52%, var(--gold-1) 54%, var(--gold-line) 85%, transparent) center / 100% 1px no-repeat;
 }
 :root[data-theme="dark"] .widget-head::after {
@@ -863,8 +867,8 @@ body.panel-open .dock-btn::after { display: none; }
   transition: background-color 0.15s, border-color 0.15s;
 }
 .raid-check:checked, .entry-check:checked {
-  border-color: var(--up);
-  background-color: var(--up);
+  border-color: var(--check-done);
+  background-color: var(--check-done);
   background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 12 12'%3E%3Cpath d='M2.5 6.3l2.3 2.3 4.7-5' fill='none' stroke='white' stroke-width='1.8' stroke-linecap='round' stroke-linejoin='round'/%3E%3C/svg%3E");
   background-size: 100% 100%;
   animation: check-pop 0.28s cubic-bezier(0.2, 0.8, 0.2, 1.4);
@@ -1679,3 +1683,13 @@ html.orbit-mode { overflow: hidden; }
   /* 날아오는 등장 없이 바로 제자리 */
   .oc-body { opacity: 1; transform: none; }
 }
+
+/* ───────── 라이트 모드 버튼 색 (prd.md 4.1, 사용자 결정 2026-12-05) ─────────
+ * 아이콘은 남색, 고르지 않은 버튼은 옅은 베이지, 고른 버튼(열린 위젯 · 고른 서고 폴더)은 남색 바탕에 아이보리 글자.
+ * 다크 모드는 검정 바탕에 남색이 안 보여 예전처럼 금빛 테두리로만 표시한다. */
+:root[data-theme="light"] :is(.quick-icon, .dock-btn) { color: var(--gold-text); }
+:root[data-theme="light"] :is(.quick-btn:not([aria-expanded="true"]), .dock-btn:not([aria-expanded="true"])) { --btn-bg: var(--btn-idle); }
+:root[data-theme="light"] .orbit-folders .orbit-folder-name:not([aria-pressed="true"]) { background-color: var(--btn-idle); }
+:root[data-theme="light"] :is(.quick-btn, .dock-btn)[aria-expanded="true"] { --btn-bg: var(--btn-on); color: var(--panel-solid); }
+:root[data-theme="light"] .quick-btn[aria-expanded="true"] .quick-icon { color: var(--panel-solid); border-color: rgba(248, 240, 216, 0.5); }
+:root[data-theme="light"] .orbit-folders .orbit-folder-name[aria-pressed="true"] { background: var(--btn-on); color: var(--panel-solid); }
