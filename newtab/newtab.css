@@ -109,6 +109,8 @@ html, body {
   inset: 0;
   background: var(--img) center / contain no-repeat;
 }
+/* 시간대·날씨로 장면이 바뀔 때 두 사진이 겹치며 부드럽게 바뀐다 (사진은 newtab/background.js가 미리 받아 둔다) */
+.bg-layer::before, .bg-layer::after { transition: background-image 1.2s ease; }
 .bg-layer-light { --img: var(--bg-light-image); --fallback: var(--bg-fallback-light); }
 .bg-layer-dark {
   --img: var(--bg-dark-image);
@@ -1146,4 +1148,57 @@ body.panel-open .dock-btn::after { display: none; }
 
 @media (prefers-reduced-motion: reduce) {
   .wx-svg.clear .wx-rays, .wx-bubble { animation: none; }
+}
+
+/* ───────── 날씨 효과 (prd.md F1 "배경 장면 규칙", newtab/weather-fx.js) ─────────
+ * 사진(.bg-layer) 위, 배경 덮개(.bg::after) 아래에 깔린다. 클릭은 통과시킨다.
+ */
+.weather-fx, .fx-fog, .fx-flash {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  pointer-events: none;
+}
+/* 안개: 화면 아래쪽에 흐린 띠 두 겹이 서로 다른 속도로 천천히 흐른다 */
+.fx-fog { display: none; overflow: hidden; }
+:root[data-weather-fx="fog"] .fx-fog { display: block; }
+.fx-fog::before, .fx-fog::after {
+  content: "";
+  position: absolute;
+  left: -50%;
+  width: 200%;
+  height: 55%;
+  bottom: -8%;
+  background:
+    radial-gradient(40% 60% at 25% 60%, rgba(235, 238, 242, 0.55), transparent 70%),
+    radial-gradient(35% 55% at 65% 55%, rgba(235, 238, 242, 0.5), transparent 70%),
+    radial-gradient(30% 50% at 90% 65%, rgba(235, 238, 242, 0.45), transparent 70%);
+  filter: blur(18px);
+  animation: fog-drift 70s linear infinite alternate;
+}
+.fx-fog::after {
+  bottom: 8%;
+  height: 45%;
+  opacity: 0.7;
+  animation-duration: 110s;
+  animation-direction: alternate-reverse;
+}
+:root[data-theme="dark"] .fx-fog::before, :root[data-theme="dark"] .fx-fog::after { opacity: 0.45; }
+@keyframes fog-drift { from { transform: translateX(0); } to { transform: translateX(25%); } }
+
+/* 번개: 짧게 두 번 번쩍 */
+.fx-flash { background: #f4f6ff; opacity: 0; }
+.fx-flash.on { animation: thunder-flash 0.7s ease-out; }
+@keyframes thunder-flash {
+  0% { opacity: 0; }
+  8% { opacity: 0.55; }
+  18% { opacity: 0.05; }
+  28% { opacity: 0.4; }
+  100% { opacity: 0; }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .bg-layer::before, .bg-layer::after { transition: none; }
+  .fx-fog, .weather-fx, .fx-flash { display: none !important; }
 }

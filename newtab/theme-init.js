@@ -15,6 +15,21 @@
 
   document.documentElement.dataset.theme = saved() || DEFAULT_THEME;
 
+  // 지난번에 시간대·날씨로 고른 배경 장면을 첫 화면 전에 넣는다 (newtab/background.js가 저장)
+  // 없거나 깨졌으면 newtab.css의 기본 장면이 그대로 쓰인다
+  try {
+    const scenes = JSON.parse(localStorage.getItem('loa-newtab-scenes') || 'null');
+    const root = document.documentElement;
+    const url = (file) => `url("../images/${encodeURIComponent(file)}")`;
+    if (scenes?.light?.file) {
+      root.style.setProperty('--bg-light-image', url(scenes.light.file));
+      root.dataset.lightTone = scenes.light.tone === 'dark' ? 'dark' : 'light';
+    }
+    if (scenes?.dark?.file) root.style.setProperty('--bg-dark-image', url(scenes.dark.file));
+  } catch {
+    // 저장값이 깨져도 첫 화면은 기본 장면으로 그린다
+  }
+
   // newtab.js에서 쓰는 전환 함수
   window.loaTheme = {
     current: () => document.documentElement.dataset.theme,

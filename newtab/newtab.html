@@ -12,6 +12,10 @@
   <div class="bg" aria-hidden="true">
     <div class="bg-layer bg-layer-light"></div>
     <div class="bg-layer bg-layer-dark"></div>
+    <!-- 날씨 효과: 비·눈은 canvas, 안개·번개는 CSS 층 (newtab/weather-fx.js) -->
+    <canvas class="weather-fx" id="weather-fx"></canvas>
+    <div class="fx-fog"></div>
+    <div class="fx-flash" id="fx-flash"></div>
   </div>
 
   <!-- 테마 전환: 라이트 모드면 태양, 다크 모드면 초승달이 보인다 -->
