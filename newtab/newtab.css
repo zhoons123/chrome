@@ -1131,10 +1131,23 @@ body.panel-open .dock-btn::after { display: none; }
   from { opacity: 0; transform: translate(-50%, -6px) scale(0.9); }
   to { opacity: 1; transform: translateX(-50%); }
 }
+/* 아래에 자리가 없으면 강수확률 위쪽에 (weather-view.js placeBubble) — 꼬리도 아래로 */
+.wx-bubble.above { top: auto; bottom: calc(100% + 16px); animation-name: wx-bubble-in-above; }
+.wx-bubble.above::before {
+  top: auto;
+  bottom: -6px;
+  border: 0;
+  border-right: 1px solid var(--gold-line);
+  border-bottom: 1px solid var(--gold-line);
+}
+@keyframes wx-bubble-in-above {
+  from { opacity: 0; transform: translate(-50%, 6px) scale(0.9); }
+  to { opacity: 1; transform: translateX(-50%); }
+}
 .wx-error { font-size: 13px; color: var(--text-sub); }
 
 @media (prefers-reduced-motion: reduce) {
-  .wx-svg.clear .wx-rays, .wx-bubble { animation: none; }
+  .wx-svg.clear .wx-rays, .wx-bubble, .wx-bubble.above { animation: none; }
 }
 
 /* ───────── 날씨 효과 (prd.md F1 "배경 장면 규칙", newtab/weather-fx.js) ─────────

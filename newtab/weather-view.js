@@ -99,6 +99,7 @@ async function drawWeather(cache) {
       el('strong', { class: 'wx-rain-value' }, w.rainChance == null ? '-' : `${w.rainChance}%`),
       await umbrellaBubble(w.rainChance)),
   );
+  placeBubble();
 }
 
 /** 오늘 날짜(KST)가 바뀌었으면 글자만 바꾼다 */
@@ -126,6 +127,21 @@ async function umbrellaBubble(rainChance) {
       },
     }, '×'));
   return bubble;
+}
+
+const BUBBLE_GAP = 16;    // 강수확률과 말풍선 사이 (CSS의 top/bottom: calc(100% + 16px)와 같게)
+const SCREEN_MARGIN = 8;  // 화면 가장자리에 딱 붙지 않게
+
+/** 위젯 아래에 말풍선이 들어갈 자리가 없으면(화면 아래쪽에 붙은 경우 등) 강수확률 위쪽에 띄운다 (prd.md F9) */
+function placeBubble() {
+  const bubble = document.querySelector('#weather .wx-bubble');
+  if (!bubble) return;
+  const anchor = bubble.parentElement.getBoundingClientRect(); // .wx-rain
+  const need = bubble.offsetHeight + BUBBLE_GAP + SCREEN_MARGIN;
+  const roomBelow = window.innerHeight - anchor.bottom;
+  const roomAbove = anchor.top;
+  // 아래가 모자라고 위가 더 넓을 때만 뒤집는다 (둘 다 모자라면 그나마 넓은 쪽)
+  bubble.classList.toggle('above', roomBelow < need && roomAbove > roomBelow);
 }
 
 /* ───────── 날씨 아이콘 (직접 그린 SVG, 색은 CSS 클래스로) ───────── */
@@ -211,6 +227,7 @@ function setupPin() {
     canStart: (e) => !e.target.closest('.wx-place'),
     onMove: (pos) => {
       if (pinned) pinned = pos;
+      placeBubble(); // 끌어서 아래쪽에 가까워지면 말풍선을 위로
     },
     onEnd: async (moved) => {
       if (moved && pinned) await setValue(KEYS.WEATHER_PIN, pinned); // 고정된 채로 옮기면 새 고정 위치
@@ -219,6 +236,7 @@ function setupPin() {
   // 창 크기가 바뀌어도 화면 밖으로 나가지 않게
   window.addEventListener('resize', () => {
     if (pinned) clampPosition(box, pinned.left, pinned.top);
+    placeBubble();
   });
   sync();
 }
