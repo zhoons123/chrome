@@ -49,6 +49,7 @@ chrome/
 │  ├─ suggest-api.js      Google 추천 검색어 호출 (자동 완성)
 │  ├─ shortcuts.js        바로가기 목록 저장 · 주소 검사
 │  ├─ daily-checks.js     오늘의 일정 "오늘 입장" 체크 (다음 05:55까지 알림 끔)
+│  ├─ demo.js             체험 모드 샘플 원정대·일정 (API 키가 없을 때 새 탭에서만 사용)
 │  ├─ data.js             캐시를 거쳐 데이터 불러오기 (유효 시간 관리)
 │  ├─ checklist.js        레이드 체크 상태 · 주간 초기화
 │  ├─ schedule.js         캘린더 → 오늘 남은 일정 계산
@@ -73,6 +74,7 @@ chrome/
 - **주석**: 한국어로, "무엇을"보다 **"왜"**를 쓴다
 - **함수**: 한 함수는 한 가지 일만 한다. 30줄이 넘으면 나눌지 검토한다
 - **DOM**: 사용자·API에서 온 문자열은 `textContent`로 넣는다. `innerHTML`에 외부 데이터를 넣지 않는다 (XSS 방지)
+- **판타지 UI**: 금색은 `--gold-*` 변수만 쓰고, 패널·버튼은 금테(그라데이션 테두리) 규칙을 따른다 (prd.md 4.1). 새 패널도 `.panel.widget`을 쓰면 장식이 자동으로 붙는다
 - **CSS**: 색은 CSS 변수로 정의하고 다크/라이트는 새 탭에서 `:root[data-theme="dark"]`, 팝업·옵션에서 `@media (prefers-color-scheme: dark)`로 변수만 바꾼다
 - **테마 저장 예외**: 새 탭 테마 선택만 `localStorage`(`loa-newtab-theme`)에 저장한다. 첫 화면 전에 동기로 읽어야 깜빡임이 없기 때문 (`newtab/theme-init.js`)
 - **content script CSS**: 페이지 스타일과 섞이지 않도록 모든 클래스에 `loa-` 접두사를 붙이고, 가능하면 Shadow DOM 안에 넣는다
