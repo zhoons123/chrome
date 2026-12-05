@@ -6,9 +6,17 @@
   <meta name="color-scheme" content="light dark">
   <title>새 탭</title>
   <script src="theme-init.js"></script>
+  <script src="door-init.js"></script>
   <link rel="stylesheet" href="newtab.css">
 </head>
 <body>
+  <!-- 문 열림 효과: <html data-door>일 때만 보이는 성문 두 짝 (door-init.js · prd.md F1) -->
+  <div class="door" aria-hidden="true">
+    <div class="door-leaf door-left"><span class="door-ring"></span></div>
+    <div class="door-leaf door-right"><span class="door-ring"></span></div>
+    <span class="door-light"></span>
+  </div>
+
   <div class="bg" aria-hidden="true">
     <div class="bg-layer bg-layer-light"></div>
     <div class="bg-layer bg-layer-dark"></div>

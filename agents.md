@@ -38,7 +38,8 @@ chrome/
 │  ├─ shortcuts-view.js   바로가기 타일 · 추가/수정 창
 │  ├─ panels.js           위젯 패널 열기/닫기 · 끌어 옮기기 · 압핀 고정
 │  ├─ background.js       배경 사진 장면 목록 · 장면 바꾸기
-│  └─ theme-init.js       테마를 첫 화면 전에 정함 (일반 스크립트)
+│  ├─ theme-init.js       테마를 첫 화면 전에 정함 (일반 스크립트)
+│  └─ door-init.js        문 열림 효과를 보여 줄지 첫 화면 전에 정함 (일반 스크립트)
 ├─ popup/                 팝업 (F6)
 ├─ options/               옵션 화면: API 키, 대표 캐릭터, 알림 설정 (F6)
 ├─ content/               웹페이지 일정 배너 (F4)
@@ -76,7 +77,7 @@ chrome/
 - **DOM**: 사용자·API에서 온 문자열은 `textContent`로 넣는다. `innerHTML`에 외부 데이터를 넣지 않는다 (XSS 방지)
 - **판타지 UI**: 금색은 `--gold-*` 변수만 쓰고, 패널·버튼은 금테(그라데이션 테두리) 규칙을 따른다 (prd.md 4.1). 새 패널도 `.panel.widget`을 쓰면 장식이 자동으로 붙는다
 - **CSS**: 색은 CSS 변수로 정의하고 다크/라이트는 새 탭에서 `:root[data-theme="dark"]`, 팝업·옵션에서 `@media (prefers-color-scheme: dark)`로 변수만 바꾼다
-- **테마 저장 예외**: 새 탭 테마 선택만 `localStorage`(`loa-newtab-theme`)에 저장한다. 첫 화면 전에 동기로 읽어야 깜빡임이 없기 때문 (`newtab/theme-init.js`)
+- **localStorage 예외**: 첫 화면 전에 동기로 읽어야 깜빡임이 없는 값만 `localStorage`에 둔다 — 새 탭 테마(`loa-newtab-theme`, `newtab/theme-init.js`), 문 열림 효과 설정·마지막으로 보여 준 날(`loa-newtab-door`, `loa-newtab-door-day`, `newtab/door-init.js` · 옵션 화면)
 - **content script CSS**: 페이지 스타일과 섞이지 않도록 모든 클래스에 `loa-` 접두사를 붙이고, 가능하면 Shadow DOM 안에 넣는다
 - **애니메이션**: `prefers-reduced-motion: reduce`를 항상 함께 처리한다
 - **시간**: 모든 시간 계산은 **KST(Asia/Seoul)** 기준. `lib/time.js`의 함수만 사용한다
