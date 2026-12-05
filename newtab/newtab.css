@@ -679,6 +679,34 @@ body.panel-open .dock-btn::after { display: none; }
   cursor: pointer;
 }
 
+/* ───────── 체험 모드 띠 (prd.md F8) ───────── */
+.demo-notice {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 4px 8px;
+  margin-bottom: 12px;
+  padding: 8px 12px;
+  border-radius: 10px;
+  border: 1px dashed var(--gold-line);
+  background: color-mix(in srgb, var(--gold-1) 10%, transparent);
+  font-size: 12px;
+  color: var(--text-sub);
+  /* 띠가 패널을 넓히지 않게 (패널 너비 안에서 줄바꿈) */
+  contain: inline-size;
+}
+.demo-tag {
+  padding: 1px 8px;
+  border-radius: 999px;
+  background: linear-gradient(150deg, var(--gold-1), var(--gold-2));
+  color: #fff;
+  font-weight: 700;
+  font-size: 11px;
+}
+.demo-notice .link-btn { margin-left: auto; padding: 0; border: 0; background: none; color: var(--accent); text-decoration: underline; cursor: pointer; font-size: 12px; }
+.roster-demo { grid-column: 1 / -1; list-style: none; }
+.roster-demo .demo-notice { margin: 0 0 4px; }
+
 /* ───────── 원정대 숙제 ───────── */
 /* 이번 주 진행률 링 + 남은 시간 (prd.md F3) */
 .roster-summary {

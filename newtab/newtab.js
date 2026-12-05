@@ -1,7 +1,8 @@
 // 새 탭 화면: 시계 · 검색창(search.js) · 바로가기(shortcuts-view.js) · 원정대 숙제 · 오늘의 일정 · 이번 주 밸패
 
 import { el, svgEl, replaceChildren, formatNumber, truncateBytes } from '../lib/dom.js';
-import { KEYS, getSettings } from '../lib/storage.js';
+import { KEYS, getSettings, getApiKey } from '../lib/storage.js';
+import { DEMO_ROSTER, createDemoCheckStore, demoCalendar } from '../lib/demo.js';
 import {
   formatHM, formatDateLabel, formatRemaining, formatAgo, getNextWeeklyReset,
 } from '../lib/time.js';
@@ -66,6 +67,20 @@ function openOptions() {
   chrome.runtime.openOptionsPage();
 }
 
+/* ───────── 체험 모드 (prd.md F8) ───────── */
+/** API 키가 없으면 체험 모드 — 키를 저장하면 storage 변경을 받아 바로 실제 데이터로 바뀐다 */
+async function isDemoMode() {
+  return !(await getApiKey());
+}
+
+/** 패널 맨 위 체험 모드 띠 */
+function demoNotice(message) {
+  return el('div', { class: 'demo-notice' },
+    el('span', { class: 'demo-tag' }, '체험 모드'),
+    el('span', { class: 'demo-text' }, message),
+    el('button', { class: 'link-btn', type: 'button', onclick: openOptions }, 'API 키 넣기'));
+}
+
 // 닉네임은 18바이트(한글 9자)까지만 보여 주고 나머지는 "..." (전체 이름은 마우스를 올리면 보임)
 const NAME_MAX_BYTES = 18;
 
@@ -79,6 +94,16 @@ async function renderRoster({ force = false } = {}) {
   const refreshBtn = $('roster-refresh');
 
   await ensureWeeklyReset();
+
+  // API 키가 없으면 샘플 원정대로 보여 준다 (prd.md F8)
+  if (await isDemoMode()) {
+    checkStore = demoCheckStore ??= createDemoCheckStore();
+    rosterCache = { savedAt: Date.now(), data: DEMO_ROSTER, demo: true };
+    await drawRoster(rosterCache);
+    return;
+  }
+  checkStore = REAL_CHECK_STORE;
+  if (rosterCache?.demo) rosterCache = null; // 체험 원정대 위에 오류 안내만 덧붙지 않게
 
   // 1) 저장된 데이터로 먼저 그린다
   const cached = await getCachedRoster();
@@ -108,8 +133,10 @@ async function renderRoster({ force = false } = {}) {
   }
 }
 
-/** 레이드 체크 상태를 읽고 바꾸는 곳 */
-const checkStore = { get: getChecks, toggle: toggleCheck };
+/** 레이드 체크 상태를 읽고 바꾸는 곳 — 체험 모드에서는 저장하지 않는 메모리 버전으로 바뀐다 */
+const REAL_CHECK_STORE = { get: getChecks, toggle: toggleCheck };
+let checkStore = REAL_CHECK_STORE;
+let demoCheckStore = null; // 새 탭 하나에서는 같은 체험 체크 상태를 유지
 
 let rosterChecks = {}; // 지금 화면에 그린 체크 상태 { 캐릭터: { 레이드 id: true } }
 let raidMembers = [];  // 레이드 체크 대상 (아이템 레벨 상위 6명)
@@ -196,10 +223,13 @@ async function drawRoster(cache) {
   rosterChecks = await checkStore.get();
   raidMembers = RAIDS.length ? topCharacters(roster) : [];
   const top = new Set(raidMembers.map((c) => c.name));
-  $('roster-meta').textContent = `${roster.length}명 · ${formatAgo(cache.savedAt)} 갱신`;
+  $('roster-meta').textContent = cache.demo
+    ? `체험 · ${roster.length}명`
+    : `${roster.length}명 · ${formatAgo(cache.savedAt)} 갱신`;
   drawRosterSummary();
 
   const list = el('ul', { class: 'roster' });
+  if (cache.demo) list.append(el('li', { class: 'roster-demo' }, demoNotice('샘플 원정대예요. 체크는 저장되지 않아요.')));
 
   // 한 줄 = 왼쪽(직업 · 캐릭터 · 아이템 레벨을 위에서 아래로) + 오른쪽(레이드 체크박스 세로 한 줄)
   // 무엇인지 보면 알 수 있어서 칸 제목과 순번은 두지 않는다
@@ -259,8 +289,17 @@ function raidChips(character, checked) {
 
 /* ───────── 오늘의 일정 (prd.md F4) ───────── */
 let calendarData = null;
+let calendarIsDemo = false;
+let demoEntered = {}; // 체험 모드의 "오늘 입장" 체크 — 실제 알림 설정에 영향을 주지 않게 저장하지 않는다
 
 async function renderSchedule() {
+  // API 키가 없으면 오늘 날짜에 맞춘 샘플 일정 (알림은 예약하지 않음, prd.md F8)
+  calendarIsDemo = await isDemoMode();
+  if (calendarIsDemo) {
+    calendarData = demoCalendar();
+    drawSchedule();
+    return;
+  }
   const cached = await getCachedCalendar();
   if (cached) {
     calendarData = cached.data;
@@ -286,9 +325,11 @@ async function drawSchedule() {
   const settings = await getSettings();
   const groups = upcomingByType(calendarData, now);
   const enabled = Object.entries(settings.notify).filter(([, on]) => on).map(([k]) => k);
-  $('schedule-meta').textContent = enabled.length ? `알림 ${settings.leadMinutes}분 전` : '알림 꺼짐';
+  $('schedule-meta').textContent = calendarIsDemo
+    ? '체험 · 알림 없음'
+    : enabled.length ? `알림 ${settings.leadMinutes}분 전` : '알림 꺼짐';
 
-  const entered = await getEntryChecks(now.getTime());
+  const entered = calendarIsDemo ? demoEntered : await getEntryChecks(now.getTime());
 
   const list = el('ul', { class: 'events' });
   for (const g of groups) {
@@ -309,6 +350,7 @@ async function drawSchedule() {
     ));
   }
   replaceChildren($('schedule-body'),
+    calendarIsDemo && demoNotice('오늘 날짜에 맞춘 샘플 일정이에요. 알림은 보내지 않아요.'),
     nextEventCard(groups, entered, now),
     dayTimelineView(entered, now),
     list);
@@ -357,7 +399,12 @@ function entryCheck(group, done) {
   const box = el('input', { type: 'checkbox', class: 'entry-check' });
   box.checked = done;
   box.addEventListener('change', async () => {
-    await setEntered(group.type, box.checked);
+    if (calendarIsDemo) {
+      demoEntered = { ...demoEntered, [group.type]: box.checked };
+      if (!box.checked) delete demoEntered[group.type];
+    } else {
+      await setEntered(group.type, box.checked);
+    }
     drawSchedule();
   });
   return el('label', {
@@ -452,7 +499,8 @@ function init() {
     if (changes[KEYS.DAILY_CHECKS] && calendarData) drawSchedule();
     if (changes[KEYS.SETTINGS] || changes[KEYS.API_KEY]) {
       renderRoster();
-      if (!calendarData) renderSchedule();
+      // 키가 생기거나 없어지면 체험 일정 ↔ 실제 일정을 바꿔야 하므로 다시 불러온다
+      if (!calendarData || changes[KEYS.API_KEY]) renderSchedule();
       else drawSchedule();
     }
   });
