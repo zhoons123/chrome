@@ -35,7 +35,7 @@
 - 배경 이미지는 원본(라이트 = `images/베른*.png`, 다크 = `images/페트라니아*.png`)을 `contain`으로 잘림 없이 보여 준다 (가장자리는 같은 사진을 흐리게). 기본 테마는 라이트 모드.
 - 어떤 사진을 쓸지는 `lib/scene.js`의 `pickScene(날씨, 시각)`이 정하고(prd.md F1 "배경 장면 규칙"), `newtab/background.js`가 적용한다. 규칙을 바꿀 때는 PRD 표와 `scene.js`를 같이 고친다.
 - 날씨 효과는 `newtab/weather-fx.js`의 `setWeatherEffect()`만 쓴다. 맑음 · 구름 조금 · 흐림은 효과 없음.
-- 검색창은 처음에 숨기고 **마우스 누적 이동 거리 40px 이상**일 때 `.show` 클래스로 나타낸다. **키보드 트리거는 넣지 않는다.** 등장 효과는 CSS만: 입력칸 · 돋보기가 `clip-path`로 왼쪽→오른쪽 걷힘, 그 끝을 따라 `.search-smoke`의 연기 조각(`--smoke` = `--accent`)이 피어오름. `clip-path`는 `.search`가 아니라 입력칸에만 건다 (`.search`에 걸면 자동 완성 목록이 잘림).
+- 검색창은 처음에 숨기고 **마우스 누적 이동 거리 40px 이상**일 때 `.show` 클래스로 나타낸다. **키보드 트리거는 넣지 않는다.** 등장 효과는 CSS만: `.search-smoke`의 진한 연기 조각(`--smoke` = `--accent`)이 왼쪽→오른쪽으로 덮고, 입력칸 · 돋보기는 `--lag`만큼 늦게 같은 빠르기(linear)로 `clip-path` 걷힘 — 드러나는 끝이 늘 흩어지는 연기 밑에 있게 `--sweep` · `--lag` · `--puff`를 함께 맞춘다. `clip-path`는 `.search`가 아니라 입력칸에만 건다 (`.search`에 걸면 자동 완성 목록이 잘림).
 - 애니메이션에는 항상 `@media (prefers-reduced-motion: reduce)` 처리를 함께 쓴다.
 - 검색 실행은 `chrome.search.query({ text, disposition: 'CURRENT_TAB' })`. 검색 기록은 저장하지 않는다.
 - 검색창 목록: 글자를 입력했을 때만 Google 추천 검색어 (`newtab/search.js`). 빈 칸이면 목록을 띄우지 않는다. 추천 요청은 디바운스하고 `AbortController`로 이전 요청을 취소한다.
