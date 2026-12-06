@@ -277,6 +277,9 @@ function characterModalContext(name) {
     getChecks: () => rosterChecks[name] || {},
     dailyStore,
     armoryStore,
+    // 모달 안 "원정대 목록": 원정대 전체(아이템 레벨 순)와, 카드를 누르면 그 캐릭터로 바꿀 값
+    roster: () => rosterCache?.data || [],
+    openCharacter: (other) => characterModalContext(other),
     onToggle: async (raidId) => {
       const wasComplete = isAllComplete();
       await checkStore.toggle(name, raidId);

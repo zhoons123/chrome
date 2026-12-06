@@ -62,8 +62,57 @@ function draw() {
       dailies(),
       el('h3', { class: 'cm-section-title' }, '이번 주 레이드'),
       isTop ? weekRaids() : el('p', { class: 'cm-note' }, '레이드 체크는 아이템 레벨 상위 6명만 해요.'),
+      el('button', { class: 'cm-roster-open', id: 'cm-roster-open', type: 'button', onclick: showRoster }, '원정대 목록'),
     ),
   );
+}
+
+/* ───────── 원정대 목록 (모달을 닫지 않고 그 안에 덮어 띄움, 사용자 결정 2026-12-06) ───────── */
+function showRoster() {
+  const list = current?.roster?.() || [];
+  const box = $('cm-roster');
+  replaceChildren(box,
+    el('div', { class: 'cm-roster-head' },
+      el('button', { class: 'cm-roster-back', type: 'button', onclick: hideRoster }, '← 돌아가기'),
+      el('h3', { class: 'cm-roster-title', id: 'cm-roster-title' }, '원정대 목록'),
+      el('span', { class: 'cm-roster-count' }, `${list.length}명`)),
+    list.length
+      ? el('ul', { class: 'cm-roster-list' }, list.map(rosterCard))
+      : el('p', { class: 'cm-note' }, '원정대 정보가 없어요.'));
+  box.hidden = false;
+  box.querySelector('.cm-roster-back').focus({ preventScroll: true });
+}
+
+function hideRoster({ focusButton = true } = {}) {
+  const box = $('cm-roster');
+  if (box.hidden) return false;
+  box.hidden = true;
+  if (focusButton) $('cm-roster-open')?.focus({ preventScroll: true });
+  return true;
+}
+
+/** 직업 · 닉네임 · 아이템 레벨 · 전투력. 누르면 그 캐릭터의 상세로 바꾼다 */
+function rosterCard(c) {
+  const isCurrent = c.name === current.character.name;
+  return el('li', {},
+    el('button', {
+      class: `cm-roster-card${isCurrent ? ' current' : ''}`,
+      type: 'button',
+      'aria-current': isCurrent ? 'true' : null,
+      onclick: () => switchCharacter(c.name),
+    },
+      el('span', { class: 'cm-roster-class' }, c.className || '-'),
+      isCurrent && el('span', { class: 'cm-roster-tag' }, '보는 중'),
+      el('strong', { class: 'cm-roster-name' }, c.name),
+      el('span', { class: 'cm-roster-ilvl' }, formatNumber(c.itemLevel)),
+      c.combatPower != null && el('span', { class: 'cm-roster-power', title: '전투력' }, `전투력 ${formatNumber(c.combatPower)}`)));
+}
+
+async function switchCharacter(name) {
+  hideRoster({ focusButton: false });
+  if (name === current.character.name) return;
+  await openCharacterModal(current.openCharacter(name));
+  $('char-modal-inner')?.scrollTo({ top: 0 });
 }
 
 /** 왼쪽 위: 직업 · 이름 · 서버 · 아이템 레벨 · 전투력 + 인게임 캐릭터 모습 */
@@ -198,7 +247,36 @@ function armorySection() {
       el('div', {},
         el('h3', { class: 'cm-section-title' }, '각인'),
         data ? engravings(data.engravings) : placeholder())),
+    // 보석 · 각인 밑에 아크그리드 (사용자 결정, 2026-12-06)
+    el('h3', { class: 'cm-section-title' }, '아크그리드'),
+    data ? arkGrid(data.arkGrid) : placeholder(),
   );
+}
+
+/** 아크그리드: 코어 6칸(자리 · 이름 · 등급 · 포인트 · 켜진 젬) + 효과 이름 · 레벨 */
+function arkGrid(grid) {
+  if (!grid) return empty('아크그리드는 새로고침하면 보여요.'); // 아크그리드를 넣기 전에 저장된 값
+  if (!grid.cores?.length) return empty('장착한 아크그리드 코어가 없어요.');
+  return el('div', { class: 'cm-grid' },
+    el('ul', { class: 'cm-cores' }, grid.cores.map((c) => {
+      const chaos = c.place.startsWith('혼돈');
+      const icon = typeof c.icon === 'string' && c.icon.startsWith('https://')
+        ? el('img', { src: c.icon, alt: '', loading: 'lazy', referrerpolicy: 'no-referrer' })
+        : el('span', { class: 'cm-core-mark', 'aria-hidden': 'true' });
+      return el('li', {
+        class: `cm-core${chaos ? ' chaos' : ' order'}${c.grade === '고대' ? ' ancient' : ''}`,
+        title: [c.place, c.name, c.grade, c.gemsTotal ? `젬 ${c.gemsActive}/${c.gemsTotal} 켜짐` : ''].filter(Boolean).join(' · '),
+      },
+        icon,
+        el('span', { class: 'cm-core-text' },
+          el('span', { class: 'cm-core-place' }, c.place || '코어'),
+          el('strong', { class: 'cm-core-name' }, c.name)),
+        el('span', { class: 'cm-core-side' },
+          c.point != null && el('strong', { class: 'cm-core-point' }, `${c.point}P`),
+          el('span', { class: 'cm-core-grade' }, [c.grade, c.gemsTotal ? `젬 ${c.gemsActive}/${c.gemsTotal}` : ''].filter(Boolean).join(' · '))));
+    })),
+    grid.effects?.length ? el('ul', { class: 'cm-grid-effects' }, grid.effects.map((e) =>
+      el('li', {}, el('span', {}, e.name), e.level != null && el('strong', {}, `Lv.${e.level}`)))) : null);
 }
 
 const placeholder = () => el('div', { class: 'cm-skeleton', 'aria-hidden': 'true' });
@@ -288,6 +366,9 @@ export function setupCharacterModal() {
   dialog.addEventListener('click', (e) => { if (e.target === dialog) dialog.close(); });
   // Esc는 모달만 닫고, 뒤의 원정대 패널까지 닫히지 않게 (newtab/panels.js의 Esc)
   dialog.addEventListener('keydown', (e) => { if (e.key === 'Escape') e.stopPropagation(); });
+  // Esc는 원정대 목록이 떠 있으면 목록만 닫는다 (한 번 더 누르면 모달)
+  dialog.addEventListener('cancel', (e) => { if (hideRoster()) e.preventDefault(); });
+  dialog.addEventListener('close', () => hideRoster({ focusButton: false }));
   // 닫혀도 current는 비우지 않는다 — close 이벤트가 늦게 와서 다시 연 캐릭터까지 지우던 문제.
   // 닫힌 동안은 refreshCharacterModal이 dialog.open으로 건너뛴다.
 }
