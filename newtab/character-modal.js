@@ -219,18 +219,44 @@ function arkPassive(ap) {
   }));
 }
 
-/** 보석: 레벨 높은 순 — 레벨 · 종류, 마우스를 올리면 스킬 · 효과 */
+/** 보석 종류 한 글자 — 이름에 종류가 있으면 그대로, 광휘처럼 없으면 적용 효과로 (사용자 결정, 2026-12-06) */
+const GEM_SHORT = { 겁화: '겁', 작열: '작', 멸화: '멸', 홍염: '홍' };
+function gemShort(g) {
+  if (GEM_SHORT[g.kind]) return GEM_SHORT[g.kind];
+  if (/재사용|대기\s*시간/.test(g.effect || '')) return '작';
+  if (/피해/.test(g.effect || '')) return '겁';
+  return (g.kind || '').slice(0, 1);
+}
+
+/** 보석: 레벨 높은 순 — "10겁" · "8작", 마우스를 올리거나 키보드로 고르면 보석 말풍선 */
 function gems(list) {
   if (!list?.length) return empty('장착한 보석이 없어요.');
   return el('ul', { class: 'cm-gems' }, list.map((g) => {
     const icon = typeof g.icon === 'string' && g.icon.startsWith('https://')
       ? el('img', { src: g.icon, alt: '', loading: 'lazy', referrerpolicy: 'no-referrer' })
       : el('span', { class: 'cm-gem-mark', 'aria-hidden': 'true' });
-    return el('li', { class: `cm-gem${g.grade === '고대' ? ' ancient' : ''}`, title: [g.skill, g.effect].filter(Boolean).join(' — ') || g.kind },
+    const label = `${g.level ?? '-'}${gemShort(g)}`;
+    return el('li', { class: `cm-gem${g.grade === '고대' ? ' ancient' : ''}`, tabindex: '0', 'aria-label': `${label} — ${gemTipText(g)}` },
       icon,
-      el('strong', { class: 'cm-gem-level' }, String(g.level ?? '-')),
-      el('span', { class: 'cm-gem-kind' }, g.kind));
+      el('strong', { class: 'cm-gem-level' }, label),
+      gemTip(g));
   }));
+}
+
+/** 예전 캐시(이름 · 추가 효과를 저장하기 전)도 말풍선이 비지 않게 이름을 만들어 쓴다 */
+const gemName = (g) => g.name || `${g.level ?? ''}레벨 ${g.kind}의 보석`.trim();
+
+function gemTipText(g) {
+  return [gemName(g), g.grade, g.skill, g.effect, g.option].filter(Boolean).join(', ');
+}
+
+function gemTip(g) {
+  return el('span', { class: 'cm-gem-tip', role: 'tooltip', 'aria-hidden': 'true' },
+    el('strong', { class: 'cm-gem-tip-name' }, gemName(g)),
+    g.grade && el('span', { class: 'cm-gem-tip-grade' }, `${g.grade} 등급`),
+    g.skill && el('span', { class: 'cm-gem-tip-skill' }, g.skill),
+    g.effect && el('span', { class: 'cm-gem-tip-effect' }, g.effect),
+    g.option && el('span', { class: 'cm-gem-tip-option' }, g.option));
 }
 
 /** 각인: 이름 · 등급 레벨 · 어빌리티 스톤 레벨 */
