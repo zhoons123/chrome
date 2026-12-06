@@ -2,7 +2,7 @@
 // 최대 1440×900, 작은 창에서는 화면 안에 맞춘다. 레이드 체크는 패널과 같은 저장소를 쓰고,
 // 바꾸면 onToggle로 패널에 알려 패널도 같이 다시 그린다 (newtab/newtab.js).
 
-import { el, replaceChildren, formatNumber } from '../lib/dom.js';
+import { el, svgEl, replaceChildren, formatNumber } from '../lib/dom.js';
 import { raidsFor, raidQuota, clearedCount } from '../lib/checklist.js';
 import { formatRemaining, formatAgo, getNextWeeklyReset } from '../lib/time.js';
 import { dailiesFor, isDoneNow, isWeekly } from '../lib/daily-content.js';
@@ -75,8 +75,11 @@ const ROSTER_PAGE_SIZE = 20;
 const ROSTER_COLUMNS = 5;
 let rosterPage = 0;
 let photoRun = 0; // 페이지를 넘기거나 닫으면 늘려서, 받던 사진 차례를 멈춘다
+let jobIcons = {}; // 직업 이름 → 직업 아이콘 (밸패 사이트 응답, lib/data.js getJobIcons)
 
-function showRoster() {
+async function showRoster() {
+  jobIcons = (await current?.jobIcons?.().catch(() => null)) || {};
+  if (!current) return;
   const list = current?.roster?.() || [];
   const at = list.findIndex((c) => c.name === current.character.name);
   rosterPage = at >= 0 ? Math.floor(at / ROSTER_PAGE_SIZE) : 0; // 지금 보는 캐릭터가 있는 페이지부터
@@ -128,14 +131,32 @@ function rosterCard(c) {
       'aria-current': isCurrent ? 'true' : null,
       onclick: () => switchCharacter(c.name),
     },
+      isCurrent && viewingMark(),
       el('span', { class: 'cm-roster-info' },
-        el('span', { class: 'cm-roster-class' }, c.className || '-'),
-        isCurrent && el('span', { class: 'cm-roster-tag' }, '보는 중'),
+        el('span', { class: 'cm-roster-class' }, jobIcon(c.className), c.className || '-'),
         el('strong', { class: 'cm-roster-name' }, c.name),
         el('span', { class: 'cm-roster-ilvl' }, formatNumber(c.itemLevel)),
         c.combatPower != null && el('span', { class: 'cm-roster-power', title: '전투력' }, `전투력 ${formatNumber(c.combatPower)}`)),
       el('span', { class: 'cm-roster-photo', 'data-name': c.name, 'aria-hidden': 'true' },
         el('span', { class: 'cm-roster-photo-mark' }, (c.className || '?').slice(0, 1)))));
+}
+
+/** 직업 이름 왼쪽 아이콘 — 밸패 사이트가 준 data:image/ 그림만. 없으면 이름만.
+ * 원본은 흰색이라 라이트 모드에서 안 보여서, 모양만 따서(mask) 직업 글자색으로 칠한다 */
+function jobIcon(className) {
+  const src = jobIcons[className];
+  if (typeof src !== 'string' || !/^data:image\/[a-z+.-]+;base64,[A-Za-z0-9+/=]+$/.test(src)) return null;
+  const icon = el('span', { class: 'cm-roster-job-icon', 'aria-hidden': 'true' });
+  icon.style.setProperty('--job-icon', `url("${src}")`);
+  return icon;
+}
+
+/** 지금 보는 캐릭터 표시 — 눈 모양 아이콘 (화면 읽기 프로그램에는 "보는 중") */
+function viewingMark() {
+  return el('span', { class: 'cm-roster-viewing', role: 'img', 'aria-label': '보는 중', title: '보는 중' },
+    svgEl('svg', { viewBox: '0 0 24 24', fill: 'none', stroke: 'currentColor', 'stroke-width': 2, 'stroke-linecap': 'round', 'stroke-linejoin': 'round', 'aria-hidden': 'true' },
+      svgEl('path', { d: 'M2 12s3.6-7 10-7 10 7 10 7-3.6 7-10 7S2 12 2 12Z' }),
+      svgEl('circle', { cx: 12, cy: 12, r: 3.2, fill: 'currentColor' })));
 }
 
 /** 그 카드의 사진 자리에 그림을 넣는다 (https 주소만) */

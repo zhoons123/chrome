@@ -1484,16 +1484,33 @@ label.cm-daily:hover:not(.done) { box-shadow: inset 0 0 0 2px var(--accent); }
 .cm-roster-card.current { box-shadow: inset 0 0 0 2px var(--gold-ink), 0 0 0 3px var(--accent-soft); }
 .cm-roster-info {
   display: grid;
-  grid-template-columns: minmax(0, 1fr) auto;
-  grid-template-areas: "class tag" "name name" "ilvl ilvl" "power power";
+  grid-template-columns: minmax(0, 1fr);
+  grid-template-areas: "class" "name" "ilvl" "power";
   align-content: center;
   align-items: center;
   gap: 2px 6px;
   min-width: 0;
   padding: 12px 6px 12px 16px;
 }
-.cm-roster-class { grid-area: class; justify-self: start; max-width: 100%; overflow: hidden; padding: 2px 10px; border-radius: 999px; background: var(--accent-soft); color: var(--accent); font-size: 12.5px; font-weight: 800; text-overflow: ellipsis; white-space: nowrap; }
-.cm-roster-tag { grid-area: tag; font-size: 11.5px; font-weight: 800; color: var(--gold-ink); white-space: nowrap; }
+.cm-roster-class { grid-area: class; justify-self: start; display: inline-flex; align-items: center; gap: 5px; max-width: 100%; overflow: hidden; padding: 2px 10px; border-radius: 999px; background: var(--accent-soft); color: var(--accent); font-size: 12.5px; font-weight: 800; text-overflow: ellipsis; white-space: nowrap; }
+/* 직업 이름 왼쪽 직업 아이콘 (밸패 사이트 jobIcons) */
+.cm-roster-job-icon { flex: none; width: 18px; height: 18px; margin-left: -4px; background: currentColor; -webkit-mask: var(--job-icon) center / contain no-repeat; mask: var(--job-icon) center / contain no-repeat; }
+/* 지금 보는 캐릭터: 카드 위쪽(직업 줄 오른쪽 끝)에 여백을 두고 눈 아이콘 (사용자 결정, 2026-12-06) */
+.cm-roster-viewing {
+  position: absolute;
+  z-index: 1;
+  top: 10px;
+  right: calc(44% + 10px);
+  display: grid;
+  place-items: center;
+  width: 26px;
+  height: 26px;
+  border-radius: 50%;
+  background: var(--card);
+  box-shadow: inset 0 0 0 1.5px var(--gold-ink);
+  color: var(--gold-ink);
+}
+.cm-roster-viewing svg { width: 16px; height: 16px; }
 .cm-roster-name { grid-area: name; margin-top: 6px; overflow: hidden; font-size: clamp(14px, 1.25vw, 18px); font-weight: 800; color: var(--title); text-overflow: ellipsis; white-space: nowrap; }
 .cm-roster-ilvl { grid-area: ilvl; font-family: var(--font-title); font-size: clamp(17px, 1.5vw, 22px); font-weight: 800; color: var(--gold-ink); font-variant-numeric: tabular-nums; }
 .cm-roster-power { grid-area: power; overflow: hidden; font-size: 12px; font-weight: 700; color: var(--text-sub); font-variant-numeric: tabular-nums; text-overflow: ellipsis; white-space: nowrap; }

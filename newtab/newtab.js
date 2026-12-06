@@ -9,7 +9,7 @@ import {
 } from '../lib/time.js';
 import { errorMessage } from '../lib/loa-api.js';
 import {
-  loadRoster, getCachedRoster, loadCalendar, getCachedCalendar, loadPatch, getCachedPatch, ARMORY_STORE,
+  loadRoster, getCachedRoster, loadCalendar, getCachedCalendar, loadPatch, getCachedPatch, getJobIcons, ARMORY_STORE,
 } from '../lib/data.js';
 import { ensureWeeklyReset, topCharacters, raidsFor, raidQuota, clearedCount, getChecks, toggleCheck } from '../lib/checklist.js';
 import { RAIDS } from '../data/raids.js';
@@ -280,6 +280,7 @@ function characterModalContext(name) {
     // 모달 안 "원정대 목록": 원정대 전체(아이템 레벨 순)와, 카드를 누르면 그 캐릭터로 바꿀 값
     roster: () => rosterCache?.data || [],
     openCharacter: (other) => characterModalContext(other),
+    jobIcons: getJobIcons, // 밸패 사이트의 직업 아이콘 — 키가 필요 없어 체험 모드도 실제 아이콘
     onToggle: async (raidId) => {
       const wasComplete = isAllComplete();
       await checkStore.toggle(name, raidId);
