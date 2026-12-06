@@ -2,7 +2,7 @@
 
 import { el, svgEl, replaceChildren, formatNumber, truncateBytes } from '../lib/dom.js';
 import { KEYS, getSettings, getApiKey } from '../lib/storage.js';
-import { DEMO_ROSTER, DEMO_DAILIES, createDemoCheckStore, demoCalendar } from '../lib/demo.js';
+import { DEMO_ROSTER, createDemoCheckStore, demoCalendar } from '../lib/demo.js';
 import { createDailyStore } from '../lib/daily-content.js';
 import {
   formatHM, formatRemaining, formatAgo, getNextWeeklyReset,
@@ -93,7 +93,7 @@ async function renderRoster({ force = false } = {}) {
   // API 키가 없으면 샘플 원정대로 보여 준다 (prd.md F8)
   if (await isDemoMode()) {
     checkStore = demoCheckStore ??= createDemoCheckStore();
-    dailyStore = demoDailyStore ??= createDailyStore({ persist: false, initial: DEMO_DAILIES });
+    dailyStore = demoDailyStore ??= createDailyStore({ persist: false });
     rosterCache = { savedAt: Date.now(), data: DEMO_ROSTER, demo: true };
     await drawRoster(rosterCache);
     return;

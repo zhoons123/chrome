@@ -73,7 +73,7 @@
 - 레이드 데이터는 `data/raids.js`에서만 읽는다. 레이드 이름이나 레벨을 코드에 직접 쓰지 않는다.
 - 주간 초기화는 **수요일 06:00 KST**. 알람 외에도 화면을 열 때 마지막 초기화 시각과 비교해 놓친 초기화를 처리한다.
 - 닉네임(`.char-name` 버튼)을 누르면 캐릭터 상세 모달(`newtab/character-modal.js`, `<dialog id="char-modal">`, 최대 1440×900). 체크는 패널과 같은 `checkStore`를 `characterModalContext()`의 `onToggle`로 거쳐 바꾸고 패널을 다시 그린다 — 모달에서 따로 저장하지 않는다. 모달 안 Esc는 `stopPropagation`으로 뒤 패널을 닫지 않고, `panels.js`는 `dialog` 안 클릭을 패널 안쪽으로 본다.
-- 모달의 일일 숙제: 목록 · 기준 레벨은 `data/dailies.js`만 (1730 이상 혼돈의 균열 · 가디언 토벌 · 할의 모래시계 / 미만 쿠르잔 전선 · 가디언 토벌). 저장은 `lib/daily-content.js`의 `createDailyStore()` (`KEYS.CHARACTER_DAILIES`, 체험 모드는 `persist: false` + `DEMO_DAILIES`). "오늘 함"은 그날 06:00 시각을 적어 두고 비교해 저절로 풀린다. 휴식 게이지(0~200, 10씩) · 모래 개수는 사용자가 직접 맞추고 저절로 바뀌지 않는다 (prd.md 9장 미정).
+- 모달의 일일 숙제: 목록 · 기준 레벨은 `data/dailies.js`만 (1730 이상 혼돈의 균열 · 가디언 토벌 · 할의 모래시계 / 미만 쿠르잔 전선 · 가디언 토벌). 저장은 `lib/daily-content.js`의 `createDailyStore()` (`KEYS.CHARACTER_DAILIES`, 체험 모드는 `persist: false`). 숙제마다 "오늘 함" 체크만 — 그날 06:00 시각을 적어 두고 비교해 저절로 풀린다. 휴식 게이지 · 시련의 모래 개수는 넣지 않는다 (사용자 결정, 2026-12-06).
 
 ## 오늘의 일정
 - 카오스게이트는 열리는 날이면 **매 정시** 시작으로 본다. 캘린더 시각은 `lib/schedule.js`의 `withHourlyChaosGate()`가 하루(06:00~다음 06:00) 매 정시로 바꾸고, `lib/data.js`가 캐시를 읽을 때마다 거친다 (사용자 결정, 2026-12-05).
