@@ -5,7 +5,7 @@
 import { el, replaceChildren, formatNumber } from '../lib/dom.js';
 import { raidsFor, raidQuota, clearedCount } from '../lib/checklist.js';
 import { formatRemaining, formatAgo, getNextWeeklyReset } from '../lib/time.js';
-import { dailiesFor, isDoneToday } from '../lib/daily-content.js';
+import { dailiesFor, isDoneNow, isWeekly } from '../lib/daily-content.js';
 import { errorMessage } from '../lib/loa-api.js';
 
 const $ = (id) => document.getElementById(id);
@@ -56,9 +56,9 @@ function draw() {
     el('div', { class: 'cm-side' },
       profile(),
       armorySection()),
-    // 오른쪽: 일일 숙제 → 이번 주 레이드 (사용자 결정, 2026-12-06)
+    // 오른쪽: 일일/주간 숙제 → 이번 주 레이드 (사용자 결정, 2026-12-06)
     el('section', { class: 'cm-week' },
-      el('h3', { class: 'cm-section-title' }, '일일 숙제'),
+      el('h3', { class: 'cm-section-title' }, '일일/주간 숙제'),
       dailies(),
       el('h3', { class: 'cm-section-title' }, '이번 주 레이드'),
       isTop ? weekRaids() : el('p', { class: 'cm-note' }, '레이드 체크는 아이템 레벨 상위 6명만 해요.'),
@@ -136,7 +136,7 @@ function weekRaids() {
   );
 }
 
-/* ───────── 일일 숙제 (prd.md F3 "일일 숙제", data/dailies.js) ───────── */
+/* ───────── 일일/주간 숙제 (prd.md F3 "일일/주간 숙제", data/dailies.js) ───────── */
 /** 저장소를 바꾸고 바뀐 값으로 다시 그린다 */
 async function saveDaily(change) {
   if (!current) return;
@@ -151,22 +151,28 @@ async function saveDaily(change) {
 /** 1730 이상: 혼돈의 균열 · 가디언 토벌 · 할의 모래시계 / 미만: 쿠르잔 전선 · 가디언 토벌 */
 function dailies() {
   const list = dailiesFor(current.character.itemLevel);
-  if (!list.length) return el('p', { class: 'cm-note' }, '표시할 일일 숙제가 없어요.');
+  if (!list.length) return el('p', { class: 'cm-note' }, '표시할 일일/주간 숙제가 없어요.');
   return el('div', { class: 'cm-dailies' }, list.map(dailyCard));
 }
 
-/** "오늘 함" 체크 카드 (매일 06:00에 풀림) — 카드 어디를 눌러도 체크 */
+/** 체크 카드 — 일일은 매일 06:00, 주간(할의 모래시계)은 수요일 06:00에 풀림. 카드 어디를 눌러도 체크 */
 function dailyCard(d) {
-  const done = isDoneToday(current.daily, d.id);
-  const box = el('input', { type: 'checkbox', class: 'raid-check', 'aria-label': `${d.name} 오늘 함` });
+  const weekly = isWeekly(d.id);
+  const doneText = weekly ? '이번 주 함' : '오늘 함';
+  const done = isDoneNow(current.daily, d.id);
+  const box = el('input', { type: 'checkbox', class: 'raid-check', 'aria-label': `${d.name} ${doneText}` });
   box.checked = done;
   box.addEventListener('change', () => saveDaily((store, name) => store.toggleDone(name, d.id)));
 
-  return el('label', { class: `cm-daily${done ? ' done' : ''}`, title: '체크하면 다음 06:00까지 "오늘 함"' },
+  return el('label', {
+    class: `cm-daily${done ? ' done' : ''}`,
+    title: weekly ? '주간 숙제 — 수요일 06:00에 풀려요' : '일일 숙제 — 매일 06:00에 풀려요',
+  },
     el('span', { class: 'cm-daily-head' },
       box,
       el('span', { class: 'cm-daily-name' }, d.name),
-      el('span', { class: 'cm-daily-tag' }, done ? '오늘 함' : '')));
+      // 체크 전에는 언제 풀리는지(매일 · 주간), 체크하면 "오늘 함" · "이번 주 함"
+      el('span', { class: `cm-daily-tag${done ? '' : ' period'}` }, done ? doneText : weekly ? '주간' : '매일')));
 }
 
 /* ───────── 전투정보실: 아크패시브 · 보석 · 각인 (lib/loa-api.js getArmory) ───────── */

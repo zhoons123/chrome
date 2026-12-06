@@ -61,7 +61,7 @@ chrome/
 │  ├─ demo.js             체험 모드 샘플 원정대·일정·거래소 시세 (API 키가 없을 때 새 탭에서만 사용)
 │  ├─ data.js             캐시를 거쳐 데이터 불러오기 (유효 시간 관리)
 │  ├─ checklist.js        레이드 체크 상태 · 주간 초기화
-│  ├─ daily-content.js    캐릭터별 일일 숙제 "오늘 함" 체크 저장 (06:00에 저절로 풀림)
+│  ├─ daily-content.js    캐릭터별 일일/주간 숙제 체크 저장 (일일 = 매일 06:00, 주간 = 수요일 06:00에 저절로 풀림)
 │  ├─ schedule.js         캘린더 → 오늘 남은 일정 계산
 │  ├─ scene.js            시간대 · 날씨 → 배경 장면 · 날씨 효과 고르기
 │  ├─ storage.js          chrome.storage 읽기/쓰기
@@ -69,7 +69,7 @@ chrome/
 │  └─ dom.js              안전한 DOM 생성 도우미 (textContent만 사용)
 ├─ data/
 │  ├─ raids.js            레벨별 주간 레이드 (사용자 제공 예정)
-│  └─ dailies.js          일일 숙제 목록 · 기준 레벨(1730)
+│  └─ dailies.js          일일/주간 숙제 목록 · 기준 레벨(1730) · 초기화 주기(reset)
 ├─ images/                배경 원본 (라이트 = 베른*.png 5장, 다크 = 페트라니아*.png 2장 — 1457×720)
 ├─ fonts/                글꼴: Manrope(영어·숫자) · Wanted Sans(한글) + fonts.css + 라이선스(OFL)
 ├─ icons/                 확장 프로그램 아이콘

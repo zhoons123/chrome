@@ -1293,6 +1293,7 @@ label.cm-daily:hover:not(.done) { box-shadow: inset 0 0 0 2px var(--accent); }
 .cm-daily-name { font-size: 17px; font-weight: 800; color: var(--title); }
 .cm-daily.done .cm-daily-name { color: var(--up); }
 .cm-daily-tag { margin-left: auto; font-size: 12px; font-weight: 700; color: var(--up); }
+.cm-daily-tag.period { color: var(--text-faint); }
 /* 좁은 창: 위아래로 */
 @media (max-width: 1180px) {
   .char-modal-body { grid-template-columns: 1fr; align-items: start; }
