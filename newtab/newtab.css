@@ -681,8 +681,8 @@ body.panel-open .dock-btn::after { display: none; }
     linear-gradient(90deg, transparent, var(--gold-line) 15%, var(--gold-1) 46%, transparent 48%, transparent 52%, var(--gold-1) 54%, var(--gold-line) 85%, transparent) center / 100% 1px no-repeat;
 }
 
-/* 패널은 아무 곳이나 잡고 끌어서 옮긴다 (버튼·체크박스는 원래 손가락 커서) */
-.panel { cursor: grab; user-select: none; touch-action: none; }
+/* 패널은 헤더(제목 줄)만 잡고 끈다 (사용자 결정, 2026-12-06) — 내용은 글자 선택 · 터치 스크롤 그대로 */
+.panel .widget-head { cursor: grab; user-select: none; touch-action: none; }
 .panel.dragging, .panel.dragging * { cursor: grabbing !important; }
 .panel :is(button, a, input, label, select) { cursor: pointer; }
 .panel.dragging { transition: none; }

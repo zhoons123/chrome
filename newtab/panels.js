@@ -1,4 +1,4 @@
-// 가운데 위젯 버튼(.quick) → 오른쪽 위에 패널 열기/닫기 + 아무 곳이나 끌어서 옮기기 + 압핀으로 위치 고정 (prd.md 4장)
+// 가운데 위젯 버튼(.quick) → 오른쪽 위에 패널 열기/닫기 + 헤더(제목 줄)를 잡고 끌어서 옮기기 + 압핀으로 위치 고정 (prd.md 4장)
 //
 // - 고정 안 한 패널: 한 번에 하나만 열린다. 같은 버튼 · 바깥 클릭 · Esc로 닫힘. 닫으면 다음엔 기본 위치에서 열림
 // - 압핀으로 고정한 패널: 새 탭을 열 때마다 고정한 위치에 열려 있다.
@@ -88,7 +88,13 @@ export async function setupPanels() {
     hideFloating();
     buttonOf(floating[floating.length - 1])?.focus();
   });
+  // 패널 안에서 누르고 바깥에서 뗀 것(글자 선택 끌기 등)은 바깥 클릭이 아니다
+  let downInside = false;
+  document.addEventListener('pointerdown', (e) => {
+    downInside = e.composedPath().some((n) => n instanceof Element && n.matches('.panel'));
+  }, true);
   document.addEventListener('click', (e) => {
+    if (downInside) return;
     // composedPath: 누른 버튼이 클릭 처리 중에 다시 그려져 문서에서 빠져도(거래소 패널 등) 패널 안 클릭으로 본다
     const inside = e.composedPath().some((n) => n instanceof Element && n.matches('.panel, .dock, .quick, .shortcut-dialog'));
     if (inside) return;
@@ -103,13 +109,12 @@ export async function setupPanels() {
   }
 
   /**
-   * 패널의 아무 곳이나 잡고 끌어서 옮긴다 (newtab/drag.js).
-   * 버튼 · 체크박스 · 링크 위에서는 원래 동작(클릭)을 하고, 세로 스크롤바를 잡으면 스크롤만 한다.
+   * 헤더(제목 줄 .widget-head)를 잡고 끌어서 옮긴다 (newtab/drag.js, 사용자 결정 2026-12-06 — 예전엔 아무 곳이나).
+   * 내용 영역은 끌리지 않아 글자 선택 · 스크롤이 그대로 되고, 헤더 안 버튼(새로고침 · 압핀)은 원래대로 클릭.
    */
   function setupDrag(panel, id) {
     makeDraggable(panel, {
-      // 스크롤바 위(내용 영역 오른쪽 바깥)를 누른 경우는 스크롤에 맡긴다
-      canStart: (e) => e.clientX <= panel.getBoundingClientRect().left + panel.clientLeft + panel.clientWidth,
+      canStart: (e) => Boolean(e.target.closest('.widget-head')),
       onMove: (pos) => {
         if (isPinned(id)) pins[id] = pos;
       },
