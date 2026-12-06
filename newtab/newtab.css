@@ -996,7 +996,7 @@ body.panel-open .dock-btn::after { display: none; }
 .panel.widget-schedule { width: fit-content; min-width: 300px; max-width: calc(100vw - 36px); }
 .panel.widget-patch { width: fit-content; max-width: calc(100vw - 36px); padding-left: 16px; padding-right: 16px; }
 .widget-patch .patch-none, .widget-patch .notice { contain: inline-size; }
-.widget-foot { display: flex; justify-content: flex-end; margin-top: 14px; }
+.widget-foot { display: flex; justify-content: center; margin-top: 14px; }
 
 /* ───────── 날씨 위젯 (왼쪽 위, prd.md F9) ───────── */
 :root {
