@@ -397,7 +397,8 @@ function nextEventCard(groups, entered, now) {
       together.map(({ group }) => el('span', { class: 'next-kind-chip' }, `${group.emoji} ${group.label}`))),
     el('div', { class: 'next-main' },
       el('strong', { class: 'next-time' }, formatHM(time)),
-      el('span', { class: 'next-left' }, `${formatRemaining(time - now)} 뒤`)),
+      // "41분 남음" (사용자 결정, 2026-12-06 — 예전엔 "뒤"). 1분 이하면 "곧 시작"
+      el('span', { class: 'next-left' }, time - now <= 60 * 1000 ? '곧 시작' : `${formatRemaining(time - now)} 남음`)),
     names && el('span', { class: 'next-names' }, names));
 }
 
