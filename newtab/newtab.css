@@ -49,7 +49,7 @@
   --edge-2: #223e68;      /* 금테 그라데이션의 그늘 — 같은 네이비를 조금 어둡게 */
   --edge-line: #2a4b7c;   /* 단색 테두리 카드 */
   --gold-text: var(--title); /* 예전에 금색이던 제목 · 아이콘 · 날짜 글자 — 이제 제목색 (금색은 테두리 · 중요한 정보에만) */
-  --check-done: #758f7b;  /* 체크 완료 */
+  --check-done: #4cc38a;  /* 체크 완료 — 다크 모드와 같은 초록 (사용자 결정, 2026-12-07 — 예전엔 #758f7b) */
   --btn-idle: #e4e6eb;    /* 고르지 않은 버튼 바탕 */
   --btn-on: #1c2a40;      /* 고른 버튼 바탕 (글자는 아이보리) */
 }
@@ -974,7 +974,7 @@ article.panel .widget-head h2 { padding-left: 12px; }
 @media (prefers-reduced-motion: reduce) {
   .raid-check:checked, .entry-check:checked { animation: none; }
 }
-.raid.done { border-color: var(--up); color: var(--up); }
+.raid.done { border-color: var(--check-done); color: var(--check-done); } /* 체크박스와 같은 색 — 다크는 --up과 같음 */
 .raid.done span { text-decoration: line-through; text-decoration-thickness: 1px; }
 .raid:has(.raid-check:focus-visible) { outline: 2px solid var(--accent); outline-offset: 2px; }
 /* 3개를 체크해 잠긴 레이드 (prd.md F3): 흐리게, 누를 수 없음 */
