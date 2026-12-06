@@ -81,6 +81,10 @@
 - 카오스게이트는 열리는 날이면 **매 정시** 시작으로 본다. 캘린더 시각은 `lib/schedule.js`의 `withHourlyChaosGate()`가 하루(06:00~다음 06:00) 매 정시로 바꾸고, `lib/data.js`가 캐시를 읽을 때마다 거친다 (사용자 결정, 2026-12-05).
 - 카오스게이트 알림은 설정의 `leadMinutes`와 상관없이 **5분 전 고정** (`background.js`의 `FIXED_LEAD_MINUTES`).
 
+## 이번 주 밸패 — 직업 상세 모달 (prd.md F5, 초안)
+- 위젯의 직업 이름(`.patch-job-name` 버튼)을 누르면 `newtab/patch-modal.js`의 `openPatchModal()`. 액자 · 닫기 · 두 칸은 캐릭터 상세 모달의 `.char-modal` · `.char-modal-inner` · `.char-modal-body`를 그대로 쓴다 (통일성).
+- 데이터는 같은 `?view=json` 응답에서 `lib/patch-api.js`의 `pickJobDetails()`가 직업별 항목만 골라 `KEYS.CACHE_PATCH_JOBS`에 저장(`getPatchJobs()`), 호출을 늘리지 않는다. 글자는 textContent, 그림은 `data:image/`만.
+
 ## 거래소 시세 (prd.md F11)
 - API는 `lib/loa-api.js`의 `getMarketCategories()` · `searchMarketItems()` · `getMarketStats()`. 현재 최저가는 검색 응답에만 있어서 시세 갱신도 품목 이름으로 검색해 같은 `id`를 고른다. 날짜별 평균가는 하루에 한 번만 받는다 (`statsDay`).
 - "+ 품목" 검색은 `searchMarketByName()`: 전체 분류면 분류 없이 한 번 → 거절되면 큰 분류마다, 이름은 `squashName()`(띄어쓰기 제거)으로 비교. 검색어는 입력 그대로 → 가장 긴 낱말 → 앞 두 글자 순, 한 번에 최대 40회 호출. 결과의 `categoryCode`를 저장해 시세 갱신도 그 분류로 한다.

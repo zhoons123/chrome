@@ -9,7 +9,7 @@ import {
 } from '../lib/time.js';
 import { errorMessage } from '../lib/loa-api.js';
 import {
-  loadRoster, getCachedRoster, loadCalendar, getCachedCalendar, loadPatch, getCachedPatch, getJobIcons, ARMORY_STORE,
+  loadRoster, getCachedRoster, loadCalendar, getCachedCalendar, loadPatch, getCachedPatch, getJobIcons, getPatchJobs, ARMORY_STORE,
 } from '../lib/data.js';
 import { ensureWeeklyReset, topCharacters, raidsFor, raidQuota, clearedCount, getChecks, toggleCheck } from '../lib/checklist.js';
 import { RAIDS } from '../data/raids.js';
@@ -24,6 +24,7 @@ import { setupWeather } from './weather-view.js';
 import { setupGallery } from './gallery.js';
 import { setupMarket } from './market-view.js';
 import { setupCharacterModal, openCharacterModal, openRosterModal, refreshCharacterModal } from './character-modal.js';
+import { setupPatchModal, openPatchModal } from './patch-modal.js';
 
 const $ = (id) => document.getElementById(id);
 
@@ -525,7 +526,9 @@ function drawPatchFromCache() {
     badgeLegend(),
     changed.length
       ? el('div', { class: 'patch-jobs' }, changed.map((job) => el('div', { class: 'patch-job' },
-        el('span', { class: 'patch-job-name' }, job), badges(patch.jobs[job]))))
+        // 직업 이름을 누르면 그 직업의 변경 내용 모달 (prd.md F5 "직업 상세 모달")
+        el('button', { class: 'patch-job-name', type: 'button', title: `${job} 변경 내용 보기`, onclick: () => openPatchJob(job, patch) }, job),
+        badges(patch.jobs[job]))))
       : el('p', { class: 'patch-none' },
         myJobs.length ? '내 원정대 직업은 이번 패치에 변경이 없어요.' : '원정대를 불러오면 내 직업 변경을 보여 드려요.'),
   );
@@ -541,6 +544,15 @@ const BADGE_KINDS = [
 ];
 
 /** 건수가 있는 배지만 오른쪽 끝에 붙여 표시 */
+async function openPatchJob(job, patch) {
+  const [details, icons] = await Promise.all([getPatchJobs(), getJobIcons()]);
+  openPatchModal({
+    job, patch, details, jobIcon: icons[job],
+    siteUrl: PATCH_SITE_URL,
+    openTab: (url) => chrome.tabs.create({ url }),
+  });
+}
+
 function badges(c) {
   return el('span', { class: 'badges' }, BADGE_KINDS.map((k) => {
     const n = k.count(c);
@@ -571,6 +583,7 @@ function init() {
   setupGallery();
   setupMarket();
   setupCharacterModal();
+  setupPatchModal();
 
   // 남은 시간 표시는 30초마다 갱신
   setInterval(drawSchedule, 30 * 1000);

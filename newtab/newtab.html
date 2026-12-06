@@ -277,6 +277,14 @@
     <div class="cm-roster" id="cm-roster" role="region" aria-labelledby="cm-roster-title" hidden></div>
   </dialog>
 
+  <!-- 이번 주 밸패 — 직업 이름을 누르면 그 직업의 변경 내용 (prd.md F5, 캐릭터 상세 모달과 같은 액자) -->
+  <dialog class="char-modal patch-modal" id="patch-modal" aria-labelledby="patch-modal-name">
+    <div class="char-modal-inner" id="patch-modal-inner">
+      <button class="char-modal-close" id="patch-modal-close" type="button" aria-label="닫기" title="닫기 (Esc)">×</button>
+      <div class="char-modal-body pm-body" id="patch-modal-body"></div>
+    </div>
+  </dialog>
+
   <dialog class="shortcut-dialog" id="shortcut-dialog" aria-labelledby="shortcut-dialog-title">
     <form id="shortcut-form" novalidate>
       <h2 id="shortcut-dialog-title">바로가기 추가</h2>
