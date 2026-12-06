@@ -7,32 +7,35 @@ import { patchLabel } from '../lib/patch-api.js';
 
 const $ = (id) => document.getElementById(id);
 
-// ▲ 버프 · ▼ 너프 · ◆ 조정 — 위젯 배지와 같은 표시 (newtab.js BADGE_KINDS)
+// ▲ 버프 · ▼ 너프 · ◆ 조정 · • 안내 — 위젯 배지와 같은 표시 (newtab.js BADGE_KINDS)
 const DIRECTIONS = {
   up: { mark: '▲', label: '버프', cls: 'up' },
   down: { mark: '▼', label: '너프', cls: 'down' },
   mixed: { mark: '◆', label: '조정', cls: 'mixed' },
-  other: { mark: '◆', label: '조정', cls: 'mixed' },
   note: { mark: '•', label: '안내', cls: 'note' },
 };
+const DIRECTION_ORDER = ['up', 'down', 'mixed', 'note'];
+/** 항목의 방향 — 'other'(수치 없이 바뀐 것)도 조정으로 센다 */
+const dirOf = (item) => (item.dir === 'other' ? 'mixed' : DIRECTIONS[item.dir] ? item.dir : 'mixed');
 
 /** 분류 순서 — 응답에 나온 순서를 지키되 스킬을 맨 앞에 */
 const CATEGORY_FIRST = ['스킬'];
 
+// 지금 연 직업과 고른 거르기 — 한눈에 보기(dir) · 분류(cat) 카드를 누르면 그 항목만 (사용자 결정, 2026-12-06)
+let state = null;
+
 /**
  * @param {object} opts
  * @param {string} opts.job        직업 이름
- * @param {object} opts.patch      위젯의 최신 패치 요약 { title, date, ... }
- * @param {object|null} opts.details  getPatchJobs() 결과 { url, jobs }
+ * @param {object} opts.patch      위젯의 최신 패치 요약 { title, date, id, ... }
+ * @param {object|null} opts.details  getPatchJobs() 결과 { patchId, url, jobs }
  * @param {string} [opts.jobIcon]  직업 아이콘 (data:image/)
  * @param {(url: string) => void} opts.openTab
  * @param {string} opts.siteUrl    밸패 사이트 주소
  */
 export function openPatchModal(opts) {
-  const items = opts.details?.jobs?.[opts.job] || [];
-  replaceChildren($('patch-modal-body'),
-    el('div', { class: 'pm-main' }, head(opts, items), itemSections(items)),
-    el('aside', { class: 'pm-side' }, summary(items, opts)));
+  state = { opts, items: opts.details?.jobs?.[opts.job] || [], dir: null, cat: null };
+  draw();
   const dialog = $('patch-modal');
   if (!dialog.open) dialog.showModal();
   $('patch-modal-inner').scrollTo({ top: 0 });
@@ -47,19 +50,35 @@ export function setupPatchModal() {
   dialog.addEventListener('keydown', (e) => { if (e.key === 'Escape') e.stopPropagation(); });
 }
 
+function draw() {
+  const { items, dir, cat } = state;
+  const shown = items.filter((i) => (!dir || dirOf(i) === dir) && (!cat || i.category === cat));
+  replaceChildren($('patch-modal-body'),
+    el('div', { class: 'pm-main' }, head(), itemSections(shown)),
+    el('aside', { class: 'pm-side' }, side()));
+}
+
+/** 다시 그려도 누르던 카드에 포커스를 돌려줘 키보드로 이어서 고를 수 있게 */
+function choose(key, value) {
+  state = { ...state, [key]: state[key] === value ? null : value };
+  draw();
+  $('patch-modal-body').querySelector(`[data-filter="${key}:${CSS.escape(value)}"]`)?.focus({ preventScroll: true });
+}
+
 /** 왼쪽 위: 직업 아이콘 · "이번 패치" · 직업 이름 · 패치 이름 · 건수 */
-function head({ job, patch, jobIcon }, items) {
-  const changes = items.filter((i) => i.type === 'change').length;
+function head() {
+  const { job, patch, jobIcon } = state.opts;
+  const changes = state.items.filter((i) => i.type === 'change').length;
   return el('section', { class: 'pm-head' },
     el('div', { class: 'cm-class-row' },
-      icon(jobIcon),
+      jobIconNode(jobIcon),
       el('span', { class: 'cm-class' }, '이번 패치')),
     el('h2', { class: 'cm-name', id: 'patch-modal-name' }, job),
     el('span', { class: 'cm-server', title: patch?.title || '' },
       [patchLabel(patch?.title), patch?.date, `변경 ${changes}건`].filter(Boolean).join(' · ')));
 }
 
-function icon(src) {
+function jobIconNode(src) {
   if (typeof src !== 'string' || !/^data:image\/[a-z+.-]+;base64,[A-Za-z0-9+/=]+$/.test(src)) return null;
   const node = el('span', { class: 'cm-job-icon', 'aria-hidden': 'true' });
   node.style.setProperty('--job-icon', `url("${src}")`);
@@ -68,27 +87,31 @@ function icon(src) {
 
 /** 분류(스킬 · 깨달음 · 도약 …)별로 묶어 항목 카드 */
 function itemSections(items) {
-  if (!items.length) return el('p', { class: 'cm-note' }, '이번 패치에 이 직업의 변경 내용이 없어요.');
+  if (!state.items.length) return el('p', { class: 'cm-note' }, '이번 패치에 이 직업의 변경 내용이 없어요.');
+  if (!items.length) return el('p', { class: 'cm-note' }, '고른 조건에 맞는 항목이 없어요.');
+  const groups = groupByCategory(items);
+  return el('div', { class: 'pm-sections' }, [...groups].map(([category, list]) => el('section', { class: 'pm-section' },
+    el('h3', { class: 'cm-section-title' }, `${category} `, el('span', { class: 'pm-count' }, `${list.length}`)),
+    el('ul', { class: 'pm-items' }, list.map(itemCard)))));
+}
+
+function groupByCategory(items) {
   const groups = new Map();
   for (const item of items) {
     if (!groups.has(item.category)) groups.set(item.category, []);
     groups.get(item.category).push(item);
   }
-  const order = [...groups.keys()].sort((a, b) =>
-    (CATEGORY_FIRST.includes(b) ? 1 : 0) - (CATEGORY_FIRST.includes(a) ? 1 : 0));
-  return el('div', { class: 'pm-sections' }, order.map((category) => el('section', { class: 'pm-section' },
-    el('h3', { class: 'cm-section-title' }, `${category} `, el('span', { class: 'pm-count' }, `${groups.get(category).length}`)),
-    el('ul', { class: 'pm-items' }, groups.get(category).map(itemCard)))));
+  return new Map([...groups].sort(([a], [b]) =>
+    (CATEGORY_FIRST.includes(b) ? 1 : 0) - (CATEGORY_FIRST.includes(a) ? 1 : 0)));
 }
 
-/** 항목 한 장: 스킬 아이콘 · 스킬 이름 · 대상 · 방향 · 설명 · 바뀐 수치 · 바뀐 문장 */
+/** 항목 한 장(아이콘 없음): 스킬 이름 · 대상 · 방향 · 설명 · 바뀐 수치 · 바뀐 문장 */
 function itemCard(item) {
-  const dir = DIRECTIONS[item.dir] || DIRECTIONS.mixed;
+  const dir = DIRECTIONS[dirOf(item)];
   const title = item.skill || item.target || item.category;
   const sub = item.skill && item.target ? item.target : '';
   return el('li', { class: `pm-item ${dir.cls}` },
     el('div', { class: 'pm-item-head' },
-      itemIcon(item.icon, title),
       el('span', { class: 'pm-item-title' },
         el('strong', {}, title),
         sub && el('span', { class: 'pm-item-target' }, sub)),
@@ -105,32 +128,48 @@ function itemCard(item) {
       item.after && el('p', { class: 'pm-after' }, el('span', {}, '변경 후'), item.after)));
 }
 
-function itemIcon(src, title) {
-  if (src && /^data:image\//.test(src)) return el('img', { class: 'pm-item-icon', src, alt: '', title });
-  return el('span', { class: 'pm-item-icon empty', 'aria-hidden': 'true' }, title.slice(0, 1));
-}
-
-/** 오른쪽: 방향별 건수 · 분류별 건수 · 사이트 버튼 */
-function summary(items, { details, openTab, siteUrl }) {
-  const count = (dirs) => items.filter((i) => dirs.includes(i.dir)).length;
-  const kinds = [
-    ['up', '버프', count(['up'])],
-    ['down', '너프', count(['down'])],
-    ['mixed', '조정', count(['mixed', 'other'])],
-    ['note', '안내', count(['note'])],
-  ];
-  const categories = new Map();
-  for (const item of items) categories.set(item.category, (categories.get(item.category) || 0) + 1);
+/** 오른쪽: 한눈에 보기 카드 · 분류 카드(누르면 그 항목만) · 사이트 버튼 */
+function side() {
+  const { items, dir, cat, opts } = state;
+  const dirCount = (key) => items.filter((i) => dirOf(i) === key).length;
+  const categories = [...groupByCategory(items)].map(([name, list]) => [name, list.length]);
   return [
     el('h3', { class: 'cm-section-title' }, '한눈에 보기'),
-    el('ul', { class: 'pm-tally' }, kinds.map(([cls, label, n]) => el('li', { class: `pm-tally-item ${cls}${n ? '' : ' zero'}` },
-      el('span', { class: 'pm-tally-mark' }, DIRECTIONS[cls].mark),
-      el('span', {}, label),
-      el('strong', {}, String(n))))),
+    el('div', { class: 'pm-filter-list' }, DIRECTION_ORDER.map((key) => filterCard({
+      key: 'dir', value: key, active: dir === key, count: dirCount(key),
+      cls: `pm-tally-item ${DIRECTIONS[key].cls}`,
+      label: [el('span', { class: 'pm-tally-mark' }, DIRECTIONS[key].mark), el('span', {}, DIRECTIONS[key].label)],
+    }))),
     el('h3', { class: 'cm-section-title' }, '분류'),
-    el('ul', { class: 'pm-cats' }, [...categories].map(([name, n]) => el('li', {}, el('span', {}, name), el('strong', {}, String(n))))),
+    el('div', { class: 'pm-filter-list' }, categories.map(([name, n]) => filterCard({
+      key: 'cat', value: name, active: cat === name, count: n,
+      cls: 'pm-tally-item pm-cat', label: [el('span', {}, name)],
+    }))),
+    (dir || cat) && el('button', { class: 'pm-filter-clear', type: 'button', onclick: () => { state = { ...state, dir: null, cat: null }; draw(); } }, '전체 보기'),
     el('div', { class: 'pm-links' },
-      el('button', { class: 'cm-roster-open', type: 'button', onclick: () => openTab(siteUrl) }, '밸패 사이트 열기 ↗'),
-      details?.url && el('button', { class: 'cm-roster-open pm-link-sub', type: 'button', onclick: () => openTab(details.url) }, '공지 원문 ↗')),
+      el('button', { class: 'cm-roster-open', type: 'button', onclick: () => opts.openTab(jobPageUrl()) }, '밸패 사이트 열기 ↗'),
+      opts.details?.url && el('button', { class: 'cm-roster-open pm-link-sub', type: 'button', onclick: () => opts.openTab(opts.details.url) }, '공지 원문 ↗')),
   ];
+}
+
+function filterCard({ key, value, active, count, cls, label }) {
+  return el('button', {
+    class: `${cls}${active ? ' active' : ''}${count ? '' : ' zero'}`,
+    type: 'button',
+    'aria-pressed': active ? 'true' : 'false',
+    disabled: count === 0 && !active,
+    'data-filter': `${key}:${value}`,
+    title: active ? '다시 누르면 전체' : '이 항목만 보기',
+    onclick: () => choose(key, value),
+  }, ...label, el('strong', {}, String(count)));
+}
+
+/** 그 직업 페이지 — 밸패 사이트가 job 값을 읽어 그 직업을 바로 연다 (docs/apps-script-job-link.md) */
+function jobPageUrl() {
+  const { siteUrl, job, details, patch } = state.opts;
+  const params = new URLSearchParams();
+  const patchId = details?.patchId || patch?.id;
+  if (patchId) params.set('patch', patchId);
+  params.set('job', job);
+  return `${siteUrl}?${params}`;
 }
