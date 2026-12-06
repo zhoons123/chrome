@@ -1358,6 +1358,43 @@ label.cm-daily:hover:not(.done) { box-shadow: inset 0 0 0 2px var(--accent); }
 .cm-grid-effects li { display: flex; align-items: baseline; gap: 6px; padding: 4px 10px; border-radius: 999px; background: var(--accent-soft); font-size: 12.5px; font-weight: 700; color: var(--text); }
 .cm-grid-effects strong { color: var(--gold-ink); font-variant-numeric: tabular-nums; }
 
+/* 코어 말풍선: 마우스를 올리거나 키보드로 고르면 코어 위에. 포인트가 닿지 않은 구간은 회색 (사용자 결정, 2026-12-06) */
+.cm-core { position: relative; outline: none; }
+.cm-core:hover, .cm-core:focus-visible { box-shadow: inset 0 0 0 2px var(--accent), 0 0 12px var(--gold-glow); z-index: 2; }
+.cm-core-tip {
+  position: absolute;
+  bottom: calc(100% + 8px);
+  left: 50%;
+  z-index: 3;
+  display: grid;
+  gap: 4px;
+  width: 300px;
+  padding: 12px 14px;
+  border-radius: 10px;
+  border: 2px solid var(--edge-line);
+  background: var(--panel-solid);
+  box-shadow: var(--shadow);
+  color: var(--text);
+  font-size: 12.5px;
+  font-weight: 600;
+  line-height: 1.45;
+  text-align: left;
+  pointer-events: none;
+  opacity: 0;
+  visibility: hidden;
+  transform: translate(-50%, 4px);
+  transition: opacity 0.15s, transform 0.15s, visibility 0.15s;
+}
+.cm-core:hover .cm-core-tip, .cm-core:focus-visible .cm-core-tip { opacity: 1; visibility: visible; transform: translate(-50%, 0); }
+.cm-core-tip-name { font-size: 14px; font-weight: 800; color: var(--title); }
+.cm-core-tip-meta { font-size: 12px; color: var(--text-sub); }
+.cm-core-tip-list { list-style: none; margin: 4px 0 0; padding: 6px 0 0; display: grid; gap: 5px; border-top: 1px solid var(--gold-line); }
+.cm-core-tip-list li { display: grid; grid-template-columns: 34px minmax(0, 1fr); gap: 6px; }
+.cm-core-tip-list b { font-family: var(--font-title); font-weight: 800; color: var(--gold-ink); font-variant-numeric: tabular-nums; }
+.cm-core-tip-list li.off, .cm-core-tip-list li.off b { color: var(--text-faint); }
+.cm-core-tip-empty { color: var(--text-sub); }
+@media (prefers-reduced-motion: reduce) { .cm-core-tip { transition: none; } }
+
 /* 오른쪽 맨 아래 "원정대 목록" 버튼 */
 .cm-roster-open {
   justify-self: stretch;

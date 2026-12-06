@@ -265,8 +265,10 @@ function arkGrid(grid) {
         : el('span', { class: 'cm-core-mark', 'aria-hidden': 'true' });
       return el('li', {
         class: `cm-core${chaos ? ' chaos' : ' order'}${c.grade === '고대' ? ' ancient' : ''}`,
-        title: [c.place, c.name, c.grade, c.gemsTotal ? `젬 ${c.gemsActive}/${c.gemsTotal} 켜짐` : ''].filter(Boolean).join(' · '),
+        tabindex: '0',
+        'aria-label': coreLabel(c),
       },
+        coreTip(c),
         icon,
         el('span', { class: 'cm-core-text' },
           el('span', { class: 'cm-core-place' }, c.place || '코어'),
@@ -277,6 +279,29 @@ function arkGrid(grid) {
     })),
     grid.effects?.length ? el('ul', { class: 'cm-grid-effects' }, grid.effects.map((e) =>
       el('li', {}, el('span', {}, e.name), e.level != null && el('strong', {}, `Lv.${e.level}`)))) : null);
+}
+
+/** 코어 포인트가 그 구간에 닿았는지 — 닿지 않은 구간은 회색 (사용자 결정, 2026-12-06) */
+const reached = (core, option) => core.point != null && core.point >= option.point;
+
+function coreLabel(c) {
+  const opts = (c.options || []).map((o) => `${o.point}P ${o.text}${reached(c, o) ? '' : ' (미달)'}`);
+  return [c.place, c.name, c.grade, c.point != null && `${c.point}P`, ...opts].filter(Boolean).join(', ');
+}
+
+/** 코어 말풍선: 자리 · 이름 · 등급 · 포인트 + 포인트 구간별 효과 */
+function coreTip(c) {
+  const options = c.options || [];
+  return el('span', { class: 'cm-core-tip', role: 'tooltip', 'aria-hidden': 'true' },
+    el('strong', { class: 'cm-core-tip-name' }, c.name),
+    el('span', { class: 'cm-core-tip-meta' },
+      [c.place, c.grade, c.point != null && `내 포인트 ${c.point}P`, c.gemsTotal && `젬 ${c.gemsActive}/${c.gemsTotal}`].filter(Boolean).join(' · ')),
+    options.length
+      ? el('ul', { class: 'cm-core-tip-list' }, options.map((o) =>
+        el('li', { class: reached(c, o) ? 'on' : 'off' },
+          el('b', {}, `${o.point}P`),
+          el('span', {}, o.text))))
+      : el('span', { class: 'cm-core-tip-empty' }, '코어 효과 정보가 없어요.'));
 }
 
 const placeholder = () => el('div', { class: 'cm-skeleton', 'aria-hidden': 'true' });
