@@ -2507,16 +2507,21 @@ html.orbit-mode { overflow: hidden; }
 .pm-dir-title .pm-count { margin-left: 0; font-size: 15px; }
 /* align-items: start — 한 장을 펼쳐도 같은 줄 다른 카드 높이는 그대로 */
 .pm-items { list-style: none; margin: 0; padding: 0; display: grid; grid-template-columns: repeat(auto-fill, minmax(min(100%, 290px), 1fr)); align-items: start; gap: 10px; }
+/* 같은 묶음 카드는 가장 큰 카드 높이(--pm-card-h, patch-modal.js equalizeCards)에 맞춘다 (사용자 결정, 2026-12-07).
+   제목은 위, "바뀐 문장 보기"는 아래에 두고, 남는 높이는 설명 · 수치(.pm-item-body)가 가운데에서 나눠 가진다 */
 .pm-item {
-  display: grid;
+  display: flex;
+  flex-direction: column;
   gap: 7px;
-  align-content: start;
+  min-height: var(--pm-card-h, 0);
+  box-sizing: border-box;
   padding: 12px 14px;
   border-radius: 12px;
   background: var(--card);
   box-shadow: inset 0 0 0 2px var(--edge-line);
 }
 .pm-item-head { display: flex; align-items: flex-start; gap: 8px; min-width: 0; }
+.pm-item-body { flex: 1 0 auto; display: flex; flex-direction: column; justify-content: center; gap: 7px; min-width: 0; }
 .pm-item-title { display: grid; gap: 1px; min-width: 0; margin-right: auto; }
 .pm-item-title strong { font-size: 15px; font-weight: 800; line-height: 1.3; color: var(--title); }
 .pm-item-target { font-size: 15px; font-weight: 700; color: var(--text-sub); }

@@ -38,6 +38,7 @@ export function openPatchModal(opts) {
   draw();
   const dialog = $('patch-modal');
   if (!dialog.open) dialog.showModal();
+  equalizeCards(); // 닫힌 dialog는 크기가 0이라 연 뒤에 잰다
   $('patch-modal-inner').scrollTo({ top: 0 });
   $('patch-modal-close').focus({ preventScroll: true });
 }
@@ -48,6 +49,14 @@ export function setupPatchModal() {
   dialog.addEventListener('click', (e) => { if (e.target === dialog) dialog.close(); });
   // Esc는 모달만 닫고 뒤의 밸패 패널까지 닫히지 않게 (newtab/panels.js의 Esc)
   dialog.addEventListener('keydown', (e) => { if (e.key === 'Escape') e.stopPropagation(); });
+  // 창 너비가 바뀌면 카드 폭 · 줄바꿈이 달라지므로 높이를 다시 잰다 (높이 변화로는 다시 재지 않음 — 되먹임 방지)
+  let lastWidth = 0;
+  new ResizeObserver(([entry]) => {
+    const width = Math.round(entry.contentRect.width);
+    if (!width || width === lastWidth) return;
+    lastWidth = width;
+    equalizeCards();
+  }).observe($('patch-modal-body'));
 }
 
 function draw() {
@@ -56,6 +65,25 @@ function draw() {
   replaceChildren($('patch-modal-body'),
     el('div', { class: 'pm-main' }, head(), itemSections(shown)),
     el('aside', { class: 'pm-side' }, side()));
+  if ($('patch-modal').open) equalizeCards();
+}
+
+/**
+ * 같은 묶음(버프 · 너프 …) 안 카드를 가장 큰 카드 높이에 맞춘다 (사용자 결정, 2026-12-07).
+ * min-height로만 맞추므로 "바뀐 문장 보기"를 펼친 카드는 혼자 늘어나고 다른 카드는 그대로.
+ * 펼친 카드는 펼친 만큼을 빼고 재서 기준이 커지지 않게 한다.
+ */
+function equalizeCards() {
+  for (const list of $('patch-modal-body').querySelectorAll('.pm-items')) {
+    list.style.removeProperty('--pm-card-h');
+    let tallest = 0;
+    for (const card of list.children) {
+      const open = card.querySelector('details[open]');
+      const extra = open ? open.offsetHeight - open.querySelector('summary').offsetHeight : 0;
+      tallest = Math.max(tallest, card.offsetHeight - extra);
+    }
+    if (tallest) list.style.setProperty('--pm-card-h', `${tallest}px`);
+  }
 }
 
 /** 다시 그려도 누르던 카드에 포커스를 돌려줘 키보드로 이어서 고를 수 있게 */
@@ -128,12 +156,14 @@ function itemCard(item) {
         el('strong', {}, title),
         sub && el('span', { class: 'pm-item-target' }, sub)),
       el('span', { class: `badge ${dir.cls}`, title: dir.label }, `${dir.mark} ${dir.label}`)),
-    item.desc && el('p', { class: 'pm-item-desc' }, item.desc),
-    item.diffs.length > 0 && el('ul', { class: 'pm-diffs' }, item.diffs.map((d) => el('li', { class: d.good ? 'good' : 'bad' },
-      d.label && el('span', { class: 'pm-diff-label' }, d.label),
-      el('span', { class: 'pm-diff-from' }, d.from || '-'),
-      el('span', { class: 'pm-diff-arrow', 'aria-hidden': 'true' }, '→'),
-      el('strong', { class: 'pm-diff-to' }, d.to || '-')))),
+    // 설명 · 수치는 한 칸에 묶어 카드 높이가 늘어난 만큼 가운데로 (제목은 위, "바뀐 문장 보기"는 아래 고정)
+    el('div', { class: 'pm-item-body' },
+      item.desc && el('p', { class: 'pm-item-desc' }, item.desc),
+      item.diffs.length > 0 && el('ul', { class: 'pm-diffs' }, item.diffs.map((d) => el('li', { class: d.good ? 'good' : 'bad' },
+        d.label && el('span', { class: 'pm-diff-label' }, d.label),
+        el('span', { class: 'pm-diff-from' }, d.from || '-'),
+        el('span', { class: 'pm-diff-arrow', 'aria-hidden': 'true' }, '→'),
+        el('strong', { class: 'pm-diff-to' }, d.to || '-'))))),
     (item.before || item.after) && el('details', { class: 'pm-text' },
       el('summary', {}, '바뀐 문장 보기'),
       item.before && el('p', { class: 'pm-before' }, el('span', {}, '변경 전'), item.before),
