@@ -72,6 +72,7 @@
 - 캐릭터마다 한 주에 **3개까지만 체크** (`WEEKLY_CLEARS_PER_CHARACTER`). 3개를 체크하면 나머지(예: 성당)는 비활성화. 진행률은 `raidQuota()` · `clearedCount()`로 캐릭터마다 최대 3개씩 센다 (6명 모두 3개 이상이면 18개).
 - 레이드 데이터는 `data/raids.js`에서만 읽는다. 레이드 이름이나 레벨을 코드에 직접 쓰지 않는다.
 - 주간 초기화는 **수요일 06:00 KST**. 알람 외에도 화면을 열 때 마지막 초기화 시각과 비교해 놓친 초기화를 처리한다.
+- 닉네임(`.char-name` 버튼)을 누르면 캐릭터 상세 모달(`newtab/character-modal.js`, `<dialog id="char-modal">`, 최대 1440×900). 체크는 패널과 같은 `checkStore`를 `characterModalContext()`의 `onToggle`로 거쳐 바꾸고 패널을 다시 그린다 — 모달에서 따로 저장하지 않는다. 모달 안 Esc는 `stopPropagation`으로 뒤 패널을 닫지 않고, `panels.js`는 `dialog` 안 클릭을 패널 안쪽으로 본다.
 
 ## 오늘의 일정
 - 카오스게이트는 열리는 날이면 **매 정시** 시작으로 본다. 캘린더 시각은 `lib/schedule.js`의 `withHourlyChaosGate()`가 하루(06:00~다음 06:00) 매 정시로 바꾸고, `lib/data.js`가 캐시를 읽을 때마다 거친다 (사용자 결정, 2026-12-05).

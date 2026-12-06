@@ -91,12 +91,13 @@ export async function setupPanels() {
   // 패널 안에서 누르고 바깥에서 뗀 것(글자 선택 끌기 등)은 바깥 클릭이 아니다
   let downInside = false;
   document.addEventListener('pointerdown', (e) => {
-    downInside = e.composedPath().some((n) => n instanceof Element && n.matches('.panel'));
+    // 모달(dialog: 바로가기 창 · 캐릭터 상세)도 패널에서 연 것이라 안쪽으로 본다
+    downInside = e.composedPath().some((n) => n instanceof Element && n.matches('.panel, dialog'));
   }, true);
   document.addEventListener('click', (e) => {
     if (downInside) return;
     // composedPath: 누른 버튼이 클릭 처리 중에 다시 그려져 문서에서 빠져도(거래소 패널 등) 패널 안 클릭으로 본다
-    const inside = e.composedPath().some((n) => n instanceof Element && n.matches('.panel, .dock, .quick, .shortcut-dialog'));
+    const inside = e.composedPath().some((n) => n instanceof Element && n.matches('.panel, .dock, .quick, dialog'));
     if (inside) return;
     hideFloating();
   });

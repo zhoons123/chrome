@@ -267,6 +267,14 @@
     </form>
   </section>
 
+  <!-- 캐릭터 상세 모달: 원정대 숙제 카드의 닉네임을 누르면 열림 (prd.md F3, newtab/character-modal.js) — 최대 1440×900 -->
+  <dialog class="char-modal" id="char-modal" aria-labelledby="char-modal-name">
+    <div class="char-modal-inner">
+      <button class="char-modal-close" id="char-modal-close" type="button" aria-label="닫기" title="닫기 (Esc)">×</button>
+      <div class="char-modal-body" id="char-modal-body"></div>
+    </div>
+  </dialog>
+
   <dialog class="shortcut-dialog" id="shortcut-dialog" aria-labelledby="shortcut-dialog-title">
     <form id="shortcut-form" novalidate>
       <h2 id="shortcut-dialog-title">바로가기 추가</h2>

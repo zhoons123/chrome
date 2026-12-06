@@ -22,6 +22,7 @@ import { setupShortcuts, revealShortcuts } from './shortcuts-view.js';
 import { setupWeather } from './weather-view.js';
 import { setupGallery } from './gallery.js';
 import { setupMarket } from './market-view.js';
+import { setupCharacterModal, openCharacterModal, refreshCharacterModal } from './character-modal.js';
 
 const $ = (id) => document.getElementById(id);
 
@@ -231,7 +232,11 @@ async function drawRoster(cache) {
     const row = el('li', { class: `char${isTop ? ' top' : ''}${isTop && isCleared(c) ? ' cleared' : ''}` },
       el('div', { class: 'char-info' },
         el('span', { class: 'char-class' }, c.className || '-'),
-        el('span', { class: 'char-name', title: c.name }, truncateBytes(c.name, NAME_MAX_BYTES)),
+        // 닉네임을 누르면 캐릭터 상세 모달 (prd.md F3, newtab/character-modal.js)
+        el('button', {
+          class: 'char-name', type: 'button', title: `${c.name} — 눌러서 자세히 보기`,
+          onclick: () => openCharacterModal(characterModalContext(c.name)),
+        }, truncateBytes(c.name, NAME_MAX_BYTES)),
         el('span', { class: 'char-level' },
           el('span', { class: 'char-ilvl' }, formatNumber(c.itemLevel)),
           // 전투력은 따로 표시 없이 아이템 레벨 밑에 작게 (값이 없으면 생략)
@@ -243,6 +248,27 @@ async function drawRoster(cache) {
 
   replaceChildren($('roster-body'), list);
   drawPatchFromCache(); // 내 직업이 바뀌었을 수 있으니 밸패 위젯도 다시 그린다
+  refreshCharacterModal(characterModalContext); // 모달이 열려 있으면 새 값으로
+}
+
+/** 캐릭터 상세 모달에 넘길 값 — 지금 그린 원정대 · 체크 상태 기준. 체크를 바꾸면 패널도 다시 그린다 */
+function characterModalContext(name) {
+  const roster = rosterCache?.data || [];
+  const index = roster.findIndex((c) => c.name === name);
+  if (index < 0) return null;
+  return {
+    character: roster[index],
+    rank: index + 1,
+    total: roster.length,
+    isTop: raidMembers.some((c) => c.name === name),
+    getChecks: () => rosterChecks[name] || {},
+    onToggle: async (raidId) => {
+      const wasComplete = isAllComplete();
+      await checkStore.toggle(name, raidId);
+      await drawRoster(rosterCache);
+      if (!wasComplete && isAllComplete()) drawRosterSummary({ celebrate: true });
+    },
+  };
 }
 
 function raidChips(character, checked) {
@@ -497,6 +523,7 @@ function init() {
   setupWeather();
   setupGallery();
   setupMarket();
+  setupCharacterModal();
 
   // 남은 시간 표시는 30초마다 갱신
   setInterval(drawSchedule, 30 * 1000);
