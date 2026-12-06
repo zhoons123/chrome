@@ -210,11 +210,11 @@ async function runSearch() {
   const name = $('market-query').value.trim();
   const categoryCode = $('market-category').value;
   const results = $('market-results');
-  if (!name && !categoryCode) {
+  if (!name.replace(/\s+/g, '')) {
     replaceChildren(results, el('li', { class: 'mk-result-note' }, '품목 이름을 입력해 주세요.'));
     return;
   }
-  replaceChildren(results, el('li', { class: 'mk-result-note' }, '찾는 중…'));
+  replaceChildren(results, el('li', { class: 'mk-result-note' }, categoryCode ? '찾는 중…' : '모든 분류에서 찾는 중…'));
   let found;
   try {
     found = await store.search({ name, categoryCode });
@@ -237,7 +237,7 @@ async function runSearch() {
         onclick: () => addItem(f),
       },
         el('span', { class: 'mk-result-name' }, f.name),
-        el('span', { class: 'mk-result-sub' }, [f.grade, f.bundleCount > 1 && `${f.bundleCount}개 단위`].filter(Boolean).join(' · ')),
+        el('span', { class: 'mk-result-sub' }, [f.categoryName, f.grade, f.bundleCount > 1 && `${f.bundleCount}개 단위`].filter(Boolean).join(' · ')),
         el('span', { class: 'mk-result-price' }, added ? '추가됨' : formatGold(f.currentMinPrice))));
   }));
 }

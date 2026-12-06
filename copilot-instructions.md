@@ -79,6 +79,7 @@
 
 ## 거래소 시세 (prd.md F11)
 - API는 `lib/loa-api.js`의 `getMarketCategories()` · `searchMarketItems()` · `getMarketStats()`. 현재 최저가는 검색 응답에만 있어서 시세 갱신도 품목 이름으로 검색해 같은 `id`를 고른다. 날짜별 평균가는 하루에 한 번만 받는다 (`statsDay`).
+- "+ 품목" 검색은 `searchMarketByName()`: 전체 분류면 분류 없이 한 번 → 거절되면 큰 분류마다, 이름은 `squashName()`(띄어쓰기 제거)으로 비교. 검색어는 입력 그대로 → 가장 긴 낱말 → 앞 두 글자 순, 한 번에 최대 40회 호출. 결과의 `categoryCode`를 저장해 시세 갱신도 그 분류로 한다.
 - 관심 품목 · 시세 캐시 · 목표가 확인은 `lib/market.js`만 (`KEYS.MARKET_WATCH` · `KEYS.CACHE_MARKET` · `KEYS.CACHE_MARKET_OPTIONS`). 품목은 최대 10개(`MAX_WATCH`), 시세 호출은 순서대로 하나씩.
 - 화면은 `newtab/market-view.js`. 데이터는 store를 거쳐서만 — 키가 있으면 `MARKET_STORE`, 없으면 `lib/demo.js`의 `createDemoMarketStore()`(저장 · 알림 없음).
 - 목표가 알림은 **서비스 워커만** 보낸다: 30분 알람 `market-refresh` 또는 새 탭의 `loa-market-targets` 메시지 → `takeReachedTargets()`. 같은 목표로는 한 번만(`notifiedFor`), 목표가를 바꾸면 다시 알림. 옵션 `settings.marketAlert`로 끈다.
