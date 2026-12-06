@@ -42,6 +42,7 @@
   --gold-1: #8c99ab;      /* 테두리 그라데이션의 밝은 쪽 */
   --gold-2: #4b6283;      /* 그라데이션의 그늘 쪽, 체크박스 테두리 */
   --gold-line: rgba(112, 128, 144, 0.45); /* 안쪽 가는 선 · 구분선 */
+  --inner-line: rgba(112, 128, 144, 0.7); /* 카드 안쪽 테두리선 (패널 이중 테두리 · 서고 카드) — 구분선보다 진하게 (사용자 결정, 2026-12-06) */
   --gold-glow: rgba(42, 75, 124, 0.22);   /* 은은한 빛 = 로열 네이비 */
   --gold-ink: #2a4b7c;    /* 중요한 정보(진행률 · 아이템 레벨) = 로열 네이비 */
   --gold-text: var(--title); /* 예전에 금색이던 제목 · 아이콘 · 날짜 글자 — 이제 제목색 (금색은 테두리 · 중요한 정보에만) */
@@ -76,6 +77,7 @@
   --gold-1: #d7c08f;
   --gold-2: #8e7750;
   --gold-line: rgba(215, 192, 143, 0.32);
+  --inner-line: rgba(215, 192, 143, 0.55); /* 카드 안쪽 테두리선 — 구분선보다 진하게 */
   --gold-glow: rgba(215, 192, 143, 0.28);
   --gold-ink: #d7c08f;
   --gold-text: var(--title);
@@ -537,7 +539,7 @@ body.panel-open .dock-btn::after { display: none; }
     var(--corner) right 0 bottom 0 / 9px 9px no-repeat padding-box,
     linear-gradient(var(--fill), var(--fill)) padding-box,
     linear-gradient(155deg, var(--gold-1), var(--gold-2) 40%, var(--gold-1) 70%, var(--gold-2)) border-box;
-  outline: 1px solid var(--gold-line);
+  outline: 1.5px solid var(--inner-line);
   outline-offset: -6px;
   box-shadow: var(--shadow), 0 0 24px rgba(0, 0, 0, 0.08);
 }
@@ -1449,7 +1451,7 @@ html.orbit-mode { overflow: hidden; }
   position: absolute;
   inset: 0.32em;
   z-index: 1;
-  border: 1px solid var(--gold-line);
+  border: 1.5px solid var(--inner-line);
   border-radius: 0.55em;
   pointer-events: none;
 }
