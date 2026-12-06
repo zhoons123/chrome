@@ -2491,18 +2491,20 @@ html.orbit-mode { overflow: hidden; }
    액자 · 닫기 · 두 칸 틀은 캐릭터 상세 모달(.char-modal)을 그대로 쓰고, 안쪽 카드는 같은 2px 금테 카드 */
 .pm-main { display: grid; gap: 20px; align-content: start; min-width: 0; padding-right: clamp(20px, 3vw, 48px); border-right: 1px solid var(--gold-line); }
 .pm-head { display: grid; gap: 6px; justify-items: start; }
+/* 왼쪽 글자는 "밸패 사이트 열기" 버튼과 같은 15px (사용자 결정, 2026-12-07) — 제목(분류 · 직업 이름)만 더 크게 */
+.pm-head .cm-server, .pm-head .cm-class { font-size: 15px; }
 .pm-sections { display: grid; gap: 20px; }
 .pm-section { display: grid; gap: 10px; }
-.pm-count { margin-left: 4px; font-size: 14px; color: var(--text-sub); font-variant-numeric: tabular-nums; }
+.pm-count { margin-left: 4px; font-size: 15px; color: var(--text-sub); font-variant-numeric: tabular-nums; }
 /* 한 분류 안에서 버프 · 너프 · 조정 · 안내끼리 묶어 묶음은 위아래로 쌓고,
    묶음 안 카드는 가로로 놓는다 (사용자 결정, 2026-12-07 — 세로 줄에서 바꿈) */
 .pm-dir-cols { display: grid; gap: 14px; }
 .pm-dir-col { display: grid; gap: 8px; align-content: start; min-width: 0; }
-.pm-dir-title { margin: 0; display: flex; align-items: baseline; gap: 5px; font-size: 13.5px; font-weight: 800; color: var(--text-sub); }
+.pm-dir-title { margin: 0; display: flex; align-items: baseline; gap: 5px; font-size: 15px; font-weight: 800; color: var(--text-sub); }
 .pm-dir-col.up .pm-dir-mark { color: var(--up); }
 .pm-dir-col.down .pm-dir-mark { color: var(--down); }
 .pm-dir-col.mixed .pm-dir-mark { color: var(--mixed); }
-.pm-dir-title .pm-count { margin-left: 0; font-size: 13px; }
+.pm-dir-title .pm-count { margin-left: 0; font-size: 15px; }
 /* align-items: start — 한 장을 펼쳐도 같은 줄 다른 카드 높이는 그대로 */
 .pm-items { list-style: none; margin: 0; padding: 0; display: grid; grid-template-columns: repeat(auto-fill, minmax(min(100%, 290px), 1fr)); align-items: start; gap: 10px; }
 .pm-item {
@@ -2517,22 +2519,22 @@ html.orbit-mode { overflow: hidden; }
 .pm-item-head { display: flex; align-items: flex-start; gap: 8px; min-width: 0; }
 .pm-item-title { display: grid; gap: 1px; min-width: 0; margin-right: auto; }
 .pm-item-title strong { font-size: 15px; font-weight: 800; line-height: 1.3; color: var(--title); }
-.pm-item-target { font-size: 12.5px; font-weight: 700; color: var(--text-sub); }
-.pm-item .badge { flex: none; white-space: nowrap; font-size: 11px; }
+.pm-item-target { font-size: 15px; font-weight: 700; color: var(--text-sub); }
+.pm-item .badge { flex: none; white-space: nowrap; font-size: 15px; }
 .badge.note { color: var(--text-sub); background: color-mix(in srgb, var(--text-sub) 12%, transparent); }
-.pm-item-desc { margin: 0; font-size: 13px; font-weight: 600; line-height: 1.45; color: var(--text); }
+.pm-item-desc { margin: 0; font-size: 15px; font-weight: 600; line-height: 1.45; color: var(--text); }
 /* 바뀐 수치: 이름 · 이전 → 이후 (좋아지면 --up, 나빠지면 --down) */
 .pm-diffs { list-style: none; margin: 0; padding: 6px 8px; display: grid; gap: 3px; border-radius: 8px; background: var(--accent-soft); }
-.pm-diffs li { display: flex; flex-wrap: wrap; align-items: baseline; gap: 5px; font-size: 12.5px; font-variant-numeric: tabular-nums; }
+.pm-diffs li { display: flex; flex-wrap: wrap; align-items: baseline; gap: 5px; font-size: 15px; font-variant-numeric: tabular-nums; }
 .pm-diff-label { font-weight: 700; color: var(--text-sub); }
 .pm-diff-from { color: var(--text-sub); text-decoration: line-through; text-decoration-thickness: 1px; }
 .pm-diff-arrow { color: var(--text-faint); }
 .pm-diffs li.good .pm-diff-to { color: var(--up); }
 .pm-diffs li.bad .pm-diff-to { color: var(--down); }
 /* 바뀐 문장(변경 전 · 후)은 길어서 접어 둔다 */
-.pm-text summary { font-size: 12.5px; font-weight: 700; color: var(--accent); cursor: pointer; }
-.pm-text p { margin: 6px 0 0; font-size: 12.5px; line-height: 1.5; color: var(--text); }
-.pm-text p span { display: block; margin-bottom: 2px; font-size: 11px; font-weight: 800; color: var(--text-sub); }
+.pm-text summary { font-size: 15px; font-weight: 700; color: var(--accent); cursor: pointer; }
+.pm-text p { margin: 6px 0 0; font-size: 15px; line-height: 1.5; color: var(--text); }
+.pm-text p span { display: block; margin-bottom: 2px; font-size: 15px; font-weight: 800; color: var(--text-sub); }
 .pm-text .pm-after span { color: var(--gold-ink); }
 /* 오른쪽: 한눈에 보기 · 분류 카드 — 누르면 그 항목만 (다시 누르면 전체) */
 .pm-side { position: sticky; top: 0; align-self: start; display: grid; gap: 12px; align-content: start; min-width: 0; }
