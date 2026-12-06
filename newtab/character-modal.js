@@ -133,12 +133,11 @@ function rosterCard(c) {
     },
       isCurrent && viewingMark(),
       el('span', { class: 'cm-roster-info' },
-        el('span', { class: 'cm-roster-job' },
-          jobIcon(c.className),
-          el('span', { class: 'cm-roster-class' }, c.className || '-')),
+        jobIcon(c.className),
+        el('span', { class: 'cm-roster-class' }, c.className || '-'),
         el('strong', { class: 'cm-roster-name' }, c.name),
         el('span', { class: 'cm-roster-ilvl' }, formatNumber(c.itemLevel)),
-        c.combatPower != null && el('span', { class: 'cm-roster-power', title: '전투력' }, `전투력 ${formatNumber(c.combatPower)}`)),
+        c.combatPower != null && el('span', { class: 'cm-roster-power', title: '전투력', 'aria-label': `전투력 ${formatNumber(c.combatPower)}` }, formatNumber(c.combatPower))),
       el('span', { class: 'cm-roster-photo', 'data-name': c.name, 'aria-hidden': 'true' },
         el('span', { class: 'cm-roster-photo-mark' }, (c.className || '?').slice(0, 1)))));
 }
