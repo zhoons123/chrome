@@ -1733,3 +1733,4 @@ html.orbit-mode { overflow: hidden; }
 :root[data-theme="light"] :is(.quick-btn, .dock-btn)[aria-expanded="true"] { --btn-bg: var(--btn-on); color: var(--panel-solid); }
 :root[data-theme="light"] .quick-btn[aria-expanded="true"] .quick-icon { color: var(--panel-solid); border-color: rgba(244, 245, 247, 0.5); }
 :root[data-theme="light"] .orbit-folders .orbit-folder-name[aria-pressed="true"] { background: var(--btn-on); color: var(--panel-solid); }
+:root[data-theme="light"] .orbit-open-gem { background: var(--btn-on); } /* 서고 여는 버튼의 ◆ = 고른 위젯 버튼 바탕색 (사용자 결정, 2026-12-06) */
