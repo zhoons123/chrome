@@ -2624,3 +2624,6 @@ html.orbit-mode { overflow: hidden; }
   .pm-side { overflow: visible; margin-top: 28px; }
   .pm-links { margin-top: 8px; }
 }
+
+/* 아이템 레벨 · 전투력 숫자 사이를 조금 좁힌다 — 원정대 숙제 패널 · 캐릭터 상세 모달(위 숫자 · 원정대 목록 카드) (사용자 결정, 2026-12-07) */
+.char-ilvl, .char-power, .cm-stat-value, .cm-roster-ilvl, .cm-roster-power { letter-spacing: -0.03em; }
