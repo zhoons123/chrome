@@ -410,10 +410,12 @@ function arkPassive(ap) {
     const point = ap.points.find((p) => p.name === kind);
     const nodes = ap.nodes.filter((n) => n.kind === kind);
     return el('div', { class: `cm-ap-col ${apClass(kind)}` },
+      // 포인트는 이름 · 랭크 레벨 두 줄의 가운데 높이에 (사용자 결정, 2026-12-06)
       el('div', { class: 'cm-ap-head' },
-        el('span', { class: 'cm-ap-name' }, kind),
+        el('span', { class: 'cm-ap-label' },
+          el('span', { class: 'cm-ap-name' }, kind),
+          el('span', { class: 'cm-ap-desc' }, point?.desc || '-')),
         el('strong', { class: 'cm-ap-value' }, String(point?.value ?? 0))),
-      el('span', { class: 'cm-ap-desc' }, point?.desc || '-'),
       el('ul', { class: 'cm-ap-nodes' }, nodes.map((n) => el('li', { title: n.text }, n.text))));
   }));
 }

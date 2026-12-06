@@ -1189,9 +1189,10 @@ body.panel-open .dock-btn::after { display: none; }
 .cm-ap-col.evo { --ap: var(--ap-evo); }
 .cm-ap-col.enl { --ap: var(--ap-enl); }
 .cm-ap-col.leap { --ap: var(--ap-leap); }
-.cm-ap-head { display: flex; align-items: baseline; justify-content: space-between; gap: 6px; }
+.cm-ap-head { display: flex; align-items: center; justify-content: space-between; gap: 6px; }
+.cm-ap-label { display: grid; gap: 2px; min-width: 0; }
 .cm-ap-name { font-size: 14px; font-weight: 800; color: var(--ap); }
-.cm-ap-value { font-family: var(--font-title); font-size: 24px; font-weight: 800; color: var(--gold-ink); font-variant-numeric: tabular-nums; }
+.cm-ap-value { flex: none; font-family: var(--font-title); font-size: 24px; line-height: 1; font-weight: 800; color: var(--gold-ink); font-variant-numeric: tabular-nums; }
 .cm-ap-desc { font-size: 12px; font-weight: 600; color: var(--text-sub); }
 .cm-ap-nodes { list-style: none; margin: 6px 0 0; padding: 6px 0 0; display: grid; gap: 3px; border-top: 1px solid var(--gold-line); }
 .cm-ap-nodes li {
