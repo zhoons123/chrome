@@ -317,10 +317,10 @@ button { font: inherit; color: inherit; }
   to   { clip-path: inset(-30px -30px -30px -30px round 999px); }
 }
 
-/* 연기: 가로로 넓은 조각들이 위 줄부터 진하게 피어나 검색창 자리를 덮었다가, 아래로 부풀며 흩어진다. 클릭은 그대로 통과 */
+/* 연기: 가로로 넓은 조각들이 위 줄부터 피어나 검색창 자리를 덮었다가, 아래로 부풀며 흩어진다. 클릭은 그대로 통과 */
 .search-smoke {
   position: absolute;
-  inset: -26px -34px;
+  inset: -10px -20px; /* 연기가 위 버튼까지 번지지 않게 검색창 가까이 */
   z-index: 2;
   pointer-events: none;
   overflow: visible;
@@ -332,12 +332,12 @@ button { font: inherit; color: inherit; }
   position: absolute;
   left: calc(var(--x) * 100%);
   top: calc(var(--y) * 100%);
-  width: var(--size);
-  height: calc(var(--size) * 0.5);
-  margin: calc(var(--size) * -0.25) 0 0 calc(var(--size) * -0.5);
+  width: calc(var(--size) * 0.8);
+  height: calc(var(--size) * 0.34);
+  margin: calc(var(--size) * -0.17) 0 0 calc(var(--size) * -0.4);
   border-radius: 50%;
-  /* 가운데는 거의 불투명 — 겹친 조각들이 검색창을 가릴 만큼 진하게 */
-  background: radial-gradient(closest-side, var(--smoke), color-mix(in srgb, var(--smoke) 85%, transparent) 45%, color-mix(in srgb, var(--smoke) 35%, transparent) 75%, transparent);
+  /* 연기량은 적당히 — 겹친 곳에서 검색창을 가릴 정도만 (사용자 결정, 2026-12-06: 너무 많아 줄임) */
+  background: radial-gradient(closest-side, color-mix(in srgb, var(--smoke) 85%, transparent), color-mix(in srgb, var(--smoke) 55%, transparent) 45%, color-mix(in srgb, var(--smoke) 18%, transparent) 75%, transparent);
   filter: blur(6px);
   opacity: 0;
 }
@@ -347,9 +347,9 @@ button { font: inherit; color: inherit; }
 }
 @keyframes search-smoke {
   0%   { opacity: 0; transform: translateY(-12px) scale(0.5); }
-  12%  { opacity: 1; transform: translateY(-4px) scale(0.9); }
-  40%  { opacity: 1; transform: translateY(2px) scale(1.05); }
-  100% { opacity: 0; transform: translate(10px, 22px) scale(1.6); }
+  12%  { opacity: 0.85; transform: translateY(-4px) scale(0.9); }
+  40%  { opacity: 0.85; transform: translateY(2px) scale(1.05); }
+  100% { opacity: 0; transform: translate(8px, 14px) scale(1.3); }
 }
 /* 위 줄부터 4줄 — 줄마다 4장 · 3장을 엇갈려 빈틈 없이 덮는다 */
 .search-smoke i:nth-child(1)  { --x: 0.00; --y: 0.00; --size: 220px; }
