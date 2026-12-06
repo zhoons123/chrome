@@ -359,11 +359,10 @@ async function drawSchedule() {
         // 오늘 일정이 아예 없는 종류(예: 카오스게이트가 없는 날)는 체크할 일이 없으니 숨긴다
         g.hasToday && entryCheck(g, done),
         next
-          ? el('span', { class: 'event-next' }, `${formatHM(next)} · ${formatRemaining(next - now)} 뒤`)
+          // 다음 시작 시각만 — 남은 시간은 맨 위 다음 일정 카드에서 (사용자 결정, 2026-12-06)
+          ? el('span', { class: 'event-next' }, formatHM(next))
           : el('span', { class: 'event-next none' }, '오늘 남은 일정 없음'),
       ),
-      g.times.length > 0 && el('div', { class: 'event-times' },
-        g.times.slice(0, 8).map((t, i) => el('span', { class: i === 0 ? 'time-chip next' : 'time-chip' }, formatHM(t)))),
       next && g.type === 'adventureIsland' && el('div', { class: 'event-islands' }, g.namesAt(next).join(' · ')),
     ));
   }

@@ -1005,24 +1005,11 @@ body.panel-open .dock-btn::after { display: none; }
 .event-name { font-weight: 600; font-size: 14px; }
 .event-next { font-size: 13px; color: var(--accent); font-variant-numeric: tabular-nums; }
 .event-next.none { color: var(--text-faint); }
-/* 시간 칩은 한 줄에 4개까지, 넘치면 다음 줄로 (패널 너비를 줄이려고, 사용자 결정 2026-12-05) */
-.event-times { display: grid; grid-template-columns: repeat(4, max-content); gap: 5px; }
-.time-chip { text-align: center; }
-.time-chip {
-  padding: 2px 8px;
-  border-radius: 6px;
-  background: var(--accent-soft);
-  font-size: 12px;
-  font-variant-numeric: tabular-nums;
-  color: var(--text-sub);
-}
-.time-chip.next { background: var(--accent); color: #fff; }
 /* 라이트는 시간과 관련된 숫자 · 글자를 딥 네이비로 (금색 대신, 사용자 결정 2026-12-05). 다크는 흑요석 위라 금색 그대로 */
-:root[data-theme="light"] :is(.next-time, .next-left, .event-next:not(.none), .time-chip) { color: var(--title); }
-:root[data-theme="light"] .time-chip.next { background: var(--title); color: var(--panel-solid); }
+:root[data-theme="light"] :is(.next-time, .next-left, .event-next:not(.none)) { color: var(--title); }
 .event-islands { font-size: 12px; color: var(--text-faint); }
 
-/* "오늘 입장" 체크 — 종류 이름 바로 옆, 남은 시간은 오른쪽 끝 */
+/* "오늘 입장" 체크 — 종류 이름 바로 옆, 다음 시작 시각은 오른쪽 끝 */
 .event-name + .entry { margin-right: auto; }
 .entry {
   display: inline-flex;
@@ -1038,7 +1025,6 @@ body.panel-open .dock-btn::after { display: none; }
 .event-row.entered .event-name { text-decoration: line-through; color: var(--text-faint); }
 .event-row.entered .entry { color: var(--up); }
 .event-row.entered .event-next,
-.event-row.entered .event-times,
 .event-row.entered .event-islands { opacity: 0.45; }
 
 /* ───────── 이번 주 밸패 ───────── */
