@@ -285,24 +285,81 @@ button { font: inherit; color: inherit; }
 }
 
 .search {
+  --wipe: 0.9s;                 /* 왼쪽 → 오른쪽으로 걷히는 시간 — 연기 조각의 늦춤도 이 값에 맞춘다 */
+  --smoke: var(--accent);       /* 포인트 색: 라이트 로열 네이비 · 다크 샴페인 골드 */
   position: relative;
   max-width: 620px;
   margin: 0 auto;
-  /* 숨김 상태: 투명 + 살짝 아래 + 흐림 */
+  /* 숨김 상태: 투명. 흐림 · 위치는 여기서 주지 않는다 — .search에 filter를 걸면 연기까지 함께 뭉개진다 */
   opacity: 0;
-  transform: translateY(18px) scale(0.96);
-  filter: blur(6px);
   pointer-events: none;
-  transition:
-    opacity 0.5s cubic-bezier(0.2, 0.8, 0.2, 1),
-    transform 0.5s cubic-bezier(0.2, 0.8, 0.2, 1),
-    filter 0.5s cubic-bezier(0.2, 0.8, 0.2, 1);
+  transition: opacity 0.2s ease-out;
 }
 .search.show {
   opacity: 1;
-  transform: none;
-  filter: none;
   pointer-events: auto;
+}
+
+/* 입력칸 · 돋보기만 왼쪽에서 오른쪽으로 걷힌다 (prd.md F2).
+   clip-path를 .search에 걸면 아래로 펼쳐지는 자동 완성 목록이 잘리므로 여기에만 건다.
+   fill-mode backwards: 끝나면 clip-path가 사라져 포커스 빛(box-shadow)이 잘리지 않는다 */
+.search.show :is(.search-input, .search-icon) {
+  animation: search-wipe var(--wipe) cubic-bezier(0.55, 0.1, 0.25, 1) backwards;
+}
+@keyframes search-wipe {
+  from { clip-path: inset(-30px 100% -30px -30px round 999px); filter: blur(3px); }
+  70%  { filter: none; }
+  to   { clip-path: inset(-30px -30px -30px -30px round 999px); filter: none; }
+}
+
+/* 연기: 걷히는 끝을 따라 조각마다 조금씩 늦게 피어올랐다가 흩어진다. 클릭은 그대로 통과 */
+.search-smoke {
+  position: absolute;
+  inset: -24px -30px;
+  z-index: 2;
+  pointer-events: none;
+  overflow: visible;
+}
+.search-smoke i {
+  --x: 0;      /* 가로 위치 (0 = 왼쪽 끝, 1 = 오른쪽 끝) */
+  --y: 0px;    /* 세로로 조금씩 흩뜨림 */
+  --size: 120px;
+  position: absolute;
+  left: calc(var(--x) * 100%);
+  top: calc(50% + var(--y));
+  width: var(--size);
+  height: calc(var(--size) * 0.7);
+  margin: calc(var(--size) * -0.35) 0 0 calc(var(--size) * -0.5);
+  border-radius: 50%;
+  background: radial-gradient(closest-side, color-mix(in srgb, var(--smoke) 90%, transparent), color-mix(in srgb, var(--smoke) 45%, transparent) 55%, transparent);
+  filter: blur(7px);
+  opacity: 0;
+}
+.search.show .search-smoke i {
+  animation: search-smoke 1.5s cubic-bezier(0.2, 0.7, 0.3, 1) both;
+  animation-delay: calc(var(--x) * var(--wipe) * 0.85);
+}
+@keyframes search-smoke {
+  0%   { opacity: 0;    transform: translate(-18px, 6px) scale(0.35); }
+  25%  { opacity: 0.95; }
+  100% { opacity: 0;    transform: translate(34px, -22px) scale(1.7); }
+}
+.search-smoke i:nth-child(1)  { --x: 0.00; --y: 4px;   --size: 110px; }
+.search-smoke i:nth-child(2)  { --x: 0.10; --y: -8px;  --size: 130px; }
+.search-smoke i:nth-child(3)  { --x: 0.21; --y: 7px;   --size: 115px; }
+.search-smoke i:nth-child(4)  { --x: 0.32; --y: -5px;  --size: 140px; }
+.search-smoke i:nth-child(5)  { --x: 0.43; --y: 9px;   --size: 120px; }
+.search-smoke i:nth-child(6)  { --x: 0.54; --y: -9px;  --size: 135px; }
+.search-smoke i:nth-child(7)  { --x: 0.65; --y: 5px;   --size: 118px; }
+.search-smoke i:nth-child(8)  { --x: 0.76; --y: -6px;  --size: 132px; }
+.search-smoke i:nth-child(9)  { --x: 0.88; --y: 8px;   --size: 122px; }
+.search-smoke i:nth-child(10) { --x: 1.00; --y: -3px;  --size: 145px; }
+
+/* 움직임 줄이기: 연기 · 걷힘 없이 바로 보인다 (prd.md F2) */
+@media (prefers-reduced-motion: reduce) {
+  .search { transition: none; }
+  .search.show :is(.search-input, .search-icon), .search.show .search-smoke i { animation: none; }
+  .search-smoke { display: none; }
 }
 .search-icon {
   position: absolute;
