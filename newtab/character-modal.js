@@ -67,31 +67,58 @@ function draw() {
   );
 }
 
-/* ───────── 원정대 목록 (모달을 닫지 않고 그 안에 덮어 띄움, 사용자 결정 2026-12-06) ───────── */
+/* ───────── 원정대 목록 (모달을 닫지 않고 그 안에 덮어 띄움, 사용자 결정 2026-12-06) ─────────
+ * 한 페이지에 20명(5열 × 4줄), 넘으면 ‹ › 로 넘긴다. 카드는 판을 빈틈없이 고르게 나눠 채운다 (줄 수만큼 1fr).
+ * 카드 오른쪽 캐릭터 모습은 전투정보실 저장값을 쓰고, 저장된 게 없는 캐릭터만 한 명씩 받는다.
+ */
+const ROSTER_PAGE_SIZE = 20;
+const ROSTER_COLUMNS = 5;
+let rosterPage = 0;
+let photoRun = 0; // 페이지를 넘기거나 닫으면 늘려서, 받던 사진 차례를 멈춘다
+
 function showRoster() {
   const list = current?.roster?.() || [];
+  const at = list.findIndex((c) => c.name === current.character.name);
+  rosterPage = at >= 0 ? Math.floor(at / ROSTER_PAGE_SIZE) : 0; // 지금 보는 캐릭터가 있는 페이지부터
+  drawRoster(list);
   const box = $('cm-roster');
-  replaceChildren(box,
-    el('div', { class: 'cm-roster-head' },
-      el('button', { class: 'cm-roster-back', type: 'button', onclick: hideRoster }, '← 돌아가기'),
-      el('h3', { class: 'cm-roster-title', id: 'cm-roster-title' }, '원정대 목록'),
-      el('span', { class: 'cm-roster-count' }, `${list.length}명`)),
-    list.length
-      ? el('ul', { class: 'cm-roster-list' }, list.map(rosterCard))
-      : el('p', { class: 'cm-note' }, '원정대 정보가 없어요.'));
   box.hidden = false;
   box.querySelector('.cm-roster-back').focus({ preventScroll: true });
+}
+
+function drawRoster(list) {
+  const pages = Math.max(1, Math.ceil(list.length / ROSTER_PAGE_SIZE));
+  rosterPage = Math.min(Math.max(rosterPage, 0), pages - 1);
+  const items = list.slice(rosterPage * ROSTER_PAGE_SIZE, (rosterPage + 1) * ROSTER_PAGE_SIZE);
+  const cols = Math.min(ROSTER_COLUMNS, Math.max(items.length, 1));
+  const rows = Math.max(1, Math.ceil(items.length / cols));
+  const turn = (delta) => () => { rosterPage += delta; drawRoster(list); };
+
+  replaceChildren($('cm-roster'),
+    el('div', { class: 'cm-roster-head' },
+      el('button', { class: 'cm-roster-back', type: 'button', onclick: () => hideRoster() }, '← 돌아가기'),
+      el('h3', { class: 'cm-roster-title', id: 'cm-roster-title' }, '원정대 목록'),
+      el('span', { class: 'cm-roster-count' }, `${list.length}명`),
+      pages > 1 && el('div', { class: 'cm-roster-pager' },
+        el('button', { type: 'button', 'aria-label': '앞 페이지', disabled: rosterPage === 0, onclick: turn(-1) }, '‹'),
+        el('span', { 'aria-live': 'polite' }, `${rosterPage + 1} / ${pages}`),
+        el('button', { type: 'button', 'aria-label': '다음 페이지', disabled: rosterPage >= pages - 1, onclick: turn(1) }, '›'))),
+    items.length
+      ? el('ul', { class: 'cm-roster-list', style: `--cols: ${cols}; --rows: ${rows};` }, items.map(rosterCard))
+      : el('p', { class: 'cm-note' }, '원정대 정보가 없어요.'));
+  loadRosterPhotos(items);
 }
 
 function hideRoster({ focusButton = true } = {}) {
   const box = $('cm-roster');
   if (box.hidden) return false;
   box.hidden = true;
+  photoRun += 1;
   if (focusButton) $('cm-roster-open')?.focus({ preventScroll: true });
   return true;
 }
 
-/** 직업 · 닉네임 · 아이템 레벨 · 전투력. 누르면 그 캐릭터의 상세로 바꾼다 */
+/** 직업 · 닉네임 · 아이템 레벨 · 전투력 + 오른쪽에 캐릭터 모습. 누르면 그 캐릭터의 상세로 바꾼다 */
 function rosterCard(c) {
   const isCurrent = c.name === current.character.name;
   return el('li', {},
@@ -101,11 +128,55 @@ function rosterCard(c) {
       'aria-current': isCurrent ? 'true' : null,
       onclick: () => switchCharacter(c.name),
     },
-      el('span', { class: 'cm-roster-class' }, c.className || '-'),
-      isCurrent && el('span', { class: 'cm-roster-tag' }, '보는 중'),
-      el('strong', { class: 'cm-roster-name' }, c.name),
-      el('span', { class: 'cm-roster-ilvl' }, formatNumber(c.itemLevel)),
-      c.combatPower != null && el('span', { class: 'cm-roster-power', title: '전투력' }, `전투력 ${formatNumber(c.combatPower)}`)));
+      el('span', { class: 'cm-roster-info' },
+        el('span', { class: 'cm-roster-class' }, c.className || '-'),
+        isCurrent && el('span', { class: 'cm-roster-tag' }, '보는 중'),
+        el('strong', { class: 'cm-roster-name' }, c.name),
+        el('span', { class: 'cm-roster-ilvl' }, formatNumber(c.itemLevel)),
+        c.combatPower != null && el('span', { class: 'cm-roster-power', title: '전투력' }, `전투력 ${formatNumber(c.combatPower)}`)),
+      el('span', { class: 'cm-roster-photo', 'data-name': c.name, 'aria-hidden': 'true' },
+        el('span', { class: 'cm-roster-photo-mark' }, (c.className || '?').slice(0, 1)))));
+}
+
+/** 그 카드의 사진 자리에 그림을 넣는다 (https 주소만) */
+function setRosterPhoto(name, src) {
+  if (typeof src !== 'string' || !src.startsWith('https://')) return;
+  const slot = [...$('cm-roster').querySelectorAll('.cm-roster-photo')].find((n) => n.dataset.name === name);
+  if (!slot || slot.querySelector('img')) return;
+  // 그림을 못 불러오면 깨진 그림 대신 직업 첫 글자 자리로 되돌린다
+  const img = el('img', {
+    src, alt: '', loading: 'lazy', referrerpolicy: 'no-referrer',
+    onerror: () => { img.remove(); slot.classList.remove('has-img'); },
+  });
+  slot.append(img);
+  slot.classList.add('has-img');
+}
+
+/**
+ * 저장된 사진은 바로, 저장된 게 없는 캐릭터만 한 명씩 받는다 (1분 100회 제한 — 몰아서 보내지 않음, agents.md 6장).
+ * 오류(키 · 429 · 점검 · 네트워크)가 나면 남은 사람은 받지 않고 멈춘다 — 사진 자리만 남음.
+ */
+async function loadRosterPhotos(items) {
+  const run = ++photoRun;
+  const store = current?.armoryStore;
+  if (!store) return;
+  const missing = [];
+  for (const c of items) {
+    const entry = await store.cached(c.name);
+    if (run !== photoRun) return;
+    if (entry) setRosterPhoto(c.name, entry.data?.image);
+    else missing.push(c.name);
+  }
+  for (const name of missing) {
+    let entry;
+    try {
+      entry = await store.load(name);
+    } catch {
+      return;
+    }
+    if (run !== photoRun) return;
+    setRosterPhoto(name, entry.data?.image);
+  }
 }
 
 async function switchCharacter(name) {
@@ -134,7 +205,7 @@ function portrait() {
   const src = current.armory?.data?.image;
   if (typeof src === 'string' && src.startsWith('https://')) {
     return el('figure', { class: 'cm-portrait' },
-      el('img', { src, alt: `${current.character.name} 캐릭터 모습`, loading: 'lazy', referrerpolicy: 'no-referrer' }));
+      el('img', { src, alt: `${current.character.name} 캐릭터 모습`, loading: 'lazy', referrerpolicy: 'no-referrer', onerror: (e) => e.target.remove() }));
   }
   const text = current.armory?.demo ? '캐릭터 모습은 API 키를 넣으면 보여요'
     : current.armoryState === 'loading' ? '불러오는 중…' : '캐릭터 모습 없음';

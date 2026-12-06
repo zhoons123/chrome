@@ -1429,7 +1429,7 @@ label.cm-daily:hover:not(.done) { box-shadow: inset 0 0 0 2px var(--accent); }
 }
 .cm-roster[hidden] { display: none; }
 @keyframes cm-roster-in { from { opacity: 0; transform: translateY(10px); } }
-.cm-roster-head { display: flex; align-items: center; gap: 14px; padding-right: 56px; }
+.cm-roster-head { display: flex; align-items: center; gap: 14px; }
 .cm-roster-back {
   padding: 7px 14px;
   border: 2px solid var(--edge-line);
@@ -1445,27 +1445,32 @@ label.cm-daily:hover:not(.done) { box-shadow: inset 0 0 0 2px var(--accent); }
 .cm-roster-back:focus-visible { outline: 2px solid var(--accent); outline-offset: 2px; }
 .cm-roster-title { margin: 0; font-family: var(--font-title); font-size: 22px; font-weight: 800; color: var(--title); }
 .cm-roster-count { font-size: 14px; font-weight: 700; color: var(--text-sub); }
+/* 한 페이지 20명(5열 × 4줄)까지. 줄 · 열을 1fr로 나눠 판을 빈틈없이 고르게 채운다 (사용자 결정, 2026-12-06) */
 .cm-roster-list {
   list-style: none;
   margin: 0;
   padding: 4px;
   display: grid;
-  grid-template-columns: repeat(auto-fill, minmax(230px, 1fr));
-  align-content: start;
+  grid-template-columns: repeat(var(--cols, 5), minmax(0, 1fr));
+  grid-template-rows: repeat(var(--rows, 4), minmax(0, 1fr));
   gap: 12px;
-  overflow-y: auto;
-  scrollbar-width: thin;
+  min-height: 0;
+  overflow: hidden;
 }
+.cm-roster-list > li { display: grid; min-height: 0; }
+/* 카드: 왼쪽 정보 | 오른쪽 캐릭터 모습 */
 .cm-roster-card {
+  position: relative;
   display: grid;
-  grid-template-columns: minmax(0, 1fr) auto;
-  grid-template-areas: "class tag" "name name" "ilvl ilvl" "power power";
-  align-items: center;
-  gap: 2px 8px;
+  grid-template-columns: minmax(0, 1fr) minmax(0, 44%);
+  align-items: stretch;
   width: 100%;
-  padding: 14px 16px;
+  height: 100%;
+  min-height: 0;
+  padding: 0;
   border: 0;
   border-radius: 14px;
+  overflow: hidden;
   background: var(--card);
   box-shadow: inset 0 0 0 2px var(--edge-line);
   color: var(--text);
@@ -1477,11 +1482,58 @@ label.cm-daily:hover:not(.done) { box-shadow: inset 0 0 0 2px var(--accent); }
 .cm-roster-card:hover { box-shadow: inset 0 0 0 2px var(--accent), 0 0 14px var(--gold-glow); transform: translateY(-2px); }
 .cm-roster-card:focus-visible { outline: 2px solid var(--accent); outline-offset: 2px; }
 .cm-roster-card.current { box-shadow: inset 0 0 0 2px var(--gold-ink), 0 0 0 3px var(--accent-soft); }
-.cm-roster-class { grid-area: class; justify-self: start; padding: 2px 10px; border-radius: 999px; background: var(--accent-soft); color: var(--accent); font-size: 12.5px; font-weight: 800; }
-.cm-roster-tag { grid-area: tag; font-size: 12px; font-weight: 800; color: var(--gold-ink); }
-.cm-roster-name { grid-area: name; margin-top: 6px; overflow: hidden; font-size: 18px; font-weight: 800; color: var(--title); text-overflow: ellipsis; white-space: nowrap; }
-.cm-roster-ilvl { grid-area: ilvl; font-family: var(--font-title); font-size: 22px; font-weight: 800; color: var(--gold-ink); font-variant-numeric: tabular-nums; }
-.cm-roster-power { grid-area: power; font-size: 12.5px; font-weight: 700; color: var(--text-sub); font-variant-numeric: tabular-nums; }
+.cm-roster-info {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) auto;
+  grid-template-areas: "class tag" "name name" "ilvl ilvl" "power power";
+  align-content: center;
+  align-items: center;
+  gap: 2px 6px;
+  min-width: 0;
+  padding: 12px 6px 12px 16px;
+}
+.cm-roster-class { grid-area: class; justify-self: start; max-width: 100%; overflow: hidden; padding: 2px 10px; border-radius: 999px; background: var(--accent-soft); color: var(--accent); font-size: 12.5px; font-weight: 800; text-overflow: ellipsis; white-space: nowrap; }
+.cm-roster-tag { grid-area: tag; font-size: 11.5px; font-weight: 800; color: var(--gold-ink); white-space: nowrap; }
+.cm-roster-name { grid-area: name; margin-top: 6px; overflow: hidden; font-size: clamp(14px, 1.25vw, 18px); font-weight: 800; color: var(--title); text-overflow: ellipsis; white-space: nowrap; }
+.cm-roster-ilvl { grid-area: ilvl; font-family: var(--font-title); font-size: clamp(17px, 1.5vw, 22px); font-weight: 800; color: var(--gold-ink); font-variant-numeric: tabular-nums; }
+.cm-roster-power { grid-area: power; overflow: hidden; font-size: 12px; font-weight: 700; color: var(--text-sub); font-variant-numeric: tabular-nums; text-overflow: ellipsis; white-space: nowrap; }
+/* 오른쪽 캐릭터 모습: 얼굴 · 상체가 보이게 위쪽 기준으로 채움. 그림이 없으면 직업 첫 글자 */
+.cm-roster-photo {
+  position: relative;
+  display: grid;
+  place-items: center;
+  min-height: 0;
+  overflow: hidden;
+  background: radial-gradient(ellipse at 50% 30%, var(--accent-soft), transparent 75%);
+  border-left: 1px solid var(--gold-line);
+}
+.cm-roster-photo img { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover; object-position: center 12%; }
+.cm-roster-photo-mark { font-family: var(--font-title); font-size: clamp(28px, 3vw, 44px); font-weight: 800; color: var(--accent); opacity: 0.18; }
+.cm-roster-photo.has-img .cm-roster-photo-mark { display: none; }
+/* 페이지 넘김 ‹ 1 / 2 › */
+.cm-roster-pager { display: flex; align-items: center; gap: 8px; margin-left: auto; font-size: 14px; font-weight: 800; color: var(--text); font-variant-numeric: tabular-nums; }
+.cm-roster-pager button {
+  display: grid;
+  place-items: center;
+  width: 32px;
+  height: 32px;
+  padding: 0;
+  border: 2px solid var(--edge-line);
+  border-radius: 50%;
+  background: var(--card);
+  color: var(--text);
+  font: inherit;
+  font-size: 18px;
+  line-height: 1;
+  cursor: pointer;
+}
+.cm-roster-pager button:hover:not(:disabled) { color: var(--accent); box-shadow: 0 0 12px var(--gold-glow); }
+.cm-roster-pager button:disabled { opacity: 0.35; cursor: default; }
+.cm-roster-pager button:focus-visible { outline: 2px solid var(--accent); outline-offset: 2px; }
+/* 좁은 창: 2열로, 넘치면 스크롤 */
+@media (max-width: 900px) {
+  .cm-roster-list { grid-template-columns: repeat(2, minmax(0, 1fr)); grid-template-rows: none; grid-auto-rows: 150px; overflow-y: auto; }
+}
 /* 좁은 창: 위아래로 */
 @media (max-width: 1180px) {
   .char-modal-body { grid-template-columns: 1fr; align-items: start; }
