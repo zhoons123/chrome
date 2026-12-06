@@ -1268,7 +1268,8 @@ body.panel-open .dock-btn::after { display: none; }
 .cm-eng-level { font-size: 12.5px; font-weight: 700; color: var(--gold-ink); white-space: nowrap; }
 .cm-eng-stone { padding: 1px 8px; border-radius: 999px; background: var(--accent-soft); color: var(--accent); font-size: 11.5px; font-weight: 700; white-space: nowrap; }
 /* 오른쪽: 일일 숙제 → 이번 주 레이드 */
-.cm-week { display: grid; gap: 14px; align-content: start; min-width: 0; }
+/* 제목 · 숙제 · 제목 · 레이드 다음 남은 높이(1fr)의 가운데에 "원정대 목록" 버튼 (사용자 결정, 2026-12-06) */
+.cm-week { display: grid; grid-template-rows: auto auto auto auto 1fr; gap: 14px; min-width: 0; }
 .cm-section-title { margin: 10px 0 0; font-family: var(--font-title); font-size: 18px; font-weight: 800; color: var(--title); }
 .cm-section-title:first-child { margin-top: 0; }
 .cm-week-body { display: grid; gap: 14px; }
@@ -1398,7 +1399,8 @@ label.cm-daily:hover:not(.done) { box-shadow: inset 0 0 0 2px var(--accent); }
 /* 오른쪽 맨 아래 "원정대 목록" 버튼 */
 .cm-roster-open {
   justify-self: stretch;
-  margin-top: 4px;
+  align-self: center;
+  margin-top: -14px; /* 위 줄과의 gap(14px)을 빼야 성당 밑 남은 공간의 정확한 가운데 */
   padding: 11px 16px;
   border: 2px solid var(--edge-line);
   border-radius: 12px;
