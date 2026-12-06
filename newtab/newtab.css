@@ -285,12 +285,12 @@ button { font: inherit; color: inherit; }
 }
 
 .search {
-  /* 연기가 왼쪽 → 오른쪽으로 덮고, 연기가 걷힌 곳부터 검색창이 드러난다 (prd.md F2).
-     세 값이 서로 맞물려 있다: 연기 조각은 --sweep 동안 차례로 피어나고,
+  /* 연기가 위 → 아래로 덮고, 연기가 걷힌 곳부터 검색창이 위에서 아래로 드러난다 (prd.md F2).
+     세 값이 서로 맞물려 있다: 연기 줄은 --sweep 동안 위에서부터 차례로 피어나고,
      검색창의 드러나는 끝은 --lag만큼 늦게 같은 빠르기로 따라와 늘 "흩어지기 시작한 연기" 밑에 있다 */
-  --sweep: 0.77s;               /* 연기가 왼쪽 끝에서 오른쪽 끝까지 번지는 시간 */
-  --lag: 0.6s;                  /* 연기가 덮은 뒤 검색창이 드러나기까지 */
-  --puff: 1.5s;                 /* 연기 조각 하나가 피어나서 사라지기까지 */
+  --sweep: 0.3s;                /* 연기가 위 끝에서 아래 끝까지 번지는 시간 */
+  --lag: 0.28s;                 /* 연기가 덮은 뒤 검색창이 드러나기까지 */
+  --puff: 0.75s;                /* 연기 조각 하나가 피어나서 사라지기까지 */
   --smoke: var(--accent);       /* 포인트 색: 라이트 로열 네이비 · 다크 샴페인 골드 */
   position: relative;
   max-width: 620px;
@@ -298,14 +298,14 @@ button { font: inherit; color: inherit; }
   /* 숨김 상태: 투명. 흐림 · 위치는 여기서 주지 않는다 — .search에 filter를 걸면 연기까지 함께 뭉개진다 */
   opacity: 0;
   pointer-events: none;
-  transition: opacity 0.2s ease-out;
+  transition: opacity 0.15s ease-out;
 }
 .search.show {
   opacity: 1;
   pointer-events: auto;
 }
 
-/* 입력칸 · 돋보기만 왼쪽에서 오른쪽으로 걷힌다.
+/* 입력칸 · 돋보기만 위에서 아래로 걷힌다.
    clip-path를 .search에 걸면 아래로 펼쳐지는 자동 완성 목록이 잘리므로 여기에만 건다.
    fill-mode backwards: 기다리는 동안은 숨겨 두고, 끝나면 clip-path가 사라져 포커스 빛(box-shadow)이 잘리지 않는다.
    연기와 같은 빠르기(linear)여야 드러나는 끝이 연기 밑에서 벗어나지 않는다 */
@@ -313,11 +313,11 @@ button { font: inherit; color: inherit; }
   animation: search-wipe var(--sweep) linear var(--lag) backwards;
 }
 @keyframes search-wipe {
-  from { clip-path: inset(-30px 100% -30px -30px round 999px); }
+  from { clip-path: inset(-30px -30px 100% -30px round 999px); }
   to   { clip-path: inset(-30px -30px -30px -30px round 999px); }
 }
 
-/* 연기: 조각마다 진하게 피어나 검색창 자리를 덮었다가, 부풀며 흩어진다. 클릭은 그대로 통과 */
+/* 연기: 가로로 넓은 조각들이 위 줄부터 진하게 피어나 검색창 자리를 덮었다가, 아래로 부풀며 흩어진다. 클릭은 그대로 통과 */
 .search-smoke {
   position: absolute;
   inset: -26px -34px;
@@ -327,14 +327,14 @@ button { font: inherit; color: inherit; }
 }
 .search-smoke i {
   --x: 0;      /* 가로 위치 (0 = 왼쪽 끝, 1 = 오른쪽 끝) */
-  --y: 0px;    /* 세로로 조금씩 흩뜨림 */
-  --size: 130px;
+  --y: 0;      /* 세로 위치 (0 = 위 끝, 1 = 아래 끝) — 늦춤도 이 값으로 정한다 */
+  --size: 230px;
   position: absolute;
   left: calc(var(--x) * 100%);
-  top: calc(50% + var(--y));
+  top: calc(var(--y) * 100%);
   width: var(--size);
-  height: calc(var(--size) * 0.78);
-  margin: calc(var(--size) * -0.39) 0 0 calc(var(--size) * -0.5);
+  height: calc(var(--size) * 0.5);
+  margin: calc(var(--size) * -0.25) 0 0 calc(var(--size) * -0.5);
   border-radius: 50%;
   /* 가운데는 거의 불투명 — 겹친 조각들이 검색창을 가릴 만큼 진하게 */
   background: radial-gradient(closest-side, var(--smoke), color-mix(in srgb, var(--smoke) 85%, transparent) 45%, color-mix(in srgb, var(--smoke) 35%, transparent) 75%, transparent);
@@ -343,28 +343,29 @@ button { font: inherit; color: inherit; }
 }
 .search.show .search-smoke i {
   animation: search-smoke var(--puff) cubic-bezier(0.3, 0.6, 0.4, 1) both;
-  animation-delay: calc(var(--x) * var(--sweep));
+  animation-delay: calc(var(--y) * var(--sweep));
 }
 @keyframes search-smoke {
-  0%   { opacity: 0; transform: translate(-14px, 4px) scale(0.45); }
-  12%  { opacity: 1; transform: translate(-6px, 0) scale(0.9); }
-  40%  { opacity: 1; transform: translate(4px, -4px) scale(1.05); }
-  100% { opacity: 0; transform: translate(36px, -26px) scale(1.75); }
+  0%   { opacity: 0; transform: translateY(-12px) scale(0.5); }
+  12%  { opacity: 1; transform: translateY(-4px) scale(0.9); }
+  40%  { opacity: 1; transform: translateY(2px) scale(1.05); }
+  100% { opacity: 0; transform: translate(10px, 22px) scale(1.6); }
 }
-.search-smoke i:nth-child(1) { --x: 0.00; --y: 4px; --size: 120px; }
-.search-smoke i:nth-child(2) { --x: 0.08; --y: -9px; --size: 145px; }
-.search-smoke i:nth-child(3) { --x: 0.15; --y: 7px; --size: 128px; }
-.search-smoke i:nth-child(4) { --x: 0.23; --y: -5px; --size: 150px; }
-.search-smoke i:nth-child(5) { --x: 0.31; --y: 10px; --size: 132px; }
-.search-smoke i:nth-child(6) { --x: 0.38; --y: -8px; --size: 146px; }
-.search-smoke i:nth-child(7) { --x: 0.46; --y: 5px; --size: 124px; }
-.search-smoke i:nth-child(8) { --x: 0.54; --y: -6px; --size: 140px; }
-.search-smoke i:nth-child(9) { --x: 0.62; --y: 9px; --size: 135px; }
-.search-smoke i:nth-child(10) { --x: 0.69; --y: -4px; --size: 150px; }
-.search-smoke i:nth-child(11) { --x: 0.77; --y: 6px; --size: 126px; }
-.search-smoke i:nth-child(12) { --x: 0.85; --y: -10px; --size: 144px; }
-.search-smoke i:nth-child(13) { --x: 0.92; --y: 3px; --size: 138px; }
-.search-smoke i:nth-child(14) { --x: 1.00; --y: -3px; --size: 155px; }
+/* 위 줄부터 4줄 — 줄마다 4장 · 3장을 엇갈려 빈틈 없이 덮는다 */
+.search-smoke i:nth-child(1)  { --x: 0.00; --y: 0.00; --size: 220px; }
+.search-smoke i:nth-child(2)  { --x: 0.33; --y: 0.03; --size: 250px; }
+.search-smoke i:nth-child(3)  { --x: 0.66; --y: 0.00; --size: 235px; }
+.search-smoke i:nth-child(4)  { --x: 1.00; --y: 0.04; --size: 225px; }
+.search-smoke i:nth-child(5)  { --x: 0.17; --y: 0.34; --size: 245px; }
+.search-smoke i:nth-child(6)  { --x: 0.50; --y: 0.32; --size: 260px; }
+.search-smoke i:nth-child(7)  { --x: 0.83; --y: 0.35; --size: 240px; }
+.search-smoke i:nth-child(8)  { --x: 0.00; --y: 0.66; --size: 230px; }
+.search-smoke i:nth-child(9)  { --x: 0.33; --y: 0.68; --size: 250px; }
+.search-smoke i:nth-child(10) { --x: 0.66; --y: 0.65; --size: 240px; }
+.search-smoke i:nth-child(11) { --x: 1.00; --y: 0.67; --size: 225px; }
+.search-smoke i:nth-child(12) { --x: 0.17; --y: 1.00; --size: 235px; }
+.search-smoke i:nth-child(13) { --x: 0.50; --y: 0.97; --size: 255px; }
+.search-smoke i:nth-child(14) { --x: 0.83; --y: 1.00; --size: 230px; }
 
 /* 움직임 줄이기: 연기 · 걷힘 없이 바로 보인다 (prd.md F2) */
 @media (prefers-reduced-motion: reduce) {
