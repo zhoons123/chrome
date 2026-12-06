@@ -27,6 +27,7 @@ export async function openCharacterModal(opts) {
   if (!opts) return;
   const { name } = opts.character;
   const armory = await opts.armoryStore.cached(name);
+  jobIcons = (await opts.jobIcons?.().catch(() => null)) || {};
   current = { ...opts, daily: await opts.dailyStore.get(name), armory, armoryState: armory ? 'ready' : 'loading' };
   draw();
   const dialog = $('char-modal');
@@ -144,10 +145,10 @@ function rosterCard(c) {
 
 /** 직업 이름 왼쪽 아이콘 — 밸패 사이트가 준 data:image/ 그림만. 없으면 이름만.
  * 원본은 흰색이라 라이트 모드에서 안 보여서, 모양만 따서(mask) 직업 글자색으로 칠한다 */
-function jobIcon(className) {
+function jobIcon(className, cls = 'cm-roster-job-icon') {
   const src = jobIcons[className];
   if (typeof src !== 'string' || !/^data:image\/[a-z+.-]+;base64,[A-Za-z0-9+/=]+$/.test(src)) return null;
-  const icon = el('span', { class: 'cm-roster-job-icon', 'aria-hidden': 'true' });
+  const icon = el('span', { class: cls, 'aria-hidden': 'true' });
   icon.style.setProperty('--job-icon', `url("${src}")`);
   return icon;
 }
@@ -212,7 +213,9 @@ async function switchCharacter(name) {
 function profile() {
   const { character: c, rank, total } = current;
   return el('section', { class: 'cm-profile' },
-    el('span', { class: 'cm-class' }, c.className || '-'),
+    el('div', { class: 'cm-class-row' },
+      jobIcon(c.className, 'cm-job-icon'),
+      el('span', { class: 'cm-class' }, c.className || '-')),
     el('h2', { class: 'cm-name', id: 'char-modal-name' }, c.name),
     el('span', { class: 'cm-server' }, [c.server, total && `원정대 ${total}명 중 ${rank}번째`].filter(Boolean).join(' · ')),
     el('div', { class: 'cm-stats' },

@@ -1117,6 +1117,9 @@ body.panel-open .dock-btn::after { display: none; }
   align-content: start;
   min-width: 0;
 }
+/* 직업 줄: 왼쪽에 직업 아이콘(밸패 사이트 jobIcons, 원정대 목록과 같은 그림) + 직업 이름 (사용자 결정, 2026-12-06) */
+.cm-class-row { display: flex; align-items: center; gap: 10px; min-width: 0; }
+.cm-job-icon { flex: none; width: 36px; height: 36px; color: var(--accent); background: currentColor; -webkit-mask: var(--job-icon) center / contain no-repeat; mask: var(--job-icon) center / contain no-repeat; }
 .cm-class {
   justify-self: start;
   padding: 3px 12px;
