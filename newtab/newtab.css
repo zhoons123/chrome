@@ -1178,6 +1178,82 @@ body.panel-open .dock-btn::after { display: none; }
   font-size: 14px;
   color: var(--text-sub);
 }
+/* 일일 숙제 (data/dailies.js): 휴식 게이지 카드 · 개수 카드 */
+.cm-dailies { display: grid; grid-template-columns: repeat(auto-fill, minmax(230px, 1fr)); gap: 12px; }
+.cm-daily {
+  display: grid;
+  gap: 10px;
+  align-content: start;
+  padding: 14px 16px;
+  border-radius: 14px;
+  background: var(--card);
+  box-shadow: inset 0 0 0 2px var(--edge-line);
+  transition: box-shadow 0.2s;
+}
+.cm-daily.done { box-shadow: inset 0 0 0 2px var(--up); }
+.cm-daily-head { display: flex; align-items: center; gap: 10px; min-height: 22px; }
+label.cm-daily-head { cursor: pointer; }
+.cm-daily-head .raid-check { width: 18px; height: 18px; }
+.cm-daily-name { font-size: 17px; font-weight: 800; color: var(--title); }
+.cm-daily.done .cm-daily-name { color: var(--up); }
+.cm-daily-tag { margin-left: auto; font-size: 12px; font-weight: 700; color: var(--up); }
+/* 휴식 게이지: 20마다 눈금 (0~200 → 10칸) */
+.cm-gauge {
+  position: relative;
+  height: 10px;
+  border-radius: 999px;
+  background: var(--accent-soft);
+  overflow: hidden;
+}
+.cm-gauge span { display: block; height: 100%; background: var(--gold-ink); border-radius: inherit; transition: width 0.25s cubic-bezier(0.2, 0.8, 0.2, 1); }
+.cm-gauge::after {
+  content: "";
+  position: absolute;
+  inset: 0;
+  background: repeating-linear-gradient(90deg, transparent 0 calc(10% - 1px), var(--panel-solid) calc(10% - 1px) 10%);
+  pointer-events: none;
+}
+.cm-daily-row { display: flex; align-items: center; justify-content: space-between; gap: 10px; }
+.cm-daily-label { font-size: 12.5px; font-weight: 700; color: var(--text-sub); }
+.cm-stepper { display: flex; align-items: center; gap: 6px; }
+.cm-step {
+  display: grid;
+  place-items: center;
+  width: 28px;
+  height: 28px;
+  padding: 0;
+  border: 1px solid var(--card-border);
+  border-radius: 8px;
+  background: var(--panel-solid);
+  color: var(--text);
+  font-size: 17px;
+  font-weight: 700;
+  line-height: 1;
+  cursor: pointer;
+}
+.cm-step:hover:not(:disabled) { border-color: var(--accent); color: var(--accent); }
+.cm-step:disabled { opacity: 0.35; cursor: default; }
+.cm-step:focus-visible { outline: 2px solid var(--accent); outline-offset: 1px; }
+.cm-gauge-value { min-width: 70px; text-align: center; font-family: var(--font-title); font-size: 18px; font-weight: 800; color: var(--gold-ink); font-variant-numeric: tabular-nums; }
+.cm-gauge-value small { font-size: 12px; font-weight: 700; color: var(--text-faint); }
+.cm-count-input {
+  width: 70px;
+  height: 28px;
+  padding: 0 6px;
+  border: 1px solid var(--card-border);
+  border-radius: 8px;
+  background: var(--panel-solid);
+  color: var(--gold-ink);
+  font: inherit;
+  font-family: var(--font-title);
+  font-size: 16px;
+  font-weight: 800;
+  text-align: center;
+  font-variant-numeric: tabular-nums;
+  appearance: textfield;
+}
+.cm-count-input::-webkit-inner-spin-button, .cm-count-input::-webkit-outer-spin-button { appearance: none; margin: 0; }
+.cm-count-input:focus { outline: none; border-color: var(--accent); box-shadow: 0 0 0 3px var(--accent-soft); }
 .cm-ladder { list-style: none; margin: 0; padding: 0; display: grid; grid-template-columns: repeat(auto-fill, minmax(230px, 1fr)); gap: 8px; }
 .cm-ladder li {
   display: grid;
@@ -1204,7 +1280,7 @@ body.panel-open .dock-btn::after { display: none; }
 }
 @media (prefers-reduced-motion: reduce) {
   .char-modal[open] { animation: none; }
-  .cm-bar span, .cm-raid { transition: none; }
+  .cm-bar span, .cm-raid, .cm-daily, .cm-gauge span { transition: none; }
 }
 
 /* ───────── 이번 주 밸패 ───────── */

@@ -2,7 +2,8 @@
 
 import { el, svgEl, replaceChildren, formatNumber, truncateBytes } from '../lib/dom.js';
 import { KEYS, getSettings, getApiKey } from '../lib/storage.js';
-import { DEMO_ROSTER, createDemoCheckStore, demoCalendar } from '../lib/demo.js';
+import { DEMO_ROSTER, DEMO_DAILIES, createDemoCheckStore, demoCalendar } from '../lib/demo.js';
+import { createDailyStore } from '../lib/daily-content.js';
 import {
   formatHM, formatRemaining, formatAgo, getNextWeeklyReset,
 } from '../lib/time.js';
@@ -92,11 +93,13 @@ async function renderRoster({ force = false } = {}) {
   // API 키가 없으면 샘플 원정대로 보여 준다 (prd.md F8)
   if (await isDemoMode()) {
     checkStore = demoCheckStore ??= createDemoCheckStore();
+    dailyStore = demoDailyStore ??= createDailyStore({ persist: false, initial: DEMO_DAILIES });
     rosterCache = { savedAt: Date.now(), data: DEMO_ROSTER, demo: true };
     await drawRoster(rosterCache);
     return;
   }
   checkStore = REAL_CHECK_STORE;
+  dailyStore = REAL_DAILY_STORE;
   if (rosterCache?.demo) rosterCache = null; // 체험 원정대 위에 오류 안내만 덧붙지 않게
 
   // 1) 저장된 데이터로 먼저 그린다
@@ -131,6 +134,11 @@ async function renderRoster({ force = false } = {}) {
 const REAL_CHECK_STORE = { get: getChecks, toggle: toggleCheck };
 let checkStore = REAL_CHECK_STORE;
 let demoCheckStore = null; // 새 탭 하나에서는 같은 체험 체크 상태를 유지
+
+/** 캐릭터 상세 모달의 일일 숙제 저장소 — 체험 모드에서는 저장하지 않는 메모리 버전 (lib/daily-content.js) */
+const REAL_DAILY_STORE = createDailyStore();
+let dailyStore = REAL_DAILY_STORE;
+let demoDailyStore = null;
 
 let rosterChecks = {}; // 지금 화면에 그린 체크 상태 { 캐릭터: { 레이드 id: true } }
 let raidMembers = [];  // 레이드 체크 대상 (아이템 레벨 상위 6명)
@@ -262,6 +270,7 @@ function characterModalContext(name) {
     total: roster.length,
     isTop: raidMembers.some((c) => c.name === name),
     getChecks: () => rosterChecks[name] || {},
+    dailyStore,
     onToggle: async (raidId) => {
       const wasComplete = isAllComplete();
       await checkStore.toggle(name, raidId);
