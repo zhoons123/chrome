@@ -52,7 +52,7 @@
 - 한국 도시 검색은 "서울특별시"처럼 정식 이름으로만 잡히므로 `searchPlaces()`가 뒤붙임(시·광역시·특별시…)을 붙여 함께 찾고 인구순으로 정렬한다.
 - 날씨 아이콘은 `newtab/weather-view.js`에서 SVG로 직접 그리고, 색은 `--wx-*` 변수로 둔다.
 - 날씨 위젯은 `newtab/drag.js`로 끌고, 압핀 위치는 `KEYS.WEATHER_PIN`(패널의 `PANEL_PINS`와 따로 — 서로 덮어쓰지 않게).
-- 위젯의 오늘 날짜는 `formatDateLabel()`(KST)로 그리고 1분마다 확인해 자정에 바뀐다.
+- 위젯의 오늘 날짜는 `formatDateLabel()`(KST)로 그리고 1분마다 확인해 자정에 바뀐다. 그 오른쪽에 나침반 아이콘 + `shortPlaceName()`(lib/weather-api.js)으로 줄인 지역 이름 (특별시 · 광역시 · 시 · 군 · 구 · 읍 · 면 · 동 · 리를 뗌, 한 글자만 남으면 그대로).
 - 최저/최고 기온은 현재 기온 오른쪽에 굵게(`.wx-now-row`). 오른쪽 아래 온도계 버튼(`#weather-toggle`)으로 위젯을 켜고 끄며 상태는 `KEYS.WEATHER_HIDDEN`. 꺼도 날씨는 계속 받는다 (배경 장면 · 날씨 효과가 씀).
 - 우산 말풍선 기준은 `UMBRELLA_THRESHOLD`(60%). X로 닫은 날짜(KST)는 `KEYS.UMBRELLA_HIDDEN_DAY`.
 

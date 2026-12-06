@@ -5,7 +5,7 @@
 import { el, svgEl, replaceChildren } from '../lib/dom.js';
 import { KEYS, getValue, setValue, getSettings, saveSettings } from '../lib/storage.js';
 import { getCachedWeather, loadWeather } from '../lib/data.js';
-import { weatherKind, WEATHER_LABELS, UMBRELLA_THRESHOLD, DEFAULT_LOCATION, searchPlaces } from '../lib/weather-api.js';
+import { weatherKind, WEATHER_LABELS, UMBRELLA_THRESHOLD, DEFAULT_LOCATION, searchPlaces, shortPlaceName } from '../lib/weather-api.js';
 import { makeDraggable, clampPosition } from './drag.js';
 import { formatAgo, kstDateKey, formatDateLabel } from '../lib/time.js';
 
@@ -87,7 +87,10 @@ async function drawWeather(cache) {
   replaceChildren(document.getElementById('weather-main'),
     el('span', { class: 'wx-icon', 'aria-hidden': 'true' }, weatherIcon(kind, w.isDay)),
     el('div', { class: 'wx-temp' },
-      el('span', { class: 'wx-date', id: 'weather-date' }, formatDateLabel()),
+      // 날짜 오른쪽에 나침반 + 짧은 지역 이름 (prd.md F9)
+      el('div', { class: 'wx-date-row' },
+        el('span', { class: 'wx-date', id: 'weather-date' }, formatDateLabel()),
+        place && el('span', { class: 'wx-loc' }, compassIcon(), shortPlaceName(place))),
       // 현재 기온 오른쪽에 최저(위) · 최고(아래)
       el('div', { class: 'wx-now-row' },
         el('strong', { class: 'wx-now' }, degree(w.temp)),
@@ -100,6 +103,14 @@ async function drawWeather(cache) {
       await umbrellaBubble(w.rainChance)),
   );
   placeBubble();
+}
+
+/** 지역 이름 앞 나침반 — 원 + 남북 바늘(북쪽만 채움) */
+function compassIcon() {
+  return svgEl('svg', { class: 'wx-compass', viewBox: '0 0 24 24', 'aria-hidden': 'true' },
+    svgEl('circle', { cx: 12, cy: 12, r: 9.5, fill: 'none', stroke: 'currentColor', 'stroke-width': 1.8 }),
+    svgEl('path', { d: 'M12 5.5 14.6 12h-5.2z', fill: 'currentColor' }),
+    svgEl('path', { d: 'M12 18.5 9.4 12h5.2z', fill: 'none', stroke: 'currentColor', 'stroke-width': 1.4, 'stroke-linejoin': 'round' }));
 }
 
 /** 오늘 날짜(KST)가 바뀌었으면 글자만 바꾼다 */

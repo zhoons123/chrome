@@ -1057,7 +1057,11 @@ body.panel-open .dock-btn::after { display: none; }
 /* ② 현재 기온 + 오른쪽에 굵게 최저/최고 (prd.md F9) */
 .wx-temp { display: grid; line-height: 1.1; }
 /* 오늘 날짜: 기온 위에 작게 (prd.md F9) */
-.wx-date { margin-bottom: 2px; font-size: 12px; font-weight: 600; color: var(--gold-text); white-space: nowrap; font-variant-numeric: tabular-nums; }
+.wx-date-row { display: flex; align-items: center; gap: 8px; margin-bottom: 2px; white-space: nowrap; }
+.wx-date { font-size: 12px; font-weight: 600; color: var(--gold-text); font-variant-numeric: tabular-nums; }
+/* 날짜 옆 나침반 + 지역 이름 (prd.md F9) — 글자는 날짜보다 한 단계 흐리게, 아이콘만 강조색 */
+.wx-loc { display: inline-flex; align-items: center; gap: 3px; font-size: 12px; font-weight: 600; color: var(--text-sub); }
+.wx-compass { width: 12px; height: 12px; flex: none; color: var(--gold-ink); }
 .wx-now { font-family: var(--font-title); font-size: 30px; font-weight: 800; color: var(--title); font-variant-numeric: tabular-nums; }
 .wx-now-row { display: flex; align-items: center; gap: 9px; }
 .wx-range { display: grid; gap: 1px; font-size: 12px; font-weight: 700; line-height: 1.2; font-variant-numeric: tabular-nums; white-space: nowrap; }
