@@ -1479,16 +1479,27 @@ label.cm-daily:hover:not(.done) { box-shadow: inset 0 0 0 2px var(--accent); }
   border-radius: 14px;
   overflow: hidden;
   background: var(--card);
-  box-shadow: inset 0 0 0 2px var(--edge-line);
   color: var(--text);
   font: inherit;
   text-align: left;
   cursor: pointer;
   transition: box-shadow 0.2s, transform 0.2s;
+  --card-ring: var(--edge-line);
 }
-.cm-roster-card:hover { box-shadow: inset 0 0 0 2px var(--accent), 0 0 14px var(--gold-glow); transform: translateY(-2px); }
+/* 테두리는 사진 위에 얹는 층으로 그린다 — 카드 자체에 그리면 오른쪽 사진이 덮어 사진 쪽 테두리가 안 보인다 (사용자 결정, 2026-12-06) */
+.cm-roster-card::after {
+  content: "";
+  position: absolute;
+  inset: 0;
+  z-index: 2;
+  border-radius: inherit;
+  box-shadow: inset 0 0 0 2px var(--card-ring);
+  pointer-events: none;
+  transition: box-shadow 0.2s;
+}
+.cm-roster-card:hover { --card-ring: var(--accent); box-shadow: 0 0 14px var(--gold-glow); transform: translateY(-2px); }
 .cm-roster-card:focus-visible { outline: 2px solid var(--accent); outline-offset: 2px; }
-.cm-roster-card.current { box-shadow: inset 0 0 0 2px var(--gold-ink), 0 0 0 3px var(--accent-soft); }
+.cm-roster-card.current { --card-ring: var(--gold-ink); box-shadow: 0 0 0 3px var(--accent-soft); }
 .cm-roster-info {
   display: grid;
   grid-template-columns: minmax(0, 1fr);
