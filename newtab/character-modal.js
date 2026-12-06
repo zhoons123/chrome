@@ -441,19 +441,38 @@ function gemTitle(list) {
   return `보석 (${count.겁}겁, ${count.작}작)`;
 }
 
-/** 보석: 레벨 높은 순 — "10겁" · "8작", 마우스를 올리거나 키보드로 고르면 보석 말풍선 */
+/* 보석은 겁(멸 포함) 줄 → 작(홍 포함) 줄로 나눠 놓고, 모두 합쳐 최대 3줄 (사용자 결정, 2026-12-06).
+ * 한 줄 칸 수는 5칸부터 늘려 가며 3줄 안에 들어가는 가장 작은 값 — 보석 11개면 5칸으로 늘 3줄 이하 */
+const GEM_MAX_ROWS = 3;
+const GEM_MIN_COLUMNS = 5;
+
+function gemColumns(groups) {
+  const rowsFor = (cols) => groups.reduce((sum, g) => sum + Math.ceil(g.length / cols), 0);
+  let cols = GEM_MIN_COLUMNS;
+  while (rowsFor(cols) > GEM_MAX_ROWS && cols < Math.max(...groups.map((g) => g.length))) cols += 1;
+  return cols;
+}
+
+/** 보석: 겁 · 작으로 나눈 묶음마다 레벨 높은 순 — "10겁" · "8작", 마우스를 올리거나 키보드로 고르면 보석 말풍선 */
 function gems(list) {
   if (!list?.length) return empty('장착한 보석이 없어요.');
-  return el('ul', { class: 'cm-gems' }, list.map((g) => {
-    const icon = typeof g.icon === 'string' && g.icon.startsWith('https://')
-      ? el('img', { src: g.icon, alt: '', loading: 'lazy', referrerpolicy: 'no-referrer' })
-      : el('span', { class: 'cm-gem-mark', 'aria-hidden': 'true' });
-    const label = `${g.level ?? '-'}${gemShort(g)}`;
-    return el('li', { class: `cm-gem${g.grade === '고대' ? ' ancient' : ''}`, tabindex: '0', 'aria-label': `${label} — ${gemTipText(g)}` },
-      icon,
-      el('strong', { class: 'cm-gem-level' }, label),
-      gemTip(g));
-  }));
+  const byGroup = { 겁: [], 작: [], 기타: [] };
+  for (const g of list) byGroup[GEM_GROUP[gemShort(g)] || '기타'].push(g);
+  const groups = Object.entries(byGroup).filter(([, items]) => items.length);
+  const cols = gemColumns(groups.map(([, items]) => items));
+  return el('div', { class: 'cm-gem-groups', style: `--gem-cols: ${cols};` },
+    groups.map(([name, items]) => el('ul', { class: 'cm-gems', 'aria-label': `${name} 보석 ${items.length}개` }, items.map(gemTile))));
+}
+
+function gemTile(g) {
+  const icon = typeof g.icon === 'string' && g.icon.startsWith('https://')
+    ? el('img', { src: g.icon, alt: '', loading: 'lazy', referrerpolicy: 'no-referrer' })
+    : el('span', { class: 'cm-gem-mark', 'aria-hidden': 'true' });
+  const label = `${g.level ?? '-'}${gemShort(g)}`;
+  return el('li', { class: `cm-gem${g.grade === '고대' ? ' ancient' : ''}`, tabindex: '0', 'aria-label': `${label} — ${gemTipText(g)}` },
+    icon,
+    el('strong', { class: 'cm-gem-level' }, label),
+    gemTip(g));
 }
 
 /** 예전 캐시(이름 · 추가 효과를 저장하기 전)도 말풍선이 비지 않게 이름을 만들어 쓴다 */

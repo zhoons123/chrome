@@ -1206,7 +1206,9 @@ body.panel-open .dock-btn::after { display: none; }
 }
 .cm-ap-nodes li::before { content: ""; position: absolute; left: 0; top: 0.5em; width: 5px; height: 5px; border-radius: 1px; background: var(--ap); transform: rotate(45deg); }
 /* 보석: 레벨 높은 순, 고대 등급은 금테 */
-.cm-gems { list-style: none; margin: 0; padding: 0; display: grid; grid-template-columns: repeat(auto-fill, minmax(50px, 1fr)); gap: 6px; }
+/* 겁 줄 · 작 줄로 나눔 — 칸 수(--gem-cols)는 모두 합쳐 3줄이 되게 JS가 정함 */
+.cm-gem-groups { display: grid; gap: 10px; }
+.cm-gems { list-style: none; margin: 0; padding: 0; display: grid; grid-template-columns: repeat(var(--gem-cols, 5), minmax(0, 1fr)); gap: 6px; }
 .cm-gem {
   display: grid;
   justify-items: center;
