@@ -1072,6 +1072,128 @@ body.panel-open .dock-btn::after { display: none; }
 .widget-patch .patch-none, .widget-patch .notice { contain: inline-size; }
 .widget-foot { display: flex; justify-content: center; margin-top: 14px; }
 
+/* ───────── 거래소 시세 (prd.md F11, newtab/market-view.js) ───────── */
+/* 오름 빨강 · 내림 파랑은 임시 (prd.md 9장 미정) */
+.panel.widget-market { --mk-rise: #c94a4a; --mk-fall: #2f6fd0; width: min(420px, calc(100vw - 36px)); }
+:root[data-theme="dark"] .panel.widget-market { --mk-rise: #ef6b6b; --mk-fall: #6aa6ff; }
+.mk-list { list-style: none; margin: 0; padding: 0; display: grid; gap: 8px; }
+.mk-row {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) 72px 76px auto;
+  align-items: center;
+  column-gap: 10px;
+  padding: 9px 10px 9px 12px;
+  border-radius: 12px;
+  background: var(--card);
+  box-shadow: inset 0 0 0 1px var(--gold-line);
+}
+/* 목표에 닿은 품목: 금테 + 은은한 빛 (라이트는 로열 네이비) */
+.mk-row.reached {
+  box-shadow: inset 0 0 0 2px var(--edge-1), 0 0 14px var(--gold-glow);
+}
+.mk-main { display: grid; min-width: 0; }
+.mk-name { font-size: 14px; font-weight: 800; color: var(--title); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.mk-sub { font-size: 11.5px; color: var(--text-sub); white-space: nowrap; }
+.mk-spark { width: 72px; height: 26px; overflow: visible; }
+.mk-spark-line { fill: none; stroke: var(--gold-ink); stroke-width: 1.6; stroke-linecap: round; stroke-linejoin: round; }
+.mk-spark-area { fill: var(--gold-ink); opacity: 0.1; }
+.mk-spark-dot { fill: var(--gold-ink); }
+.mk-price { display: grid; justify-items: end; font-variant-numeric: tabular-nums; }
+.mk-now { font-family: var(--font-title); font-size: 16px; font-weight: 800; color: var(--gold-ink); line-height: 1.2; }
+.mk-now::after { content: "G"; margin-left: 2px; font-size: 11px; font-weight: 700; opacity: 0.7; }
+.mk-rate { font-size: 11.5px; font-weight: 700; white-space: nowrap; }
+.mk-rate.up { color: var(--mk-rise); }
+.mk-rate.down { color: var(--mk-fall); }
+.mk-rate.flat { color: var(--text-faint); }
+.mk-actions { display: flex; gap: 2px; }
+.mk-icon {
+  display: grid;
+  place-items: center;
+  width: 24px;
+  height: 24px;
+  padding: 0;
+  border: 0;
+  border-radius: 7px;
+  background: none;
+  color: var(--text-faint);
+  font-size: 17px;
+  line-height: 1;
+}
+.mk-icon svg { width: 15px; height: 15px; }
+.mk-icon:hover { color: var(--accent); background: var(--accent-soft); }
+.mk-icon:focus-visible { outline: 2px solid var(--accent); outline-offset: 1px; }
+.mk-target-btn.on { color: var(--accent); }
+.mk-target {
+  grid-column: 1 / -1;
+  margin-top: 4px;
+  font-size: 12px;
+  font-weight: 600;
+  color: var(--text-sub);
+  font-variant-numeric: tabular-nums;
+}
+.mk-row.reached .mk-target { color: var(--gold-ink); font-weight: 800; }
+.mk-target-edit { grid-column: 1 / -1; display: flex; flex-wrap: wrap; gap: 6px; margin-top: 8px; }
+.mk-target-edit .mk-input { width: 96px; flex: none; }
+/* 숫자 칸의 위아래 화살표는 좁은 칸에서 거슬려 숨긴다 (휠 · 키보드로는 그대로 바뀜) */
+.mk-input[type="number"] { appearance: textfield; }
+.mk-input[type="number"]::-webkit-inner-spin-button, .mk-input[type="number"]::-webkit-outer-spin-button { appearance: none; margin: 0; }
+.mk-input, .mk-select {
+  height: 30px;
+  min-width: 0;
+  padding: 0 9px;
+  border: 1px solid var(--card-border);
+  border-radius: 8px;
+  background: var(--panel-solid);
+  color: var(--text);
+  font: inherit;
+  font-size: 13px;
+}
+.mk-input:focus, .mk-select:focus { outline: none; border-color: var(--accent); box-shadow: 0 0 0 3px var(--accent-soft); }
+.mk-btn {
+  height: 30px;
+  padding: 0 12px;
+  border: 1px solid var(--card-border);
+  border-radius: 8px;
+  background: var(--btn-idle);
+  color: var(--text);
+  font: inherit;
+  font-size: 13px;
+  font-weight: 700;
+}
+.mk-btn.primary { border-color: transparent; background: var(--btn-on); color: var(--panel-solid); }
+:root[data-theme="dark"] .mk-btn.primary { background: var(--accent); color: var(--panel-solid); }
+.mk-btn:hover { border-color: var(--accent); }
+.mk-empty { contain: inline-size; }
+/* "+ 품목" 검색 */
+.mk-search { margin-top: 12px; padding-top: 12px; border-top: 1px solid var(--gold-line); }
+.mk-search[hidden] { display: none; }
+.mk-search-row { display: grid; grid-template-columns: auto minmax(0, 1fr) auto; gap: 6px; }
+.mk-results { list-style: none; margin: 8px 0 0; padding: 0; display: grid; gap: 4px; max-height: 240px; overflow-y: auto; }
+.mk-results:empty { display: none; }
+.mk-result {
+  width: 100%;
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) auto;
+  grid-template-areas: "name price" "sub price";
+  align-items: center;
+  column-gap: 10px;
+  padding: 6px 10px;
+  border: 1px solid var(--gold-line);
+  border-radius: 9px;
+  background: var(--card);
+  color: var(--text);
+  font: inherit;
+  text-align: left;
+}
+.mk-result:hover:not(:disabled) { border-color: var(--accent); background: var(--accent-soft); }
+.mk-result:disabled { opacity: 0.55; cursor: default; }
+.mk-result-name { grid-area: name; font-size: 13px; font-weight: 700; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.mk-result-sub { grid-area: sub; font-size: 11px; color: var(--text-sub); }
+.mk-result-price { grid-area: price; font-size: 13px; font-weight: 800; color: var(--gold-ink); font-variant-numeric: tabular-nums; }
+.mk-result-note { padding: 6px 2px; font-size: 12.5px; color: var(--text-sub); }
+.mk-result-note.error { color: var(--down); }
+#market-add:disabled { opacity: 0.5; cursor: default; }
+
 /* ───────── 날씨 위젯 (왼쪽 위, prd.md F9) ───────── */
 :root {
   --wx-sun: #f2b43c;

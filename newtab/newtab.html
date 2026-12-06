@@ -134,12 +134,42 @@
     </footer>
   </article>
 
+  <!-- 거래소 시세 (prd.md F11, newtab/market-view.js) — 관심 품목 · 작은 그래프 · 목표가 -->
+  <article class="panel widget widget-market" id="panel-market" aria-label="거래소 시세" tabindex="-1" inert>
+    <header class="widget-head">
+      <h2>거래소 시세</h2>
+      <div class="widget-tools">
+        <span class="widget-meta" id="market-meta"></span>
+        <button class="icon-btn" id="market-refresh" type="button" title="새로고침" aria-label="시세 새로고침">↻</button>
+        <button class="pin-btn" type="button" aria-pressed="false" aria-label="패널 위치 고정">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+          <path class="pin-head" d="M8.5 3.5h7M10 3.5v5.2L7 12.5h10l-3-3.8V3.5"/>
+          <path d="M12 12.5v8"/>
+        </svg>
+      </button>
+      </div>
+    </header>
+    <div class="widget-body" id="market-body"></div>
+    <!-- "+ 품목"을 누르면 열리는 검색 (분류 + 이름) -->
+    <form class="mk-search" id="market-search" autocomplete="off" hidden>
+      <div class="mk-search-row">
+        <select class="mk-select" id="market-category" aria-label="분류"><option value="">전체 분류</option></select>
+        <input class="mk-input" id="market-query" type="search" placeholder="품목 이름 (예: 파괴석)" aria-label="품목 이름" spellcheck="false">
+        <button class="mk-btn primary" type="submit">찾기</button>
+      </div>
+      <ul class="mk-results" id="market-results" aria-live="polite"></ul>
+    </form>
+    <footer class="widget-foot">
+      <button class="link-chip" id="market-add" type="button" aria-controls="market-search" aria-expanded="false">+ 품목</button>
+    </footer>
+  </article>
+
   <main class="page">
     <header class="hero">
       <!-- 날짜·시계는 넣지 않는다 (사용자 결정, 2026-12-05) -->
       <h1 class="visually-hidden">새 탭</h1>
 
-      <!-- 위젯 버튼 3개: 예전 날짜·시계 자리. 누르면 오른쪽 위에 패널이 열린다 (prd.md 4장, newtab/panels.js) -->
+      <!-- 위젯 버튼 4개: 예전 날짜·시계 자리. 누르면 오른쪽 위에 패널이 열린다 (prd.md 4장, newtab/panels.js) -->
       <nav class="quick" aria-label="위젯">
         <!-- 원정대 숙제: 사람 -->
         <button class="quick-btn" type="button" data-panel="panel-roster" aria-controls="panel-roster" aria-expanded="false">
@@ -176,6 +206,17 @@
           </svg>
           </span>
           <span class="quick-label">이번 주 밸패</span>
+        </button>
+        <!-- 거래소 시세: 오르내리는 선 그래프 (prd.md F11) -->
+        <button class="quick-btn" type="button" data-panel="panel-market" aria-controls="panel-market" aria-expanded="false">
+          <span class="quick-icon">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+            <path d="M3.5 20.5h17"/>
+            <path d="M4.5 16l4.5-5 3.5 3 6.5-7.5"/>
+            <path d="M15 6.5h4v4"/>
+          </svg>
+          </span>
+          <span class="quick-label">거래소 시세</span>
         </button>
       </nav>
 

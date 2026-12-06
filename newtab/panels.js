@@ -89,7 +89,9 @@ export async function setupPanels() {
     buttonOf(floating[floating.length - 1])?.focus();
   });
   document.addEventListener('click', (e) => {
-    if (e.target.closest('.panel, .dock, .quick, .shortcut-dialog')) return;
+    // composedPath: 누른 버튼이 클릭 처리 중에 다시 그려져 문서에서 빠져도(거래소 패널 등) 패널 안 클릭으로 본다
+    const inside = e.composedPath().some((n) => n instanceof Element && n.matches('.panel, .dock, .quick, .shortcut-dialog'));
+    if (inside) return;
     hideFloating();
   });
 

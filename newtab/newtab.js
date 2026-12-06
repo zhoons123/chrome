@@ -1,4 +1,4 @@
-// 새 탭 화면: 검색창(search.js) · 바로가기(shortcuts-view.js) · 원정대 숙제 · 오늘의 일정 · 이번 주 밸패
+// 새 탭 화면: 검색창(search.js) · 바로가기(shortcuts-view.js) · 원정대 숙제 · 오늘의 일정 · 이번 주 밸패 · 거래소 시세(market-view.js)
 
 import { el, svgEl, replaceChildren, formatNumber, truncateBytes } from '../lib/dom.js';
 import { KEYS, getSettings, getApiKey } from '../lib/storage.js';
@@ -21,6 +21,7 @@ import { setupBackground } from './background.js';
 import { setupShortcuts, revealShortcuts } from './shortcuts-view.js';
 import { setupWeather } from './weather-view.js';
 import { setupGallery } from './gallery.js';
+import { setupMarket } from './market-view.js';
 
 const $ = (id) => document.getElementById(id);
 
@@ -495,6 +496,7 @@ function init() {
   renderPatch();
   setupWeather();
   setupGallery();
+  setupMarket();
 
   // 남은 시간 표시는 30초마다 갱신
   setInterval(drawSchedule, 30 * 1000);

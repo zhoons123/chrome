@@ -77,6 +77,13 @@
 - 카오스게이트는 열리는 날이면 **매 정시** 시작으로 본다. 캘린더 시각은 `lib/schedule.js`의 `withHourlyChaosGate()`가 하루(06:00~다음 06:00) 매 정시로 바꾸고, `lib/data.js`가 캐시를 읽을 때마다 거친다 (사용자 결정, 2026-12-05).
 - 카오스게이트 알림은 설정의 `leadMinutes`와 상관없이 **5분 전 고정** (`background.js`의 `FIXED_LEAD_MINUTES`).
 
+## 거래소 시세 (prd.md F11)
+- API는 `lib/loa-api.js`의 `getMarketCategories()` · `searchMarketItems()` · `getMarketStats()`. 현재 최저가는 검색 응답에만 있어서 시세 갱신도 품목 이름으로 검색해 같은 `id`를 고른다. 날짜별 평균가는 하루에 한 번만 받는다 (`statsDay`).
+- 관심 품목 · 시세 캐시 · 목표가 확인은 `lib/market.js`만 (`KEYS.MARKET_WATCH` · `KEYS.CACHE_MARKET` · `KEYS.CACHE_MARKET_OPTIONS`). 품목은 최대 10개(`MAX_WATCH`), 시세 호출은 순서대로 하나씩.
+- 화면은 `newtab/market-view.js`. 데이터는 store를 거쳐서만 — 키가 있으면 `MARKET_STORE`, 없으면 `lib/demo.js`의 `createDemoMarketStore()`(저장 · 알림 없음).
+- 목표가 알림은 **서비스 워커만** 보낸다: 30분 알람 `market-refresh` 또는 새 탭의 `loa-market-targets` 메시지 → `takeReachedTargets()`. 같은 목표로는 한 번만(`notifiedFor`), 목표가를 바꾸면 다시 알림. 옵션 `settings.marketAlert`로 끈다.
+- 오름 · 내림 색은 `--mk-rise` · `--mk-fall` (임시: 빨강 · 파랑, prd.md 9장 미정).
+
 ## content script (일정 배너)
 - 클래스 이름에 `loa-` 접두사를 붙이고, 가능하면 Shadow DOM 안에 그린다.
 - 페이지의 기존 요소를 지우거나 옮기지 않는다. 배너만 추가하고, 닫으면 완전히 제거한다.

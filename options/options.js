@@ -66,6 +66,7 @@ async function load() {
   for (const type of Object.keys(EVENT_TYPES)) $(`notify-${type}`).checked = Boolean(settings.notify[type]);
   $('lead-minutes').value = String(settings.leadMinutes);
   $('page-banner').checked = settings.pageBanner;
+  $('market-alert').checked = settings.marketAlert;
   weatherPlace = settings.location;
   showPlace();
 }
@@ -80,6 +81,7 @@ function readForm() {
       notify,
       leadMinutes: Number($('lead-minutes').value),
       pageBanner: $('page-banner').checked,
+      marketAlert: $('market-alert').checked,
       location: weatherPlace,
     },
   };

@@ -1,0 +1,309 @@
+// 거래소 시세 패널 (prd.md F11): 관심 품목 목록 · 작은 시세 그래프 · 목표가 · "+ 품목" 검색
+//
+// 데이터는 store를 거쳐서만 읽고 쓴다 — API 키가 있으면 lib/market.js(MARKET_STORE),
+// 없으면 lib/demo.js의 저장하지 않는 체험 저장소. 목표가 알림은 서비스 워커만 보낸다.
+
+import { el, svgEl, replaceChildren } from '../lib/dom.js';
+import { KEYS, getApiKey } from '../lib/storage.js';
+import { MARKET_STORE, MAX_WATCH, isReached, changeRate } from '../lib/market.js';
+import { createDemoMarketStore } from '../lib/demo.js';
+import { errorMessage } from '../lib/loa-api.js';
+import { formatAgo } from '../lib/time.js';
+
+const $ = (id) => document.getElementById(id);
+const SETTINGS_ERRORS = new Set(['NO_KEY', 'UNAUTHORIZED']);
+
+let store = MARKET_STORE;
+let demoStore = null;      // 새 탭 하나에서는 같은 체험 상태를 유지
+let watch = [];
+let quotes = null;         // { savedAt, data: { id: quote } }
+let editingId = null;      // 목표가를 고치고 있는 품목
+let lastError = null;
+let categoriesLoaded = false;
+
+/* ───────── 숫자 ───────── */
+/** 골드 가격: 100 미만이면 소수 한 자리까지 (재료 1개 값이 0.5골드처럼 작을 수 있어서) */
+function formatGold(n) {
+  if (n == null) return '-';
+  const digits = Math.abs(n) < 100 && !Number.isInteger(n) ? 1 : 0;
+  return n.toLocaleString('ko-KR', { maximumFractionDigits: digits, minimumFractionDigits: 0 });
+}
+
+function rateLabel(rate) {
+  if (rate == null) return { text: '—', cls: 'flat' };
+  if (Math.abs(rate) < 0.05) return { text: '0.0%', cls: 'flat' };
+  return rate > 0 ? { text: `▲ ${rate.toFixed(1)}%`, cls: 'up' } : { text: `▼ ${Math.abs(rate).toFixed(1)}%`, cls: 'down' };
+}
+
+/* ───────── 작은 선 그래프 ───────── */
+const SPARK_W = 72;
+const SPARK_H = 26;
+
+/** 날짜별 평균가로 그린 선 + 아래 옅은 면. 기록이 2개보다 적으면 빈 자리 */
+function sparkline(stats = []) {
+  const values = stats.map((s) => s.avgPrice);
+  const svg = svgEl('svg', { class: 'mk-spark', viewBox: `0 0 ${SPARK_W} ${SPARK_H}`, 'aria-hidden': 'true' });
+  if (values.length < 2) return svg;
+  const min = Math.min(...values);
+  const max = Math.max(...values);
+  const span = max - min || 1;
+  const pad = 3;
+  const pts = values.map((v, i) => [
+    (i / (values.length - 1)) * SPARK_W,
+    pad + (1 - (v - min) / span) * (SPARK_H - pad * 2),
+  ]);
+  const line = pts.map(([x, y], i) => `${i ? 'L' : 'M'}${x.toFixed(1)} ${y.toFixed(1)}`).join('');
+  const [lx, ly] = pts[pts.length - 1];
+  svg.append(
+    svgEl('path', { class: 'mk-spark-area', d: `${line}L${SPARK_W} ${SPARK_H}L0 ${SPARK_H}Z` }),
+    svgEl('path', { class: 'mk-spark-line', d: line }),
+    svgEl('circle', { class: 'mk-spark-dot', cx: lx.toFixed(1), cy: ly.toFixed(1), r: 2.2 }),
+  );
+  return svg;
+}
+
+/* ───────── 그리기 ───────── */
+function notice(message, { error = false, withSettings = false } = {}) {
+  return el('p', { class: error ? 'notice error' : 'notice' },
+    message,
+    withSettings && el('button', { class: 'link-btn', type: 'button', onclick: () => chrome.runtime.openOptionsPage() }, '설정 열기'));
+}
+
+function demoBand() {
+  return el('div', { class: 'demo-notice' },
+    el('span', { class: 'demo-tag' }, '체험 모드'),
+    el('span', { class: 'demo-text' }, '샘플 시세예요. 바꾼 내용은 저장되지 않고 알림도 보내지 않아요.'),
+    el('button', { class: 'link-btn', type: 'button', onclick: () => chrome.runtime.openOptionsPage() }, 'API 키 넣기'));
+}
+
+function draw() {
+  const data = quotes?.data || {};
+  $('market-meta').textContent = store.demo
+    ? `체험 · ${watch.length}개`
+    : quotes?.savedAt && watch.length ? `${watch.length}개 · ${formatAgo(quotes.savedAt)} 갱신` : `${watch.length} / ${MAX_WATCH}`;
+  $('market-add').disabled = watch.length >= MAX_WATCH;
+  $('market-add').title = watch.length >= MAX_WATCH ? `관심 품목은 ${MAX_WATCH}개까지예요` : '이름으로 찾아 관심 품목에 추가';
+
+  const errorBox = lastError && notice(lastError.message || errorMessage(lastError),
+    { error: true, withSettings: SETTINGS_ERRORS.has(lastError.code) });
+
+  if (!watch.length) {
+    replaceChildren($('market-body'), store.demo && demoBand(), errorBox,
+      el('p', { class: 'notice mk-empty' }, '품목을 추가해 보세요. 아래 "+ 품목"으로 재련 재료 · 각인서 등을 찾을 수 있어요.'));
+    return;
+  }
+
+  const list = el('ul', { class: 'mk-list' }, watch.map((w) => row(w, data[w.id])));
+  replaceChildren($('market-body'), store.demo && demoBand(), errorBox, list);
+}
+
+function row(item, quote) {
+  const price = quote?.currentMinPrice ?? null;
+  const reached = isReached(item.target, price);
+  const rate = rateLabel(changeRate(quote));
+  const sub = [item.bundleCount > 1 && `${item.bundleCount}개 단위`, item.grade].filter(Boolean).join(' · ');
+
+  return el('li', { class: `mk-row${reached ? ' reached' : ''}`, dataset: { id: String(item.id) } },
+    el('div', { class: 'mk-main' },
+      el('strong', { class: 'mk-name', title: item.name }, item.name),
+      sub && el('span', { class: 'mk-sub' }, sub)),
+    sparkline(quote?.stats),
+    el('div', { class: 'mk-price' },
+      el('strong', { class: 'mk-now', title: '현재 최저가' }, formatGold(price)),
+      el('span', { class: `mk-rate ${rate.cls}`, title: '전날 평균가 대비' }, rate.text)),
+    el('div', { class: 'mk-actions' },
+      el('button', {
+        class: `mk-icon mk-target-btn${item.target ? ' on' : ''}`, type: 'button',
+        title: item.target ? '목표가 바꾸기' : '목표가 정하기', 'aria-label': `${item.name} 목표가`,
+        onclick: () => { editingId = editingId === item.id ? null : item.id; draw(); },
+      }, targetIcon()),
+      el('button', {
+        class: 'mk-icon mk-del', type: 'button', title: '관심 품목에서 빼기', 'aria-label': `${item.name} 삭제`,
+        onclick: () => removeItem(item.id),
+      }, '×')),
+    item.target && editingId !== item.id && el('div', { class: 'mk-target' },
+      reached ? '목표 도달 · ' : '목표 · ',
+      `${formatGold(item.target.price)} ${item.target.dir === 'above' ? '이상' : '이하'}`),
+    editingId === item.id && targetEditor(item),
+  );
+}
+
+/** 과녁 아이콘 (목표가 버튼) */
+function targetIcon() {
+  return svgEl('svg', { viewBox: '0 0 24 24', fill: 'none', stroke: 'currentColor', 'stroke-width': 1.8, 'aria-hidden': 'true' },
+    svgEl('circle', { cx: 12, cy: 12, r: 8 }),
+    svgEl('circle', { cx: 12, cy: 12, r: 4 }),
+    svgEl('circle', { cx: 12, cy: 12, r: 1, fill: 'currentColor' }));
+}
+
+/** 목표가 입력 줄: 가격 · 방향(이하/이상) · 저장 · 지우기 */
+function targetEditor(item) {
+  const input = el('input', {
+    class: 'mk-input', type: 'number', min: '0', step: 'any', inputmode: 'decimal',
+    placeholder: '골드', 'aria-label': '목표가', value: item.target ? String(item.target.price) : '',
+  });
+  const dir = el('select', { class: 'mk-select', 'aria-label': '방향' },
+    el('option', { value: 'below' }, '이하로 내려가면'),
+    el('option', { value: 'above' }, '이상으로 오르면'));
+  dir.value = item.target?.dir || 'below';
+
+  const form = el('form', { class: 'mk-target-edit' },
+    input, dir,
+    el('button', { class: 'mk-btn primary', type: 'submit' }, '저장'),
+    item.target && el('button', {
+      class: 'mk-btn', type: 'button',
+      onclick: async () => { await store.setTarget(item.id, null); editingId = null; await reload(); },
+    }, '지우기'));
+  form.addEventListener('submit', async (e) => {
+    e.preventDefault();
+    const price = Number(input.value);
+    if (!Number.isFinite(price) || price <= 0) {
+      input.focus();
+      return;
+    }
+    await store.setTarget(item.id, { price, dir: dir.value });
+    editingId = null;
+    await reload();
+    // 저장하자마자 이미 닿아 있으면 서비스 워커가 바로 알림을 보내게 한다 (체험 모드는 알림 없음)
+    if (!store.demo) chrome.runtime.sendMessage({ type: 'loa-market-targets' }).catch(() => {});
+  });
+  requestAnimationFrame(() => input.focus());
+  return form;
+}
+
+async function removeItem(id) {
+  if (editingId === id) editingId = null;
+  await store.remove(id);
+  await reload();
+}
+
+/* ───────── "+ 품목" 검색 ───────── */
+async function fillCategories() {
+  if (categoriesLoaded) return;
+  const select = $('market-category');
+  try {
+    const cats = await store.categories();
+    select.replaceChildren(
+      el('option', { value: '' }, '전체 분류'),
+      ...cats.map((c) => el('option', { value: String(c.code) }, c.name)));
+    categoriesLoaded = true;
+  } catch {
+    // 분류를 못 받아도 이름 검색은 해 본다
+    select.replaceChildren(el('option', { value: '' }, '전체 분류'));
+  }
+}
+
+function toggleSearch(open = $('market-search').hidden) {
+  const form = $('market-search');
+  form.hidden = !open;
+  $('market-add').setAttribute('aria-expanded', String(open));
+  $('market-add').textContent = open ? '닫기' : '+ 품목';
+  if (open) {
+    fillCategories();
+    $('market-query').focus();
+  } else {
+    replaceChildren($('market-results'));
+  }
+}
+
+async function runSearch() {
+  const name = $('market-query').value.trim();
+  const categoryCode = $('market-category').value;
+  const results = $('market-results');
+  if (!name && !categoryCode) {
+    replaceChildren(results, el('li', { class: 'mk-result-note' }, '품목 이름을 입력해 주세요.'));
+    return;
+  }
+  replaceChildren(results, el('li', { class: 'mk-result-note' }, '찾는 중…'));
+  let found;
+  try {
+    found = await store.search({ name, categoryCode });
+  } catch (err) {
+    // 분류 없이 찾다가 거절되면 분류를 고르라고 안내한다
+    const msg = err.code === 'HTTP' && !categoryCode ? '분류를 고른 뒤 다시 찾아 주세요.' : (err.message || errorMessage(err));
+    replaceChildren(results, el('li', { class: 'mk-result-note error' }, msg));
+    return;
+  }
+  if (!found.length) {
+    replaceChildren(results, el('li', { class: 'mk-result-note' }, '찾는 품목이 없어요.'));
+    return;
+  }
+  const have = new Set(watch.map((w) => w.id));
+  replaceChildren(results, found.slice(0, 10).map((f) => {
+    const added = have.has(f.id);
+    return el('li', {},
+      el('button', {
+        class: 'mk-result', type: 'button', disabled: added || watch.length >= MAX_WATCH,
+        onclick: () => addItem(f),
+      },
+        el('span', { class: 'mk-result-name' }, f.name),
+        el('span', { class: 'mk-result-sub' }, [f.grade, f.bundleCount > 1 && `${f.bundleCount}개 단위`].filter(Boolean).join(' · ')),
+        el('span', { class: 'mk-result-price' }, added ? '추가됨' : formatGold(f.currentMinPrice))));
+  }));
+}
+
+async function addItem(found) {
+  try {
+    await store.add(found);
+  } catch (err) {
+    replaceChildren($('market-results'), el('li', { class: 'mk-result-note error' }, err.message || errorMessage(err)));
+    return;
+  }
+  toggleSearch(false);
+  await reload();
+}
+
+/* ───────── 불러오기 ───────── */
+/** 저장된 목록 · 시세로 다시 그린다 (API는 부르지 않음) */
+async function reload() {
+  [watch, quotes] = await Promise.all([store.list(), store.cached()]);
+  draw();
+}
+
+/** 체험 ↔ 실제 저장소를 고르고, 저장된 값으로 먼저 그린 뒤 30분이 지났으면 뒤에서 새로 받는다 (skills.md S3) */
+export async function renderMarket({ force = false } = {}) {
+  const demo = !(await getApiKey());
+  const next = demo ? (demoStore ??= createDemoMarketStore()) : MARKET_STORE;
+  if (next !== store) {
+    store = next;
+    categoriesLoaded = false;
+    editingId = null;
+  }
+  lastError = null;
+  await reload();
+
+  if (!watch.length) return;
+  const btn = $('market-refresh');
+  btn.classList.add('spinning');
+  try {
+    quotes = await store.refresh({ force });
+    lastError = null;
+    if (!store.demo) chrome.runtime.sendMessage({ type: 'loa-market-targets' }).catch(() => {});
+  } catch (err) {
+    lastError = err; // 저장된 시세가 있으면 그대로 두고 위에 안내만
+  } finally {
+    btn.classList.remove('spinning');
+  }
+  watch = await store.list();
+  draw();
+}
+
+export function setupMarket() {
+  $('market-refresh').addEventListener('click', () => renderMarket({ force: true }));
+  $('market-add').addEventListener('click', () => toggleSearch());
+  $('market-search').addEventListener('submit', (e) => {
+    e.preventDefault();
+    runSearch();
+  });
+
+  renderMarket();
+  // 갱신 시각 글자("n분 전")를 맞추려고 1분마다 다시 그린다
+  setInterval(() => { if (watch.length && !editingId) draw(); }, 60 * 1000);
+
+  chrome.storage.onChanged.addListener((changes, area) => {
+    if (area !== 'local') return;
+    if (changes[KEYS.API_KEY]) renderMarket();
+    // 서비스 워커가 30분마다 받은 시세 · 다른 새 탭에서 바꾼 목록을 반영 (체험 모드는 영향 없음)
+    else if (!store.demo && (changes[KEYS.CACHE_MARKET] || changes[KEYS.MARKET_WATCH]) && !editingId) reload();
+  });
+}

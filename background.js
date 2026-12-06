@@ -1,14 +1,16 @@
-// 서비스 워커: 일정 알림 예약 · 바탕화면 알림 · 페이지 배너 · 주간 초기화 (prd.md F3, F4)
+// 서비스 워커: 일정 알림 예약 · 바탕화면 알림 · 페이지 배너 · 주간 초기화 · 거래소 시세 30분 갱신 (prd.md F3, F4, F11)
 
-import { KEYS, EVENT_TYPES, getSettings } from './lib/storage.js';
+import { KEYS, EVENT_TYPES, getSettings, getApiKey } from './lib/storage.js';
 import { loadCalendar, getCachedCalendar } from './lib/data.js';
 import { namesAt } from './lib/schedule.js';
 import { ensureWeeklyReset } from './lib/checklist.js';
 import { isEntered } from './lib/daily-checks.js';
+import { refreshMarket, takeReachedTargets } from './lib/market.js';
 import { getNextDailyReset, getNextWeeklyReset, formatHM } from './lib/time.js';
 
 const ALARM_DAILY = 'daily-refresh';
 const ALARM_WEEKLY = 'weekly-reset';
+const ALARM_MARKET = 'market-refresh'; // 거래소 관심 품목 시세 · 목표가 확인 (30분마다)
 const EVENT_PREFIX = 'event|'; // event|<종류>|<시작 ISO>
 // 카오스게이트는 매 정시에 열려 설정과 상관없이 정시 5분 전(매시 55분)에 알린다 (prd.md F4)
 const FIXED_LEAD_MINUTES = { chaosGate: 5 };
@@ -17,6 +19,8 @@ const FIXED_LEAD_MINUTES = { chaosGate: 5 };
 async function setupFixedAlarms() {
   await chrome.alarms.create(ALARM_DAILY, { when: getNextDailyReset().getTime() + 60 * 1000, periodInMinutes: 24 * 60 });
   await chrome.alarms.create(ALARM_WEEKLY, { when: getNextWeeklyReset().getTime(), periodInMinutes: 7 * 24 * 60 });
+  // 이미 있으면 그대로 둔다 — 브라우저를 켤 때마다 30분 주기가 처음부터 다시 시작되지 않게
+  if (!(await chrome.alarms.get(ALARM_MARKET))) await chrome.alarms.create(ALARM_MARKET, { delayInMinutes: 1, periodInMinutes: 30 });
 }
 
 /* ───────── 일정 알림 예약 ───────── */
@@ -64,6 +68,10 @@ chrome.alarms.onAlarm.addListener(async (alarm) => {
     await ensureWeeklyReset();
     return;
   }
+  if (alarm.name === ALARM_MARKET) {
+    await refreshMarketAndNotify();
+    return;
+  }
   if (alarm.name.startsWith(EVENT_PREFIX)) {
     const [, type, iso] = alarm.name.split('|');
     // 오늘의 일정에서 "오늘 입장"을 체크한 종류는 다음 05:55까지 알리지 않는다
@@ -95,6 +103,38 @@ async function announceEvent(type, iso) {
 
   const settings = await getSettings();
   if (settings.pageBanner) await showPageBanner({ key: `${type}|${iso}`, title, message, startAt: start.getTime() });
+}
+
+/* ───────── 거래소 시세 · 목표가 알림 (prd.md F11) ───────── */
+/** 30분마다: 관심 품목 시세를 받고 목표가를 확인한다. 키가 없으면(체험 모드) 아무것도 하지 않는다 */
+async function refreshMarketAndNotify() {
+  if (!(await getApiKey())) return;
+  try {
+    // 알람 간격(30분)보다 조금 짧게 — 새 탭이 29분 전에 받았다고 한 번 건너뛰어 1시간이 되지 않게
+    await refreshMarket({ maxAge: 25 * 60 * 1000 });
+  } catch (err) {
+    console.warn('[로아 새 탭] 거래소 시세 갱신 실패:', err.code || err.message);
+  }
+  await notifyMarketTargets();
+}
+
+/** 목표가에 새로 닿은 품목마다 바탕화면 알림 한 번 (같은 목표로는 다시 알리지 않음) */
+async function notifyMarketTargets() {
+  if (!(await getApiKey())) return;
+  const settings = await getSettings();
+  if (!settings.marketAlert) return;
+  const reached = await takeReachedTargets();
+  for (const item of reached) {
+    const dir = item.target.dir === 'above' ? '이상' : '이하';
+    const gold = (n) => n.toLocaleString('ko-KR');
+    await chrome.notifications.create(`market|${item.id}|${item.target.dir}|${item.target.price}`, {
+      type: 'basic',
+      iconUrl: chrome.runtime.getURL('icons/icon128.png'),
+      title: `💰 ${item.name} 목표가 도달`,
+      message: `지금 최저가 ${gold(item.price)}골드 · 목표 ${gold(item.target.price)}골드 ${dir}`,
+      priority: 1,
+    });
+  }
 }
 
 /** 각 창에서 보고 있는 탭에 배너를 띄운다 (content/banner.js) */
@@ -132,6 +172,11 @@ chrome.runtime.onMessage.addListener((msg, _sender, sendResponse) => {
     const start = new Date(Date.now() + 10 * 60 * 1000);
     announceEvent('adventureIsland', start.toISOString()).then(() => sendResponse({ ok: true }));
     return true; // 비동기 응답
+  }
+  // 새 탭에서 시세를 받았거나 목표가를 바꿨을 때 — 알림은 서비스 워커에서만 보낸다
+  if (msg?.type === 'loa-market-targets') {
+    notifyMarketTargets().then(() => sendResponse({ ok: true }));
+    return true;
   }
   if (msg?.type === 'loa-reschedule') {
     scheduleEventAlarms({ forceFetch: true }).then(() => sendResponse({ ok: true }));
