@@ -2492,7 +2492,21 @@ html.orbit-mode { overflow: hidden; }
 
 /* ───────── 이번 주 밸패 — 직업 상세 모달 (prd.md F5, 초안) ─────────
    액자 · 닫기 · 두 칸 틀은 캐릭터 상세 모달(.char-modal)을 그대로 쓰고, 안쪽 카드는 같은 2px 금테 카드 */
-.pm-main { display: grid; gap: 20px; align-content: start; min-width: 0; padding-right: clamp(20px, 3vw, 48px); border-right: 1px solid var(--gold-line); }
+/* 액자 안쪽: 안쪽 테두리선(outline-offset -9px · 1.5px) 안으로 들여 내용이 그 선 위로 올라오지 않게 잘라 낸다.
+   안쪽 상자는 스크롤하지 않으므로 닫기 버튼은 제자리 (사용자 결정, 2026-12-07) */
+.patch-modal .char-modal-inner {
+  height: calc(100% - 22px);
+  margin: 11px;
+  overflow: hidden;
+  border-radius: 12px;
+  padding: clamp(18px, 3.4vh, 42px) clamp(14px, 2.8vw, 46px) clamp(14px, 2.6vh, 32px);
+}
+.patch-modal .char-modal-close { top: 9px; right: 11px; }
+/* 넓은 창: 왼쪽 = 고정 머리 + 카드만 스크롤(.pm-scroll), 오른쪽 = 거르기 위 · 링크 아래 */
+.pm-body { height: 100%; min-height: 0; grid-template-rows: minmax(0, 1fr); }
+.pm-main { display: flex; flex-direction: column; gap: 20px; min-width: 0; min-height: 0; padding-right: clamp(20px, 3vw, 48px); border-right: 1px solid var(--gold-line); }
+.pm-main > .pm-head { flex: none; }
+.pm-scroll { flex: 1; min-height: 0; overflow-y: auto; margin-right: calc(-1 * clamp(10px, 1.5vw, 24px)); padding-right: clamp(10px, 1.5vw, 24px); scrollbar-width: thin; }
 .pm-head { display: grid; gap: 6px; justify-items: start; }
 /* 왼쪽 글자는 "밸패 사이트 열기" 버튼과 같은 15px (사용자 결정, 2026-12-07) — 제목(분류 · 직업 이름)만 더 크게 */
 .pm-head .cm-server, .pm-head .cm-class { font-size: 15px; }
@@ -2551,7 +2565,8 @@ html.orbit-mode { overflow: hidden; }
 .pm-text p span { display: block; margin-bottom: 2px; font-size: 15px; font-weight: 800; color: var(--text-sub); }
 .pm-text .pm-after span { color: var(--gold-ink); }
 /* 오른쪽: 한눈에 보기 · 분류 카드 — 누르면 그 항목만 (다시 누르면 전체) */
-.pm-side { position: sticky; top: 0; align-self: start; display: grid; gap: 12px; align-content: start; min-width: 0; }
+.pm-side { display: flex; flex-direction: column; gap: 16px; min-width: 0; min-height: 0; overflow-y: auto; scrollbar-width: thin; }
+.pm-side-top { display: grid; gap: 12px; align-content: start; }
 /* 오른쪽 글자(한눈에 보기 · 분류 제목과 카드 · 공지 원문)도 "밸패 사이트 열기"와 같은 15px (사용자 결정, 2026-12-07) */
 .pm-side .cm-section-title { font-size: 15px; }
 .pm-filter-list { display: grid; gap: 8px; }
@@ -2586,9 +2601,15 @@ html.orbit-mode { overflow: hidden; }
 .pm-tally-item.note .pm-tally-mark, .pm-tally-item.note strong { color: var(--text-sub); }
 .pm-tally-item.zero { opacity: 0.45; }
 .pm-filter-clear { justify-self: end; padding: 0; border: 0; background: none; color: var(--accent); font: inherit; font-size: 13px; font-weight: 700; text-decoration: underline; text-underline-offset: 3px; cursor: pointer; }
-.pm-links { display: grid; gap: 10px; margin-top: 8px; }
+.pm-links { display: grid; gap: 10px; margin-top: auto; }
 .pm-links .cm-roster-open { margin-top: 0; align-self: auto; }
 .pm-link-sub { font-size: 15px; }
-@media (max-width: 900px) {
-  .pm-main { padding-right: 0; border-right: 0; }
+/* 좁은 창(두 칸이 위아래로 쌓일 때): 본문 전체가 스크롤되고 머리만 위에 붙어 있는다 */
+@media (max-width: 1180px) {
+  .pm-body { display: block; overflow-y: auto; scrollbar-width: thin; }
+  .pm-main { display: block; padding-right: 0; border-right: 0; }
+  .pm-main > .pm-head { position: sticky; top: 0; z-index: 2; padding-bottom: 14px; margin-bottom: 6px; background: var(--fill); border-bottom: 1px solid var(--gold-line); }
+  .pm-scroll { overflow: visible; margin-right: 0; padding-right: 0; }
+  .pm-side { overflow: visible; margin-top: 28px; }
+  .pm-links { margin-top: 8px; }
 }

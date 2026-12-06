@@ -39,7 +39,8 @@ export function openPatchModal(opts) {
   const dialog = $('patch-modal');
   if (!dialog.open) dialog.showModal();
   equalizeCards(); // 닫힌 dialog는 크기가 0이라 연 뒤에 잰다
-  $('patch-modal-inner').scrollTo({ top: 0 });
+  // 넓은 창은 카드 칸(.pm-scroll)이, 좁은 창은 본문 전체가 스크롤된다 — 둘 다 맨 위로
+  for (const box of [$('patch-modal-body'), $('patch-modal-body').querySelector('.pm-scroll')]) box?.scrollTo({ top: 0 });
   $('patch-modal-close').focus({ preventScroll: true });
 }
 
@@ -62,9 +63,10 @@ export function setupPatchModal() {
 function draw() {
   const { items, dir, cat } = state;
   const shown = items.filter((i) => (!dir || dirOf(i) === dir) && (!cat || i.category === cat));
+  // 머리(이번 패치 · 직업 · 패치 날짜)는 고정, 항목 카드만 .pm-scroll 안에서 스크롤 (사용자 결정, 2026-12-07)
   replaceChildren($('patch-modal-body'),
-    el('div', { class: 'pm-main' }, head(), itemSections(shown)),
-    el('aside', { class: 'pm-side' }, side()));
+    el('div', { class: 'pm-main' }, head(), el('div', { class: 'pm-scroll' }, itemSections(shown))),
+    el('aside', { class: 'pm-side' }, el('div', { class: 'pm-side-top' }, side()), links()));
   if ($('patch-modal').open) equalizeCards();
 }
 
@@ -173,7 +175,7 @@ function itemCard(item) {
 
 /** 오른쪽: 한눈에 보기 카드 · 분류 카드(누르면 그 항목만) · 사이트 버튼 */
 function side() {
-  const { items, dir, cat, opts } = state;
+  const { items, dir, cat } = state;
   const dirCount = (key) => items.filter((i) => dirOf(i) === key).length;
   const categories = [...groupByCategory(items)].map(([name, list]) => [name, list.length]);
   return [
@@ -189,10 +191,15 @@ function side() {
       cls: 'pm-tally-item pm-cat', label: [el('span', {}, name)],
     }))),
     (dir || cat) && el('button', { class: 'pm-filter-clear', type: 'button', onclick: () => { state = { ...state, dir: null, cat: null }; draw(); } }, '전체 보기'),
-    el('div', { class: 'pm-links' },
-      el('button', { class: 'cm-roster-open', type: 'button', onclick: () => opts.openTab(jobPageUrl()) }, '밸패 사이트 열기 ↗'),
-      opts.details?.url && el('button', { class: 'cm-roster-open pm-link-sub', type: 'button', onclick: () => opts.openTab(opts.details.url) }, '공지 원문 ↗')),
   ];
+}
+
+/** 오른쪽 맨 아래: 밸패 사이트 열기 · 공지 원문 (사용자 결정, 2026-12-07 — 하단에) */
+function links() {
+  const { opts } = state;
+  return el('div', { class: 'pm-links' },
+    el('button', { class: 'cm-roster-open', type: 'button', onclick: () => opts.openTab(jobPageUrl()) }, '밸패 사이트 열기 ↗'),
+    opts.details?.url && el('button', { class: 'cm-roster-open pm-link-sub', type: 'button', onclick: () => opts.openTab(opts.details.url) }, '공지 원문 ↗'));
 }
 
 function filterCard({ key, value, active, count, cls, label }) {
