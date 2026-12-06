@@ -2,15 +2,17 @@
 // 최대 1440×900, 작은 창에서는 화면 안에 맞춘다. 레이드 체크는 패널과 같은 저장소를 쓰고,
 // 바꾸면 onToggle로 패널에 알려 패널도 같이 다시 그린다 (newtab/newtab.js).
 
-import { el, svgEl, replaceChildren, formatNumber } from '../lib/dom.js';
+import { el, replaceChildren, formatNumber } from '../lib/dom.js';
 import { raidsFor, raidQuota, clearedCount } from '../lib/checklist.js';
-import { RAIDS } from '../data/raids.js';
-import { formatRemaining, getNextWeeklyReset } from '../lib/time.js';
+import { formatRemaining, formatAgo, getNextWeeklyReset } from '../lib/time.js';
 import { dailiesFor, isDoneToday } from '../lib/daily-content.js';
+import { errorMessage } from '../lib/loa-api.js';
 
 const $ = (id) => document.getElementById(id);
 
-let current = null; // { character, rank, total, isTop, getChecks, onToggle, dailyStore, daily }
+// { character, rank, total, isTop, getChecks, onToggle, dailyStore, daily, armoryStore, armory, armoryState }
+// armoryState: 'loading' | 'ready' | 오류 문구
+let current = null;
 
 /**
  * @param {object} opts
@@ -23,33 +25,73 @@ let current = null; // { character, rank, total, isTop, getChecks, onToggle, dai
  */
 export async function openCharacterModal(opts) {
   if (!opts) return;
-  current = { ...opts, daily: await opts.dailyStore.get(opts.character.name) };
+  const { name } = opts.character;
+  const armory = await opts.armoryStore.cached(name);
+  current = { ...opts, daily: await opts.dailyStore.get(name), armory, armoryState: armory ? 'ready' : 'loading' };
   draw();
   const dialog = $('char-modal');
   if (!dialog.open) dialog.showModal();
   $('char-modal-close').focus({ preventScroll: true });
+  // 저장된 전투정보실로 먼저 그리고, 6시간이 지났으면 뒤에서 받아 다시 그린다 (skills.md S3 순서)
+  if (!opts.armoryStore.isFresh(armory)) refreshArmory(name);
+}
+
+async function refreshArmory(name) {
+  const store = current.armoryStore;
+  let next;
+  try {
+    next = { armory: await store.load(name), armoryState: 'ready' };
+  } catch (error) {
+    next = { armoryState: errorMessage(error) };
+  }
+  // 받는 사이 모달을 닫았거나 다른 캐릭터로 바꿨으면 버린다
+  if (!current || current.character.name !== name || !$('char-modal').open) return;
+  current = { ...current, ...next };
+  draw();
 }
 
 function draw() {
-  const { character: c, rank, total, isTop } = current;
+  const { isTop } = current;
   replaceChildren($('char-modal-body'),
-    el('section', { class: 'cm-profile' },
-      el('span', { class: 'cm-class' }, c.className || '-'),
-      el('h2', { class: 'cm-name', id: 'char-modal-name' }, c.name),
-      el('span', { class: 'cm-server' }, [c.server, total && `원정대 ${total}명 중 ${rank}번째`].filter(Boolean).join(' · ')),
-      el('div', { class: 'cm-stats' },
-        stat('아이템 레벨', formatNumber(c.itemLevel), 'ilvl'),
-        c.combatPower != null && stat('전투력', formatNumber(c.combatPower), 'power')),
-    ),
+    el('div', { class: 'cm-side' },
+      profile(),
+      armorySection()),
+    // 오른쪽: 일일 숙제 → 이번 주 레이드 (사용자 결정, 2026-12-06)
     el('section', { class: 'cm-week' },
-      el('h3', { class: 'cm-section-title' }, '이번 주 레이드'),
-      isTop ? weekRaids() : el('p', { class: 'cm-note' }, '레이드 체크는 아이템 레벨 상위 6명만 해요.'),
       el('h3', { class: 'cm-section-title' }, '일일 숙제'),
       dailies(),
-      el('h3', { class: 'cm-section-title' }, '레이드 입장 레벨'),
-      ladder(c.itemLevel),
+      el('h3', { class: 'cm-section-title' }, '이번 주 레이드'),
+      isTop ? weekRaids() : el('p', { class: 'cm-note' }, '레이드 체크는 아이템 레벨 상위 6명만 해요.'),
     ),
   );
+}
+
+/** 왼쪽 위: 직업 · 이름 · 서버 · 아이템 레벨 · 전투력 + 인게임 캐릭터 모습 */
+function profile() {
+  const { character: c, rank, total } = current;
+  return el('section', { class: 'cm-profile' },
+    el('span', { class: 'cm-class' }, c.className || '-'),
+    el('h2', { class: 'cm-name', id: 'char-modal-name' }, c.name),
+    el('span', { class: 'cm-server' }, [c.server, total && `원정대 ${total}명 중 ${rank}번째`].filter(Boolean).join(' · ')),
+    el('div', { class: 'cm-stats' },
+      stat('아이템 레벨', formatNumber(c.itemLevel), 'ilvl'),
+      c.combatPower != null && stat('전투력', formatNumber(c.combatPower), 'power')),
+    portrait(),
+  );
+}
+
+/** 캐릭터 모습 — API가 준 https 그림만. 없으면(체험 · 아직 못 받음) 빈 자리에 안내 */
+function portrait() {
+  const src = current.armory?.data?.image;
+  if (typeof src === 'string' && src.startsWith('https://')) {
+    return el('figure', { class: 'cm-portrait' },
+      el('img', { src, alt: `${current.character.name} 캐릭터 모습`, loading: 'lazy', referrerpolicy: 'no-referrer' }));
+  }
+  const text = current.armory?.demo ? '캐릭터 모습은 API 키를 넣으면 보여요'
+    : current.armoryState === 'loading' ? '불러오는 중…' : '캐릭터 모습 없음';
+  return el('figure', { class: 'cm-portrait empty' },
+    el('span', { class: 'cm-portrait-mark', 'aria-hidden': 'true' }, (current.character.className || '?').slice(0, 1)),
+    el('figcaption', {}, text));
 }
 
 function stat(label, value, kind) {
@@ -127,23 +169,72 @@ function dailyCard(d) {
       el('span', { class: 'cm-daily-tag' }, done ? '오늘 함' : '')));
 }
 
-/** data/raids.js의 레이드를 입장 레벨 순으로: 들어갈 수 있으면 ✓, 아니면 아이템 레벨이 얼마나 모자란지 */
-function ladder(itemLevel) {
-  const level = itemLevel ?? 0;
-  const sorted = RAIDS.map((r, i) => ({ r, i })).sort((a, b) => a.r.minLevel - b.r.minLevel || a.i - b.i).map(({ r }) => r);
-  return el('ol', { class: 'cm-ladder' }, sorted.map((raid) => {
-    const ok = level >= raid.minLevel;
-    return el('li', { class: ok ? 'ok' : 'need' },
-      el('span', { class: 'cm-ladder-mark', 'aria-hidden': 'true' }, ok ? checkIcon() : null),
-      el('span', { class: 'cm-ladder-name' }, raid.name),
-      el('span', { class: 'cm-ladder-level' }, String(raid.minLevel)),
-      el('span', { class: 'cm-ladder-gap' }, ok ? '입장 가능' : `${formatNumber(raid.minLevel - level)} 부족`));
+/* ───────── 전투정보실: 아크패시브 · 보석 · 각인 (lib/loa-api.js getArmory) ───────── */
+const AP_KINDS = ['진화', '깨달음', '도약'];
+const apClass = (kind) => ({ 진화: 'evo', 깨달음: 'enl', 도약: 'leap' })[kind] || '';
+
+function armorySection() {
+  const entry = current.armory;
+  const state = current.armoryState;
+  const data = entry?.data;
+  const status = state === 'loading' ? '전투정보실을 불러오는 중…'
+    : state !== 'ready' ? `${state}${entry ? ` (${formatAgo(entry.savedAt)} 정보)` : ''}`
+      : entry?.demo ? '체험 모드 — 샘플 값이에요' : null;
+
+  return el('section', { class: 'cm-armory' },
+    status && el('p', { class: `cm-armory-status${state !== 'ready' && state !== 'loading' ? ' error' : ''}` }, status),
+    el('h3', { class: 'cm-section-title' }, '아크패시브'),
+    data ? arkPassive(data.arkPassive) : placeholder(),
+    el('div', { class: 'cm-armory-pair' },
+      el('div', {},
+        el('h3', { class: 'cm-section-title' }, '보석'),
+        data ? gems(data.gems) : placeholder()),
+      el('div', {},
+        el('h3', { class: 'cm-section-title' }, '각인'),
+        data ? engravings(data.engravings) : placeholder())),
+  );
+}
+
+const placeholder = () => el('div', { class: 'cm-skeleton', 'aria-hidden': 'true' });
+const empty = (text) => el('p', { class: 'cm-note small' }, text);
+
+/** 진화 · 깨달음 · 도약 포인트 카드 + 그 밑에 고른 노드 */
+function arkPassive(ap) {
+  if (!ap?.points?.length) return empty('아크패시브 정보가 없어요.');
+  return el('div', { class: 'cm-ap' }, AP_KINDS.map((kind) => {
+    const point = ap.points.find((p) => p.name === kind);
+    const nodes = ap.nodes.filter((n) => n.kind === kind);
+    return el('div', { class: `cm-ap-col ${apClass(kind)}` },
+      el('div', { class: 'cm-ap-head' },
+        el('span', { class: 'cm-ap-name' }, kind),
+        el('strong', { class: 'cm-ap-value' }, String(point?.value ?? 0))),
+      el('span', { class: 'cm-ap-desc' }, point?.desc || '-'),
+      el('ul', { class: 'cm-ap-nodes' }, nodes.map((n) => el('li', { title: n.text }, n.text))));
   }));
 }
 
-function checkIcon() {
-  return svgEl('svg', { viewBox: '0 0 12 12', 'aria-hidden': 'true' },
-    svgEl('path', { d: 'M2.5 6.3l2.3 2.3 4.7-5', fill: 'none', stroke: 'currentColor', 'stroke-width': 1.8, 'stroke-linecap': 'round', 'stroke-linejoin': 'round' }));
+/** 보석: 레벨 높은 순 — 레벨 · 종류, 마우스를 올리면 스킬 · 효과 */
+function gems(list) {
+  if (!list?.length) return empty('장착한 보석이 없어요.');
+  return el('ul', { class: 'cm-gems' }, list.map((g) => {
+    const icon = typeof g.icon === 'string' && g.icon.startsWith('https://')
+      ? el('img', { src: g.icon, alt: '', loading: 'lazy', referrerpolicy: 'no-referrer' })
+      : el('span', { class: 'cm-gem-mark', 'aria-hidden': 'true' });
+    return el('li', { class: `cm-gem${g.grade === '고대' ? ' ancient' : ''}`, title: [g.skill, g.effect].filter(Boolean).join(' — ') || g.kind },
+      icon,
+      el('strong', { class: 'cm-gem-level' }, String(g.level ?? '-')),
+      el('span', { class: 'cm-gem-kind' }, g.kind));
+  }));
+}
+
+/** 각인: 이름 · 등급 레벨 · 어빌리티 스톤 레벨 */
+function engravings(list) {
+  if (!list?.length) return empty('각인 정보가 없어요.');
+  return el('ul', { class: 'cm-engravings' }, list.map((e) =>
+    el('li', {},
+      el('span', { class: 'cm-eng-name' }, e.name),
+      el('span', { class: 'cm-eng-level' }, [e.grade, e.level != null && `Lv.${e.level}`].filter(Boolean).join(' ')),
+      e.stone ? el('span', { class: 'cm-eng-stone', title: '어빌리티 스톤' }, `스톤 ${e.stone}`) : null)));
 }
 
 export function setupCharacterModal() {

@@ -2,14 +2,14 @@
 
 import { el, svgEl, replaceChildren, formatNumber, truncateBytes } from '../lib/dom.js';
 import { KEYS, getSettings, getApiKey } from '../lib/storage.js';
-import { DEMO_ROSTER, createDemoCheckStore, demoCalendar } from '../lib/demo.js';
+import { DEMO_ROSTER, createDemoCheckStore, createDemoArmoryStore, demoCalendar } from '../lib/demo.js';
 import { createDailyStore } from '../lib/daily-content.js';
 import {
   formatHM, formatRemaining, formatAgo, getNextWeeklyReset,
 } from '../lib/time.js';
 import { errorMessage } from '../lib/loa-api.js';
 import {
-  loadRoster, getCachedRoster, loadCalendar, getCachedCalendar, loadPatch, getCachedPatch,
+  loadRoster, getCachedRoster, loadCalendar, getCachedCalendar, loadPatch, getCachedPatch, ARMORY_STORE,
 } from '../lib/data.js';
 import { ensureWeeklyReset, topCharacters, raidsFor, raidQuota, clearedCount, getChecks, toggleCheck } from '../lib/checklist.js';
 import { RAIDS } from '../data/raids.js';
@@ -94,12 +94,14 @@ async function renderRoster({ force = false } = {}) {
   if (await isDemoMode()) {
     checkStore = demoCheckStore ??= createDemoCheckStore();
     dailyStore = demoDailyStore ??= createDailyStore({ persist: false });
+    armoryStore = demoArmoryStore ??= createDemoArmoryStore();
     rosterCache = { savedAt: Date.now(), data: DEMO_ROSTER, demo: true };
     await drawRoster(rosterCache);
     return;
   }
   checkStore = REAL_CHECK_STORE;
   dailyStore = REAL_DAILY_STORE;
+  armoryStore = ARMORY_STORE;
   if (rosterCache?.demo) rosterCache = null; // 체험 원정대 위에 오류 안내만 덧붙지 않게
 
   // 1) 저장된 데이터로 먼저 그린다
@@ -139,6 +141,9 @@ let demoCheckStore = null; // 새 탭 하나에서는 같은 체험 체크 상�
 const REAL_DAILY_STORE = createDailyStore();
 let dailyStore = REAL_DAILY_STORE;
 let demoDailyStore = null;
+// 캐릭터 상세 모달 왼쪽(캐릭터 모습 · 아크패시브 · 보석 · 각인) — 체험 모드는 샘플
+let armoryStore = ARMORY_STORE;
+let demoArmoryStore = null;
 
 let rosterChecks = {}; // 지금 화면에 그린 체크 상태 { 캐릭터: { 레이드 id: true } }
 let raidMembers = [];  // 레이드 체크 대상 (아이템 레벨 상위 6명)
@@ -271,6 +276,7 @@ function characterModalContext(name) {
     isTop: raidMembers.some((c) => c.name === name),
     getChecks: () => rosterChecks[name] || {},
     dailyStore,
+    armoryStore,
     onToggle: async (raidId) => {
       const wasComplete = isAllComplete();
       await checkStore.toggle(name, raidId);

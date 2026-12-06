@@ -1071,7 +1071,7 @@ body.panel-open .dock-btn::after { display: none; }
   box-sizing: border-box;
   height: 100%;
   overflow-y: auto;
-  padding: clamp(32px, 6vh, 72px) clamp(28px, 5vw, 88px);
+  padding: clamp(28px, 4.5vh, 52px) clamp(24px, 3.4vw, 56px);
   scrollbar-width: thin;
 }
 .char-modal-close {
@@ -1096,18 +1096,26 @@ body.panel-open .dock-btn::after { display: none; }
 .char-modal-close:focus-visible { outline: 2px solid var(--accent); outline-offset: 2px; }
 .char-modal-body {
   display: grid;
-  grid-template-columns: minmax(260px, 0.85fr) minmax(0, 1.6fr);
-  gap: clamp(28px, 5vw, 88px);
+  grid-template-columns: minmax(0, 1.65fr) minmax(330px, 1fr);
+  gap: clamp(24px, 3vw, 48px);
   min-height: 100%;
-  align-items: center;
+  align-items: stretch;
 }
-/* 왼쪽: 프로필 */
+/* 왼쪽(넓게): 프로필 · 캐릭터 모습 | 아크패시브 · 보석 · 각인 (사용자 결정, 2026-12-06) */
+.cm-side {
+  display: grid;
+  grid-template-columns: minmax(220px, 0.78fr) minmax(0, 1.22fr);
+  gap: clamp(20px, 2.4vw, 36px);
+  padding-right: clamp(20px, 3vw, 48px);
+  border-right: 1px solid var(--gold-line);
+  min-width: 0;
+}
 .cm-profile {
   display: grid;
-  gap: 8px;
-  align-content: center;
-  padding-right: clamp(20px, 4vw, 64px);
-  border-right: 1px solid var(--gold-line);
+  grid-template-rows: auto auto auto auto minmax(220px, 1fr);
+  gap: 6px;
+  align-content: start;
+  min-width: 0;
 }
 .cm-class {
   justify-self: start;
@@ -1122,21 +1130,110 @@ body.panel-open .dock-btn::after { display: none; }
 .cm-name {
   margin: 4px 0 0;
   font-family: var(--font-title);
-  font-size: clamp(30px, 3.6vw, 54px);
+  font-size: clamp(28px, 2.8vw, 44px);
   font-weight: 800;
   line-height: 1.1;
   color: var(--title);
   word-break: break-all;
 }
 .cm-server { font-size: 14px; font-weight: 600; color: var(--text-sub); }
-.cm-stats { display: grid; gap: 22px; margin-top: clamp(18px, 4vh, 40px); }
+.cm-stats { display: flex; flex-wrap: wrap; align-items: end; gap: 6px 22px; margin-top: 10px; }
 .cm-stat { display: grid; gap: 2px; }
 .cm-stat-label { font-size: 13px; font-weight: 700; color: var(--text-sub); letter-spacing: 0.04em; }
 .cm-stat-value { font-family: var(--font-title); font-weight: 800; font-variant-numeric: tabular-nums; line-height: 1.1; }
-.cm-stat.ilvl .cm-stat-value { font-size: clamp(36px, 4.4vw, 64px); color: var(--gold-ink); }
-.cm-stat.power .cm-stat-value { font-size: clamp(22px, 2.2vw, 30px); color: var(--text); }
-/* 오른쪽: 이번 주 레이드 · 입장 레벨 */
-.cm-week { display: grid; gap: 14px; align-content: center; min-width: 0; }
+.cm-stat.ilvl .cm-stat-value { font-size: clamp(30px, 2.9vw, 44px); color: var(--gold-ink); }
+.cm-stat.power .cm-stat-value { font-size: clamp(20px, 1.8vw, 26px); color: var(--text); }
+/* 인게임 캐릭터 모습 (ArmoryProfile.CharacterImage) — 아래로 남은 높이를 채운다 */
+.cm-portrait {
+  position: relative;
+  display: grid;
+  place-items: center;
+  margin: 12px 0 0;
+  min-height: 220px;
+  border-radius: 16px;
+  overflow: hidden;
+  background: radial-gradient(ellipse at 50% 35%, var(--accent-soft), transparent 70%), var(--card);
+  box-shadow: inset 0 0 0 1.5px var(--inner-line);
+}
+.cm-portrait img { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover; object-position: center 12%; }
+.cm-portrait.empty { align-content: center; gap: 10px; padding: 16px; text-align: center; }
+.cm-portrait-mark { font-family: var(--font-title); font-size: 96px; font-weight: 800; line-height: 1; color: var(--accent); opacity: 0.16; }
+.cm-portrait figcaption { font-size: 13px; font-weight: 600; color: var(--text-sub); }
+
+.cm-armory { display: grid; gap: 10px; align-content: start; min-width: 0; }
+.cm-armory-status { margin: 0; font-size: 12.5px; font-weight: 600; color: var(--text-sub); }
+.cm-armory-status.error { color: var(--accent); }
+.cm-armory-pair { display: grid; grid-template-columns: minmax(0, 1.35fr) minmax(0, 1fr); gap: 18px; }
+.cm-armory-pair > div { display: grid; gap: 10px; align-content: start; min-width: 0; }
+.cm-note.small { padding: 10px 12px; font-size: 13px; }
+.cm-skeleton { height: 72px; border-radius: 12px; background: var(--accent-soft); animation: cm-pulse 1.2s ease-in-out infinite alternate; }
+@keyframes cm-pulse { to { opacity: 0.45; } }
+/* 아크패시브: 진화 · 깨달음 · 도약 (게임 색에 맞추되 라이트는 진하게) */
+.char-modal { --ap-evo: #9A6B12; --ap-enl: #1F6F94; --ap-leap: #4F7A16; }
+:root[data-theme="dark"] .char-modal { --ap-evo: #F1D594; --ap-enl: #83E9FF; --ap-leap: #C2EA55; }
+.cm-ap { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 10px; }
+.cm-ap-col {
+  --ap: var(--accent);
+  display: grid;
+  gap: 4px;
+  align-content: start;
+  min-width: 0;
+  padding: 12px 12px 10px;
+  border-radius: 12px;
+  background: var(--card);
+  box-shadow: inset 0 0 0 2px var(--edge-line);
+}
+.cm-ap-col.evo { --ap: var(--ap-evo); }
+.cm-ap-col.enl { --ap: var(--ap-enl); }
+.cm-ap-col.leap { --ap: var(--ap-leap); }
+.cm-ap-head { display: flex; align-items: baseline; justify-content: space-between; gap: 6px; }
+.cm-ap-name { font-size: 14px; font-weight: 800; color: var(--ap); }
+.cm-ap-value { font-family: var(--font-title); font-size: 24px; font-weight: 800; color: var(--gold-ink); font-variant-numeric: tabular-nums; }
+.cm-ap-desc { font-size: 12px; font-weight: 600; color: var(--text-sub); }
+.cm-ap-nodes { list-style: none; margin: 6px 0 0; padding: 6px 0 0; display: grid; gap: 3px; border-top: 1px solid var(--gold-line); }
+.cm-ap-nodes li {
+  position: relative;
+  padding-left: 11px;
+  font-size: 12px;
+  font-weight: 600;
+  line-height: 1.35;
+  color: var(--text);
+  word-break: keep-all;
+}
+.cm-ap-nodes li::before { content: ""; position: absolute; left: 0; top: 0.5em; width: 5px; height: 5px; border-radius: 1px; background: var(--ap); transform: rotate(45deg); }
+/* 보석: 레벨 높은 순, 고대 등급은 금테 */
+.cm-gems { list-style: none; margin: 0; padding: 0; display: grid; grid-template-columns: repeat(auto-fill, minmax(50px, 1fr)); gap: 6px; }
+.cm-gem {
+  display: grid;
+  justify-items: center;
+  gap: 2px;
+  padding: 8px 4px 6px;
+  border-radius: 10px;
+  background: var(--card);
+  box-shadow: inset 0 0 0 1.5px var(--gold-line);
+  cursor: default;
+}
+.cm-gem.ancient { box-shadow: inset 0 0 0 2px var(--edge-line); }
+.cm-gem img { width: 30px; height: 30px; border-radius: 6px; }
+.cm-gem-mark { width: 16px; height: 16px; margin: 7px 0; border-radius: 3px; background: var(--gold-ink); opacity: 0.7; transform: rotate(45deg); }
+.cm-gem-level { font-family: var(--font-title); font-size: 16px; font-weight: 800; color: var(--gold-ink); font-variant-numeric: tabular-nums; line-height: 1.1; }
+.cm-gem-kind { font-size: 11px; font-weight: 700; color: var(--text-sub); }
+/* 각인 */
+.cm-engravings { list-style: none; margin: 0; padding: 0; display: grid; gap: 6px; }
+.cm-engravings li {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  padding: 8px 12px;
+  border-radius: 10px;
+  background: var(--card);
+  box-shadow: inset 0 0 0 1.5px var(--gold-line);
+}
+.cm-eng-name { flex: 1; min-width: 0; overflow: hidden; font-size: 14px; font-weight: 800; color: var(--title); text-overflow: ellipsis; white-space: nowrap; }
+.cm-eng-level { font-size: 12.5px; font-weight: 700; color: var(--gold-ink); white-space: nowrap; }
+.cm-eng-stone { padding: 1px 8px; border-radius: 999px; background: var(--accent-soft); color: var(--accent); font-size: 11.5px; font-weight: 700; white-space: nowrap; }
+/* 오른쪽: 일일 숙제 → 이번 주 레이드 */
+.cm-week { display: grid; gap: 14px; align-content: start; min-width: 0; }
 .cm-section-title { margin: 10px 0 0; font-family: var(--font-title); font-size: 18px; font-weight: 800; color: var(--title); }
 .cm-section-title:first-child { margin-top: 0; }
 .cm-week-body { display: grid; gap: 14px; }
@@ -1148,7 +1245,7 @@ body.panel-open .dock-btn::after { display: none; }
 .cm-bar span { display: block; height: 100%; border-radius: inherit; background: var(--gold-ink); transition: width 0.35s cubic-bezier(0.2, 0.8, 0.2, 1); }
 .cm-progress.full .cm-bar span { background: var(--up); }
 .cm-progress.full strong { color: var(--up); }
-.cm-raids { display: grid; grid-template-columns: repeat(auto-fill, minmax(190px, 1fr)); gap: 12px; }
+.cm-raids { display: grid; grid-template-columns: repeat(auto-fill, minmax(170px, 1fr)); gap: 10px; }
 .cm-raid {
   display: grid;
   grid-template-columns: auto minmax(0, 1fr);
@@ -1179,7 +1276,7 @@ body.panel-open .dock-btn::after { display: none; }
   color: var(--text-sub);
 }
 /* 일일 숙제 (data/dailies.js): 카드 전체가 "오늘 함" 체크 */
-.cm-dailies { display: grid; grid-template-columns: repeat(auto-fill, minmax(230px, 1fr)); gap: 12px; }
+.cm-dailies { display: grid; grid-template-columns: repeat(auto-fill, minmax(170px, 1fr)); gap: 10px; }
 .cm-daily {
   display: grid;
   gap: 10px;
@@ -1198,33 +1295,18 @@ label.cm-daily:hover:not(.done) { box-shadow: inset 0 0 0 2px var(--accent); }
 .cm-daily-name { font-size: 17px; font-weight: 800; color: var(--title); }
 .cm-daily.done .cm-daily-name { color: var(--up); }
 .cm-daily-tag { margin-left: auto; font-size: 12px; font-weight: 700; color: var(--up); }
-.cm-ladder { list-style: none; margin: 0; padding: 0; display: grid; grid-template-columns: repeat(auto-fill, minmax(230px, 1fr)); gap: 8px; }
-.cm-ladder li {
-  display: grid;
-  grid-template-columns: 18px minmax(0, 1fr) auto;
-  grid-template-areas: "mark name level" "mark gap gap";
-  align-items: center;
-  column-gap: 10px;
-  padding: 9px 14px;
-  border-radius: 10px;
-  background: var(--card);
-  box-shadow: inset 0 0 0 1px var(--gold-line);
-}
-.cm-ladder-mark { grid-area: mark; width: 16px; height: 16px; color: var(--up); }
-.cm-ladder-mark svg { width: 100%; height: 100%; }
-.cm-ladder-name { grid-area: name; font-size: 15px; font-weight: 800; color: var(--title); }
-.cm-ladder-level { grid-area: level; font-size: 13px; font-weight: 700; color: var(--text-sub); font-variant-numeric: tabular-nums; }
-.cm-ladder-gap { grid-area: gap; font-size: 12px; font-weight: 600; color: var(--up); font-variant-numeric: tabular-nums; }
-.cm-ladder li.need { opacity: 0.75; }
-.cm-ladder li.need .cm-ladder-gap { color: var(--text-faint); }
 /* 좁은 창: 위아래로 */
-@media (max-width: 900px) {
+@media (max-width: 1180px) {
   .char-modal-body { grid-template-columns: 1fr; align-items: start; }
-  .cm-profile { padding-right: 0; padding-bottom: 24px; border-right: 0; border-bottom: 1px solid var(--gold-line); }
+  .cm-side { padding-right: 0; padding-bottom: 24px; border-right: 0; border-bottom: 1px solid var(--gold-line); }
+}
+@media (max-width: 760px) {
+  .cm-side, .cm-armory-pair { grid-template-columns: 1fr; }
 }
 @media (prefers-reduced-motion: reduce) {
   .char-modal[open] { animation: none; }
   .cm-bar span, .cm-raid, .cm-daily { transition: none; }
+  .cm-skeleton { animation: none; }
 }
 
 /* ───────── 이번 주 밸패 ───────── */
