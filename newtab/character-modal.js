@@ -307,6 +307,7 @@ async function saveDaily(change) {
   // 다시 그리면 체크박스가 새로 만들어지므로, 누르던 체크박스에 포커스를 돌려줘 키보드로 이어서 조작할 수 있게
   const focused = document.activeElement?.getAttribute('aria-label');
   current.daily = await change(current.dailyStore, name);
+  await current.onDailyChange?.(); // 원정대 패널의 같은 칸도 (패널이 모달까지 다시 그려도 아래에서 한 번 더 그림)
   draw();
   if (focused) [...$('char-modal-body').querySelectorAll('[aria-label]')].find((n) => n.getAttribute('aria-label') === focused)?.focus();
 }

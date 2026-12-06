@@ -3,7 +3,7 @@
 import { el, svgEl, replaceChildren, formatNumber, truncateBytes } from '../lib/dom.js';
 import { KEYS, getSettings, getApiKey } from '../lib/storage.js';
 import { DEMO_ROSTER, createDemoCheckStore, createDemoArmoryStore, demoCalendar } from '../lib/demo.js';
-import { createDailyStore } from '../lib/daily-content.js';
+import { createDailyStore, dailiesFor, isDoneNow, isWeekly } from '../lib/daily-content.js';
 import {
   formatHM, formatRemaining, formatAgo, getNextWeeklyReset,
 } from '../lib/time.js';
@@ -233,6 +233,7 @@ function burstSparkles(wrap) {
 async function drawRoster(cache) {
   const roster = cache.data || [];
   rosterChecks = await checkStore.get();
+  const dailyChecks = await dailyStore.getAll();
   raidMembers = RAIDS.length ? topCharacters(roster) : [];
   const top = new Set(raidMembers.map((c) => c.name));
   $('roster-meta').textContent = cache.demo
@@ -260,7 +261,7 @@ async function drawRoster(cache) {
           // 전투력은 따로 표시 없이 아이템 레벨 밑에 작게 (값이 없으면 생략)
           c.combatPower != null && el('span', { class: 'char-power', title: '전투력' }, formatNumber(c.combatPower)))),
     );
-    if (isTop) row.append(raidChips(c, rosterChecks[c.name] || {}));
+    if (isTop) row.append(dailyChips(c, dailyChecks[c.name] || { done: {} }), raidChips(c, rosterChecks[c.name] || {}));
     list.append(row);
   }
 
@@ -286,6 +287,8 @@ function characterModalContext(name) {
     roster: () => rosterCache?.data || [],
     openCharacter: (other) => characterModalContext(other),
     jobIcons: getJobIcons, // 밸패 사이트의 직업 아이콘 — 키가 필요 없어 체험 모드도 실제 아이콘
+    // 모달에서 일일/주간 숙제를 체크하면 패널의 같은 칸도 다시 그린다
+    onDailyChange: () => drawRoster(rosterCache),
     onToggle: async (raidId) => {
       const wasComplete = isAllComplete();
       await checkStore.toggle(name, raidId);
@@ -293,6 +296,26 @@ function characterModalContext(name) {
       if (!wasComplete && isAllComplete()) drawRosterSummary({ celebrate: true });
     },
   };
+}
+
+/* 일일/주간 숙제 칸 — 레이드 칸 왼쪽, 짧은 이름(카던 · 가토 · 할모시). 모달과 같은 저장소 · 같은 초기화.
+ * 진행률 링(weeklyProgress)은 레이드만 세므로 여기서는 링을 건드리지 않는다 (사용자 결정, 2026-12-06) */
+function dailyChips(character, entry) {
+  const wrap = el('div', { class: 'raids dailies' });
+  for (const d of dailiesFor(character.itemLevel)) {
+    const weekly = isWeekly(d.id);
+    const box = el('input', { type: 'checkbox', class: 'raid-check', 'aria-label': `${d.name} (${weekly ? '주간' : '일일'})` });
+    box.checked = isDoneNow(entry, d.id);
+    const label = el('label', { class: `raid daily${box.checked ? ' done' : ''}`, title: `${d.name} — ${weekly ? '수요일' : '매일'} 06:00에 풀려요` },
+      box, el('span', {}, d.short || d.name));
+    box.addEventListener('change', async () => {
+      const next = await dailyStore.toggleDone(character.name, d.id);
+      box.checked = isDoneNow(next, d.id);
+      label.classList.toggle('done', box.checked);
+    });
+    wrap.append(label);
+  }
+  return wrap;
 }
 
 function raidChips(character, checked) {
