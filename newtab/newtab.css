@@ -285,6 +285,12 @@ button { font: inherit; color: inherit; }
   box-shadow: var(--shadow), 0 0 0 3px var(--gold-glow), 0 0 20px var(--gold-glow);
 }
 .quick-btn[aria-expanded="true"] .quick-icon { color: var(--gold-text); }
+/* 다크 모드: 패널이 닫힌 버튼은 금테 빛을 끄고 흐린 금선만 — 열린 버튼 · 마우스를 올린 버튼만 금빛 (사용자 결정, 2026-12-07) */
+:root[data-theme="dark"] .quick-btn:not([aria-expanded="true"]):not(:hover) {
+  background:
+    linear-gradient(var(--btn-bg), var(--btn-bg)) padding-box,
+    linear-gradient(150deg, rgba(215, 192, 143, 0.3), rgba(142, 119, 80, 0.3) 55%, rgba(215, 192, 143, 0.3)) border-box;
+}
 @media (prefers-reduced-motion: reduce) {
   .quick-btn, .quick-icon { transition: none; }
   .quick-btn:hover { transform: none; }
