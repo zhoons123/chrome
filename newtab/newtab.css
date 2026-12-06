@@ -285,37 +285,34 @@ button { font: inherit; color: inherit; }
 }
 
 .search {
-  /* 연기가 위 → 아래로 덮고, 연기가 걷힌 곳부터 검색창이 위에서 아래로 드러난다 (prd.md F2).
-     세 값이 서로 맞물려 있다: 연기 줄은 --sweep 동안 위에서부터 차례로 피어나고,
-     검색창의 드러나는 끝은 --lag만큼 늦게 같은 빠르기로 따라와 늘 "흩어지기 시작한 연기" 밑에 있다 */
-  --sweep: 0.3s;                /* 연기가 위 끝에서 아래 끝까지 번지는 시간 */
-  --lag: 0.28s;                 /* 연기가 덮은 뒤 검색창이 드러나기까지 */
-  --puff: 0.75s;                /* 연기 조각 하나가 피어나서 사라지기까지 */
+  /* 검색창은 처음 효과 그대로 0.5초 동안 투명도 · 위치 · 흐림이 풀리며 나타나고,
+     같은 0.5초 안에 포인트 색 연기가 위 줄부터 피었다가 흩어진다 (prd.md F2) */
+  --reveal: 0.5s;               /* 검색창이 나타나는 시간 — 연기도 이 안에서 끝나게 맞춘다 */
+  --sweep: 0.12s;               /* 연기가 위 끝에서 아래 끝까지 번지는 시간 */
+  --puff: calc(var(--reveal) - var(--sweep)); /* 마지막 줄 연기도 검색창과 같은 때 사라지게 */
   --smoke: var(--accent);       /* 포인트 색: 라이트 로열 네이비 · 다크 샴페인 골드 */
   position: relative;
   max-width: 620px;
   margin: 0 auto;
-  /* 숨김 상태: 투명. 흐림 · 위치는 여기서 주지 않는다 — .search에 filter를 걸면 연기까지 함께 뭉개진다 */
-  opacity: 0;
   pointer-events: none;
-  transition: opacity 0.15s ease-out;
 }
-.search.show {
-  opacity: 1;
-  pointer-events: auto;
-}
+.search.show { pointer-events: auto; }
 
-/* 입력칸 · 돋보기만 위에서 아래로 걷힌다.
-   clip-path를 .search에 걸면 아래로 펼쳐지는 자동 완성 목록이 잘리므로 여기에만 건다.
-   fill-mode backwards: 기다리는 동안은 숨겨 두고, 끝나면 clip-path가 사라져 포커스 빛(box-shadow)이 잘리지 않는다.
-   연기와 같은 빠르기(linear)여야 드러나는 끝이 연기 밑에서 벗어나지 않는다 */
-.search.show :is(.search-input, .search-icon) {
-  animation: search-wipe var(--sweep) linear var(--lag) backwards;
+/* 숨김 상태: 투명 + 살짝 아래 + 흐림 — 처음 효과 그대로.
+   .search 전체에 걸면 연기까지 함께 흐려지고 투명해지므로 입력칸 · 돋보기에만 건다 */
+.search :is(.search-input, .search-icon) {
+  opacity: 0;
+  filter: blur(6px);
+  transition:
+    opacity var(--reveal) cubic-bezier(0.2, 0.8, 0.2, 1),
+    transform var(--reveal) cubic-bezier(0.2, 0.8, 0.2, 1),
+    filter var(--reveal) cubic-bezier(0.2, 0.8, 0.2, 1);
 }
-@keyframes search-wipe {
-  from { clip-path: inset(-30px -30px 100% -30px round 999px); }
-  to   { clip-path: inset(-30px -30px -30px -30px round 999px); }
-}
+.search .search-input { transform: translateY(18px) scale(0.96); }
+.search .search-icon { transform: translateY(calc(-50% + 18px)) scale(0.96); } /* 돋보기는 원래 세로 가운데 맞춤(-50%)을 지킨다 */
+.search.show :is(.search-input, .search-icon) { opacity: 1; filter: none; }
+.search.show .search-input { transform: none; }
+.search.show .search-icon { transform: translateY(-50%); }
 
 /* 연기: 가로로 넓은 조각들이 위 줄부터 피어나 검색창 자리를 덮었다가, 아래로 부풀며 흩어진다. 클릭은 그대로 통과 */
 .search-smoke {
@@ -367,10 +364,10 @@ button { font: inherit; color: inherit; }
 .search-smoke i:nth-child(13) { --x: 0.50; --y: 0.97; --size: 255px; }
 .search-smoke i:nth-child(14) { --x: 0.83; --y: 1.00; --size: 230px; }
 
-/* 움직임 줄이기: 연기 · 걷힘 없이 바로 보인다 (prd.md F2) */
+/* 움직임 줄이기: 연기 · 흐림 풀림 없이 바로 보인다 (prd.md F2) */
 @media (prefers-reduced-motion: reduce) {
-  .search { transition: none; }
-  .search.show :is(.search-input, .search-icon), .search.show .search-smoke i { animation: none; }
+  .search :is(.search-input, .search-icon) { transition: none; }
+  .search.show .search-smoke i { animation: none; }
   .search-smoke { display: none; }
 }
 .search-icon {
