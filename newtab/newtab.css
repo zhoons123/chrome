@@ -2543,6 +2543,8 @@ html.orbit-mode { overflow: hidden; }
 .pm-text .pm-after span { color: var(--gold-ink); }
 /* 오른쪽: 한눈에 보기 · 분류 카드 — 누르면 그 항목만 (다시 누르면 전체) */
 .pm-side { position: sticky; top: 0; align-self: start; display: grid; gap: 12px; align-content: start; min-width: 0; }
+/* 오른쪽 글자(한눈에 보기 · 분류 제목과 카드 · 공지 원문)도 "밸패 사이트 열기"와 같은 15px (사용자 결정, 2026-12-07) */
+.pm-side .cm-section-title { font-size: 15px; }
 .pm-filter-list { display: grid; gap: 8px; }
 .pm-tally-item {
   display: grid;
@@ -2557,6 +2559,7 @@ html.orbit-mode { overflow: hidden; }
   box-shadow: inset 0 0 0 2px var(--edge-line);
   color: var(--text);
   font: inherit;
+  font-size: 15px;
   font-weight: 700;
   text-align: left;
   cursor: pointer;
@@ -2567,7 +2570,7 @@ html.orbit-mode { overflow: hidden; }
 .pm-tally-item:focus-visible { outline: 2px solid var(--accent); outline-offset: 2px; }
 .pm-tally-item.active { background: var(--accent-soft); box-shadow: inset 0 0 0 2px var(--gold-ink), 0 0 0 3px var(--accent-soft); }
 .pm-tally-item:disabled { cursor: default; }
-.pm-tally-item strong { font-family: var(--font-title); font-size: 19px; font-variant-numeric: tabular-nums; color: var(--gold-ink); }
+.pm-tally-item strong { font-family: var(--font-title); font-size: 15px; font-variant-numeric: tabular-nums; color: var(--gold-ink); }
 .pm-tally-item.up .pm-tally-mark, .pm-tally-item.up strong { color: var(--up); }
 .pm-tally-item.down .pm-tally-mark, .pm-tally-item.down strong { color: var(--down); }
 .pm-tally-item.mixed .pm-tally-mark, .pm-tally-item.mixed strong { color: var(--mixed); }
@@ -2576,7 +2579,7 @@ html.orbit-mode { overflow: hidden; }
 .pm-filter-clear { justify-self: end; padding: 0; border: 0; background: none; color: var(--accent); font: inherit; font-size: 13px; font-weight: 700; text-decoration: underline; text-underline-offset: 3px; cursor: pointer; }
 .pm-links { display: grid; gap: 10px; margin-top: 8px; }
 .pm-links .cm-roster-open { margin-top: 0; align-self: auto; }
-.pm-link-sub { font-size: 13px; }
+.pm-link-sub { font-size: 15px; }
 @media (max-width: 900px) {
   .pm-main { padding-right: 0; border-right: 0; }
 }
