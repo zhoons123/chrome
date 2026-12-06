@@ -1,56 +1,42 @@
-// 새 탭 바로가기 목록 화면: 타일 그리기 + 추가·수정·삭제 창 (prd.md F7)
+// 바로가기 추가·수정·삭제 창 (prd.md F7)
+//
+// 바로가기 목록은 검색창 아래 타일로 두지 않고 별궤도 서고(newtab/gallery.js) 안에서
+// 즐겨찾기와 함께 카드로 보여 준다 (사용자 결정, 2026-12-05). 여기서는 창만 다룬다:
+// 서고 위쪽 "+ 바로가기" 버튼 → 추가, 바로가기 카드의 ⋯ 버튼 → 수정·삭제(카테고리도 여기서 고름).
+// "+ 카테고리" 버튼 → 바로가기를 담을 새 카테고리(폴더) 만들기 (prd.md F10).
 
+import { saveShortcut, removeShortcut, normalizeUrl, getCategories, DEFAULT_CATEGORY } from '../lib/shortcuts.js';
 import { el, replaceChildren } from '../lib/dom.js';
-import { KEYS } from '../lib/storage.js';
-import {
-  MAX_SHORTCUTS, getShortcuts, saveShortcut, removeShortcut, normalizeUrl, titleFromUrl, faviconUrl,
-} from '../lib/shortcuts.js';
 
 const $ = (id) => document.getElementById(id);
 
-/** 아이콘을 못 불러오면 이름 첫 글자로 대신한다 */
-function shortcutIcon(item) {
-  const letter = el('span', { class: 'shortcut-letter', 'aria-hidden': 'true' },
-    (item.title || titleFromUrl(item.url)).trim().charAt(0).toUpperCase());
-  const img = el('img', { src: faviconUrl(item.url), alt: '', width: '28', height: '28', loading: 'lazy' });
-  img.addEventListener('error', () => img.replaceWith(letter), { once: true });
-  return el('span', { class: 'shortcut-icon' }, img);
+let openDialog = () => {};
+
+/** 바로가기 창 열기 — item이 있으면 수정, 없으면 추가 */
+export function openShortcutDialog(item = null) {
+  openDialog(item);
 }
 
-function shortcutTile(item, onEdit) {
-  return el('li', { class: 'shortcut-cell' },
-    // 일반 링크로 두어야 가운데 클릭·Ctrl+클릭으로 새 탭에서 열 수 있다
-    el('a', { class: 'shortcut', href: item.url, title: item.url },
-      shortcutIcon(item),
-      el('span', { class: 'shortcut-title' }, item.title)),
-    el('button', {
-      class: 'shortcut-edit',
-      type: 'button',
-      title: '바로가기 수정',
-      'aria-label': `${item.title} 바로가기 수정`,
-      onclick: () => onEdit(item),
-    }, '⋯'));
+export function setupShortcuts() {
+  setupShortcutDialog();
 }
 
-function addTile(onAdd) {
-  return el('li', { class: 'shortcut-cell' },
-    el('button', { class: 'shortcut shortcut-add', type: 'button', onclick: onAdd },
-      el('span', { class: 'shortcut-icon', 'aria-hidden': 'true' }, '+'),
-      el('span', { class: 'shortcut-title' }, '바로가기 추가')));
-}
-
-/** 추가·수정 창 (<dialog>) */
-function setupDialog() {
+function setupShortcutDialog() {
   const dialog = $('shortcut-dialog');
   const form = $('shortcut-form');
   const titleInput = $('shortcut-title');
   const urlInput = $('shortcut-url');
   const error = $('shortcut-error');
   const removeBtn = $('shortcut-remove');
+  const categorySelect = $('shortcut-category');
   let editingId = null;
 
-  const open = (item = null) => {
+  openDialog = async (item) => {
     editingId = item?.id ?? null;
+    // 카테고리 고르기: 기본 폴더 + 내가 만든 카테고리
+    const names = [DEFAULT_CATEGORY, ...(await getCategories())];
+    replaceChildren(categorySelect, names.map((n) => el('option', { value: n }, n)));
+    categorySelect.value = names.includes(item?.category) ? item.category : DEFAULT_CATEGORY;
     $('shortcut-dialog-title').textContent = item ? '바로가기 수정' : '바로가기 추가';
     titleInput.value = item?.title ?? '';
     urlInput.value = item?.url ?? '';
@@ -68,7 +54,7 @@ function setupDialog() {
       urlInput.focus();
       return;
     }
-    await saveShortcut({ id: editingId, title: titleInput.value, url });
+    await saveShortcut({ id: editingId, title: titleInput.value, url, category: categorySelect.value });
     dialog.close();
   });
 
@@ -80,28 +66,11 @@ function setupDialog() {
   $('shortcut-cancel').addEventListener('click', () => dialog.close());
   // 창 바깥(어두운 부분)을 누르면 닫는다
   dialog.addEventListener('click', (e) => { if (e.target === dialog) dialog.close(); });
-
-  return open;
+  // 별궤도 서고가 열려 있을 때 Esc가 서고까지 닫지 않게 창 안에서 멈춘다
+  dialog.addEventListener('keydown', (e) => { if (e.key === 'Escape') e.stopPropagation(); });
 }
 
-export async function setupShortcuts() {
-  const listEl = $('shortcut-list');
-  const openDialog = setupDialog();
-
-  const draw = async () => {
-    const items = await getShortcuts();
-    replaceChildren(listEl,
-      items.map((item) => shortcutTile(item, openDialog)),
-      items.length < MAX_SHORTCUTS && addTile(() => openDialog()));
-  };
-
-  await draw();
-  chrome.storage.onChanged.addListener((changes, area) => {
-    if (area === 'local' && changes[KEYS.SHORTCUTS]) draw();
-  });
-}
-
-/** 검색창과 함께 나타나게 한다 */
+/** 검색창과 함께 "즐겨찾기 • 북마크" 버튼을 나타나게 한다 */
 export function revealShortcuts() {
   const section = $('shortcuts');
   section.classList.add('show');

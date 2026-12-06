@@ -21,10 +21,12 @@
     "default_title": "로아 새 탭"
   },
   "options_page": "options/options.html",
-  "permissions": ["storage", "alarms", "notifications", "search", "tabs", "topSites", "favicon"],
+  "permissions": ["storage", "alarms", "notifications", "search", "tabs", "topSites", "favicon", "bookmarks"],
   "host_permissions": [
     "https://developer-lostark.game.onstove.com/*",
     "https://suggestqueries.google.com/*",
+    "https://api.open-meteo.com/*",
+    "https://geocoding-api.open-meteo.com/*",
     "https://script.google.com/*",
     "https://script.googleusercontent.com/*"
   ],

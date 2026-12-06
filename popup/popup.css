@@ -1,12 +1,12 @@
 :root {
-  --bg: #fffdf8; --border: #e3d9c6; --text: #2a2620; --sub: #6d6457; --accent: #a87a2c; --soft: rgba(168,122,44,.12);
-  --font: "Pretendard", "Apple SD Gothic Neo", "Malgun Gothic", system-ui, sans-serif;
+  --bg: #f4f5f7; --border: rgba(112,128,144,.55); --text: #1c2a40; --sub: #5f6f84; --accent: #2a4b7c; --soft: rgba(42,75,124,.08); /* Silver White · 딥 네이비 · 로열 네이비 · 슬레이트 (prd.md 4.1) */
+  --font: "Manrope", "Wanted Sans Variable", "Apple SD Gothic Neo", "Malgun Gothic", system-ui, sans-serif; /* fonts/fonts.css */
 }
 @media (prefers-color-scheme: dark) {
-  :root { --bg: #1a1d2e; --border: #2e3148; --text: #ece6da; --sub: #a9a294; --accent: #e3b866; --soft: rgba(227,184,102,.12); }
+  :root { --bg: #0f1014; --border: rgba(215,192,143,.32); --text: #eee8db; --sub: #9ea3ae; --accent: #d7c08f; --soft: rgba(215,192,143,.12); } /* Obsidian Black */
 }
 * { box-sizing: border-box; }
-body { width: 300px; margin: 0; padding: 16px; background: var(--bg); color: var(--text); font: 14px/1.5 var(--font); }
+body { width: 300px; margin: 0; padding: 16px; background: var(--bg); color: var(--text); font: 500 14px/1.5 var(--font); } /* 기본 글자(400)가 사진 · 금색 위에서 얇아 잘 안 보여 살짝 굵게 — 400 이하는 모두 500 (사용자 결정, 2026-12-05) */
 .head { display: flex; justify-content: space-between; align-items: center; margin-bottom: 10px; }
 h1 { font-size: 16px; margin: 0; }
 .next { list-style: none; margin: 0 0 14px; padding: 0; display: grid; gap: 6px; }

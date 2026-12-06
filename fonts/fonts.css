@@ -1,0 +1,26 @@
+/*
+ * 프로그램 글꼴 (prd.md 4.1, 사용자 결정 2026-12-05)
+ * - 영어 · 숫자: Manrope (SIL OFL 1.1, Manrope-OFL.txt)
+ * - 한글: Wanted Sans (SIL OFL 1.1, WantedSans-OFL.txt)
+ * 글꼴 파일을 확장 프로그램 안에 넣어 두므로 인터넷 없이도, 심사위원 PC에서도 같은 모양이다.
+ * 새 탭 · 팝업 · 옵션 화면이 이 파일을 불러 쓴다. 쓰는 쪽은 --font 한 줄만 정하면 된다:
+ *   "Manrope", "Wanted Sans Variable", ...
+ * Manrope는 라틴 문자 · 숫자 · 문장 부호 범위(unicode-range)만 맡게 해서,
+ * 한글과 Manrope에 없는 기호(◆ ▲ ▼ 등)는 자연스럽게 Wanted Sans로 그려진다.
+ */
+@font-face {
+  font-family: "Manrope";
+  font-style: normal;
+  font-weight: 200 800;
+  font-display: swap;
+  src: url("Manrope-Variable.ttf") format("truetype");
+  unicode-range: U+0000-00FF, U+0131, U+0152-0153, U+02BB-02BC, U+02C6, U+02DA, U+02DC, U+2000-206F, U+20AC, U+2122, U+2212;
+}
+
+@font-face {
+  font-family: "Wanted Sans Variable";
+  font-style: normal;
+  font-weight: 400 1000;
+  font-display: swap;
+  src: url("WantedSansVariable.woff2") format("woff2");
+}

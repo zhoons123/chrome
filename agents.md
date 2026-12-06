@@ -35,9 +35,16 @@ chrome/
 │  ├─ newtab.css
 │  ├─ newtab.js
 │  ├─ search.js           검색창 등장 · 자동 완성 목록
-│  ├─ shortcuts-view.js   바로가기 타일 · 추가/수정 창
-│  ├─ panels.js           위젯 패널 열기/닫기 · 끌어 옮기기 · 압핀 고정
-│  ├─ background.js       배경 사진 장면 목록 · 장면 바꾸기
+│  ├─ shortcuts-view.js   바로가기 추가 · 수정 · 삭제 창 (타일은 없음 — 별궤도 서고 카드로)
+│  ├─ patch-modal.js      이번 주 밸패 위젯의 직업 이름을 누르면 뜨는 직업별 변경 내용 모달 (F5, 캐릭터 상세 모달과 같은 액자)
+│  ├─ character-modal.js  원정대 숙제 닉네임을 누르면 뜨는 캐릭터 상세 모달 (F3, 최대 1440×900 — 왼쪽 캐릭터 모습 · 아크패시브 · 보석 · 각인 · 아크그리드, 오른쪽 일일/주간 숙제 → 이번 주 레이드 → 원정대 목록)
+│  ├─ weather-view.js     날씨 위젯 · 우산 말풍선 · 톱니바퀴 지역 설정 · 끌기/압핀
+│  ├─ weather-fx.js       배경 위 날씨 효과 (비 · 눈 · 뇌우 · 안개)
+│  ├─ panels.js           위젯 패널 열기/닫기 · 헤더(제목 줄)를 잡고 끌어 옮기기 · 압핀 고정
+│  ├─ drag.js             끌어 옮기기 공통 (패널 · 날씨 위젯)
+│  ├─ gallery.js          별궤도 서고: 바로가기 + 즐겨찾기 카드가 구체 안쪽 면에 붙어 도는 장면 (F10)
+│  ├─ market-view.js      거래소 시세 패널: 관심 품목 · 작은 그래프 · 목표가 · "+ 품목" 검색 (F11)
+│  ├─ background.js       배경 사진 장면 목록 · 시간대·날씨로 고른 장면 적용
 │  └─ theme-init.js       테마를 첫 화면 전에 정함 (일반 스크립트)
 ├─ popup/                 팝업 (F6)
 ├─ options/               옵션 화면: API 키, 대표 캐릭터, 알림 설정 (F6)
@@ -47,17 +54,25 @@ chrome/
 │  ├─ loa-api.js          로스트아크 API 호출
 │  ├─ patch-api.js        밸패 사이트 JSON 호출
 │  ├─ suggest-api.js      Google 추천 검색어 호출 (자동 완성)
+│  ├─ weather-api.js      Open-Meteo 날씨 · 지역 검색 호출 (날씨 위젯)
 │  ├─ shortcuts.js        바로가기 목록 저장 · 주소 검사
+│  ├─ bookmarks.js        서고 카드 목록 = 바로가기 + 즐겨찾기(chrome.bookmarks, 읽기만) · 없을 때 샘플 (F10)
 │  ├─ daily-checks.js     오늘의 일정 "오늘 입장" 체크 (다음 05:55까지 알림 끔)
+│  ├─ market.js           거래소 관심 품목 저장 · 시세 캐시(30분) · 목표가 확인 (F11, 새 탭 · 서비스 워커 공통)
+│  ├─ demo.js             체험 모드 샘플 원정대·일정·거래소 시세 (API 키가 없을 때 새 탭에서만 사용)
 │  ├─ data.js             캐시를 거쳐 데이터 불러오기 (유효 시간 관리)
 │  ├─ checklist.js        레이드 체크 상태 · 주간 초기화
+│  ├─ daily-content.js    캐릭터별 일일/주간 숙제 체크 저장 (일일 = 매일 06:00, 주간 = 수요일 06:00에 저절로 풀림)
 │  ├─ schedule.js         캘린더 → 오늘 남은 일정 계산
+│  ├─ scene.js            시간대 · 날씨 → 배경 장면 · 날씨 효과 고르기
 │  ├─ storage.js          chrome.storage 읽기/쓰기
 │  ├─ time.js             KST 시간, 주간 초기화 시각 계산
 │  └─ dom.js              안전한 DOM 생성 도우미 (textContent만 사용)
 ├─ data/
-│  └─ raids.js            레벨별 주간 레이드 (사용자 제공 예정)
+│  ├─ raids.js            레벨별 주간 레이드 (사용자 제공 예정)
+│  └─ dailies.js          일일/주간 숙제 목록 · 기준 레벨(1730) · 초기화 주기(reset)
 ├─ images/                배경 원본 (라이트 = 베른*.png 5장, 다크 = 페트라니아*.png 2장 — 1457×720)
+├─ fonts/                글꼴: Manrope(영어·숫자) · Wanted Sans(한글) + fonts.css + 라이선스(OFL)
 ├─ icons/                 확장 프로그램 아이콘
 ├─ prd.md · agents.md · skills.md
 ├─ copilot-instructions.md
@@ -73,8 +88,9 @@ chrome/
 - **주석**: 한국어로, "무엇을"보다 **"왜"**를 쓴다
 - **함수**: 한 함수는 한 가지 일만 한다. 30줄이 넘으면 나눌지 검토한다
 - **DOM**: 사용자·API에서 온 문자열은 `textContent`로 넣는다. `innerHTML`에 외부 데이터를 넣지 않는다 (XSS 방지)
+- **판타지 UI**: 테두리 · 장식 색은 `--gold-*` 변수만 쓴다 (라이트 = 슬레이트 · 네이비, 다크 = 샴페인 골드). 중요한 정보는 `--gold-ink`, 글자는 딥 네이비(`--text` · `--title`), 패널·버튼은 금테(그라데이션 테두리) 규칙을 따른다 (prd.md 4.1). 새 패널도 `.panel.widget`을 쓰면 장식이 자동으로 붙는다
 - **CSS**: 색은 CSS 변수로 정의하고 다크/라이트는 새 탭에서 `:root[data-theme="dark"]`, 팝업·옵션에서 `@media (prefers-color-scheme: dark)`로 변수만 바꾼다
-- **테마 저장 예외**: 새 탭 테마 선택만 `localStorage`(`loa-newtab-theme`)에 저장한다. 첫 화면 전에 동기로 읽어야 깜빡임이 없기 때문 (`newtab/theme-init.js`)
+- **localStorage 예외**: 첫 화면 전에 동기로 읽어야 깜빡임이 없는 값만 `localStorage`에 둔다 — 새 탭 테마(`loa-newtab-theme`), 마지막으로 고른 배경 장면(`loa-newtab-scenes`). 둘 다 `newtab/theme-init.js`가 읽는다
 - **content script CSS**: 페이지 스타일과 섞이지 않도록 모든 클래스에 `loa-` 접두사를 붙이고, 가능하면 Shadow DOM 안에 넣는다
 - **애니메이션**: `prefers-reduced-motion: reduce`를 항상 함께 처리한다
 - **시간**: 모든 시간 계산은 **KST(Asia/Seoul)** 기준. `lib/time.js`의 함수만 사용한다
@@ -93,7 +109,7 @@ chrome/
 ## 6. API 사용 규칙
 - 로스트아크 API는 **1분 100회 제한**이 있다. 원정대 캐릭터 정보 조회는 한 번에 몰아서 보내지 말고 순서대로 보낸다.
 - 모든 API 응답은 `chrome.storage.local`에 **저장 시각과 함께** 저장하고, 유효 시간 안이면 다시 호출하지 않는다.
-  - 캐릭터 정보: 6시간 · 게임 일정: 당일 06:00까지 · 밸패: 6시간
+  - 캐릭터 정보: 6시간 · 전투정보실(모달 — 캐릭터 모습 · 아크패시브 · 보석 · 각인 · 아크그리드, 모달 안 원정대 목록 사진도 이 값): 캐릭터마다 6시간 · 게임 일정: 당일 06:00까지 · 밸패: 6시간(직업 아이콘도 같은 응답에서 따로 저장) · 날씨: 30분 · 거래소 시세: 30분(날짜별 기록은 하루) · 거래소 분류: 하루
 - 오류는 종류별로 화면에 안내한다: 키 없음 / 키 오류(401) / 캐릭터 없음(빈 응답) / 호출 제한(429) / 네트워크 오류
 - 아이템 레벨 문자열(`"1,640.00"`)은 `lib/loa-api.js`에서 숫자로 바꿔 내보낸다.
 

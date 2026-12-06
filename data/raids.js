@@ -22,5 +22,11 @@ export const RAIDS = [
 /** 캐릭터 한 명에게 보여 줄 레이드 개수 (extra 레이드는 제외하고 센다) */
 export const MAX_RAIDS_PER_CHARACTER = 3;
 
+/**
+ * 캐릭터 한 명이 한 주에 체크할 수 있는 레이드 수 (prd.md F3, 사용자 결정 2026-12-05).
+ * 성당까지 4개가 보여도 3개를 체크하면 나머지는 비활성화되고, 진행률도 캐릭터마다 3개까지만 센다.
+ */
+export const WEEKLY_CLEARS_PER_CHARACTER = 3;
+
 /** 레이드 체크칸을 보여 줄 캐릭터 수 (원정대 아이템 레벨 상위) */
 export const RAID_CHARACTER_COUNT = 6;

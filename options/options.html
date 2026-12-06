@@ -4,6 +4,7 @@
   <meta charset="utf-8">
   <meta name="color-scheme" content="light dark">
   <title>로아 새 탭 · 설정</title>
+  <link rel="stylesheet" href="../fonts/fonts.css">
   <link rel="stylesheet" href="options.css">
 </head>
 <body>
@@ -49,7 +50,27 @@
           </select>
           <span class="label">전에 알림</span>
         </label>
+        <span class="help">카오스게이트는 매 정시에 열려 항상 5분 전(매시 55분)에 알려요.</span>
         <label class="check-line"><input type="checkbox" id="page-banner"> 보고 있는 웹페이지 위쪽에도 배너 띄우기</label>
+      </section>
+
+      <section class="card">
+        <h2>거래소 시세</h2>
+        <label class="check-line"><input type="checkbox" id="market-alert"> 💰 거래소 목표가 알림</label>
+        <div class="help" style="margin-top: 6px">관심 품목이 정해 둔 목표가에 닿으면 바탕화면 알림을 한 번 보내요. 시세는 30분마다 확인해요.</div>
+      </section>
+
+      <section class="card">
+        <h2>날씨 위치</h2>
+        <div class="field">
+          <span class="label">도시</span>
+          <span class="key-row">
+            <input id="place-query" type="text" spellcheck="false" placeholder="예: 서울, 부산, 수원, Tokyo">
+            <button id="place-search" type="button" class="ghost">검색</button>
+          </span>
+          <select id="place-results" hidden aria-label="검색 결과"></select>
+          <span class="help">지금: <strong id="place-current">서울</strong> · 시·군 이름으로 검색해 고른 뒤 저장하세요.</span>
+        </div>
       </section>
 
       <div class="actions">

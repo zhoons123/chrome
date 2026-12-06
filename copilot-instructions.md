@@ -12,7 +12,7 @@
 - 순수 JavaScript(ES Module) · HTML · CSS만 사용한다. React, jQuery, TypeScript, 번들러를 제안하지 않는다.
 - CDN에서 스크립트를 불러오지 않는다 (MV3는 원격 코드 금지).
 - 크롬 API는 Promise 방식(`await chrome.storage.local.get(...)`)으로 쓴다.
-- 외부 API 호출(`fetch`)은 `lib/loa-api.js`, `lib/patch-api.js`, `lib/suggest-api.js` 안에만 둔다.
+- 외부 API 호출(`fetch`)은 `lib/loa-api.js`, `lib/patch-api.js`, `lib/suggest-api.js`, `lib/weather-api.js` 안에만 둔다.
 - `chrome.storage` 키는 `lib/storage.js`의 상수를 쓴다. 문자열 키를 직접 쓰지 않는다.
 - 시간 계산은 `lib/time.js`의 KST 함수를 쓴다. `new Date().getHours()`로 바로 판단하지 않는다.
 
@@ -33,22 +33,71 @@
 ## 화면 (새 탭)
 - 색은 CSS 변수로 두고, 새 탭의 다크 모드는 `:root[data-theme="dark"]`에서 변수만 바꾼다. 테마 값은 `newtab/theme-init.js`(`window.loaTheme`)만 다룬다.
 - 배경 이미지는 원본(라이트 = `images/베른*.png`, 다크 = `images/페트라니아*.png`)을 `contain`으로 잘림 없이 보여 준다 (가장자리는 같은 사진을 흐리게). 기본 테마는 라이트 모드.
-- 어떤 사진을 쓸지는 `newtab/background.js`의 `SCENES`와 `setBackgroundScene(theme, sceneId)`로만 정한다. 지금은 테마마다 기본 장면(베른 맑은 낮 / 페트라니아 밤)만 쓴다.
-- 검색창은 처음에 숨기고 **마우스 누적 이동 거리 40px 이상**일 때 `.show` 클래스로 나타낸다. **키보드 트리거는 넣지 않는다.**
+- 어떤 사진을 쓸지는 `lib/scene.js`의 `pickScene(날씨, 시각)`이 정하고(prd.md F1 "배경 장면 규칙"), `newtab/background.js`가 적용한다. 규칙을 바꿀 때는 PRD 표와 `scene.js`를 같이 고친다.
+- 날씨 효과는 `newtab/weather-fx.js`의 `setWeatherEffect()`만 쓴다. 맑음 · 구름 조금 · 흐림은 효과 없음.
+- 검색창은 처음에 숨기고 **마우스 누적 이동 거리 40px 이상**일 때 `.show` 클래스로 나타낸다. **키보드 트리거는 넣지 않는다.** 등장 효과는 CSS만: 입력칸 · 돋보기가 `--reveal`(0.5초) 동안 투명도 · 위치 · 흐림이 풀리고, 같은 시간 안에 `.search-smoke`의 연기 조각(`--smoke` = `--accent`)이 위 줄부터 피었다 사라진다 (`--puff` = `--reveal` − `--sweep`). 흐림 · 투명은 `.search`가 아니라 입력칸 · 돋보기에만 건다 (`.search`에 걸면 연기까지 흐려짐).
 - 애니메이션에는 항상 `@media (prefers-reduced-motion: reduce)` 처리를 함께 쓴다.
 - 검색 실행은 `chrome.search.query({ text, disposition: 'CURRENT_TAB' })`. 검색 기록은 저장하지 않는다.
 - 검색창 목록: 글자를 입력했을 때만 Google 추천 검색어 (`newtab/search.js`). 빈 칸이면 목록을 띄우지 않는다. 추천 요청은 디바운스하고 `AbortController`로 이전 요청을 취소한다.
 - 바로가기 주소는 `lib/shortcuts.js`의 `normalizeUrl()`로 검사해 `http`/`https`만 저장한다 (`javascript:` 주소 차단).
 
+## 판타지 UI · 체험 모드
+- 색 방향: 라이트 = Silver White `#F4F5F7` 바탕에 **금색 없이** Deep Navy `#1C2A40`(글자 · 제목 · 고른 버튼) · Royal Navy `#2A4B7C`(중요한 정보 · 링크 · 강조, `--gold-ink` · `--accent`) · Slate Gray(테두리 · 구분선 · 장식 · 설명 글자, `--gold-1` `#8C99AB` · `--gold-2` `#4B6283` · `--gold-line`). 다크 = Obsidian Black `#0F1014` 바탕 + Champagne Gold(`--gold-1` `#D7C08F`)를 테두리와 중요한 정보에만. `--gold-*`는 이름만 금색이고 라이트에서는 네이비 · 슬레이트 값이다 — 새 장식도 이 변수를 쓰면 두 테마가 맞는다. `--gold-text`는 제목색(`--title`). 그 밖에 `--check-done` · `--btn-idle` · `--btn-on`. 글꼴은 `fonts/fonts.css` — 영어·숫자 Manrope, 한글 Wanted Sans (`--font`, 제목은 `--font-title`로 굵게, 기본 글자 굵기는 500 — 400 이하로 쓰지 않는다). CDN으로 불러오지 않는다. 새 탭에 날짜·시계는 넣지 않는다 (사용자 결정, 2026-12-05).
+- 카드(패널 · 날씨 위젯 · 버튼 · 별궤도 서고 카드와 조작부(`--orbit-ui-*`) · 팝업 · 옵션 카드) 바탕은 라이트 Silver White `#F4F5F7` / 다크 Obsidian Black `#0F1014` 불투명 (`--card` · `--panel-solid` · `--btn-bg` · `--oc-face-*`, 사용자 결정 2026-12-05). 카드 바깥 테두리는 **2px** (사용자 결정, 2026-12-06) — 새 카드도 2px로. 바깥 테두리 색은 `--edge-1` · `--edge-2`(금테 그라데이션) · `--edge-line`(단색) — 라이트 = 로열 네이비(포인트 색), 다크 = `--gold-*`와 같음. 새 카드 테두리도 `--gold-*` 대신 `--edge-*`를 쓴다. 안쪽 테두리선(패널 · 날씨 위젯 `outline` · 서고 카드 `::before`)은 1.5px `--inner-line` (구분선 `--gold-line`보다 진함). 패널 모서리 · 구분선의 SVG 마름모는 변수를 못 쓰므로 색을 직접 쓴다 (라이트 모서리 `%238c99ab` · 구분선 `%232a4b7c`, 다크 `%23d7c08f`).
+- SVG 요소는 `lib/dom.js`의 `svgEl()`로 만든다 (`el()`로 만들면 그려지지 않음).
+- API 키가 없으면 새 탭은 **체험 모드**: `lib/demo.js`의 샘플 원정대·일정을 쓰고, 체크는 저장하지 않는다. 서비스 워커·팝업에서는 샘플 데이터를 쓰지 않는다 (가짜 알림 방지).
+
+## 날씨 위젯
+- Open-Meteo는 키 없이 호출한다. 지역은 설정의 `location`(없으면 `DEFAULT_LOCATION` 서울), 캐시는 30분.
+- 한국 도시 검색은 "서울특별시"처럼 정식 이름으로만 잡히므로 `searchPlaces()`가 뒤붙임(시·광역시·특별시…)을 붙여 함께 찾고 인구순으로 정렬한다.
+- 날씨 아이콘은 `newtab/weather-view.js`에서 SVG로 직접 그리고, 색은 `--wx-*` 변수로 둔다.
+- 날씨 위젯은 `newtab/drag.js`로 끌고, 압핀 위치는 `KEYS.WEATHER_PIN`(패널의 `PANEL_PINS`와 따로 — 서로 덮어쓰지 않게).
+- 위젯의 오늘 날짜는 `formatDateLabel()`(KST)로 그리고 1분마다 확인해 자정에 바뀐다. 그 오른쪽에 나침반 아이콘 + `shortPlaceName()`(lib/weather-api.js)으로 줄인 지역 이름 (특별시 · 광역시 · 시 · 군 · 구 · 읍 · 면 · 동 · 리를 뗌, 한 글자만 남으면 그대로).
+- 최저/최고 기온은 현재 기온 오른쪽에 굵게(`.wx-now-row`). 오른쪽 아래 온도계 버튼(`#weather-toggle`)으로 위젯을 켜고 끄며 상태는 `KEYS.WEATHER_HIDDEN`. 꺼도 날씨는 계속 받는다 (배경 장면 · 날씨 효과가 씀).
+- 우산 말풍선 기준은 `UMBRELLA_THRESHOLD`(60%). X로 닫은 날짜(KST)는 `KEYS.UMBRELLA_HIDDEN_DAY`.
+
+## 별궤도 서고 (바로가기 · 즐겨찾기 갤러리, prd.md F10)
+- 카드 목록은 `lib/bookmarks.js`의 `getGalleryItems()`로만 읽는다 = 바로가기(앞, 폴더 "바로가기") + 즐겨찾기, 같은 주소는 한 번만. `chrome.bookmarks`는 **읽기만** 한다 (추가·수정·삭제 금지).
+- 바로가기는 검색창 아래에 타일로 두지 않는다. 추가는 서고 위쪽 "+ 바로가기"(`#orbit-add`), 수정·삭제는 바로가기 카드의 ⋯ → `newtab/shortcuts-view.js`의 `openShortcutDialog()` (사용자 결정, 2026-12-05).
+- 장면은 `newtab/gallery.js`: 처음 만든 Moment 방식(garcy.studio/#/moment 효과, 사용자 결정 2026-12-05). CSS 3D(`preserve-3d`)로 카드마다 `rotateY · rotateX · translateZ(-R)`를 주어 구체 안쪽 면에 붙이고, 구체(`#orbit-cards`)만 매 프레임 돌린다. 뒤쪽 · 가장자리 카드는 `frontness()`로 숨기거나 흐리게.
+- "+ 카테고리" 버튼과 카테고리 만들기 창은 없앴다 (사용자 결정, 2026-12-05). 전에 만든 카테고리(`KEYS.SHORTCUT_CATEGORIES`)는 바로가기 창에서 고르고 폴더 버튼의 × 로 지울 수만 있다. 폴더 버튼은 "전체" 고정 + 나머지는 끌어서 순서 변경(`KEYS.GALLERY_FOLDER_ORDER`). 장면에 제목 · 개수 표기는 두지 않는다 (사용자 결정, 2026-12-05). 서고를 여는 버튼 이름은 "즐겨찾기 • 북마크".
+- 서고가 열렸을 때 `<html>`에 붙이는 클래스는 `orbit-mode`. 여는 버튼의 `.orbit-open`과 이름이 같으면 버튼 스타일(여백 · hover transform)이 페이지 전체에 걸려 장면이 밀린다.
+- **마법진 · 궤도 고리는 쓰지 않는다** (사용자 결정, 2026-12-05). 카드는 이 프로젝트의 금테 카드.
+- 같은 카드를 되풀이해 채우지 않는다. 자리 순서는 `fillOrder()`: 가운데 줄 3장 → 위 2장 → 아래 2장 → 이후 가운데 · 위 · 아래 한 장씩 (사용자 결정, 2026-12-05). 화면에는 최대 120개(`MAX_GALLERY_ITEMS`).
+- 즐겨찾기가 없으면 바로가기 + 샘플 사이트(`SAMPLE_SITES`)와 "샘플" 띠.
+
 ## 숙제 체크리스트
 - 원정대 목록 → 캐릭터별 직업·아이템 레벨·전투력 → 아이템 레벨 내림차순.
 - 레이드 체크칸은 **아이템 레벨 상위 6명**에게만 표시한다.
+- 캐릭터마다 한 주에 **3개까지만 체크** (`WEEKLY_CLEARS_PER_CHARACTER`). 3개를 체크하면 나머지(예: 성당)는 비활성화. 진행률은 `raidQuota()` · `clearedCount()`로 캐릭터마다 최대 3개씩 센다 (6명 모두 3개 이상이면 18개).
 - 레이드 데이터는 `data/raids.js`에서만 읽는다. 레이드 이름이나 레벨을 코드에 직접 쓰지 않는다.
 - 주간 초기화는 **수요일 06:00 KST**. 알람 외에도 화면을 열 때 마지막 초기화 시각과 비교해 놓친 초기화를 처리한다.
+- 닉네임(`.char-name` 버튼)을 누르면 캐릭터 상세 모달(`newtab/character-modal.js`, `<dialog id="char-modal">`, 최대 1440×900). 체크는 패널과 같은 `checkStore`를 `characterModalContext()`의 `onToggle`로 거쳐 바꾸고 패널을 다시 그린다 — 모달에서 따로 저장하지 않는다. 모달 안 Esc는 `stopPropagation`으로 뒤 패널을 닫지 않고, `panels.js`는 `dialog` 안 클릭을 패널 안쪽으로 본다.
+- 모달 왼쪽(캐릭터 모습 · 아크패시브 · 보석 · 각인 · 아크그리드)은 `lib/loa-api.js`의 `getArmory()` 한 번(`filters=profiles+engravings+gems+arkpassive+arkgrid`). 아크그리드가 없는 예전 캐시는 `isFresh()`가 다시 받게 한다. 코어 효과는 `coreOptions()`가 코어 `Tooltip`(JSON 문자열)의 글자에서 `[nP]` 줄을 찾아 `[{ point, text }]`로 — 말풍선(`.cm-core-tip`)에서 코어 포인트가 모자란 구간은 `.off`(회색). 캐시는 `lib/data.js`의 `ARMORY_STORE`(`KEYS.CACHE_ARMORY`, 캐릭터마다 6시간, 최근 30명만), 체험 모드는 `lib/demo.js`의 `createDemoArmoryStore()`(그림 없음). 응답 이름 · 설명의 HTML 태그는 `stripTags()`로 떼고 textContent로만 넣는다. 그림은 `https://`로 시작하는 주소만 `<img>`로. 레이드 입장 레벨 사다리는 없앴다 (사용자 결정, 2026-12-06). 원정대 패널 진행률 줄의 "원정대 목록" 버튼(`#roster-list-open`)은 `openRosterModal()`로 모달을 원정대 목록 판부터 연다(이때 돌아가기 · Esc는 모달까지 닫음). 오른쪽 맨 아래 "원정대 목록" 버튼(`#cm-roster-open`)은 모달 안 `#cm-roster` 판을 덮어 띄운다(모달은 닫지 않음). 카드의 직업 이름 왼쪽에 직업 아이콘(`lib/data.js`의 `getJobIcons()` — 밸패 응답의 `jobIconsHD`(고해상도 SVG, 있으면) · `jobIcons`(64px)를 `KEYS.CACHE_JOB_ICONS`에 따로 저장, `lib/patch-api.js`의 `isIconSrc()`(base64 그림 · 인코딩된 SVG)를 통과한 것만, `.cm-roster-job-icon`은 글자 칸 맨 위(최대 44px), 그 밑으로 직업 칩 · 닉네임 · 레벨 · 전투력(숫자만)), 지금 캐릭터는 눈 모양 아이콘(`svgEl`, 카드 위쪽, 둥근 테두리 없음). 상세 모달 왼쪽 위 직업 이름 왼쪽에도 같은 아이콘(`.cm-job-icon`, 모달을 열 때 `jobIcons()`로 읽음). 카드를 누르면 컨텍스트의 `openCharacter(이름)`으로 그 캐릭터로 바뀐다. 한 페이지 20명(`ROSTER_PAGE_SIZE`, 5열 × 4줄, `--cols` · `--rows`를 1fr로 나눠 빈틈없이), 넘으면 ‹ › 페이지. 카드 오른쪽 사진은 `armoryStore.cached()` 그림을 쓰고, 저장된 게 없는 캐릭터만 `loadRosterPhotos()`가 한 명씩 받는다(오류가 나면 멈춤, 페이지를 넘기거나 닫으면 `photoRun`으로 중단). 그림을 못 불러오면 직업 첫 글자 자리. Esc는 dialog의 `cancel`에서 목록부터 닫는다. 보석은 겁 묶음 · 작 묶음(`GEM_GROUP`)으로 나눠 줄을 따로 쓰고, `gemColumns()`가 5칸부터 모두 합쳐 3줄(`GEM_MAX_ROWS`) 안에 들게 칸 수를 정한다. 보석 칸 제목은 `보석 (n겁, n작)`(`gemShort()`로 셈, 멸 → 겁 · 홍 → 작). 보석은 `10겁` · `8작`처럼 레벨 + 한 글자(`gemShort()` — 겁화 겁 · 작열 작 · 멸화 멸 · 홍염 홍, 광휘처럼 이름에 없으면 효과 글자로 피해 → 겁 · 재사용 → 작)이고, 마우스 · 키보드 포커스 때 CSS 말풍선(`.cm-gem-tip`)에 이름 · 등급 · 스킬 · 효과 · 추가 효과.
+- 원정대 패널 상위 6명 카드에도 레이드 칸 왼쪽에 일일/주간 숙제 칸(`dailyChips()`, 이름은 `data/dailies.js`의 `short` — 카던 · 가토 · 할모시). 모달과 같은 `dailyStore`라 한쪽 체크가 다른 쪽에 반영되고, 진행률(`weeklyProgress()`)에는 세지 않는다. `.roster`는 3칸(정보 · 일일 · 레이드) subgrid.
+- 모달의 일일/주간 숙제 (칸 제목 "일일/주간 숙제"): 목록 · 기준 레벨은 `data/dailies.js`만 (1730 이상 혼돈의 균열 · 가디언 토벌 · 할의 모래시계 / 미만 쿠르잔 전선 · 가디언 토벌). 저장은 `lib/daily-content.js`의 `createDailyStore()` (`KEYS.CHARACTER_DAILIES`, 체험 모드는 `persist: false`). 숙제마다 체크만 — 초기화 주기는 `data/dailies.js`의 `reset`(`daily` = 매일 06:00 · `weekly` = 수요일 06:00, 할의 모래시계만 weekly). 그 기간의 시작 시각(`periodKey()`)을 적어 두고 비교해 저절로 풀린다. 휴식 게이지 · 시련의 모래 개수는 넣지 않는다 (사용자 결정, 2026-12-06).
+
+## 오늘의 일정
+- 카오스게이트는 열리는 날이면 **매 정시** 시작으로 본다. 캘린더 시각은 `lib/schedule.js`의 `withHourlyChaosGate()`가 하루(06:00~다음 06:00) 매 정시로 바꾸고, `lib/data.js`가 캐시를 읽을 때마다 거친다 (사용자 결정, 2026-12-05).
+- 카오스게이트 알림은 설정의 `leadMinutes`와 상관없이 **5분 전 고정** (`background.js`의 `FIXED_LEAD_MINUTES`).
+
+## 이번 주 밸패 — 직업 상세 모달 (prd.md F5, 초안)
+- 위젯의 직업 이름(`.patch-job-name` 버튼)을 누르면 `newtab/patch-modal.js`의 `openPatchModal()`. 액자 · 닫기 · 두 칸은 캐릭터 상세 모달의 `.char-modal` · `.char-modal-inner` · `.char-modal-body`를 그대로 쓴다 (통일성).
+- 데이터는 같은 `?view=json` 응답에서 `lib/patch-api.js`의 `pickJobDetails()`가 직업별 항목만 골라 `KEYS.CACHE_PATCH_JOBS`에 저장(`getPatchJobs()`), 호출을 늘리지 않는다. 글자는 textContent, 그림은 `data:image/`만.
+- 항목 카드는 아이콘 없이, 분류 안에서 `directionColumns()`가 버프 · 너프 · 조정 · 안내끼리 묶어(`.pm-dir-col`, 묶음은 위아래) 묶음 안 카드는 가로로 놓는다(`.pm-items` auto-fill 290px · `align-items: start` — 펼쳐도 같은 줄 다른 카드 높이 그대로). 같은 묶음 카드는 `equalizeCards()`가 가장 큰 카드 높이를 `--pm-card-h`(min-height)로 맞추고(펼친 만큼은 빼고 잼, 창 너비가 바뀌면 다시), 카드 안은 제목 위 · 설명 · 수치(`.pm-item-body`) 가운데 · "바뀐 문장 보기" 아래. 왼쪽 글자는 "밸패 사이트 열기"(`.cm-roster-open`)와 같은 15px, 제목만 더 크게. 오른쪽(`.pm-side` 제목 · 카드 · 공지 원문)도 15px. 머리(`.pm-head`)는 고정 · 카드만 `.pm-scroll`에서 스크롤(좁은 창 ≤1180px은 본문 전체가 스크롤되고 머리는 sticky), 안쪽 상자는 안쪽 테두리선 안으로 들여(`margin: 11px`) 내용이 선 위로 안 올라오고 닫기 버튼은 제자리, 링크(`.pm-links`)는 오른쪽 맨 아래. 오른쪽 "한눈에 보기"(방향) · "분류" 카드를 누르면 `state.dir` · `state.cat`로 거른다(다시 누르면 전체). "밸패 사이트 열기"는 `?patch=번호&job=직업` — 사이트가 `job`을 읽으려면 Apps Script 쪽 수정(`docs/apps-script-job-link.md`).
+
+## 거래소 시세 (prd.md F11)
+- API는 `lib/loa-api.js`의 `getMarketCategories()` · `searchMarketItems()` · `getMarketStats()`. 현재 최저가는 검색 응답에만 있어서 시세 갱신도 품목 이름으로 검색해 같은 `id`를 고른다. 날짜별 평균가는 하루에 한 번만 받는다 (`statsDay`).
+- "+ 품목" 검색은 `searchMarketByName()`: 전체 분류면 분류 없이 한 번 → 거절되면 큰 분류마다, 이름은 `squashName()`(띄어쓰기 제거)으로 비교. 검색어는 입력 그대로 → 가장 긴 낱말 → 앞 두 글자 순, 한 번에 최대 40회 호출. 결과의 `categoryCode`를 저장해 시세 갱신도 그 분류로 한다.
+- 관심 품목 · 시세 캐시 · 목표가 확인은 `lib/market.js`만 (`KEYS.MARKET_WATCH` · `KEYS.CACHE_MARKET` · `KEYS.CACHE_MARKET_OPTIONS`). 품목은 최대 10개(`MAX_WATCH`), 시세 호출은 순서대로 하나씩.
+- 화면은 `newtab/market-view.js`. 데이터는 store를 거쳐서만 — 키가 있으면 `MARKET_STORE`, 없으면 `lib/demo.js`의 `createDemoMarketStore()`(저장 · 알림 없음).
+- 목표가 알림은 **서비스 워커만** 보낸다: 30분 알람 `market-refresh` 또는 새 탭의 `loa-market-targets` 메시지 → `takeReachedTargets()`. 같은 목표로는 한 번만(`notifiedFor`), 목표가를 바꾸면 다시 알림. 옵션 `settings.marketAlert`로 끈다.
+- 오름 · 내림 색은 `--mk-rise` · `--mk-fall` (임시: 빨강 · 파랑, prd.md 9장 미정).
 
 ## content script (일정 배너)
 - 클래스 이름에 `loa-` 접두사를 붙이고, 가능하면 Shadow DOM 안에 그린다.
 - 페이지의 기존 요소를 지우거나 옮기지 않는다. 배너만 추가하고, 닫으면 완전히 제거한다.
+- 배너는 일정(`종류|시작 시각`)마다 카드 한 장. 겹치면 쌓고, 같은 일정이 다시 오면 그 카드만 바꾼다. 마지막 카드가 닫히면 상자까지 지운다.
 
 ## 커밋 메시지
 `feat:` / `fix:` / `style:` / `docs:` / `refactor:` + 한국어 내용. 예: `fix: 주간 초기화가 두 번 실행되던 문제 수정`

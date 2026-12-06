@@ -6,12 +6,17 @@
   <meta name="color-scheme" content="light dark">
   <title>새 탭</title>
   <script src="theme-init.js"></script>
+  <link rel="stylesheet" href="../fonts/fonts.css">
   <link rel="stylesheet" href="newtab.css">
 </head>
 <body>
   <div class="bg" aria-hidden="true">
     <div class="bg-layer bg-layer-light"></div>
     <div class="bg-layer bg-layer-dark"></div>
+    <!-- 날씨 효과: 비·눈은 canvas, 안개·번개는 CSS 층 (newtab/weather-fx.js) -->
+    <canvas class="weather-fx" id="weather-fx"></canvas>
+    <div class="fx-fog"></div>
+    <div class="fx-flash" id="fx-flash"></div>
   </div>
 
   <!-- 테마 전환: 라이트 모드면 태양, 다크 모드면 초승달이 보인다 -->
@@ -25,7 +30,38 @@
     </svg>
   </button>
 
-  <!-- 오른쪽 위 버튼 모음: 설정 아래에 위젯 버튼 3개. 누르면 옆에 해당 패널이 열린다 -->
+  <!-- 왼쪽 위 날씨 위젯 (prd.md F9, newtab/weather-view.js) -->
+  <!-- 잡고 끌어 옮기고, 압핀으로 그 자리에 고정. 톱니바퀴로 지역 설정 -->
+  <aside class="weather" id="weather" role="group" aria-label="날씨" hidden>
+    <div class="wx-main" id="weather-main"></div>
+    <div class="wx-tools">
+      <button class="wx-tool" id="weather-place-btn" type="button" aria-label="날씨 위치 설정" title="날씨 위치 설정"
+              aria-expanded="false" aria-controls="weather-place">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+          <circle cx="12" cy="12" r="3.2"/>
+          <path d="M19.4 15a1.7 1.7 0 0 0 .3 1.8l.1.1a2 2 0 1 1-2.8 2.8l-.1-.1a1.7 1.7 0 0 0-1.8-.3 1.7 1.7 0 0 0-1 1.5V21a2 2 0 1 1-4 0v-.1a1.7 1.7 0 0 0-1.1-1.5 1.7 1.7 0 0 0-1.8.3l-.1.1a2 2 0 1 1-2.8-2.8l.1-.1a1.7 1.7 0 0 0 .3-1.8 1.7 1.7 0 0 0-1.5-1H3a2 2 0 1 1 0-4h.1a1.7 1.7 0 0 0 1.5-1.1 1.7 1.7 0 0 0-.3-1.8l-.1-.1a2 2 0 1 1 2.8-2.8l.1.1a1.7 1.7 0 0 0 1.8.3H9a1.7 1.7 0 0 0 1-1.5V3a2 2 0 1 1 4 0v.1a1.7 1.7 0 0 0 1 1.5 1.7 1.7 0 0 0 1.8-.3l.1-.1a2 2 0 1 1 2.8 2.8l-.1.1a1.7 1.7 0 0 0-.3 1.8V9a1.7 1.7 0 0 0 1.5 1H21a2 2 0 1 1 0 4h-.1a1.7 1.7 0 0 0-1.5 1z"/>
+        </svg>
+      </button>
+      <button class="pin-btn" id="weather-pin" type="button" aria-pressed="false" aria-label="날씨 위젯 위치 고정">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+          <path class="pin-head" d="M8.5 3.5h7M10 3.5v5.2L7 12.5h10l-3-3.8V3.5"/>
+          <path d="M12 12.5v8"/>
+        </svg>
+      </button>
+    </div>
+    <!-- 톱니바퀴를 누르면 위젯 밑에 열리는 지역 설정 창 -->
+    <div class="wx-place" id="weather-place" role="dialog" aria-label="날씨 위치 설정" hidden>
+      <p class="wx-place-title">날씨 위치 <span class="wx-place-now" id="weather-place-now"></span></p>
+      <form class="wx-place-form" id="weather-place-form" autocomplete="off">
+        <input class="wx-place-input" id="weather-place-query" type="text" spellcheck="false" placeholder="도시 이름 (예: 부산, 수원)" aria-label="도시 이름">
+        <button class="wx-place-search" type="submit">검색</button>
+      </form>
+      <ul class="wx-place-list" id="weather-place-list"></ul>
+      <p class="wx-place-msg" id="weather-place-msg" role="status"></p>
+    </div>
+  </aside>
+
+  <!-- 오른쪽 아래: 설정 · 날씨 켜기/끄기(온도계) · 테마 전환 순서 (위젯 버튼 3개는 가운데, prd.md 4장) -->
   <nav class="dock" aria-label="메뉴">
     <button class="dock-btn" id="open-options" type="button" aria-label="로아 새 탭 설정" data-label="설정">
       <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
@@ -33,36 +69,14 @@
         <path d="M19.4 15a1.7 1.7 0 0 0 .3 1.8l.1.1a2 2 0 1 1-2.8 2.8l-.1-.1a1.7 1.7 0 0 0-1.8-.3 1.7 1.7 0 0 0-1 1.5V21a2 2 0 1 1-4 0v-.1a1.7 1.7 0 0 0-1.1-1.5 1.7 1.7 0 0 0-1.8.3l-.1.1a2 2 0 1 1-2.8-2.8l.1-.1a1.7 1.7 0 0 0 .3-1.8 1.7 1.7 0 0 0-1.5-1H3a2 2 0 1 1 0-4h.1a1.7 1.7 0 0 0 1.5-1.1 1.7 1.7 0 0 0-.3-1.8l-.1-.1a2 2 0 1 1 2.8-2.8l.1.1a1.7 1.7 0 0 0 1.8.3H9a1.7 1.7 0 0 0 1-1.5V3a2 2 0 1 1 4 0v.1a1.7 1.7 0 0 0 1 1.5 1.7 1.7 0 0 0 1.8-.3l.1-.1a2 2 0 1 1 2.8 2.8l-.1.1a1.7 1.7 0 0 0-.3 1.8V9a1.7 1.7 0 0 0 1.5 1H21a2 2 0 1 1 0 4h-.1a1.7 1.7 0 0 0-1.5 1z"/>
       </svg>
     </button>
-
-    <span class="dock-divider" aria-hidden="true"></span>
-
-    <!-- 원정대 숙제: 사람 -->
-    <button class="dock-btn" type="button" data-panel="panel-roster" aria-controls="panel-roster" aria-expanded="false" aria-label="원정대 숙제" data-label="원정대 숙제">
-      <svg viewBox="0 0 24 24" fill="currentColor" aria-hidden="true">
-        <circle cx="12" cy="7.5" r="4"/>
-        <path d="M4 20.2c0-4.1 3.6-7 8-7s8 2.9 8 7c0 .7-.5 1.1-1.1 1.1H5.1c-.6 0-1.1-.4-1.1-1.1z"/>
-      </svg>
-    </button>
-
-    <!-- 오늘의 일정: 달력 -->
-    <button class="dock-btn" type="button" data-panel="panel-schedule" aria-controls="panel-schedule" aria-expanded="false" aria-label="오늘의 일정" data-label="오늘의 일정">
+    <!-- 날씨 위젯 켜기/끄기 (prd.md F9, newtab/weather-view.js) — 끄면 사선이 그어진다 -->
+    <button class="dock-btn wx-toggle" id="weather-toggle" type="button" aria-pressed="true" aria-label="날씨 위젯 보이기" data-label="날씨 끄기">
       <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
-        <rect x="3.5" y="5" width="17" height="15.5" rx="2.5"/>
-        <path d="M3.5 10h17M8 3v4M16 3v4"/>
-        <g fill="currentColor" stroke="none">
-          <circle cx="8" cy="13.6" r="1.1"/><circle cx="12" cy="13.6" r="1.1"/><circle cx="16" cy="13.6" r="1.1"/>
-          <circle cx="8" cy="17.2" r="1.1"/><circle cx="12" cy="17.2" r="1.1"/>
-        </g>
-      </svg>
-    </button>
-
-    <!-- 이번 주 밸패: 공책에 글자를 쓰는 연필 -->
-    <button class="dock-btn" type="button" data-panel="panel-patch" aria-controls="panel-patch" aria-expanded="false" aria-label="이번 주 밸패" data-label="이번 주 밸패">
-      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
-        <path d="M14 3.5H6A2.5 2.5 0 0 0 3.5 6v13A2.5 2.5 0 0 0 6 21.5h10a2.5 2.5 0 0 0 2.5-2.5v-5"/>
-        <path d="M7 8h5M7 11.5h3.5M7 15h2"/>
-        <path d="M19.6 3.4a1.9 1.9 0 0 1 2.7 2.7l-7.6 7.6-3.4.8.8-3.4z" fill="currentColor" fill-opacity=".18"/>
-        <path d="M17.8 5.2l2.7 2.7"/>
+        <path d="M14 14.8V4.5a2 2 0 0 0-4 0v10.3a4 4 0 1 0 4 0z"/>
+        <circle class="wx-toggle-bulb" cx="12" cy="17.8" r="1.7" fill="currentColor" stroke="none"/>
+        <path class="wx-toggle-mercury" d="M12 16V9"/>
+        <path d="M16.5 6h2M16.5 9h1.5M16.5 12h2"/>
+        <path class="wx-toggle-slash" d="M4 3.5l16 17"/>
       </svg>
     </button>
   </nav>
@@ -82,7 +96,8 @@
       </button>
       </div>
     </header>
-    <p class="reset-info" id="reset-info"></p>
+    <!-- 이번 주 진행률 링 + 주간 초기화까지 남은 시간 (prd.md F3) -->
+    <div class="roster-summary" id="roster-summary" hidden></div>
     <div class="widget-body" id="roster-body"></div>
   </article>
 
@@ -113,16 +128,97 @@
       </button>
     </header>
     <div class="widget-body" id="patch-body"></div>
-    <!-- 패널 오른쪽 아래 -->
+    <!-- 패널 아래 가운데 (사용자 결정, 2026-12-06) -->
     <footer class="widget-foot">
       <button class="link-chip" id="patch-open" type="button">밸패 사이트 열기 ↗</button>
     </footer>
   </article>
 
+  <!-- 거래소 시세 (prd.md F11, newtab/market-view.js) — 관심 품목 · 작은 그래프 · 목표가 -->
+  <article class="panel widget widget-market" id="panel-market" aria-label="거래소 시세" tabindex="-1" inert>
+    <header class="widget-head">
+      <h2>거래소 시세</h2>
+      <div class="widget-tools">
+        <span class="widget-meta" id="market-meta"></span>
+        <button class="icon-btn" id="market-refresh" type="button" title="새로고침" aria-label="시세 새로고침">↻</button>
+        <button class="pin-btn" type="button" aria-pressed="false" aria-label="패널 위치 고정">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+          <path class="pin-head" d="M8.5 3.5h7M10 3.5v5.2L7 12.5h10l-3-3.8V3.5"/>
+          <path d="M12 12.5v8"/>
+        </svg>
+      </button>
+      </div>
+    </header>
+    <div class="widget-body" id="market-body"></div>
+    <!-- "+ 품목"을 누르면 열리는 검색 (분류 + 이름) -->
+    <form class="mk-search" id="market-search" autocomplete="off" hidden>
+      <div class="mk-search-row">
+        <select class="mk-select" id="market-category" aria-label="분류"><option value="">전체 분류</option></select>
+        <input class="mk-input" id="market-query" type="search" placeholder="품목 이름 (예: 파괴석)" aria-label="품목 이름" spellcheck="false">
+        <button class="mk-btn primary" type="submit">찾기</button>
+      </div>
+      <ul class="mk-results" id="market-results" aria-live="polite"></ul>
+    </form>
+    <footer class="widget-foot">
+      <button class="link-chip" id="market-add" type="button" aria-controls="market-search" aria-expanded="false">+ 품목</button>
+    </footer>
+  </article>
+
   <main class="page">
     <header class="hero">
-      <p class="hero-date" id="today"></p>
-      <h1 class="hero-clock" id="clock">--:--</h1>
+      <!-- 날짜·시계는 넣지 않는다 (사용자 결정, 2026-12-05) -->
+      <h1 class="visually-hidden">새 탭</h1>
+
+      <!-- 위젯 버튼 4개: 예전 날짜·시계 자리. 누르면 오른쪽 위에 패널이 열린다 (prd.md 4장, newtab/panels.js) -->
+      <nav class="quick" aria-label="위젯">
+        <!-- 원정대 숙제: 사람 -->
+        <button class="quick-btn" type="button" data-panel="panel-roster" aria-controls="panel-roster" aria-expanded="false">
+          <span class="quick-icon">
+          <svg viewBox="0 0 24 24" fill="currentColor" aria-hidden="true">
+            <circle cx="12" cy="7.5" r="4"/>
+            <path d="M4 20.2c0-4.1 3.6-7 8-7s8 2.9 8 7c0 .7-.5 1.1-1.1 1.1H5.1c-.6 0-1.1-.4-1.1-1.1z"/>
+          </svg>
+          </span>
+          <span class="quick-label">원정대 숙제</span>
+        </button>
+        <!-- 오늘의 일정: 달력 -->
+        <button class="quick-btn" type="button" data-panel="panel-schedule" aria-controls="panel-schedule" aria-expanded="false">
+          <span class="quick-icon">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+            <rect x="3.5" y="5" width="17" height="15.5" rx="2.5"/>
+            <path d="M3.5 10h17M8 3v4M16 3v4"/>
+            <g fill="currentColor" stroke="none">
+              <circle cx="8" cy="13.6" r="1.1"/><circle cx="12" cy="13.6" r="1.1"/><circle cx="16" cy="13.6" r="1.1"/>
+              <circle cx="8" cy="17.2" r="1.1"/><circle cx="12" cy="17.2" r="1.1"/>
+            </g>
+          </svg>
+          </span>
+          <span class="quick-label">오늘의 일정</span>
+        </button>
+        <!-- 이번 주 밸패: 공책에 글자를 쓰는 연필 -->
+        <button class="quick-btn" type="button" data-panel="panel-patch" aria-controls="panel-patch" aria-expanded="false">
+          <span class="quick-icon">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+            <path d="M14 3.5H6A2.5 2.5 0 0 0 3.5 6v13A2.5 2.5 0 0 0 6 21.5h10a2.5 2.5 0 0 0 2.5-2.5v-5"/>
+            <path d="M7 8h5M7 11.5h3.5M7 15h2"/>
+            <path d="M19.6 3.4a1.9 1.9 0 0 1 2.7 2.7l-7.6 7.6-3.4.8.8-3.4z" fill="currentColor" fill-opacity=".18"/>
+            <path d="M17.8 5.2l2.7 2.7"/>
+          </svg>
+          </span>
+          <span class="quick-label">이번 주 밸패</span>
+        </button>
+        <!-- 거래소 시세: 오르내리는 선 그래프 (prd.md F11) -->
+        <button class="quick-btn" type="button" data-panel="panel-market" aria-controls="panel-market" aria-expanded="false">
+          <span class="quick-icon">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+            <path d="M3.5 20.5h17"/>
+            <path d="M4.5 16l4.5-5 3.5 3 6.5-7.5"/>
+            <path d="M15 6.5h4v4"/>
+          </svg>
+          </span>
+          <span class="quick-label">거래소 시세</span>
+        </button>
+      </nav>
 
       <!-- 처음엔 숨김. 마우스를 움직이면 .show가 붙으며 나타난다 (prd.md F2) -->
       <form class="search" id="search" role="search" autocomplete="off" aria-hidden="true">
@@ -131,15 +227,63 @@
                role="combobox" aria-autocomplete="list" aria-controls="search-suggest" aria-expanded="false">
         <!-- 검색창을 누르면 검색 기록, 입력하면 자동 완성 (prd.md F7) -->
         <ul class="search-suggest" id="search-suggest" role="listbox" aria-label="검색 기록과 추천 검색어"></ul>
+        <!-- 등장할 때 위에서 아래로 덮었다가 걷히는 포인트 색 연기 (prd.md F2) — 조각 위치 · 크기 · 늦춤은 CSS nth-child -->
+        <span class="search-smoke" aria-hidden="true"><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i></span>
       </form>
       <p class="search-hint" id="search-hint">마우스를 움직여 검색창 열기</p>
 
-      <!-- 바로가기: 검색창과 함께 나타난다 (prd.md F7) -->
-      <section class="shortcuts" id="shortcuts" aria-label="바로가기" aria-hidden="true" inert>
-        <ul class="shortcut-list" id="shortcut-list"></ul>
+      <!-- 별궤도 서고 열기 (prd.md F10): 검색창과 함께 나타난다. 휠을 아래로 내려도 열린다.
+           바로가기는 여기 타일로 두지 않고 별궤도 서고 안에서 즐겨찾기와 함께 카드로 보여 준다 (prd.md F7) -->
+      <section class="shortcuts" id="shortcuts" aria-label="즐겨찾기 • 북마크" aria-hidden="true" inert>
+        <button class="orbit-open" id="orbit-open" type="button" title="휠을 아래로 내려도 열려요">
+          <span class="orbit-open-gem" aria-hidden="true"></span>즐겨찾기 • 북마크
+        </button>
       </section>
     </header>
   </main>
+
+  <!-- 별궤도 서고 (prd.md F10, newtab/gallery.js): 바로가기 + 즐겨찾기 카드가 구체 안쪽 면에 붙어 돈다 -->
+  <section class="orbit" id="orbit" aria-label="별궤도 서고 — 바로가기와 즐겨찾기. 끌어서 둘러보고 Esc로 닫기" hidden>
+    <div class="orbit-stage" id="orbit-stage">
+      <div class="orbit-world" id="orbit-cards"></div>
+    </div>
+
+    <header class="orbit-top">
+      <h2 class="visually-hidden">별궤도 서고</h2>
+      <!-- "전체"는 맨 왼쪽 고정, 나머지 폴더는 이름을 잡고 끌어 순서를 바꾼다 -->
+      <nav class="orbit-folders" id="orbit-folders" aria-label="폴더"></nav>
+      <!-- 바로가기 추가 (prd.md F7 · F10) — 바로가기 수정 · 삭제는 카드의 ⋯ -->
+      <button class="orbit-add" id="orbit-add" type="button">+ 바로가기</button>
+      <button class="orbit-close" id="orbit-close" type="button" aria-label="별궤도 서고 닫기">닫기 <kbd>Esc</kbd></button>
+    </header>
+
+    <p class="orbit-sample" id="orbit-sample" hidden>즐겨찾기가 없어서 바로가기와 샘플 사이트를 보여 드려요. 사이트를 즐겨찾기(★)에 추가하면 여기에 카드로 생겨요.</p>
+    <p class="orbit-empty" id="orbit-empty" hidden>이 폴더에는 카드가 없어요.</p>
+
+    <form class="orbit-search" id="orbit-search" role="search" autocomplete="off">
+      <span class="orbit-search-icon" aria-hidden="true">⌕</span>
+      <input id="orbit-search-input" type="search" spellcheck="false" placeholder="바로가기 · 즐겨찾기 찾기 — Enter로 열기" aria-label="바로가기와 즐겨찾기 찾기">
+      <span class="orbit-help" aria-hidden="true">끌어서 둘러보기 · Ctrl+휠 다가가기</span>
+    </form>
+  </section>
+
+  <!-- 캐릭터 상세 모달: 원정대 숙제 카드의 닉네임을 누르면 열림 (prd.md F3, newtab/character-modal.js) — 최대 1440×900 -->
+  <dialog class="char-modal" id="char-modal" aria-labelledby="char-modal-name">
+    <div class="char-modal-inner" id="char-modal-inner">
+      <button class="char-modal-close" id="char-modal-close" type="button" aria-label="닫기" title="닫기 (Esc)">×</button>
+      <div class="char-modal-body" id="char-modal-body"></div>
+    </div>
+    <!-- 원정대 목록: 모달을 닫지 않고 그 위에 덮어 띄움 ("원정대 목록" 버튼) -->
+    <div class="cm-roster" id="cm-roster" role="region" aria-labelledby="cm-roster-title" hidden></div>
+  </dialog>
+
+  <!-- 이번 주 밸패 — 직업 이름을 누르면 그 직업의 변경 내용 (prd.md F5, 캐릭터 상세 모달과 같은 액자) -->
+  <dialog class="char-modal patch-modal" id="patch-modal" aria-labelledby="patch-modal-name">
+    <div class="char-modal-inner" id="patch-modal-inner">
+      <button class="char-modal-close" id="patch-modal-close" type="button" aria-label="닫기" title="닫기 (Esc)">×</button>
+      <div class="char-modal-body pm-body" id="patch-modal-body"></div>
+    </div>
+  </dialog>
 
   <dialog class="shortcut-dialog" id="shortcut-dialog" aria-labelledby="shortcut-dialog-title">
     <form id="shortcut-form" novalidate>
@@ -151,6 +295,10 @@
       <label class="field">
         <span>주소</span>
         <input id="shortcut-url" type="text" inputmode="url" placeholder="예: lostark.game.onstove.com" required>
+      </label>
+      <label class="field">
+        <span>카테고리</span>
+        <select id="shortcut-category"></select>
       </label>
       <p class="field-error" id="shortcut-error" role="alert"></p>
       <div class="dialog-actions">
