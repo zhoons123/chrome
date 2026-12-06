@@ -193,7 +193,7 @@ function armorySection() {
     data ? arkPassive(data.arkPassive) : placeholder(),
     el('div', { class: 'cm-armory-pair' },
       el('div', {},
-        el('h3', { class: 'cm-section-title' }, '보석'),
+        el('h3', { class: 'cm-section-title' }, gemTitle(data?.gems)),
         data ? gems(data.gems) : placeholder()),
       el('div', {},
         el('h3', { class: 'cm-section-title' }, '각인'),
@@ -226,6 +226,18 @@ function gemShort(g) {
   if (/재사용|대기\s*시간/.test(g.effect || '')) return '작';
   if (/피해/.test(g.effect || '')) return '겁';
   return (g.kind || '').slice(0, 1);
+}
+
+/** "보석 (5겁, 6작)" — 멸화는 겁, 홍염은 작으로 함께 센다 (같은 역할의 옛 보석, 사용자 결정 2026-12-06) */
+const GEM_GROUP = { 겁: '겁', 멸: '겁', 작: '작', 홍: '작' };
+function gemTitle(list) {
+  if (!list?.length) return '보석';
+  const count = { 겁: 0, 작: 0 };
+  for (const g of list) {
+    const group = GEM_GROUP[gemShort(g)];
+    if (group) count[group] += 1;
+  }
+  return `보석 (${count.겁}겁, ${count.작}작)`;
 }
 
 /** 보석: 레벨 높은 순 — "10겁" · "8작", 마우스를 올리거나 키보드로 고르면 보석 말풍선 */
