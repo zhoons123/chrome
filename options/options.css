@@ -11,7 +11,7 @@ body { margin: 0; background: var(--bg); color: var(--text); font: 500 15px/1.5 
 .wrap { max-width: 620px; margin: 0 auto; padding: 40px 20px 60px; }
 h1 { font-size: 24px; margin: 0 0 20px; }
 h2 { font-size: 16px; margin: 0 0 14px; }
-.card { background: var(--card); border: 1px solid var(--border); border-radius: 16px; padding: 20px 22px; margin-bottom: 16px; }
+.card { background: var(--card); border: 2px solid var(--border); border-radius: 16px; padding: 20px 22px; margin-bottom: 16px; }
 .field { display: grid; gap: 6px; margin-bottom: 16px; }
 .field:last-child { margin-bottom: 0; }
 .field.inline { display: flex; align-items: center; gap: 8px; margin: 14px 0 10px; }
