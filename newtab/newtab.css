@@ -2493,10 +2493,12 @@ html.orbit-mode { overflow: hidden; }
 .pm-head { display: grid; gap: 6px; justify-items: start; }
 /* 왼쪽 글자는 "밸패 사이트 열기" 버튼과 같은 15px (사용자 결정, 2026-12-07) — 제목(분류 · 직업 이름)만 더 크게 */
 .pm-head .cm-server, .pm-head .cm-class { font-size: 15px; }
-/* 직업 아이콘은 직업 이름 왼쪽에 크게 — 이름(최대 44px)보다 한층 크게 (사용자 결정, 2026-12-07) */
-.pm-title-row { display: flex; align-items: center; gap: 14px; min-width: 0; margin-top: 4px; }
-.pm-title-row .cm-name { margin: 0; }
-.pm-title-row .cm-job-icon { width: clamp(52px, 4.2vw, 72px); height: clamp(52px, 4.2vw, 72px); }
+/* 직업 아이콘은 왼쪽에 크게 — "이번 패치"와 직업 이름 두 줄 높이에 걸쳐서,
+   "이번 패치"는 직업 이름과 같은 왼쪽 선에 (사용자 결정, 2026-12-07) */
+.pm-title-row { display: grid; grid-template-columns: auto minmax(0, 1fr); align-items: center; justify-items: start; gap: 8px 16px; min-width: 0; }
+.pm-title-row .cm-job-icon { grid-row: span 2; width: clamp(68px, 5.4vw, 100px); height: clamp(68px, 5.4vw, 100px); }
+.pm-title-row .cm-class { grid-column: 2; align-self: end; }
+.pm-title-row .cm-name { grid-column: 2; align-self: start; margin: 0; }
 .pm-sections { display: grid; gap: 20px; }
 .pm-section { display: grid; gap: 10px; }
 .pm-count { margin-left: 4px; font-size: 15px; color: var(--text-sub); font-variant-numeric: tabular-nums; }

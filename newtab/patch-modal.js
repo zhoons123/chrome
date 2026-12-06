@@ -98,10 +98,10 @@ function head() {
   const { job, patch, jobIcon } = state.opts;
   const changes = state.items.filter((i) => i.type === 'change').length;
   return el('section', { class: 'pm-head' },
-    el('span', { class: 'cm-class' }, '이번 패치'),
-    // 직업 아이콘은 직업 이름 왼쪽에 크게 (사용자 결정, 2026-12-07)
+    // 직업 아이콘은 왼쪽에 크게(두 줄 높이), "이번 패치"는 직업 이름과 같은 왼쪽 선에 (사용자 결정, 2026-12-07)
     el('div', { class: 'pm-title-row' },
       jobIconNode(jobIcon),
+      el('span', { class: 'cm-class' }, '이번 패치'),
       el('h2', { class: 'cm-name', id: 'patch-modal-name' }, job)),
     el('span', { class: 'cm-server', title: patch?.title || '' },
       [patchLabel(patch?.title), patch?.date, `변경 ${changes}건`].filter(Boolean).join(' · ')));
