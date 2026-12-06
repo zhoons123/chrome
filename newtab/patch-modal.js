@@ -95,7 +95,7 @@ function itemSections(items) {
     directionColumns(list))));
 }
 
-/** 한 분류 안에서 버프 · 너프 · 조정 · 안내끼리 세로 한 줄씩 — 줄 맨 위에 작은 제목 (사용자 결정, 2026-12-06) */
+/** 한 분류 안에서 버프 · 너프 · 조정 · 안내끼리 가로 줄로 — 묶음 맨 위에 작은 제목, 묶음은 위아래 (사용자 결정, 2026-12-07) */
 function directionColumns(list) {
   return el('div', { class: 'pm-dir-cols' }, DIRECTION_ORDER.map((key) => {
     const cards = list.filter((i) => dirOf(i) === key);
