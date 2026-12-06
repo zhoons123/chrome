@@ -92,7 +92,19 @@ function itemSections(items) {
   const groups = groupByCategory(items);
   return el('div', { class: 'pm-sections' }, [...groups].map(([category, list]) => el('section', { class: 'pm-section' },
     el('h3', { class: 'cm-section-title' }, `${category} `, el('span', { class: 'pm-count' }, `${list.length}`)),
-    el('ul', { class: 'pm-items' }, list.map(itemCard)))));
+    directionColumns(list))));
+}
+
+/** 한 분류 안에서 버프 · 너프 · 조정 · 안내끼리 세로 한 줄씩 — 줄 맨 위에 작은 제목 (사용자 결정, 2026-12-06) */
+function directionColumns(list) {
+  return el('div', { class: 'pm-dir-cols' }, DIRECTION_ORDER.map((key) => {
+    const cards = list.filter((i) => dirOf(i) === key);
+    if (!cards.length) return null;
+    const d = DIRECTIONS[key];
+    return el('div', { class: `pm-dir-col ${d.cls}` },
+      el('h4', { class: 'pm-dir-title' }, el('span', { class: 'pm-dir-mark' }, d.mark), `${d.label} `, el('span', { class: 'pm-count' }, String(cards.length))),
+      el('ul', { class: 'pm-items' }, cards.map(itemCard)));
+  }));
 }
 
 function groupByCategory(items) {
