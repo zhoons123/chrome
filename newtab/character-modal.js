@@ -295,7 +295,8 @@ function weekRaids() {
         title: locked ? '이번 주 3개를 모두 체크했어요' : null,
       },
         box,
-        el('span', { class: 'cm-raid-name' }, raid.name));
+        el('span', { class: 'cm-raid-name' }, raid.name),
+        on && el('span', { class: 'cm-raid-tag' }, '완료!')); // 체크하면 "완료!" (사용자 결정, 2026-12-07)
     })),
   );
 }
@@ -323,9 +324,8 @@ function dailies() {
 /** 체크 카드 — 일일은 매일 06:00, 주간(할의 모래시계)은 수요일 06:00에 풀림. 카드 어디를 눌러도 체크 */
 function dailyCard(d) {
   const weekly = isWeekly(d.id);
-  const doneText = weekly ? '이번 주 함' : '오늘 함';
   const done = isDoneNow(current.daily, d.id);
-  const box = el('input', { type: 'checkbox', class: 'raid-check', 'aria-label': `${d.name} ${doneText}` });
+  const box = el('input', { type: 'checkbox', class: 'raid-check', 'aria-label': `${d.name} 완료` });
   box.checked = done;
   box.addEventListener('change', () => saveDaily((store, name) => store.toggleDone(name, d.id)));
 
@@ -336,8 +336,8 @@ function dailyCard(d) {
     el('span', { class: 'cm-daily-head' },
       box,
       el('span', { class: 'cm-daily-name' }, d.name),
-      // 체크 전에는 언제 풀리는지(매일 · 주간), 체크하면 "오늘 함" · "이번 주 함"
-      el('span', { class: `cm-daily-tag${done ? '' : ' period'}` }, done ? doneText : weekly ? '주간' : '매일')));
+      // 체크 전에는 언제 풀리는지(매일 · 주간), 체크하면 "완료!" (사용자 결정, 2026-12-07 — 예전엔 "오늘 함" · "이번 주 함")
+      el('span', { class: `cm-daily-tag${done ? '' : ' period'}` }, done ? '완료!' : weekly ? '주간' : '매일')));
 }
 
 /* ───────── 전투정보실: 아크패시브 · 보석 · 각인 (lib/loa-api.js getArmory) ───────── */
