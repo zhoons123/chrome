@@ -127,11 +127,11 @@ function weekRaids() {
       });
       return el('label', {
         class: `cm-raid${on ? ' done' : ''}${locked ? ' locked' : ''}`,
-        title: locked ? '이번 주 3개를 모두 체크했어요' : `입장 ${raid.minLevel}`,
+        // 모달에서는 입장 레벨을 표시하지 않는다 (사용자 결정, 2026-12-06)
+        title: locked ? '이번 주 3개를 모두 체크했어요' : null,
       },
         box,
-        el('span', { class: 'cm-raid-name' }, raid.name),
-        el('span', { class: 'cm-raid-level' }, raid.extra ? `입장 ${raid.minLevel} · 3개에 세지 않음` : `입장 ${raid.minLevel}`));
+        el('span', { class: 'cm-raid-name' }, raid.name));
     })),
   );
 }
