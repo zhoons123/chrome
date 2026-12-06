@@ -3,7 +3,7 @@
 // 데이터는 위젯이 이미 받아 둔 밸패 응답(lib/data.js getPatchJobs)이라 API를 더 부르지 않는다.
 
 import { el, replaceChildren } from '../lib/dom.js';
-import { patchLabel } from '../lib/patch-api.js';
+import { patchLabel, isIconSrc } from '../lib/patch-api.js';
 
 const $ = (id) => document.getElementById(id);
 
@@ -108,7 +108,7 @@ function head() {
 }
 
 function jobIconNode(src) {
-  if (typeof src !== 'string' || !/^data:image\/[a-z+.-]+;base64,[A-Za-z0-9+/=]+$/.test(src)) return null;
+  if (!isIconSrc(src)) return null;
   const node = el('span', { class: 'cm-job-icon', 'aria-hidden': 'true' });
   node.style.setProperty('--job-icon', `url("${src}")`);
   return node;

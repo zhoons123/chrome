@@ -7,6 +7,7 @@ import { raidsFor, raidQuota, clearedCount } from '../lib/checklist.js';
 import { formatRemaining, formatAgo, getNextWeeklyReset } from '../lib/time.js';
 import { dailiesFor, isDoneNow, isWeekly } from '../lib/daily-content.js';
 import { errorMessage } from '../lib/loa-api.js';
+import { isIconSrc } from '../lib/patch-api.js';
 
 const $ = (id) => document.getElementById(id);
 
@@ -164,7 +165,7 @@ function rosterCard(c) {
  * 원본은 흰색이라 라이트 모드에서 안 보여서, 모양만 따서(mask) 직업 글자색으로 칠한다 */
 function jobIcon(className, cls = 'cm-roster-job-icon') {
   const src = jobIcons[className];
-  if (typeof src !== 'string' || !/^data:image\/[a-z+.-]+;base64,[A-Za-z0-9+/=]+$/.test(src)) return null;
+  if (!isIconSrc(src)) return null;
   const icon = el('span', { class: cls, 'aria-hidden': 'true' });
   icon.style.setProperty('--job-icon', `url("${src}")`);
   return icon;
