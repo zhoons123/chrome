@@ -26,6 +26,7 @@ let current = null;
 export async function openCharacterModal(opts) {
   if (!opts) return;
   const { name } = opts.character;
+  rosterOnly = false;
   const armory = await opts.armoryStore.cached(name);
   jobIcons = (await opts.jobIcons?.().catch(() => null)) || {};
   current = { ...opts, daily: await opts.dailyStore.get(name), armory, armoryState: armory ? 'ready' : 'loading' };
@@ -77,9 +78,18 @@ const ROSTER_COLUMNS = 5;
 let rosterPage = 0;
 let photoRun = 0; // 페이지를 넘기거나 닫으면 늘려서, 받던 사진 차례를 멈춘다
 let jobIcons = {}; // 직업 이름 → 직업 아이콘 (밸패 사이트 응답, lib/data.js getJobIcons)
+let rosterOnly = false; // 패널의 "원정대 목록"으로 열었으면 true — 그때 돌아가기 · Esc는 모달까지 닫는다
 
-async function showRoster() {
-  jobIcons = (await current?.jobIcons?.().catch(() => null)) || {};
+/** 원정대 패널의 "원정대 목록" 버튼: 모달을 원정대 목록 판부터 연다 (prd.md F3) */
+export async function openRosterModal(opts) {
+  if (!opts) return;
+  await openCharacterModal(opts);
+  rosterOnly = true;
+  showRoster();
+}
+
+// 직업 아이콘은 모달을 열 때 읽어 둔다 — 여기서 기다리면 패널에서 바로 열 때 상세가 한 번 비친다
+function showRoster() {
   if (!current) return;
   const list = current?.roster?.() || [];
   const at = list.findIndex((c) => c.name === current.character.name);
@@ -118,6 +128,13 @@ function hideRoster({ focusButton = true } = {}) {
   if (box.hidden) return false;
   box.hidden = true;
   photoRun += 1;
+  if (rosterOnly) {
+    // 목록만 보러 연 것이라 뒤의 상세를 보여 주지 않고 모달째 닫는다
+    rosterOnly = false;
+    const dialog = $('char-modal');
+    if (dialog.open) dialog.close();
+    return true;
+  }
   if (focusButton) $('cm-roster-open')?.focus({ preventScroll: true });
   return true;
 }
@@ -203,6 +220,7 @@ async function loadRosterPhotos(items) {
 }
 
 async function switchCharacter(name) {
+  rosterOnly = false; // 카드를 골랐으면 그 캐릭터 상세를 보여 준다
   hideRoster({ focusButton: false });
   if (name === current.character.name) return;
   await openCharacterModal(current.openCharacter(name));

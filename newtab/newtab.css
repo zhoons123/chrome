@@ -812,6 +812,7 @@ body.panel-open .dock-btn::after { display: none; }
 .ring-wrap.complete + .summary-text .summary-title { color: var(--gold-text); }
 .summary-count { font-size: 13px; color: var(--text-sub); font-variant-numeric: tabular-nums; }
 .summary-reset { font-size: 12px; color: var(--text-faint); }
+.roster-list-open { flex: none; align-self: center; margin-left: auto; font-weight: 700; white-space: nowrap; }
 
 /* 다 끝낸 순간: 링이 한 번 빛나고 금빛 조각이 사방으로 퍼진다 */
 .ring-wrap.celebrate { animation: ring-glow 1s ease-out; }

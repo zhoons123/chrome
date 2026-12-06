@@ -23,7 +23,7 @@ import { setupShortcuts, revealShortcuts } from './shortcuts-view.js';
 import { setupWeather } from './weather-view.js';
 import { setupGallery } from './gallery.js';
 import { setupMarket } from './market-view.js';
-import { setupCharacterModal, openCharacterModal, refreshCharacterModal } from './character-modal.js';
+import { setupCharacterModal, openCharacterModal, openRosterModal, refreshCharacterModal } from './character-modal.js';
 
 const $ = (id) => document.getElementById(id);
 
@@ -193,6 +193,11 @@ function drawRosterSummary({ celebrate = false } = {}) {
         el('strong', { class: 'summary-title' }),
         el('span', { class: 'summary-count' }),
         el('span', { class: 'summary-reset' })),
+      // 원정대 전체 목록 — 캐릭터 카드 모양은 건드리지 않고 진행률 줄 오른쪽 끝에 작게 (사용자 결정, 2026-12-06)
+      el('button', {
+        class: 'link-chip roster-list-open', id: 'roster-list-open', type: 'button',
+        onclick: () => openRosterModal(characterModalContext(rosterCache?.data?.[0]?.name)),
+      }, '원정대 목록'),
     );
   }
   const ratio = total ? done / total : 0;
