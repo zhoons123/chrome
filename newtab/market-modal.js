@@ -20,7 +20,7 @@ let current = null;
 let hoverIndex = null; // 키보드로 고른 날짜 (←/→)
 let resizeObserver = null;
 let actions = null;    // 패널(market-view.js)이 넘겨준 동작 { register, unregister, setTarget, search, categories, preview }
-let message = '';      // 별 · 종 버튼 동작이 실패했을 때 안내
+let message = '';      // 별 버튼 · 금액 알림 설정이 실패했을 때 안내
 // 오른쪽 위 검색창 — 모달을 열 때 한 번 만들어 다시 그릴 때마다 옮겨 붙인다 (입력한 글자 · 결과가 남게)
 let finder = null;     // { box, form, input, select, results, hits, status }
 
@@ -214,7 +214,8 @@ function detail() {
   const rate = rateLabel(changeRate(quote));
   const stats = chartStats(quote);
   return [
-    // 왼쪽 위: "거래소 시세" 배지 → 품목 이름 · 오른쪽에 현재 최저가(한 줄) / 오른쪽 위: 별(등록 · 취소) · 종(금액 알림)
+    // 왼쪽 위: "거래소 시세" 배지 → 품목 이름 · 오른쪽에 현재 최저가(한 줄) / 오른쪽 위: 별(등록 · 취소)
+    // 종 버튼은 없앴다 — 금액 알림 설정 카드가 늘 보여서 (사용자 결정, 2026-12-07)
     // 이름 밑 등급 줄은 두지 않는다 (사용자 결정, 2026-12-07)
     el('header', { class: 'mm-head' },
       el('div', { class: 'mm-title-box' },
@@ -228,17 +229,16 @@ function detail() {
       tools()),
     message && el('p', { class: 'mm-message', role: 'alert' }, message),
     demo && el('p', { class: 'mm-demo' }, '체험 모드 — 샘플 시세예요. 등록 · 알림을 바꿔 볼 수 있지만 저장하지 않고 알림도 보내지 않아요.'),
-    // 작게 줄인 기간 최저 · 최고 · 평균 옆 남는 자리에 금액 알림 카드
+    // 작게 줄인 기간 최저 · 최고 · 평균 옆 남는 자리에 금액 알림 설정 카드
     el('div', { class: 'mm-overview' }, summary(stats), alertCard(item, reached)),
     el('div', { class: 'mm-chart', id: 'market-modal-chart' }),
     stats.length >= 2 && el('p', { class: 'mm-hint' }, '그래프에 커서를 올리면 그날의 평균가가 보여요. 키보드는 ←/→.'),
   ];
 }
 
-/* ───────── 별(등록 · 취소) · 종(금액 알림) ───────── */
+/* ───────── 별(등록 · 취소) ───────── */
 function tools() {
   const { item, registered } = current;
-  const hasTarget = registered && !!item.target;
   return el('div', { class: 'mm-tools' },
     el('button', {
       class: `mm-tool mm-star${registered ? ' on' : ''}`, type: 'button',
@@ -246,15 +246,7 @@ function tools() {
       title: registered ? '관심 품목에서 빼기' : '관심 품목으로 등록',
       'aria-label': registered ? `${item.name} 관심 품목 등록 취소` : `${item.name} 관심 품목 등록`,
       onclick: toggleRegister,
-    }, starIcon(registered)),
-    el('button', {
-      class: `mm-tool mm-bell${hasTarget ? ' on' : ''}`, type: 'button',
-      disabled: !registered,
-      title: !registered ? '별을 눌러 등록하면 금액 알림을 정할 수 있어요' : hasTarget ? '금액 알림 바꾸기' : '금액 알림 정하기',
-      'aria-label': `${item.name} 금액 알림`,
-      // 금액 알림 카드는 늘 보이므로 종은 그 금액 칸으로 바로 데려간다
-      onclick: () => $('mm-alert-price')?.focus(),
-    }, bellIcon(hasTarget)));
+    }, starIcon(registered)));
 }
 
 /** 별: 등록돼 있으면 빼고, 빠져 있으면 다시 등록 (목표가는 되살림) */
@@ -272,12 +264,12 @@ async function toggleRegister() {
 }
 
 /**
- * 금액 알림 카드: 이 금액 이하로 내려가면 / 이상으로 오르면 바탕화면 알림 (prd.md F11 목표가 — 알림은 서비스 워커가 보냄).
+ * 금액 알림 설정 카드: 이 금액 이하로 내려가면 / 이상으로 오르면 바탕화면 알림 (prd.md F11 목표가 — 알림은 서비스 워커가 보냄).
  * 첫 줄 금액 칸, 그 밑 줄에 방향 · 저장 (· 알림 끄기). 등록하지 않은 품목은 안내만
  */
 function alertCard(item, reached) {
   const head = el('div', { class: 'mm-alert-head' },
-    el('span', { class: 'mm-alert-title' }, '금액 알림'),
+    el('span', { class: 'mm-alert-title' }, '금액 알림 설정'),
     current.registered && item.target && el('span', { class: `mm-alert-state${reached ? ' reached' : ''}` },
       `${reached ? '목표 도달' : '설정됨'} · ${formatGold(item.target.price)} 골드 ${item.target.dir === 'above' ? '이상' : '이하'}`));
   if (!current.registered) {
@@ -298,7 +290,7 @@ function alertCard(item, reached) {
       message = err.message || '저장하지 못했어요.';
     }
     draw();
-    $('market-modal-body').querySelector('.mm-bell')?.focus({ preventScroll: true });
+    $('mm-alert-price')?.focus({ preventScroll: true });
   };
   const form = el('form', { class: 'mm-alert' },
     head,
@@ -322,13 +314,6 @@ function alertCard(item, reached) {
 function starIcon(filled) {
   return svgEl('svg', { viewBox: '0 0 24 24', 'aria-hidden': 'true', fill: filled ? 'currentColor' : 'none', stroke: 'currentColor', 'stroke-width': 1.8, 'stroke-linejoin': 'round' },
     svgEl('path', { d: 'M12 3.4l2.65 5.37 5.93.86-4.29 4.18 1.01 5.9L12 16.92l-5.3 2.79 1.01-5.9-4.29-4.18 5.93-.86z' }));
-}
-
-// 종 그림은 위 5 ~ 아래 22.1이라 아래로 1.5 치우침 → viewBox를 1.5 내려 버튼 정가운데에
-function bellIcon(filled) {
-  return svgEl('svg', { viewBox: '0 1.5 24 24', 'aria-hidden': 'true', fill: 'none', stroke: 'currentColor', 'stroke-width': 1.8, 'stroke-linecap': 'round', 'stroke-linejoin': 'round' },
-    svgEl('path', { d: 'M6 16.5V11a6 6 0 0 1 12 0v5.5l1.6 1.9H4.4z', fill: filled ? 'currentColor' : 'none' }),
-    svgEl('path', { d: 'M10 20.6a2.1 2.1 0 0 0 4 0' }));
 }
 
 const subText = (item) => [item.bundleCount > 1 && `${item.bundleCount}개 단위`, item.grade].filter(Boolean).join(' · ');
