@@ -2881,7 +2881,6 @@ html.orbit-mode { overflow: hidden; }
 .mm-alert-state.reached { color: var(--gold-ink); font-weight: 800; }
 .mm-alert-price { display: flex; align-items: center; gap: 8px; }
 .mm-alert-price .mk-input { flex: 1 1 auto; max-width: 260px; }
-.mm-alert-unit { font-size: 13px; font-weight: 600; color: var(--text-sub); }
 .mm-alert-row { display: flex; flex-wrap: wrap; gap: 8px; }
 .mm-alert-off { margin: 0; font-size: 13px; color: var(--text-faint); }
 .mm-message { margin: -4px 0 0; font-size: 13px; font-weight: 600; color: var(--mk-rise); }
@@ -2908,6 +2907,15 @@ html.orbit-mode { overflow: hidden; }
 .mm-find { display: grid; grid-template-columns: minmax(0, 1fr) auto; gap: 6px; }
 .mm-find .mm-find-input { grid-column: 1 / -1; }
 .mm-find .mk-input, .mm-find .mk-select { height: 34px; }
+/* 기본 화살표는 위치를 못 정해서 직접 그림 — 화살표 오른쪽 여백 = 글자 왼쪽 여백(9px) */
+.mm-find-cat {
+  appearance: none;
+  padding-right: 26px;
+  background-image: linear-gradient(45deg, transparent 50%, var(--text-sub) 50%), linear-gradient(135deg, var(--text-sub) 50%, transparent 50%);
+  background-position: calc(100% - 14px) 50%, calc(100% - 9px) 50%;
+  background-size: 5px 5px;
+  background-repeat: no-repeat;
+}
 .mm-founds {
   display: grid;
   gap: 6px;

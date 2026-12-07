@@ -302,7 +302,7 @@ function alertCard(item, reached) {
   };
   const form = el('form', { class: 'mm-alert' },
     head,
-    el('label', { class: 'mm-alert-price' }, input, el('span', { class: 'mm-alert-unit' }, '골드')),
+    el('label', { class: 'mm-alert-price' }, input),
     el('div', { class: 'mm-alert-row' },
       dir,
       el('button', { class: 'mk-btn primary', type: 'submit' }, '저장'),
@@ -324,8 +324,9 @@ function starIcon(filled) {
     svgEl('path', { d: 'M12 3.4l2.65 5.37 5.93.86-4.29 4.18 1.01 5.9L12 16.92l-5.3 2.79 1.01-5.9-4.29-4.18 5.93-.86z' }));
 }
 
+// 종 그림은 위 5 ~ 아래 22.1이라 아래로 1.5 치우침 → viewBox를 1.5 내려 버튼 정가운데에
 function bellIcon(filled) {
-  return svgEl('svg', { viewBox: '0 0 24 24', 'aria-hidden': 'true', fill: 'none', stroke: 'currentColor', 'stroke-width': 1.8, 'stroke-linecap': 'round', 'stroke-linejoin': 'round' },
+  return svgEl('svg', { viewBox: '0 1.5 24 24', 'aria-hidden': 'true', fill: 'none', stroke: 'currentColor', 'stroke-width': 1.8, 'stroke-linecap': 'round', 'stroke-linejoin': 'round' },
     svgEl('path', { d: 'M6 16.5V11a6 6 0 0 1 12 0v5.5l1.6 1.9H4.4z', fill: filled ? 'currentColor' : 'none' }),
     svgEl('path', { d: 'M10 20.6a2.1 2.1 0 0 0 4 0' }));
 }
