@@ -160,6 +160,10 @@ const modalActions = {
   async unregister(id) {
     await removeItem(id);
   },
+  // 모달 오른쪽 위 검색창 — "+ 품목"과 같은 검색, 고른 품목은 저장하지 않고 미리 본다
+  search: (query) => store.search(query),
+  categories: () => store.categories(),
+  preview: (found) => store.preview(found),
   async setTarget(id, target) {
     await store.setTarget(id, target);
     await reload();

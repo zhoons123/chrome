@@ -1,7 +1,8 @@
 // 거래소 시세 — 품목 상세 모달 (prd.md F11 "품목 상세 모달").
 // 관심 품목 카드를 누르면 왼쪽에 날짜별 평균가를 큰 선 그래프로(x축 날짜 · y축 골드, 커서 옆 말풍선은 날짜 → 골드),
-// 오른쪽에 내가 등록한 관심 품목 목록 — 목록 카드를 누르면 모달을 닫지 않고 왼쪽이 그 품목으로 바뀐다.
-// 액자 · 닫기는 캐릭터 상세 모달(.char-modal)과 같고, 데이터는 패널이 이미 가진 시세라 API를 더 부르지 않는다.
+// 오른쪽 위에 품목 검색, 그 밑에 내가 등록한 관심 품목 목록 — 카드를 누르면 모달을 닫지 않고 왼쪽이 그 품목으로 바뀐다.
+// 액자 · 닫기는 캐릭터 상세 모달(.char-modal)과 같다. 등록한 품목은 패널이 이미 가진 시세를 쓰고,
+// 검색으로 고른 등록 안 한 품목만 미리 보기로 날짜별 평균가를 한 번 받는다 (저장하지 않음).
 
 import { el, svgEl, replaceChildren } from '../lib/dom.js';
 import { isReached, changeRate, formatGold, rateLabel, chartStats } from '../lib/market.js';
@@ -18,8 +19,10 @@ const MIN_LABEL_GAP = 58; // 날짜 글자 사이 최소 간격 — 좁으면 �
 let current = null;
 let hoverIndex = null; // 키보드로 고른 날짜 (←/→)
 let resizeObserver = null;
-let actions = null;    // 패널(market-view.js)이 넘겨준 저장 동작 { register, unregister, setTarget }
+let actions = null;    // 패널(market-view.js)이 넘겨준 동작 { register, unregister, setTarget, search, categories, preview }
 let message = '';      // 별 · 종 버튼 동작이 실패했을 때 안내
+// 오른쪽 위 검색창 — 모달을 열 때 한 번 만들어 다시 그릴 때마다 옮겨 붙인다 (입력한 글자 · 결과가 남게)
+let finder = null;     // { box, form, input, select, results, hits, status }
 
 /**
  * 목록 · 시세에서 지금 볼 품목을 고른다.
@@ -39,6 +42,7 @@ export function openMarketModal({ watch, data, demo, id, actions: acts }) {
   current = pick({ watch, data, demo, id });
   hoverIndex = null;
   message = '';
+  finder = createFinder();
   const dialog = $('market-modal');
   if (!dialog.open) dialog.showModal();
   draw(); // 열린 뒤에 그려야 그래프 칸의 실제 너비를 잰다
@@ -84,17 +88,111 @@ function select(id) {
 
 /* ───────── 그리기 ───────── */
 function draw() {
-  // 다시 그려도 목록 스크롤 자리는 그대로 (다른 품목을 눌렀을 때 목록이 맨 위로 튀지 않게)
+  // 다시 그려도 목록 스크롤 자리 · 검색창 포커스는 그대로 (다른 품목을 눌렀을 때 목록이 맨 위로 튀지 않게)
   const keep = $('market-modal-body').querySelector('.mm-picks')?.scrollTop ?? 0;
+  const focusInFinder = finder?.box.contains(document.activeElement) ? document.activeElement : null;
+  renderHits();
   replaceChildren($('market-modal-body'),
     el('section', { class: 'mm-main' }, detail()),
-    el('aside', { class: 'mm-side', 'aria-label': '내 관심 품목' },
+    // 오른쪽: 위 = 품목 검색, 아래 = 내 관심 품목 (사용자 결정, 2026-12-07)
+    el('aside', { class: 'mm-side', 'aria-label': '품목 검색 · 내 관심 품목' },
+      finder.box,
       el('h3', { class: 'mm-side-title' }, '내 관심 품목', el('span', { class: 'mm-side-count' }, `${current.watch.length}개`)),
       el('ul', { class: 'mm-picks' }, current.watch.map(pickCard)),
-      !current.watch.length && el('p', { class: 'mm-side-empty' }, '등록한 품목이 없어요. 별을 눌러 다시 등록할 수 있어요.')));
+      !current.watch.length && el('p', { class: 'mm-side-empty' }, '등록한 품목이 없어요. 검색해서 별을 눌러 등록해 보세요.')));
   $('market-modal-body').querySelector('.mm-picks').scrollTop = keep;
+  focusInFinder?.focus({ preventScroll: true });
   drawChart();
   revealPicked();
+}
+
+/* ───────── 오른쪽 위 품목 검색 (패널 "+ 품목"과 같은 검색) ───────── */
+function createFinder() {
+  const input = el('input', {
+    class: 'mk-input mm-find-input', type: 'search', placeholder: '품목 이름 (예: 운명의 파괴석)',
+    'aria-label': '거래소 품목 이름', autocomplete: 'off',
+  });
+  const select = el('select', { class: 'mk-select mm-find-cat', 'aria-label': '분류' }, el('option', { value: '' }, '전체 분류'));
+  const form = el('form', { class: 'mm-find', role: 'search' },
+    input, select, el('button', { class: 'mk-btn primary', type: 'submit' }, '검색'));
+  const results = el('ul', { class: 'mm-founds', 'aria-live': 'polite' });
+  const box = el('div', { class: 'mm-finder' }, el('h3', { class: 'mm-side-title' }, '품목 검색'), form, results);
+  const f = { box, form, input, select, results, hits: [], status: '' };
+  form.addEventListener('submit', (e) => {
+    e.preventDefault();
+    runFinder();
+  });
+  // 분류는 패널과 같은 저장소에서 (하루 저장) — 못 받아도 이름 검색은 된다
+  actions.categories().then((cats) => {
+    select.append(...cats.map((c) => el('option', { value: String(c.code) }, c.name)));
+  }).catch(() => {});
+  return f;
+}
+
+async function runFinder() {
+  const f = finder;
+  const name = f.input.value.trim();
+  if (!name.replace(/\s+/g, '')) {
+    f.status = '품목 이름을 입력해 주세요.';
+    f.hits = [];
+    renderHits();
+    f.input.focus();
+    return;
+  }
+  const categoryCode = f.select.value;
+  f.status = categoryCode ? '찾는 중…' : '모든 분류에서 찾는 중…';
+  f.hits = [];
+  renderHits();
+  try {
+    const found = await actions.search({ name, categoryCode });
+    if (f !== finder) return; // 그사이 모달을 닫았다 열었으면 버림
+    f.hits = found.slice(0, 10);
+    f.status = found.length ? '' : '찾는 품목이 없어요.';
+  } catch (err) {
+    if (f !== finder) return;
+    f.status = err.code === 'HTTP' && !categoryCode ? '분류를 고른 뒤 다시 찾아 주세요.' : (err.message || '찾지 못했어요.');
+  }
+  renderHits();
+}
+
+/** 검색 결과: 이름 · 분류/등급/묶음 · 현재 최저가, 이미 등록한 품목은 "등록됨" */
+function renderHits() {
+  if (!finder) return;
+  const have = new Set(current.watch.map((w) => w.id));
+  replaceChildren(finder.results,
+    finder.status && el('li', { class: 'mm-found-note' }, finder.status),
+    finder.hits.map((h) => el('li', {},
+      el('button', {
+        class: `mm-found${h.id === current.id ? ' on' : ''}`, type: 'button',
+        onclick: () => (have.has(h.id) ? select(h.id) : previewItem(h)),
+      },
+        el('span', { class: 'mm-found-text' },
+          el('strong', { class: 'mm-found-name', title: h.name }, h.name),
+          el('span', { class: 'mm-found-sub' }, [h.categoryName, h.grade, h.bundleCount > 1 && `${h.bundleCount}개 단위`].filter(Boolean).join(' · '))),
+        el('span', { class: 'mm-found-price' }, have.has(h.id) ? '등록됨' : formatGold(h.currentMinPrice))))));
+}
+
+/** 등록하지 않은 검색 결과를 왼쪽에 미리 보기 — 저장하지 않고, 별을 누르면 그때 등록 */
+async function previewItem(found) {
+  const item = {
+    id: found.id, name: found.name, grade: found.grade, bundleCount: found.bundleCount,
+    categoryCode: found.categoryCode ?? null, target: null,
+  };
+  const quote = { currentMinPrice: found.currentMinPrice ?? null, yDayAvgPrice: found.yDayAvgPrice ?? null, recentPrice: found.recentPrice ?? null, stats: [] };
+  current = { ...current, id: found.id, item, quote, registered: false, loading: true };
+  hoverIndex = null;
+  message = '';
+  draw();
+  try {
+    const full = await actions.preview(found);
+    if (current?.id !== found.id) return;
+    current = { ...current, quote: full ? { ...quote, ...full } : quote, loading: false };
+  } catch (err) {
+    if (current?.id !== found.id) return;
+    current = { ...current, loading: false };
+    message = err.message || '시세 기록을 불러오지 못했어요.';
+  }
+  draw();
 }
 
 /** 지금 보는 품목 카드가 목록 안에서 보이게 — scrollIntoView는 좁은 창에서 모달 전체를 목록까지 내려 버려서 목록만 굴린다 */
@@ -301,7 +399,9 @@ function drawChart() {
   if (!box || !current) return;
   const stats = chartStats(current.quote);
   if (stats.length < 2) {
-    replaceChildren(box, el('p', { class: 'mm-empty' }, '날짜별 평균가 기록이 없어요. 거래가 없던 날(0골드)은 그래프에서 빼요.'));
+    replaceChildren(box, el('p', { class: 'mm-empty' }, current.loading
+      ? '시세 기록을 불러오는 중…'
+      : '날짜별 평균가 기록이 없어요. 거래가 없던 날(0골드)은 그래프에서 빼요.'));
     return;
   }
 
