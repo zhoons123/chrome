@@ -6,6 +6,12 @@ const DRAG_THRESHOLD = 4;
 /** 이 요소 위에서 누르면 끌지 않고 원래 동작(클릭 · 입력)을 한다 */
 const INTERACTIVE = 'button, a, input, label, select, textarea';
 
+/**
+ * 카드 아래쪽은 브라우저 밑으로 내려가도 된다 (나간 부분은 잘려 안 보임, 사용자 결정 2026-12-07).
+ * 다만 다시 잡아 올릴 수 있게 위쪽 이만큼(px — 패널 제목 줄 높이쯤)은 화면 안에 남긴다.
+ */
+const KEEP_VISIBLE = 56;
+
 /** 마우스가 X 버튼 가운데에서 이만큼(px) 안에 들어오면 카드가 빨려 들어간다 */
 const DROP_RADIUS = 90;
 /** 놓았을 때 빨려 들어가 사라지는 시간 (CSS .drop-gone과 맞춘다) */
@@ -62,13 +68,13 @@ function clearSuck(el) {
   el.style.transition = '';
 }
 
-/** 요소를 (left, top)에 놓되 화면 밖으로 나가지 않게 맞춘다 → 실제로 놓인 위치 */
+/** 요소를 (left, top)에 놓되 좌우 · 위로는 화면 밖으로 나가지 않게 맞춘다 (아래로는 KEEP_VISIBLE만 남기면 됨) → 실제로 놓인 위치 */
 export function clampPosition(el, left, top) {
   // 원래 크기로 잰다 — X 버튼 쪽으로 빨려 들며 작아진 동안(scale)에도 화면 밖으로 밀리지 않게
   const width = el.offsetWidth;
   const height = el.offsetHeight;
   const x = Math.min(Math.max(0, left), Math.max(0, window.innerWidth - width));
-  const y = Math.min(Math.max(0, top), Math.max(0, window.innerHeight - height));
+  const y = Math.min(Math.max(0, top), Math.max(0, window.innerHeight - Math.min(height, KEEP_VISIBLE)));
   el.style.left = `${Math.round(x)}px`;
   el.style.top = `${Math.round(y)}px`;
   el.style.right = 'auto';
