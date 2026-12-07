@@ -281,13 +281,13 @@ button { font: inherit; color: inherit; }
 .quick-btn:hover .quick-icon { color: var(--gold-text); }
 .quick-btn:focus-visible { outline: 2px solid var(--accent); outline-offset: 3px; }
 /* 열려 있는 패널의 카드: 테두리 빛 + 아이콘·이름 금색 */
-.quick-btn[aria-expanded="true"] {
+.quick-btn:is([aria-expanded="true"], [aria-pressed="true"]) {
   color: var(--gold-text);
   box-shadow: var(--shadow), 0 0 0 3px var(--gold-glow), 0 0 20px var(--gold-glow);
 }
-.quick-btn[aria-expanded="true"] .quick-icon { color: var(--gold-text); }
+.quick-btn:is([aria-expanded="true"], [aria-pressed="true"]) .quick-icon { color: var(--gold-text); }
 /* 다크 모드: 패널이 닫힌 버튼은 금테 빛을 끄고 흐린 금선만 — 열린 버튼 · 마우스를 올린 버튼만 금빛 (사용자 결정, 2026-12-07) */
-:root[data-theme="dark"] .quick-btn:not([aria-expanded="true"]):not(:hover) {
+:root[data-theme="dark"] .quick-btn:not([aria-expanded="true"]):not([aria-pressed="true"]):not(:hover) {
   background:
     linear-gradient(var(--btn-bg), var(--btn-bg)) padding-box,
     linear-gradient(150deg, rgba(215, 192, 143, 0.3), rgba(142, 119, 80, 0.3) 55%, rgba(215, 192, 143, 0.3)) border-box;
@@ -612,11 +612,9 @@ button { font: inherit; color: inherit; }
 }
 .dock-btn:hover::after { opacity: 1; transform: translate(-50%, 0); }
 /* 날씨 켜기/끄기: 켜져 있으면 금색, 끄면 흐린 색에 사선 */
-.wx-toggle[aria-pressed="true"] { color: var(--gold-text); }
 .wx-toggle-slash { opacity: 0; transition: opacity 0.2s; }
 .wx-toggle[aria-pressed="false"] .wx-toggle-slash { opacity: 1; }
 .wx-toggle[aria-pressed="false"] .wx-toggle-mercury { opacity: 0; }
-.wx-toggle[aria-pressed="true"] .quick-icon { color: var(--gold-text); }
 /* 패널이 열려 있으면 이름표가 패널을 가리지 않게 숨김 */
 body.panel-open .dock-btn::after { display: none; }
 
@@ -1661,7 +1659,7 @@ label.cm-daily:hover:not(.done) { box-shadow: inset 0 0 0 2px var(--accent); }
 
 /* ───────── 이번 주 밸패 ───────── */
 
-.patch-title { margin: 0 0 12px; font-size: 15px; font-weight: 700; white-space: nowrap; }
+.patch-title { margin: 0 0 12px; text-align: center; font-size: 15px; font-weight: 700; white-space: nowrap; }
 /* 직업 이름 굵게 (prd.md F5) — 누르면 그 직업의 변경 내용 모달 */
 .patch-job-name { padding: 0; border: 0; background: none; color: inherit; font: inherit; font-weight: 700; text-align: left; cursor: pointer; }
 .patch-job-name:hover { color: var(--accent); text-decoration: underline; text-underline-offset: 3px; }
@@ -1681,7 +1679,7 @@ label.cm-daily:hover:not(.done) { box-shadow: inset 0 0 0 2px var(--accent); }
 .badge.down { color: var(--down); background: color-mix(in srgb, var(--down) 14%, transparent); }
 .badge.mixed { color: var(--mixed); background: color-mix(in srgb, var(--mixed) 14%, transparent); }
 /* 제목 바로 밑 배지 설명 */
-.patch-legend { display: flex; gap: 10px; margin: -8px 0 12px; }
+.patch-legend { display: flex; justify-content: center; gap: 10px; margin: -8px 0 12px; }
 .legend { font-size: 11px; font-weight: 600; white-space: nowrap; }
 .legend.up { color: var(--up); }
 .legend.down { color: var(--down); }
@@ -2550,10 +2548,10 @@ html.orbit-mode { overflow: hidden; }
  * 아이콘은 남색, 고르지 않은 버튼은 옅은 베이지, 고른 버튼(열린 위젯 · 고른 서고 폴더)은 남색 바탕에 아이보리 글자.
  * 다크 모드는 검정 바탕에 남색이 안 보여 예전처럼 금빛 테두리로만 표시한다. */
 :root[data-theme="light"] :is(.quick-icon, .dock-btn) { color: var(--gold-text); }
-:root[data-theme="light"] :is(.quick-btn:not([aria-expanded="true"]), .dock-btn:not([aria-expanded="true"])) { --btn-bg: var(--btn-idle); }
+:root[data-theme="light"] :is(.quick-btn:not([aria-expanded="true"]):not([aria-pressed="true"]), .dock-btn:not([aria-expanded="true"])) { --btn-bg: var(--btn-idle); }
 :root[data-theme="light"] .orbit-folders .orbit-folder-name:not([aria-pressed="true"]) { background-color: var(--btn-idle); }
-:root[data-theme="light"] :is(.quick-btn, .dock-btn)[aria-expanded="true"] { --btn-bg: var(--btn-on); color: var(--panel-solid); }
-:root[data-theme="light"] .quick-btn[aria-expanded="true"] .quick-icon { color: var(--panel-solid); border-color: rgba(244, 245, 247, 0.5); }
+:root[data-theme="light"] :is(.quick-btn[aria-pressed="true"], :is(.quick-btn, .dock-btn)[aria-expanded="true"]) { --btn-bg: var(--btn-on); color: var(--panel-solid); }
+:root[data-theme="light"] .quick-btn:is([aria-expanded="true"], [aria-pressed="true"]) .quick-icon { color: var(--panel-solid); border-color: rgba(244, 245, 247, 0.5); }
 :root[data-theme="light"] .orbit-folders .orbit-folder-name[aria-pressed="true"] { background: var(--btn-on); color: var(--panel-solid); }
 :root[data-theme="light"] .orbit-open-gem { background: var(--btn-on); } /* 서고 여는 버튼의 ◆ = 고른 위젯 버튼 바탕색 (사용자 결정, 2026-12-06) */
 
@@ -3092,7 +3090,7 @@ html.orbit-mode { overflow: hidden; }
 .memo .widget-head { flex: none; justify-content: center; margin-bottom: 10px; padding-bottom: 9px; }
 .memo .widget-head .pin-btn { position: absolute; top: 50%; right: 0; translate: 0 calc(-50% - 4px); }
 /* 최소화 ↔ 최대화: 압핀 왼쪽 (사용자 결정, 2026-12-07) */
-.memo-min {
+.memo-min, .memo-close {
   position: absolute;
   top: 50%;
   right: 28px;
@@ -3108,9 +3106,9 @@ html.orbit-mode { overflow: hidden; }
   color: var(--text-faint);
   cursor: pointer;
 }
-.memo-min svg { width: 15px; height: 15px; }
-.memo-min:hover { color: var(--accent); background: var(--accent-soft); }
-.memo-min:focus-visible { outline: 2px solid var(--accent); outline-offset: 1px; }
+.memo-min svg, .memo-close svg { width: 15px; height: 15px; }
+.memo-min:hover, .memo-close:hover { color: var(--accent); background: var(--accent-soft); }
+.memo-min:focus-visible, .memo-close:focus-visible { outline: 2px solid var(--accent); outline-offset: 1px; }
 /*
  * 최소화: 제목 줄만 남고(높이는 제목 줄 그대로), 너비는 제목 4글자가 들어가는 만큼으로 줄인다 (사용자 결정, 2026-12-07).
  * 저장한 크기(인라인 width · height)보다 우선하고, 크기는 최대화한 뒤에만 바꾼다. 더 긴 제목은 … 로 줄인다.
@@ -3119,7 +3117,10 @@ html.orbit-mode { overflow: hidden; }
 .memo.minimized .widget-head { justify-content: flex-start; gap: 4px; margin-bottom: 0; padding-bottom: 0; }
 .memo.minimized .widget-head::after, .memo.minimized .memo-body, .memo.minimized .memo-foot { display: none; }
 .memo.minimized .memo-title { field-sizing: fixed; flex: none; width: 4.6em; min-width: 0; max-width: none; margin-right: 4px; text-overflow: ellipsis; }
-.memo.minimized .widget-head .pin-btn, .memo.minimized .memo-min { position: static; translate: none; flex: none; }
+/* X(삭제)는 최소화했을 때만 최대화 버튼 왼쪽에 (사용자 결정, 2026-12-08) */
+.memo-close { display: none; }
+.memo.minimized .memo-close { display: grid; }
+.memo.minimized .widget-head .pin-btn, .memo.minimized :is(.memo-min, .memo-close) { position: static; translate: none; flex: none; }
 /* 제목: 글자만큼만 넓어서 남는 제목 줄을 잡고 끌 수 있다 */
 .memo-title {
   field-sizing: content;

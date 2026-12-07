@@ -122,9 +122,13 @@ function makeCard(memo) {
   const body = el('textarea', { class: 'memo-body', placeholder: '내용을 입력해주세요.', maxlength: 5000, 'aria-label': '메모 내용' });
   const pinBtn = el('button', { class: 'pin-btn', type: 'button', 'aria-pressed': 'false', 'aria-label': '메모 위치 고정' }, pinIcon());
   const minBtn = el('button', { class: 'memo-min', type: 'button' });
+  // 최소화했을 때만 보이는 X — "메모 삭제"와 같은 확인 창을 거친다 (사용자 결정, 2026-12-08)
+  const closeBtn = el('button', { class: 'memo-close', type: 'button', 'aria-label': '메모 삭제', title: '메모 삭제' },
+    svgEl('svg', { viewBox: '0 0 24 24', fill: 'none', stroke: 'currentColor', 'stroke-width': 2, 'stroke-linecap': 'round', 'aria-hidden': 'true' },
+      svgEl('path', { d: 'M7 7l10 10M17 7L7 17' })));
   const del = el('button', { class: 'memo-delete', type: 'button' }, '메모 삭제');
   const card = el('article', { class: 'panel widget memo', 'aria-label': '메모', dataset: { memoId: memo.id } },
-    el('header', { class: 'widget-head' }, title, minBtn, pinBtn),
+    el('header', { class: 'widget-head' }, title, closeBtn, minBtn, pinBtn),
     body,
     el('footer', { class: 'memo-foot' }, del));
   card.inert = true;
@@ -135,7 +139,7 @@ function makeCard(memo) {
     card.style.height = `${memo.size.height}px`;
   }
   document.body.append(card);
-  cards.set(memo.id, { card, title, body, pinBtn, minBtn, lastSize: memo.size ? `${memo.size.width}x${memo.size.height}` : '' });
+  cards.set(memo.id, { card, title, body, pinBtn, minBtn, closeBtn, lastSize: memo.size ? `${memo.size.width}x${memo.size.height}` : '' });
   order.push(memo.id);
 
   // 쓰는 대로 저장
@@ -151,6 +155,7 @@ function makeCard(memo) {
   });
   card.addEventListener('pointerdown', () => bringToFront(memo.id));
   del.addEventListener('click', () => askDelete(memo));
+  cards.get(memo.id).closeBtn.addEventListener('click', (e) => { e.stopPropagation(); askDelete(memo); });
   setupPin(memo);
   setupMinimize(memo);
   setupDrag(memo);
