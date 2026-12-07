@@ -278,6 +278,14 @@
   </dialog>
 
   <!-- 이번 주 밸패 — 직업 이름을 누르면 그 직업의 변경 내용 (prd.md F5, 캐릭터 상세 모달과 같은 액자) -->
+  <!-- 오늘의 일정 — 일정 상세 모달 (prd.md F4, newtab/schedule-modal.js) -->
+  <dialog class="char-modal schedule-modal" id="schedule-modal" aria-labelledby="schedule-modal-title">
+    <div class="char-modal-inner" id="schedule-modal-inner">
+      <button class="char-modal-close" id="schedule-modal-close" type="button" aria-label="닫기" title="닫기 (Esc)">×</button>
+      <div class="sm-body" id="schedule-modal-body"></div>
+    </div>
+  </dialog>
+
   <dialog class="char-modal patch-modal" id="patch-modal" aria-labelledby="patch-modal-name">
     <div class="char-modal-inner" id="patch-modal-inner">
       <button class="char-modal-close" id="patch-modal-close" type="button" aria-label="닫기" title="닫기 (Esc)">×</button>
