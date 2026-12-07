@@ -1445,6 +1445,8 @@ label.cm-daily:hover:not(.done) { box-shadow: inset 0 0 0 2px var(--accent); }
 }
 .cm-roster-open:hover { color: var(--accent); box-shadow: 0 0 14px var(--gold-glow); }
 .cm-roster-open:focus-visible { outline: 2px solid var(--accent); outline-offset: 2px; }
+/* 캐릭터 상세 모달의 버튼만: 오른쪽 칸 너비를 꽉 채운 가로로 긴 버튼 (사용자 결정, 2026-12-07) — 밸패 모달의 같은 모양 버튼은 그대로 */
+#cm-roster-open { justify-self: stretch; }
 
 /* 원정대 목록: 모달 안을 덮는 판 (모달은 그대로) */
 .cm-roster {
