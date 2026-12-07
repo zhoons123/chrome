@@ -217,7 +217,8 @@ function drawChart() {
     guide.setAttribute('visibility', 'visible');
     dot.setAttribute('visibility', 'visible');
     tip.firstChild.textContent = formatDateLabel(toDate(stats[i].date));
-    tip.lastChild.textContent = `${formatGold(stats[i].avgPrice)} 골드`;
+    // 전날 대비 변동이 아니라 그날 하루의 평균 거래가 (API Stats.AvgPrice) — 헷갈리지 않게 "평균"을 붙인다
+    tip.lastChild.textContent = `평균 ${formatGold(stats[i].avgPrice)} 골드`;
     tip.hidden = false;
     placeTip(tip, cx ?? px, cy ?? py, W);
   };
