@@ -5,10 +5,11 @@
 
 import { el, svgEl, replaceChildren } from '../lib/dom.js';
 import { KEYS, getApiKey } from '../lib/storage.js';
-import { MARKET_STORE, MAX_WATCH, isReached, changeRate } from '../lib/market.js';
+import { MARKET_STORE, MAX_WATCH, isReached, changeRate, formatGold, rateLabel } from '../lib/market.js';
 import { createDemoMarketStore } from '../lib/demo.js';
 import { errorMessage } from '../lib/loa-api.js';
 import { formatAgo } from '../lib/time.js';
+import { openMarketModal, updateMarketModal, setupMarketModal } from './market-modal.js';
 
 const $ = (id) => document.getElementById(id);
 const SETTINGS_ERRORS = new Set(['NO_KEY', 'UNAUTHORIZED']);
@@ -20,20 +21,6 @@ let quotes = null;         // { savedAt, data: { id: quote } }
 let editingId = null;      // 목표가를 고치고 있는 품목
 let lastError = null;
 let categoriesLoaded = false;
-
-/* ───────── 숫자 ───────── */
-/** 골드 가격: 100 미만이면 소수 한 자리까지 (재료 1개 값이 0.5골드처럼 작을 수 있어서) */
-function formatGold(n) {
-  if (n == null) return '-';
-  const digits = Math.abs(n) < 100 && !Number.isInteger(n) ? 1 : 0;
-  return n.toLocaleString('ko-KR', { maximumFractionDigits: digits, minimumFractionDigits: 0 });
-}
-
-function rateLabel(rate) {
-  if (rate == null) return { text: '—', cls: 'flat' };
-  if (Math.abs(rate) < 0.05) return { text: '0.0%', cls: 'flat' };
-  return rate > 0 ? { text: `▲ ${rate.toFixed(1)}%`, cls: 'up' } : { text: `▼ ${Math.abs(rate).toFixed(1)}%`, cls: 'down' };
-}
 
 /* ───────── 작은 선 그래프 ───────── */
 const SPARK_W = 72;
@@ -78,6 +65,7 @@ function demoBand() {
 
 function draw() {
   const data = quotes?.data || {};
+  updateMarketModal({ watch, data, demo: store.demo });
   $('market-meta').textContent = store.demo
     ? `체험 · ${watch.length}개`
     : quotes?.savedAt && watch.length ? `${watch.length}개 · ${formatAgo(quotes.savedAt)} 갱신` : `${watch.length} / ${MAX_WATCH}`;
@@ -103,7 +91,18 @@ function row(item, quote) {
   const rate = rateLabel(changeRate(quote));
   const sub = [item.bundleCount > 1 && `${item.bundleCount}개 단위`, item.grade].filter(Boolean).join(' · ');
 
-  return el('li', { class: `mk-row${reached ? ' reached' : ''}`, dataset: { id: String(item.id) } },
+  // 카드를 누르면 시세 상세 모달 (prd.md F11 "품목 상세 모달") — 버튼 · 목표가 입력칸은 제외
+  const open = () => openMarketModal({ item, quote, demo: store.demo });
+  return el('li', {
+    class: `mk-row opens${reached ? ' reached' : ''}`, dataset: { id: String(item.id) },
+    tabindex: '0', title: '눌러서 시세 자세히 보기', 'aria-label': `${item.name} 시세 자세히 보기`,
+    onclick: (e) => { if (!e.target.closest('button, input, select, form, a')) open(); },
+    onkeydown: (e) => {
+      if (e.target !== e.currentTarget || (e.key !== 'Enter' && e.key !== ' ')) return;
+      e.preventDefault();
+      open();
+    },
+  },
     el('div', { class: 'mk-main' },
       el('strong', { class: 'mk-name', title: item.name }, item.name),
       sub && el('span', { class: 'mk-sub' }, sub)),
@@ -289,6 +288,7 @@ export async function renderMarket({ force = false } = {}) {
 }
 
 export function setupMarket() {
+  setupMarketModal();
   $('market-refresh').addEventListener('click', () => renderMarket({ force: true }));
   $('market-add').addEventListener('click', () => toggleSearch());
   $('market-search').addEventListener('submit', (e) => {

@@ -286,6 +286,14 @@
     </div>
   </dialog>
 
+  <!-- 거래소 시세 — 품목 카드를 누르면 시세 상세 그래프 (prd.md F11, newtab/market-modal.js) -->
+  <dialog class="char-modal market-modal" id="market-modal" aria-labelledby="market-modal-title">
+    <div class="char-modal-inner" id="market-modal-inner">
+      <button class="char-modal-close" id="market-modal-close" type="button" aria-label="닫기" title="닫기 (Esc)">×</button>
+      <div class="mm-body" id="market-modal-body"></div>
+    </div>
+  </dialog>
+
   <dialog class="char-modal patch-modal" id="patch-modal" aria-labelledby="patch-modal-name">
     <div class="char-modal-inner" id="patch-modal-inner">
       <button class="char-modal-close" id="patch-modal-close" type="button" aria-label="닫기" title="닫기 (Esc)">×</button>

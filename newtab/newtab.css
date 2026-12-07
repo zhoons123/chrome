@@ -2719,3 +2719,104 @@ html.orbit-mode { overflow: hidden; }
 .event-open { padding: 0; border: 0; background: none; color: inherit; font: inherit; font-weight: 600; font-size: 14px; cursor: pointer; }
 .event-open:hover { color: var(--accent); text-decoration: underline; text-underline-offset: 3px; }
 @media (prefers-reduced-motion: reduce) { .sm-section.focused { animation: none; } }
+
+/* ───────── 거래소 시세 — 품목 상세 모달 (prd.md F11 "품목 상세 모달", 사용자 결정 2026-12-07) ─────────
+   액자 · 닫기는 캐릭터 상세 모달(.char-modal). 그래프는 newtab/market-modal.js가 칸의 실제 너비로 그린다 */
+.mk-row.opens { cursor: pointer; transition: box-shadow 0.15s ease; }
+.mk-row.opens:hover { box-shadow: inset 0 0 0 1.5px var(--edge-line), 0 0 12px var(--gold-glow); }
+.mk-row.opens.reached:hover { box-shadow: inset 0 0 0 2px var(--edge-1), 0 0 18px var(--gold-glow); }
+.mk-row.opens:focus-visible { outline: 2px solid var(--accent); outline-offset: 2px; }
+.mk-row .mk-actions, .mk-row .mk-target-edit { cursor: default; }
+
+.market-modal {
+  --mk-rise: #c94a4a;
+  --mk-fall: #2f6fd0;
+  width: min(940px, calc(100vw - 48px));
+  height: fit-content; /* auto면 모달 dialog가 화면 높이까지 늘어난다 */
+  max-height: calc(100vh - 48px);
+}
+:root[data-theme="dark"] .market-modal { --mk-rise: #ef6b6b; --mk-fall: #6aa6ff; }
+.market-modal .char-modal-inner { height: auto; max-height: calc(100vh - 52px); padding: 34px 44px 32px; }
+.market-modal .char-modal-close { top: 16px; right: 18px; }
+.mm-body { display: grid; grid-template-columns: minmax(0, 1fr); gap: 16px; } /* 그래프 SVG 너비가 칸을 넓히지 않게 */
+.mm-head { display: flex; align-items: flex-end; justify-content: space-between; gap: 24px; padding-right: 48px; }
+.mm-title-box { display: grid; gap: 4px; min-width: 0; }
+.mm-title { margin: 0; font-family: var(--font-title); font-size: 22px; font-weight: 800; color: var(--title); overflow-wrap: anywhere; }
+.mm-sub { font-size: 14px; color: var(--text-sub); }
+.mm-label { font-size: 12.5px; font-weight: 600; color: var(--text-sub); }
+.mm-price { display: grid; justify-items: end; gap: 2px; font-variant-numeric: tabular-nums; white-space: nowrap; }
+.mm-now { font-family: var(--font-title); font-size: 30px; font-weight: 800; line-height: 1.1; color: var(--gold-ink); }
+.mm-now small { font-size: 14px; font-weight: 700; opacity: 0.75; }
+.mm-price .mk-rate { font-size: 13px; }
+.mm-demo { margin: -6px 0 0; font-size: 13px; color: var(--text-sub); }
+.mm-target { margin: -6px 0 0; font-size: 14px; font-weight: 600; color: var(--text-sub); font-variant-numeric: tabular-nums; }
+.mm-target.reached { color: var(--gold-ink); font-weight: 800; }
+.mm-stats { display: grid; grid-template-columns: minmax(0, 1.6fr) repeat(3, minmax(0, 1fr)); gap: 10px; }
+.mm-stat {
+  display: grid;
+  gap: 2px;
+  padding: 10px 14px;
+  border-radius: 12px;
+  background: var(--card);
+  box-shadow: inset 0 0 0 1px var(--gold-line);
+  font-variant-numeric: tabular-nums;
+}
+.mm-stat strong { font-size: 17px; font-weight: 800; color: var(--title); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.mm-stat.period strong { font-size: 15px; }
+.mm-stat.low strong { color: var(--mk-fall); }
+.mm-stat.high strong { color: var(--mk-rise); }
+
+/* 그래프 칸: 축 · 선 · 면은 SVG, 커서 받는 칸(.mm-hit)과 말풍선(.mm-tip)은 그 위에 겹친다 */
+.mm-chart {
+  position: relative;
+  min-width: 0;
+  min-height: 340px;
+  overflow: hidden; /* 창을 줄일 때 옛 너비의 SVG가 칸을 밀지 않게 — 곧 새 너비로 다시 그림 */
+  padding: 0;
+  border-radius: 14px;
+  background: var(--card);
+  box-shadow: inset 0 0 0 1.5px var(--inner-line);
+}
+.mm-svg { display: block; overflow: visible; font-family: var(--font); font-variant-numeric: tabular-nums; }
+.mm-grid { stroke: var(--gold-line); stroke-width: 1; }
+.mm-axis { stroke: var(--edge-line); stroke-width: 1.5; }
+.mm-xtick { stroke: var(--edge-line); stroke-width: 1.5; }
+.mm-tick { fill: var(--text-sub); font-size: 12.5px; font-weight: 600; }
+.mm-axis-name { fill: var(--title); font-size: 12.5px; font-weight: 800; }
+.mm-grad-top { stop-color: var(--gold-ink); stop-opacity: 0.28; }
+.mm-grad-bottom { stop-color: var(--gold-ink); stop-opacity: 0.02; }
+.mm-line { fill: none; stroke: var(--gold-ink); stroke-width: 2.4; stroke-linecap: round; stroke-linejoin: round; }
+.mm-point { fill: var(--panel-solid); stroke: var(--gold-ink); stroke-width: 1.6; }
+.mm-target-line { stroke: var(--accent); stroke-width: 1.5; stroke-dasharray: 6 5; opacity: 0.85; }
+.mm-target-text { fill: var(--accent); font-size: 12px; font-weight: 800; }
+.mm-guide { stroke: var(--text-faint); stroke-width: 1.2; stroke-dasharray: 4 4; pointer-events: none; }
+.mm-dot { fill: var(--gold-ink); stroke: var(--panel-solid); stroke-width: 2.5; pointer-events: none; }
+.mm-hit { position: absolute; cursor: crosshair; border-radius: 4px; }
+.mm-hit:focus-visible { outline: 2px solid var(--accent); outline-offset: 4px; }
+.mm-tip {
+  position: absolute;
+  z-index: 1;
+  display: grid;
+  gap: 2px;
+  padding: 7px 12px;
+  border: 2px solid var(--edge-line);
+  border-radius: 10px;
+  background: var(--panel-solid);
+  box-shadow: var(--shadow);
+  white-space: nowrap;
+  pointer-events: none; /* 말풍선이 커서를 가로채 깜빡이지 않게 */
+  font-variant-numeric: tabular-nums;
+}
+.mm-tip[hidden] { display: none; }
+.mm-tip-date { font-size: 12.5px; font-weight: 600; color: var(--text-sub); }
+.mm-tip-gold { font-size: 16px; font-weight: 800; color: var(--gold-ink); }
+.mm-empty { margin: 0; padding: 140px 0; text-align: center; font-size: 14px; color: var(--text-faint); }
+.mm-hint { margin: -4px 0 0; font-size: 12.5px; color: var(--text-faint); text-align: right; }
+@media (max-width: 720px) {
+  .mm-head { flex-direction: column; align-items: flex-start; }
+  .mm-price { justify-items: start; }
+  .mm-stats { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+}
+@media (prefers-reduced-motion: reduce) {
+  .mk-row.opens { transition: none; }
+}
