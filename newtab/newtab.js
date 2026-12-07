@@ -406,7 +406,7 @@ async function renderSchedule() {
 
 /** 패널 위 알림 안내 — 카오스게이트만 5분 전 고정이라 켠 종류에 따라 문구가 달라진다 (prd.md F4) */
 /**
- * 패널 제목 오른쪽 "[10분 ▾] 전 알림 설정" — 고르면 바로 저장하고, 서비스 워커가 설정이 바뀐 것을 보고 알림을 다시 예약한다.
+ * 패널 제목 오른쪽 "알림 설정 [10분 ▾] 전" (사용자 결정, 2026-12-07 — 처음엔 "[10분 ▾] 전 알림 설정") — 고르면 바로 저장하고, 서비스 워커가 설정이 바뀐 것을 보고 알림을 다시 예약한다.
  * 카오스게이트도 같은 시간 (사용자 결정, 2026-12-07 — 예전엔 "알림 10분 전 · 카게 5분 전"으로 따로).
  * 30초마다 다시 그려도 고르는 중인 목록이 닫히지 않게 select는 한 번만 만든다.
  */
@@ -420,7 +420,7 @@ function drawAlertSetting(leadMinutes, anyOn) {
       await saveSettings({ leadMinutes: Number(select.value) });
       drawSchedule();
     });
-    replaceChildren(meta, select, el('span', { class: 'lead-text' }, '전 알림 설정'));
+    replaceChildren(meta, el('span', { class: 'lead-text' }, '알림 설정'), select, el('span', { class: 'lead-text' }, '전'));
   }
   if (document.activeElement !== select) select.value = String(leadMinutes);
   // 종류별 알림을 모두 꺼 두었으면 흐리게 + 이유를 말풍선으로
