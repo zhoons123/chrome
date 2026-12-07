@@ -110,7 +110,7 @@ function bellIcon(filled) {
     svgEl('path', { d: 'M10 20.6a2.1 2.1 0 0 0 4 0' }));
 }
 
-/** 목표가 입력 줄: 가격 · 방향(이하/이상) · 저장 · 지우기 */
+/** 목표가 입력 줄: 가격 · 방향(이하/이상) · 저장 · 삭제 */
 function targetEditor(item) {
   const input = el('input', {
     class: 'mk-input', type: 'number', min: '0', step: 'any', inputmode: 'decimal',
@@ -125,9 +125,10 @@ function targetEditor(item) {
     input, dir,
     el('button', { class: 'mk-btn primary', type: 'submit' }, '저장'),
     item.target && el('button', {
-      class: 'mk-btn', type: 'button',
+      // 삭제도 저장과 같은 색 · 글자색 (사용자 결정, 2026-12-07 — 예전엔 흐린 '지우기')
+      class: 'mk-btn primary', type: 'button', 'aria-label': `${item.name} 알림 삭제`,
       onclick: async () => { await store.setTarget(item.id, null); editingId = null; await reload(); },
-    }, '지우기'));
+    }, '삭제'));
   form.addEventListener('submit', async (e) => {
     e.preventDefault();
     const price = Number(input.value);
