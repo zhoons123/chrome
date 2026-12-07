@@ -32,7 +32,7 @@
 
 ## 화면 (새 탭)
 - 색은 CSS 변수로 두고, 새 탭의 다크 모드는 `:root[data-theme="dark"]`에서 변수만 바꾼다. 테마 값은 `newtab/theme-init.js`(`window.loaTheme`)만 다룬다.
-- 배경 이미지는 원본(라이트 = `images/베른*.png`, 다크 = `images/페트라니아*.png`)을 `contain`으로 잘림 없이 보여 준다 (가장자리는 같은 사진을 흐리게). 기본 테마는 라이트 모드.
+- 배경 이미지는 원본(라이트 = `images/베른*.png`, 다크 = `images/페트라니아*.png`)을 창 너비에 맞춰(`100% auto`) 보여 준다 — 위아래는 조금 잘릴 수 있고, 남는 위아래 가장자리는 같은 사진을 흐리게 (사용자 결정, 2026-12-07). 기본 테마는 라이트 모드.
 - 어떤 사진을 쓸지는 `lib/scene.js`의 `pickScene(날씨, 시각)`이 정하고(prd.md F1 "배경 장면 규칙"), `newtab/background.js`가 적용한다. 규칙을 바꿀 때는 PRD 표와 `scene.js`를 같이 고친다.
 - 날씨 효과는 `newtab/weather-fx.js`의 `setWeatherEffect()`만 쓴다. 맑음 · 구름 조금 · 흐림은 효과 없음.
 - 검색창은 처음에 숨기고 **마우스 누적 이동 거리 40px 이상**일 때 `.show` 클래스로 나타낸다. **키보드 트리거는 넣지 않는다.** 등장 효과는 CSS만: 입력칸 · 돋보기가 `--reveal`(0.5초) 동안 투명도 · 위치 · 흐림이 풀리고, 같은 시간 안에 `.search-smoke`의 연기 조각(`--smoke` = `--accent`)이 위 줄부터 피었다 사라진다 (`--puff` = `--reveal` − `--sweep`). 흐림 · 투명은 `.search`가 아니라 입력칸 · 돋보기에만 건다 (`.search`에 걸면 연기까지 흐려짐).

@@ -106,7 +106,7 @@
    --bg-light-image: url('../images/베른맑은낮.png');
    --bg-dark-image: url('../images/페트라니아밤.png');
    ```
-   - 사진은 `contain`으로 잘리지 않게 넣고, 창 비율이 달라 남는 가장자리는 같은 사진을 흐리게 깔아 채운다 (`.bg-layer::before` / `::after`)
+   - 사진은 창 너비에 맞춰(`100% auto`) 넣고 (위아래는 조금 잘릴 수 있음), 창 비율이 달라 남는 위아래 가장자리는 같은 사진을 흐리게 깔아 채운다 (`.bg-layer::before` / `::after`)
 4. 글자가 잘 보이는지 확인. 안 보이면 `newtab.css`의 `--overlay`(배경 위 덮개) 투명도만 조절한다
 5. 장면 확인: 새 탭 Console에서 `(await import('./background.js')).setBackgroundScene('light', 'sunset')` (1분 안에 시간대·날씨 규칙으로 되돌아감)
    - 효과 확인: `(await import('./weather-fx.js')).setWeatherEffect('rain')` — `drizzle` · `thunder` · `snow` · `fog` · `null`
