@@ -3082,6 +3082,31 @@ html.orbit-mode { overflow: hidden; }
 /* 제목은 가운데 (사용자 결정, 2026-12-07) — 압핀은 오른쪽 끝에 따로 띄워 제목이 한가운데에 오게 */
 .memo .widget-head { flex: none; justify-content: center; margin-bottom: 10px; padding-bottom: 9px; }
 .memo .widget-head .pin-btn { position: absolute; top: 50%; right: 0; translate: 0 calc(-50% - 4px); }
+/* 최소화 ↔ 최대화: 제목 줄 왼쪽 (압핀과 마주 보게 — 제목은 가운데 그대로) */
+.memo-min {
+  position: absolute;
+  top: 50%;
+  left: 0;
+  translate: 0 calc(-50% - 4px);
+  width: 24px;
+  height: 24px;
+  display: grid;
+  place-items: center;
+  padding: 0;
+  border: 0;
+  border-radius: 7px;
+  background: none;
+  color: var(--text-faint);
+  cursor: pointer;
+}
+.memo-min svg { width: 15px; height: 15px; }
+.memo-min:hover { color: var(--accent); background: var(--accent-soft); }
+.memo-min:focus-visible { outline: 2px solid var(--accent); outline-offset: 1px; }
+/* 최소화: 제목 줄만 남는다. 저장한 높이(인라인)보다 우선해 높이는 내용만큼, 너비만 바꿀 수 있다 */
+.panel.memo.minimized { height: auto !important; min-height: 0; padding-top: 12px; padding-bottom: 12px; resize: horizontal; }
+.memo.minimized .widget-head { margin-bottom: 0; padding-bottom: 0; }
+.memo.minimized .widget-head::after, .memo.minimized .memo-body, .memo.minimized .memo-foot { display: none; }
+.memo.minimized .widget-head .pin-btn, .memo.minimized .memo-min { translate: 0 -50%; }
 /* 제목: 글자만큼만 넓어서 남는 제목 줄을 잡고 끌 수 있다 */
 .memo-title {
   field-sizing: content;

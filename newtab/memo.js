@@ -121,9 +121,10 @@ function makeCard(memo) {
   const title = el('input', { class: 'memo-title', type: 'text', placeholder: '제목', maxlength: 40, 'aria-label': '메모 제목', spellcheck: 'false' });
   const body = el('textarea', { class: 'memo-body', placeholder: '내용을 입력해주세요.', maxlength: 5000, 'aria-label': '메모 내용' });
   const pinBtn = el('button', { class: 'pin-btn', type: 'button', 'aria-pressed': 'false', 'aria-label': '메모 위치 고정' }, pinIcon());
+  const minBtn = el('button', { class: 'memo-min', type: 'button' });
   const del = el('button', { class: 'memo-delete', type: 'button' }, '메모 삭제');
   const card = el('article', { class: 'panel widget memo', 'aria-label': '메모', dataset: { memoId: memo.id } },
-    el('header', { class: 'widget-head' }, title, pinBtn),
+    el('header', { class: 'widget-head' }, minBtn, title, pinBtn),
     body,
     el('footer', { class: 'memo-foot' }, del));
   card.inert = true;
@@ -134,7 +135,7 @@ function makeCard(memo) {
     card.style.height = `${memo.size.height}px`;
   }
   document.body.append(card);
-  cards.set(memo.id, { card, title, body, pinBtn, lastSize: memo.size ? `${memo.size.width}x${memo.size.height}` : '' });
+  cards.set(memo.id, { card, title, body, pinBtn, minBtn, lastSize: memo.size ? `${memo.size.width}x${memo.size.height}` : '' });
   order.push(memo.id);
 
   // 쓰는 대로 저장
@@ -151,6 +152,7 @@ function makeCard(memo) {
   card.addEventListener('pointerdown', () => bringToFront(memo.id));
   del.addEventListener('click', () => askDelete(memo));
   setupPin(memo);
+  setupMinimize(memo);
   setupDrag(memo);
   resizeObserver.observe(card);
   bringToFront(memo.id);
@@ -258,6 +260,29 @@ function setupPin(memo) {
   sync();
 }
 
+/** 제목 줄 왼쪽 최소화(─) ↔ 최대화(□): 최소화하면 제목만 남는다 (사용자 결정, 2026-12-07) */
+function setupMinimize(memo) {
+  const { card, minBtn, body } = cards.get(memo.id);
+  const sync = () => {
+    const min = Boolean(memo.min);
+    card.classList.toggle('minimized', min);
+    minBtn.replaceChildren(svgEl('svg', { viewBox: '0 0 24 24', fill: 'none', stroke: 'currentColor', 'stroke-width': 2, 'stroke-linecap': 'round', 'stroke-linejoin': 'round', 'aria-hidden': 'true' },
+      min ? svgEl('rect', { x: 5.5, y: 5.5, width: 13, height: 13, rx: 2 }) : svgEl('path', { d: 'M6 12h12' })));
+    const label = min ? '메모 최대화' : '메모 최소화';
+    minBtn.setAttribute('aria-label', label);
+    minBtn.title = min ? '최대화' : '최소화';
+    minBtn.setAttribute('aria-expanded', String(!min));
+  };
+  minBtn.addEventListener('click', (e) => {
+    e.stopPropagation();
+    memo.min = !memo.min || undefined; // 펼친 메모는 저장값에서 빼 둔다
+    sync();
+    saveNow();
+    if (!memo.min && isOpen(card)) body.focus({ preventScroll: true });
+  });
+  sync();
+}
+
 function setupDrag(memo) {
   const { card } = cards.get(memo.id);
   makeDraggable(card, {
@@ -288,7 +313,8 @@ function onResize(entries) {
     const c = memo && cards.get(memo.id);
     if (!c || !isOpen(card)) continue; // 닫혀 있거나 빨려 들어가는 중의 크기는 저장하지 않는다
     const width = card.offsetWidth;
-    const height = card.offsetHeight;
+    // 최소화한 동안은 제목 줄 높이라 저장하지 않는다 — 최대화하면 원래 높이로 돌아가게
+    const height = memo.min ? (memo.size?.height || 240) : card.offsetHeight;
     const key = `${width}x${height}`;
     if (!width || !height || key === c.lastSize) continue;
     clearTimeout(c.sizeTimer);
