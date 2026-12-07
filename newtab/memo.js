@@ -124,7 +124,7 @@ function makeCard(memo) {
   const minBtn = el('button', { class: 'memo-min', type: 'button' });
   const del = el('button', { class: 'memo-delete', type: 'button' }, '메모 삭제');
   const card = el('article', { class: 'panel widget memo', 'aria-label': '메모', dataset: { memoId: memo.id } },
-    el('header', { class: 'widget-head' }, minBtn, title, pinBtn),
+    el('header', { class: 'widget-head' }, title, minBtn, pinBtn),
     body,
     el('footer', { class: 'memo-foot' }, del));
   card.inert = true;
@@ -260,7 +260,7 @@ function setupPin(memo) {
   sync();
 }
 
-/** 제목 줄 왼쪽 최소화(─) ↔ 최대화(□): 최소화하면 제목만 남는다 (사용자 결정, 2026-12-07) */
+/** 압핀 왼쪽 최소화(─) ↔ 최대화(□): 최소화하면 제목 4글자 폭의 제목 줄만 남는다 (사용자 결정, 2026-12-07) */
 function setupMinimize(memo) {
   const { card, minBtn, body } = cards.get(memo.id);
   const sync = () => {
@@ -312,9 +312,10 @@ function onResize(entries) {
     const memo = memos.find((m) => m.id === card.dataset.memoId);
     const c = memo && cards.get(memo.id);
     if (!c || !isOpen(card)) continue; // 닫혀 있거나 빨려 들어가는 중의 크기는 저장하지 않는다
+    // 최소화한 동안은 제목 줄 크기라 저장하지 않는다 — 최대화하면 원래 크기로 돌아가게
+    if (memo.min) continue;
     const width = card.offsetWidth;
-    // 최소화한 동안은 제목 줄 높이라 저장하지 않는다 — 최대화하면 원래 높이로 돌아가게
-    const height = memo.min ? (memo.size?.height || 240) : card.offsetHeight;
+    const height = card.offsetHeight;
     const key = `${width}x${height}`;
     if (!width || !height || key === c.lastSize) continue;
     clearTimeout(c.sizeTimer);
