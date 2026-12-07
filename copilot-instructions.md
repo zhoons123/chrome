@@ -54,7 +54,7 @@
 - 끌어서 끄기 (사용자 결정, 2026-12-07): `makeDraggable()`에 `onDrop`을 주면 끄는 동안 6시 방향 X 버튼(`.drop-zone`, 한 개를 같이 씀)이 뜨고, 마우스가 `DROP_RADIUS` 안이면 카드에 `.drop-near`(`--suck-x` · `--suck-y`로 버튼 쪽 `translate` · `scale` — 패널 `transform`과 겹치지 않게 따로 쓰는 속성), 놓으면 `.drop-gone` 뒤 `onDrop(끌기 전 위치)` — 이때 `onEnd`는 부르지 않아 압핀 위치를 버튼 자리로 저장하지 않는다. 패널은 `hide()` + 고정이면 `pins[id] = { ...끌기 전, closed: true }`(새 탭에서 닫힌 채, 버튼으로 열면 `closed`를 지움), 날씨는 `setWeatherHidden(true)`. `makeDraggable()`은 `canStart`가 아니어도 `onGrabEdge()`(가장자리 `EDGE_GRAB` 10px, 스크롤바 · `resize` 카드의 오른쪽 아래 `RESIZE_CORNER` 제외)면 끈다 — 모든 카드 테두리로 끌기(사용자 결정, 2026-12-07), 테두리 위 커서는 `.edge-grab`. `clampPosition()`은 작아진 동안에도 맞게 `offsetWidth`로 재고, 아래로는 위쪽 `KEEP_VISIBLE`(56px)만 화면에 남으면 카드가 브라우저 밑으로 나가도 된다(잘려 보임, 사용자 결정 2026-12-07).
 - 날씨 위젯은 `newtab/drag.js`로 끌고, 압핀 위치는 `KEYS.WEATHER_PIN`(패널의 `PANEL_PINS`와 따로 — 서로 덮어쓰지 않게).
 - 위젯의 오늘 날짜는 `formatDateLabel()`(KST)로 그리고 1분마다 확인해 자정에 바뀐다. 그 오른쪽에 나침반 아이콘 + `shortPlaceName()`(lib/weather-api.js)으로 줄인 지역 이름 (특별시 · 광역시 · 시 · 군 · 구 · 읍 · 면 · 동 · 리를 뗌, 한 글자만 남으면 그대로).
-- 최저/최고 기온은 현재 기온 오른쪽에 굵게(`.wx-now-row`). 검색창 밑 메모 버튼 왼쪽의 "날씨" 카드 버튼(`#weather-toggle`, `.quick-btn.wx-toggle` — 온도계 아이콘, 끄면 사선, 사용자 결정 2026-12-07; 켜짐 `aria-pressed="true"`는 위젯 버튼 열림 `aria-expanded="true"`와 같은 CSS 규칙, 사용자 결정 2026-12-08)으로 위젯을 켜고 끄며 상태는 `KEYS.WEATHER_HIDDEN`. 꺼도 날씨는 계속 받는다 (배경 장면 · 날씨 효과가 씀).
+- 최저/최고 기온은 현재 기온 오른쪽에 굵게(`.wx-now-row`). 검색창 밑 탭 복원 버튼 왼쪽의 "날씨" 카드 버튼(날씨 → 탭 복원 → 메모 순)(`#weather-toggle`, `.quick-btn.wx-toggle` — 온도계 아이콘, 끄면 사선, 사용자 결정 2026-12-07; 켜짐 `aria-pressed="true"`는 위젯 버튼 열림 `aria-expanded="true"`와 같은 CSS 규칙, 사용자 결정 2026-12-08)으로 위젯을 켜고 끄며 상태는 `KEYS.WEATHER_HIDDEN`. 꺼도 날씨는 계속 받는다 (배경 장면 · 날씨 효과가 씀).
 - 우산 말풍선 기준은 `UMBRELLA_THRESHOLD`(60%). X로 닫은 날짜(KST)는 `KEYS.UMBRELLA_HIDDEN_DAY`.
 
 ## 별궤도 서고 (바로가기 · 즐겨찾기 갤러리, prd.md F10)
@@ -68,7 +68,7 @@
 - 즐겨찾기가 없으면 바로가기 + 샘플 사이트(`SAMPLE_SITES`)와 "샘플" 띠.
 
 ## 탭 복원 (prd.md F13)
-- `newtab/restore-view.js`의 `setupRestore()`. 버튼 `#restore-open`(`.quick-btn.restore-open`, `.restore-wrap` 안 — 날씨 버튼 왼쪽)은 `aria-expanded`로 위젯 버튼과 같은 켜짐 효과, 팝오버 `#restore-pop` · 목록 `#restore-list`. `chrome.sessions.getRecentlyClosed()`에서 이 새 탭 자신(`chrome.runtime.getURL('')` · chrome://newtab)을 빼고 최근 5개(`MAX_ITEMS`), 누르면 `chrome.sessions.restore(sessionId)`. 바깥 클릭 · Esc로 닫힘, 키보드로 열 때만 첫 항목에 포커스. 저장하는 값 없음. 아이콘은 `faviconUrl()`(lib/shortcuts.js), 제목 · 주소는 textContent.
+- `newtab/restore-view.js`의 `setupRestore()`. 버튼 `#restore-open`(`.quick-btn.restore-open`, `.restore-wrap` 안 — 날씨와 메모 사이, 사용자 결정 2026-12-08)은 `aria-expanded`로 위젯 버튼과 같은 켜짐 효과, 팝오버 `#restore-pop` · 목록 `#restore-list`. `chrome.sessions.getRecentlyClosed()`에서 이 새 탭 자신(`chrome.runtime.getURL('')` · chrome://newtab)을 빼고 최근 5개(`MAX_ITEMS`), 누르면 `chrome.sessions.restore(sessionId)`. 바깥 클릭 · Esc로 닫힘, 키보드로 열 때만 첫 항목에 포커스. 저장하는 값 없음. 아이콘은 `faviconUrl()`(lib/shortcuts.js), 제목 · 주소는 textContent.
 
 ## 메모 (prd.md F12)
 - `newtab/memo.js`의 `setupMemo()`. 메모는 여러 장 — `KEYS.MEMOS` = `[{ id, title, body, pin: { left, top, closed? } | null, size: { width, height } | null }]` 하나에 모두 저장(예전 한 장짜리 `KEYS.MEMO` · `MEMO_PIN` · `MEMO_SIZE`는 처음 열 때 첫 메모로 옮기고 지운다). 카드는 `makeCard()`가 `<article class="panel widget memo" data-memo-id>`로 만든다 — 패널 액자 · 끌어서 끄기 CSS를 그대로 쓰고, `panels.js`는 `.quick-btn[data-panel]`만 다루므로 메모를 건드리지 않는다(바깥 클릭 · Esc로 닫히지 않음).
