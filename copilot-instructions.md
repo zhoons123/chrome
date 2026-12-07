@@ -67,6 +67,11 @@
 - 같은 카드를 되풀이해 채우지 않는다. 자리 순서는 `fillOrder()`: 가운데 줄 3장 → 위 2장 → 아래 2장 → 이후 가운데 · 위 · 아래 한 장씩 (사용자 결정, 2026-12-05). 화면에는 최대 120개(`MAX_GALLERY_ITEMS`).
 - 즐겨찾기가 없으면 바로가기 + 샘플 사이트(`SAMPLE_SITES`)와 "샘플" 띠.
 
+## 메모 (prd.md F12)
+- `newtab/memo.js`의 `setupMemo()`. 카드는 `<article class="panel widget memo" id="memo">` — 패널 액자 · 끌어서 끄기 CSS를 그대로 쓰고, `panels.js`는 `.quick-btn[data-panel]`만 다루므로 메모를 건드리지 않는다(바깥 클릭 · Esc로 닫히지 않음). 여는 버튼 `#memo-open`은 `#shortcuts` 안 "즐겨찾기 • 북마크" 위.
+- 제목은 `<input id="memo-title" placeholder="제목">`(`field-sizing: content`라 남는 제목 줄을 잡고 끈다), 내용은 `<textarea id="memo-body" placeholder="내용을 입력해주세요.">`. 저장 버튼 없이 입력 0.4초 뒤 · blur · `pagehide`에 `KEYS.MEMO`({ title, body }). 다른 탭 변경은 `storage.onChanged`로 받되 포커스 중인 칸은 덮지 않는다.
+- 크기는 CSS `resize: both`(`box-sizing: border-box`, 최소 40×40)로 바꾸고 `ResizeObserver`가 `KEYS.MEMO_SIZE`에 저장. 압핀 위치는 `KEYS.MEMO_PIN`({ left, top, closed? } — 패널과 같은 규칙).
+
 ## 숙제 체크리스트
 - 원정대 목록 → 캐릭터별 직업·아이템 레벨·전투력 → 아이템 레벨 내림차순.
 - 레이드 체크칸은 **아이템 레벨 상위 6명**에게만 표시한다.

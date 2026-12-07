@@ -465,6 +465,11 @@ button { font: inherit; color: inherit; }
     transform 0.5s cubic-bezier(0.2, 0.8, 0.2, 1) 0.08s;
 }
 .shortcuts.show { opacity: 1; transform: none; pointer-events: auto; }
+/* 메모 버튼 → 그 밑에 즐겨찾기 • 북마크 버튼, 한 줄에 하나씩 (prd.md F12) */
+.shortcuts { display: flex; flex-direction: column; align-items: center; }
+.shortcuts .orbit-open + .orbit-open { margin-top: 12px; }
+.memo-open-icon { width: 17px; height: 17px; margin-left: -4px; }
+.memo-open[aria-expanded="true"] { box-shadow: var(--shadow), 0 0 0 3px var(--gold-glow), 0 0 20px var(--gold-glow); }
 /* 바로가기 추가·수정 창 */
 .shortcut-dialog {
   width: min(400px, calc(100vw - 40px));
@@ -3013,4 +3018,67 @@ html.orbit-mode { overflow: hidden; }
   .drop-zone, .drop-zone::before, :is(.panel, .weather).drop-near, :is(.panel, .weather).drop-near.drop-gone { transition: none; }
   .drop-zone.near::before { animation: none; }
   :is(.panel, .weather).drop-near { rotate: 0deg; filter: none; }
+}
+
+/* ───────── 메모 카드 (prd.md F12, newtab/memo.js) ─────────
+ * 패널(.panel.widget)과 같은 액자 · 열고 닫는 효과 · 끌어서 끄기를 그대로 쓰고, 자리 · 크기만 다르다.
+ * 다른 카드와 달리 오른쪽 아래 모서리로 크기를 바꾼다 (CSS resize, 최소 40×40 — 사용자 결정 2026-12-07).
+ */
+.panel.memo {
+  top: 170px;
+  left: 24px;
+  right: auto;
+  z-index: 18; /* 위젯 패널(19~)보다 한 칸 아래 */
+  box-sizing: border-box; /* 저장한 크기 = 보이는 크기 */
+  width: 300px;
+  height: 240px;
+  min-width: 40px;
+  min-height: 40px;
+  max-width: 100vw;
+  max-height: none;
+  display: flex;
+  flex-direction: column;
+  padding: 16px 18px 14px;
+  overflow: hidden;
+  resize: both;
+  transform-origin: top left;
+}
+.memo .widget-head { flex: none; margin-bottom: 10px; padding-bottom: 9px; }
+/* 제목: 글자만큼만 넓어서 남는 제목 줄을 잡고 끌 수 있다 */
+.memo-title {
+  field-sizing: content;
+  min-width: 3em;
+  max-width: calc(100% - 44px);
+  padding: 2px 4px;
+  margin-left: -4px;
+  border: 0;
+  border-radius: 6px;
+  background: transparent;
+  color: var(--gold-text);
+  font-family: var(--font-title);
+  font-size: 18px;
+  font-weight: 800;
+  letter-spacing: 0.03em;
+  cursor: text;
+}
+.memo-title::placeholder, .memo-body::placeholder { color: var(--text-faint); opacity: 1; }
+.memo-title:hover, .memo-body:hover { background: var(--accent-soft); }
+.memo-title:focus, .memo-body:focus { outline: none; background: var(--accent-soft); }
+.memo .widget-head .pin-btn { margin-left: auto; }
+.memo-body {
+  flex: 1;
+  min-height: 0;
+  width: 100%;
+  box-sizing: border-box;
+  padding: 6px 8px;
+  border: 0;
+  border-radius: 8px;
+  background: transparent;
+  color: var(--text);
+  font: inherit;
+  font-size: 15px;
+  line-height: 1.6;
+  resize: none; /* 크기는 카드 모서리로만 */
+  overflow-y: auto;
+  scrollbar-width: thin;
 }

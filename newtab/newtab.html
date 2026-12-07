@@ -234,13 +234,33 @@
 
       <!-- 별궤도 서고 열기 (prd.md F10): 검색창과 함께 나타난다. 휠을 아래로 내려도 열린다.
            바로가기는 여기 타일로 두지 않고 별궤도 서고 안에서 즐겨찾기와 함께 카드로 보여 준다 (prd.md F7) -->
-      <section class="shortcuts" id="shortcuts" aria-label="즐겨찾기 • 북마크" aria-hidden="true" inert>
+      <section class="shortcuts" id="shortcuts" aria-label="메모 · 즐겨찾기 • 북마크" aria-hidden="true" inert>
+        <!-- 메모 카드 열기 (prd.md F12, newtab/memo.js) — 검색창 바로 밑, 즐겨찾기 • 북마크는 그 밑 -->
+        <button class="orbit-open memo-open" id="memo-open" type="button" aria-expanded="false" aria-controls="memo">
+          <svg class="memo-open-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+            <path d="M5 4h10l4 4v12H5z"/><path d="M15 4v4h4"/><path d="M8.5 12.5h7M8.5 16h5"/>
+          </svg>메모
+        </button>
         <button class="orbit-open" id="orbit-open" type="button" title="휠을 아래로 내려도 열려요">
           <span class="orbit-open-gem" aria-hidden="true"></span>즐겨찾기 • 북마크
         </button>
       </section>
     </header>
   </main>
+
+  <!-- 메모 카드 (prd.md F12, newtab/memo.js): 제목 · 내용은 쓰는 대로 저장, 제목 줄로 끌기 · 압핀 · 오른쪽 아래로 크기 조절 -->
+  <article class="panel widget memo" id="memo" aria-label="메모" inert>
+    <header class="widget-head">
+      <input class="memo-title" id="memo-title" type="text" placeholder="제목" maxlength="40" aria-label="메모 제목" spellcheck="false">
+      <button class="pin-btn" type="button" aria-pressed="false" aria-label="메모 위치 고정">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+          <path class="pin-head" d="M8.5 3.5h7M10 3.5v5.2L7 12.5h10l-3-3.8V3.5"/>
+          <path d="M12 12.5v8"/>
+        </svg>
+      </button>
+    </header>
+    <textarea class="memo-body" id="memo-body" placeholder="내용을 입력해주세요." maxlength="5000" aria-label="메모 내용"></textarea>
+  </article>
 
   <!-- 별궤도 서고 (prd.md F10, newtab/gallery.js): 바로가기 + 즐겨찾기 카드가 구체 안쪽 면에 붙어 돈다 -->
   <section class="orbit" id="orbit" aria-label="별궤도 서고 — 바로가기와 즐겨찾기. 끌어서 둘러보고 Esc로 닫기" hidden>

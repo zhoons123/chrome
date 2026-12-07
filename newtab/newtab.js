@@ -21,6 +21,7 @@ import { setupPanels } from './panels.js';
 import { setupBackground } from './background.js';
 import { setupShortcuts, revealShortcuts } from './shortcuts-view.js';
 import { setupWeather } from './weather-view.js';
+import { setupMemo } from './memo.js';
 import { setupGallery } from './gallery.js';
 import { setupMarket } from './market-view.js';
 import { setupCharacterModal, openCharacterModal, openRosterModal, refreshCharacterModal } from './character-modal.js';
@@ -595,6 +596,7 @@ function init() {
   renderSchedule();
   renderPatch();
   setupWeather();
+  setupMemo();
   setupGallery();
   setupMarket();
   setupCharacterModal();
