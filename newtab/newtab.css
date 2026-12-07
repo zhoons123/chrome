@@ -3,6 +3,7 @@
  * theme-init.js가 저장된 선택(없으면 라이트 모드)을 첫 화면이 그려지기 전에 넣는다.
  */
 :root {
+  --stack-gap: 34px; /* 위젯 버튼 → 검색창 → 메모 → 즐겨찾기 • 북마크 세로 간격 (사용자 결정, 2026-12-07) */
   /* 배경 이미지 — 기본 장면 (라이트 = 베른 맑은 낮, 다크 = 페트라니아 밤). 장면 목록은 newtab/background.js (skills.md S6) */
   --bg-light-image: url('../images/베른맑은낮.png');
   --bg-dark-image: url('../images/페트라니아밤.png');
@@ -239,7 +240,7 @@ button { font: inherit; color: inherit; }
   display: flex;
   justify-content: center;
   gap: clamp(12px, 1.6vw, 20px);
-  margin-bottom: 34px;
+  margin-bottom: var(--stack-gap);
 }
 .quick-btn {
   display: flex;
@@ -454,10 +455,9 @@ button { font: inherit; color: inherit; }
 
 /* ───────── 검색창 아래: 별궤도 서고 여는 버튼 자리 (바로가기 타일은 서고 안 카드로 옮김, prd.md F7) ───────── */
 .shortcuts {
-  /* 검색창 → 메모 버튼 → 즐겨찾기 • 북마크 버튼 사이를 같은 간격으로 (사용자 결정, 2026-12-07) */
-  --below-search-gap: 14px;
   max-width: 620px;
-  margin: var(--below-search-gap) auto 0;
+  /* 검색창 → 메모 버튼 → 즐겨찾기 • 북마크 버튼 사이도 위젯 버튼 → 검색창과 같은 간격 (사용자 결정, 2026-12-07) */
+  margin: var(--stack-gap) auto 0;
   /* 검색창과 같이 처음엔 숨김 */
   opacity: 0;
   transform: translateY(18px);
@@ -468,7 +468,43 @@ button { font: inherit; color: inherit; }
 }
 .shortcuts.show { opacity: 1; transform: none; pointer-events: auto; }
 /* 메모 버튼 → 그 밑에 즐겨찾기 • 북마크 버튼, 한 줄에 하나씩 (prd.md F12) */
-.shortcuts { display: flex; flex-direction: column; align-items: center; gap: var(--below-search-gap); }
+.shortcuts { display: flex; flex-direction: column; align-items: center; gap: var(--stack-gap); }
+/* 메모 버튼에 마우스를 올리면 오른쪽에 + (메모 한 장 더). 메모 버튼은 가운데 그대로 — +는 겹쳐 띄운다 */
+.memo-btns { position: relative; display: flex; }
+.memo-add {
+  position: absolute;
+  top: 50%;
+  left: calc(100% + 10px);
+  width: 34px;
+  height: 34px;
+  display: grid;
+  place-items: center;
+  padding: 0;
+  border: 2px solid transparent;
+  border-radius: 50%;
+  background:
+    linear-gradient(var(--btn-bg), var(--btn-bg)) padding-box,
+    linear-gradient(150deg, var(--edge-1), var(--edge-2) 55%, var(--edge-1)) border-box;
+  color: var(--gold-text);
+  box-shadow: var(--shadow);
+  cursor: pointer;
+  opacity: 0;
+  visibility: hidden;
+  translate: -6px -50%;
+  /* 메모 버튼에서 +로 옮겨 가는 사이에 사라지지 않게 늦게 숨긴다 */
+  transition: opacity 0.2s ease 0.3s, translate 0.2s ease 0.3s, visibility 0s 0.5s, box-shadow 0.25s;
+}
+/* 메모 버튼과 + 사이 틈도 마우스가 머무는 자리로 */
+.memo-add::before { content: ""; position: absolute; inset: -4px -4px -4px -16px; }
+.memo-add svg { width: 18px; height: 18px; }
+.memo-btns:hover .memo-add, .memo-btns:focus-within .memo-add {
+  opacity: 1;
+  visibility: visible;
+  translate: 0 -50%;
+  transition: opacity 0.2s ease, translate 0.2s ease, visibility 0s, box-shadow 0.25s;
+}
+.memo-add:hover, .memo-add:focus-visible { box-shadow: var(--shadow), 0 0 18px var(--gold-glow); outline: none; }
+@media (prefers-reduced-motion: reduce) { .memo-add, .memo-btns:hover .memo-add, .memo-btns:focus-within .memo-add { transition: none; translate: 0 -50%; } }
 .shortcuts .orbit-open { margin-top: 0; }
 /* 바로가기 추가·수정 창 */
 .shortcut-dialog {
@@ -2946,7 +2982,7 @@ html.orbit-mode { overflow: hidden; }
   position: fixed;
   left: 50%;
   bottom: 34px;
-  z-index: 70; /* 빨려 들어가는 카드보다 위 */
+  z-index: 1000; /* 빨려 들어가는 카드(메모는 몇 장이든 40부터)보다 위 */
   width: 64px;
   height: 64px;
   display: grid;
@@ -3028,7 +3064,7 @@ html.orbit-mode { overflow: hidden; }
   top: 170px;
   left: 24px;
   right: auto;
-  z-index: 40; /* 늘 모든 패널(19~)과 날씨 위젯 · 아래 버튼 위에 (사용자 결정, 2026-12-07) — 6시 방향 X 버튼(70)보다는 아래 */
+  z-index: 40; /* 늘 모든 패널(19~) 위 (사용자 결정, 2026-12-07) — 메모끼리는 memo.js가 40부터 앞뒤를 매긴다 */
   box-sizing: border-box; /* 저장한 크기 = 보이는 크기 */
   width: 300px;
   height: 240px;
@@ -3083,3 +3119,67 @@ html.orbit-mode { overflow: hidden; }
   overflow-y: auto;
   scrollbar-width: thin;
 }
+
+/* 메모 삭제: 내용 칸 밑 (prd.md F12) */
+.memo-foot { flex: none; display: flex; justify-content: flex-end; padding-top: 8px; }
+.memo-delete {
+  padding: 5px 12px;
+  border: 1.5px solid var(--edge-line);
+  border-radius: 8px;
+  background: var(--card);
+  color: var(--text-sub);
+  font: inherit;
+  font-size: 13px;
+  font-weight: 700;
+  cursor: pointer;
+}
+.memo-delete:hover { color: var(--accent); box-shadow: 0 0 12px var(--gold-glow); }
+.memo-delete:focus-visible { outline: 2px solid var(--accent); outline-offset: 2px; }
+
+/* 삭제 확인 창 · 삭제 알림 — 카드와 같은 금테 */
+.memo-confirm, .memo-toast {
+  border: 2px solid transparent;
+  border-radius: var(--radius);
+  background:
+    linear-gradient(var(--panel-solid), var(--panel-solid)) padding-box,
+    linear-gradient(155deg, var(--edge-1), var(--edge-2) 40%, var(--edge-1) 70%, var(--edge-2)) border-box;
+  outline: 1.5px solid var(--inner-line);
+  outline-offset: -6px;
+  box-shadow: var(--shadow), 0 12px 40px rgba(0, 0, 0, 0.28);
+  color: var(--text);
+}
+.memo-confirm { width: min(380px, calc(100vw - 40px)); padding: 28px 28px 22px; }
+.memo-confirm::backdrop { background: rgba(8, 10, 20, 0.45); }
+.memo-confirm-msg { margin: 0 0 22px; text-align: center; font-size: 16px; font-weight: 700; line-height: 1.6; color: var(--title); }
+.memo-confirm-actions { display: flex; justify-content: center; gap: 12px; }
+.memo-confirm-btn {
+  min-width: 96px;
+  padding: 9px 18px;
+  border: 2px solid var(--edge-line);
+  border-radius: 10px;
+  background: var(--card);
+  color: var(--title);
+  font: inherit;
+  font-size: 15px;
+  font-weight: 800;
+  cursor: pointer;
+}
+.memo-confirm-btn.primary { background: var(--accent); border-color: var(--accent); color: var(--panel-solid); }
+.memo-confirm-btn:hover { box-shadow: 0 0 14px var(--gold-glow); }
+.memo-confirm-btn:focus-visible { outline: 2px solid var(--accent); outline-offset: 2px; }
+.memo-toast {
+  position: fixed;
+  left: 50%;
+  top: 50%;
+  z-index: 1001;
+  padding: 20px 34px;
+  font-size: 16px;
+  font-weight: 800;
+  color: var(--title);
+  cursor: pointer;
+  opacity: 0;
+  translate: -50% calc(-50% + 10px);
+  transition: opacity 0.25s ease, translate 0.25s ease;
+}
+.memo-toast.show { opacity: 1; translate: -50% -50%; }
+@media (prefers-reduced-motion: reduce) { .memo-toast { transition: none; } }

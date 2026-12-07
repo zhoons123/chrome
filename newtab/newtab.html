@@ -236,15 +236,21 @@
            바로가기는 여기 타일로 두지 않고 별궤도 서고 안에서 즐겨찾기와 함께 카드로 보여 준다 (prd.md F7) -->
       <section class="shortcuts" id="shortcuts" aria-label="메모 · 즐겨찾기 • 북마크" aria-hidden="true" inert>
         <!-- 메모 카드 열기 (prd.md F12, newtab/memo.js) — 검색창 바로 밑, 즐겨찾기 • 북마크는 그 밑 -->
-        <!-- 위젯 버튼(원정대 숙제 등)과 같은 카드 모양 (사용자 결정, 2026-12-07) — data-panel이 없어 panels.js는 건드리지 않는다 -->
-        <button class="quick-btn memo-open" id="memo-open" type="button" aria-expanded="false" aria-controls="memo">
-          <span class="quick-icon">
-          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
-            <path d="M5 4h10l4 4v12H5z"/><path d="M15 4v4h4"/><path d="M8.5 12.5h7M8.5 16h5"/>
-          </svg>
-          </span>
-          <span class="quick-label">메모</span>
-        </button>
+        <!-- 메모 버튼 + 마우스를 올리면 오른쪽에 나오는 + (메모 한 장 더, prd.md F12) -->
+        <div class="memo-btns">
+          <!-- 위젯 버튼(원정대 숙제 등)과 같은 카드 모양 (사용자 결정, 2026-12-07) — data-panel이 없어 panels.js는 건드리지 않는다 -->
+          <button class="quick-btn memo-open" id="memo-open" type="button" aria-expanded="false">
+            <span class="quick-icon">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+              <path d="M5 4h10l4 4v12H5z"/><path d="M15 4v4h4"/><path d="M8.5 12.5h7M8.5 16h5"/>
+            </svg>
+            </span>
+            <span class="quick-label">메모</span>
+          </button>
+          <button class="memo-add" id="memo-add" type="button" aria-label="메모 한 장 추가" title="메모 추가">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" aria-hidden="true"><path d="M12 5v14M5 12h14"/></svg>
+          </button>
+        </div>
         <button class="orbit-open" id="orbit-open" type="button" title="휠을 아래로 내려도 열려요">
           <span class="orbit-open-gem" aria-hidden="true"></span>즐겨찾기 • 북마크
         </button>
@@ -252,19 +258,17 @@
     </header>
   </main>
 
-  <!-- 메모 카드 (prd.md F12, newtab/memo.js): 제목 · 내용은 쓰는 대로 저장, 제목 줄로 끌기 · 압핀 · 오른쪽 아래로 크기 조절 -->
-  <article class="panel widget memo" id="memo" aria-label="메모" inert>
-    <header class="widget-head">
-      <input class="memo-title" id="memo-title" type="text" placeholder="제목" maxlength="40" aria-label="메모 제목" spellcheck="false">
-      <button class="pin-btn" type="button" aria-pressed="false" aria-label="메모 위치 고정">
-        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
-          <path class="pin-head" d="M8.5 3.5h7M10 3.5v5.2L7 12.5h10l-3-3.8V3.5"/>
-          <path d="M12 12.5v8"/>
-        </svg>
-      </button>
-    </header>
-    <textarea class="memo-body" id="memo-body" placeholder="내용을 입력해주세요." maxlength="5000" aria-label="메모 내용"></textarea>
-  </article>
+  <!-- 메모 카드는 newtab/memo.js가 메모마다 만든다 (prd.md F12). 아래는 삭제 확인 창 · 삭제 알림 -->
+  <dialog class="memo-confirm" id="memo-confirm" aria-labelledby="memo-confirm-msg">
+    <form method="dialog">
+      <p class="memo-confirm-msg" id="memo-confirm-msg">삭제시 복구할 수 없습니다.<br>정말로 삭제하시겠습니까?</p>
+      <div class="memo-confirm-actions">
+        <button class="memo-confirm-btn" type="submit" value="cancel">취소</button>
+        <button class="memo-confirm-btn primary" type="submit" value="ok">확인</button>
+      </div>
+    </form>
+  </dialog>
+  <div class="memo-toast" id="memo-toast" role="status" hidden>메모가 삭제 되었습니다.</div>
 
   <!-- 별궤도 서고 (prd.md F10, newtab/gallery.js): 바로가기 + 즐겨찾기 카드가 구체 안쪽 면에 붙어 돈다 -->
   <section class="orbit" id="orbit" aria-label="별궤도 서고 — 바로가기와 즐겨찾기. 끌어서 둘러보고 Esc로 닫기" hidden>
