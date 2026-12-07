@@ -1,7 +1,7 @@
 // 새 탭 화면: 검색창(search.js) · 바로가기(shortcuts-view.js) · 원정대 숙제 · 오늘의 일정 · 이번 주 밸패 · 거래소 시세(market-view.js)
 
 import { el, svgEl, replaceChildren, formatNumber, truncateBytes } from '../lib/dom.js';
-import { KEYS, getSettings, getApiKey } from '../lib/storage.js';
+import { KEYS, LEAD_MINUTE_CHOICES, getSettings, saveSettings, getApiKey } from '../lib/storage.js';
 import { DEMO_ROSTER, createDemoCheckStore, createDemoArmoryStore, demoCalendar } from '../lib/demo.js';
 import { createDailyStore, dailiesFor, isDoneNow, isWeekly } from '../lib/daily-content.js';
 import {
@@ -405,10 +405,27 @@ async function renderSchedule() {
 }
 
 /** 패널 위 알림 안내 — 카오스게이트만 5분 전 고정이라 켠 종류에 따라 문구가 달라진다 (prd.md F4) */
-function scheduleAlertLabel(enabled, leadMinutes) {
-  const others = enabled.filter((t) => t !== 'chaosGate');
-  if (!others.length) return '알림 5분 전';
-  return enabled.includes('chaosGate') ? `알림 ${leadMinutes}분 전 · 카게 5분 전` : `알림 ${leadMinutes}분 전`;
+/**
+ * 패널 제목 오른쪽 "[10분 ▾] 전 알림 설정" — 고르면 바로 저장하고, 서비스 워커가 설정이 바뀐 것을 보고 알림을 다시 예약한다.
+ * 카오스게이트도 같은 시간 (사용자 결정, 2026-12-07 — 예전엔 "알림 10분 전 · 카게 5분 전"으로 따로).
+ * 30초마다 다시 그려도 고르는 중인 목록이 닫히지 않게 select는 한 번만 만든다.
+ */
+function drawAlertSetting(leadMinutes, anyOn) {
+  const meta = $('schedule-meta');
+  let select = meta.querySelector('select');
+  if (!select) {
+    select = el('select', { class: 'lead-select', 'aria-label': '일정 시작 몇 분 전에 알릴지' },
+      LEAD_MINUTE_CHOICES.map((m) => el('option', { value: String(m) }, `${m}분`)));
+    select.addEventListener('change', async () => {
+      await saveSettings({ leadMinutes: Number(select.value) });
+      drawSchedule();
+    });
+    replaceChildren(meta, select, el('span', { class: 'lead-text' }, '전 알림 설정'));
+  }
+  if (document.activeElement !== select) select.value = String(leadMinutes);
+  // 종류별 알림을 모두 꺼 두었으면 흐리게 + 이유를 말풍선으로
+  meta.classList.toggle('off', !anyOn);
+  meta.title = anyOn ? '' : '바탕화면 알림이 모두 꺼져 있어요 — 설정에서 켤 수 있어요';
 }
 
 async function drawSchedule() {
@@ -417,9 +434,7 @@ async function drawSchedule() {
   const settings = await getSettings();
   const groups = upcomingByType(calendarData, now);
   const enabled = Object.entries(settings.notify).filter(([, on]) => on).map(([k]) => k);
-  $('schedule-meta').textContent = calendarIsDemo
-    ? '체험 · 알림 없음'
-    : enabled.length ? scheduleAlertLabel(enabled, settings.leadMinutes) : '알림 꺼짐';
+  drawAlertSetting(settings.leadMinutes, enabled.length > 0);
 
   const entered = calendarIsDemo ? demoEntered : await getEntryChecks(now.getTime());
 

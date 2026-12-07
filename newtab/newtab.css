@@ -716,6 +716,15 @@ body.panel-open .dock-btn::after { display: none; }
 @media (prefers-reduced-motion: reduce) { .pin-btn svg { transition: none; } }
 .widget-tools { display: flex; align-items: center; gap: 8px; }
 .widget-meta { font-size: 12px; color: var(--text-faint); }
+/* 오늘의 일정 제목 오른쪽 "[10분 ▾] 전 알림 설정" — 패널 안에서 알림 시간을 바로 고름 (사용자 결정, 2026-12-07) */
+#schedule-meta { display: inline-flex; align-items: center; gap: 4px; color: var(--text-sub); font-weight: 600; }
+#schedule-meta.off { opacity: 0.55; }
+.lead-select {
+  padding: 2px 4px; border: 1.5px solid var(--edge-line); border-radius: 7px;
+  background: var(--card); color: var(--gold-ink); font: inherit; font-size: 12px; font-weight: 800; cursor: pointer;
+}
+.lead-select:hover { box-shadow: 0 0 10px var(--gold-glow); }
+.lead-select:focus-visible { outline: 2px solid var(--accent); outline-offset: 2px; }
 
 .icon-btn {
   width: 30px;

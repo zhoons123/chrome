@@ -79,7 +79,7 @@
 
 ## 오늘의 일정
 - 카오스게이트는 열리는 날이면 **매 정시** 시작으로 본다. 캘린더 시각은 `lib/schedule.js`의 `withHourlyChaosGate()`가 하루(06:00~다음 06:00) 매 정시로 바꾸고, `lib/data.js`가 캐시를 읽을 때마다 거친다 (사용자 결정, 2026-12-05).
-- 카오스게이트 알림은 설정의 `leadMinutes`와 상관없이 **5분 전 고정** (`background.js`의 `FIXED_LEAD_MINUTES`).
+- 알림은 모든 종류가 설정의 `leadMinutes`분 전 — 카오스게이트도 (사용자 결정, 2026-12-07, 예전 `FIXED_LEAD_MINUTES`는 없앰). 고를 수 있는 값은 `lib/storage.js`의 `LEAD_MINUTE_CHOICES`. 오늘의 일정 패널 제목 오른쪽(`#schedule-meta`)은 `drawAlertSetting()`이 `[N분 ▾] 전 알림 설정` select(`.lead-select`)를 한 번만 만들고 고르면 `saveSettings()` — 서비스 워커는 `storage.onChanged`로 알림을 다시 예약한다.
 
 ## 이번 주 밸패 — 직업 상세 모달 (prd.md F5, 초안)
 - 위젯의 직업 이름(`.patch-job-name` 버튼)을 누르면 `newtab/patch-modal.js`의 `openPatchModal()`. 액자 · 닫기 · 두 칸은 캐릭터 상세 모달의 `.char-modal` · `.char-modal-inner` · `.char-modal-body`를 그대로 쓴다 (통일성).
