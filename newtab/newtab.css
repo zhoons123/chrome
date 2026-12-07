@@ -2733,7 +2733,7 @@ html.orbit-mode { overflow: hidden; }
   --mk-fall: #2f6fd0;
   /* 최대 1320×860 — 왼쪽 그래프 · 오른쪽 관심 품목 목록 (사용자 결정, 2026-12-07) */
   width: min(1320px, calc(100vw - 48px));
-  height: min(860px, calc(100vh - 48px));
+  height: min(800px, calc(100vh - 48px)); /* 머리 줄을 줄여 860 → 800 (너비는 그대로, 사용자 결정 2026-12-07) */
 }
 :root[data-theme="dark"] .market-modal { --mk-rise: #ef6b6b; --mk-fall: #6aa6ff; }
 .market-modal .char-modal-inner { padding: 34px 40px 30px; }
@@ -2748,8 +2748,28 @@ html.orbit-mode { overflow: hidden; }
 }
 .mm-main { display: flex; flex-direction: column; gap: 14px; min-width: 0; min-height: 0; }
 .mm-main > * { flex: none; }
-.mm-head { display: flex; align-items: flex-end; justify-content: space-between; gap: 24px; padding-right: 48px; }
-.mm-title-box { display: grid; gap: 4px; min-width: 0; }
+.mm-head { position: relative; display: flex; align-items: flex-start; justify-content: space-between; gap: 24px; }
+.mm-title-box { display: grid; justify-items: start; gap: 8px; min-width: 0; }
+/* 품목 이름 위의 머리글: 테두리 + 포인트 색 바탕 (사용자 결정, 2026-12-07) */
+.mm-eyebrow {
+  padding: 3px 12px;
+  border: 2px solid var(--edge-line);
+  border-radius: 999px;
+  background: var(--accent);
+  color: var(--panel-solid);
+  font-size: 12.5px;
+  font-weight: 800;
+  letter-spacing: 0.04em;
+}
+/* 품목 이름 오른쪽에 현재 최저가 — 이름 · "현재 최저가" · 금액 · 전날 대비가 한 줄로 */
+.mm-name-row { display: flex; flex-wrap: wrap; align-items: baseline; column-gap: 20px; row-gap: 6px; min-width: 0; }
+.mm-name-row .mm-price {
+  display: flex;
+  align-items: baseline;
+  gap: 10px;
+  padding-left: 20px;
+  border-left: 1px solid var(--gold-line);
+}
 .mm-title { margin: 0; font-family: var(--font-title); font-size: 22px; font-weight: 800; color: var(--title); overflow-wrap: anywhere; }
 .mm-sub { font-size: 14px; color: var(--text-sub); }
 .mm-label { font-size: 12.5px; font-weight: 600; color: var(--text-sub); }
@@ -2758,20 +2778,21 @@ html.orbit-mode { overflow: hidden; }
 .mm-now small { font-size: 14px; font-weight: 700; opacity: 0.75; }
 .mm-price .mk-rate { font-size: 13px; }
 .mm-demo { margin: -6px 0 0; font-size: 13px; color: var(--text-sub); }
-.mm-target { margin: -6px 0 0; font-size: 14px; font-weight: 600; color: var(--text-sub); font-variant-numeric: tabular-nums; }
-.mm-target.reached { color: var(--gold-ink); font-weight: 800; }
-.mm-stats { display: grid; grid-template-columns: minmax(0, 1.6fr) repeat(3, minmax(0, 1fr)); gap: 10px; }
+/* 작게 줄인 기간 · 최저 · 최고 · 평균(2×2) 옆 남는 자리에 금액 알림 카드 */
+.mm-overview { display: grid; grid-template-columns: minmax(0, 400px) minmax(0, 1fr); gap: 12px; align-items: stretch; }
+.mm-overview > :only-child { grid-column: 1 / -1; }
+.mm-stats { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 8px; }
 .mm-stat {
   display: grid;
-  gap: 2px;
-  padding: 10px 14px;
+  gap: 0;
+  padding: 7px 12px;
   border-radius: 12px;
   background: var(--card);
   box-shadow: inset 0 0 0 1px var(--gold-line);
   font-variant-numeric: tabular-nums;
 }
-.mm-stat strong { font-size: 17px; font-weight: 800; color: var(--title); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
-.mm-stat.period strong { font-size: 15px; }
+.mm-stat strong { font-size: 15px; font-weight: 800; color: var(--title); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.mm-stat.period strong { font-size: 13.5px; }
 .mm-stat.low strong { color: var(--mk-fall); }
 .mm-stat.high strong { color: var(--mk-rise); }
 
@@ -2822,6 +2843,50 @@ html.orbit-mode { overflow: hidden; }
 .mm-tip-gold { font-size: 16px; font-weight: 800; color: var(--gold-ink); }
 .mm-empty { margin: 0; padding: 140px 0; text-align: center; font-size: 14px; color: var(--text-faint); }
 .mm-hint { margin: -4px 0 0; font-size: 12.5px; color: var(--text-faint); text-align: right; }
+/* 별(관심 품목 등록 · 취소) · 종(금액 알림) — 예전 현재 최저가 자리 */
+.mm-tools { display: flex; gap: 8px; flex: none; }
+.mm-tool {
+  display: grid;
+  place-items: center;
+  width: 40px;
+  height: 40px;
+  padding: 0;
+  border: 2px solid var(--edge-line);
+  border-radius: 50%;
+  background: var(--card);
+  color: var(--text-sub);
+  cursor: pointer;
+  transition: color 0.15s ease, box-shadow 0.15s ease, transform 0.15s ease;
+}
+.mm-tool svg { width: 21px; height: 21px; }
+.mm-tool:hover:not(:disabled) { color: var(--accent); box-shadow: 0 0 14px var(--gold-glow); }
+.mm-tool:focus-visible { outline: 2px solid var(--accent); outline-offset: 2px; }
+.mm-tool.on { color: var(--gold-ink); background: var(--accent-soft); }
+.mm-star.on svg { animation: mm-star-pop 0.3s ease-out; }
+@keyframes mm-star-pop { 50% { transform: scale(1.25); } }
+.mm-tool:disabled { opacity: 0.45; cursor: not-allowed; }
+/* 금액 알림 카드: 제목 → 금액 칸 → 방향 · 저장 (종 버튼은 금액 칸으로 데려감) */
+.mm-alert {
+  display: grid;
+  align-content: start;
+  gap: 8px;
+  padding: 10px 14px;
+  border-radius: 12px;
+  background: var(--card);
+  box-shadow: inset 0 0 0 1.5px var(--inner-line);
+}
+.mm-alert-head { display: flex; flex-wrap: wrap; align-items: baseline; gap: 4px 10px; }
+.mm-alert-title { font-size: 14px; font-weight: 800; color: var(--title); }
+.mm-alert-state { font-size: 12.5px; font-weight: 700; color: var(--text-sub); font-variant-numeric: tabular-nums; }
+.mm-alert-state.reached { color: var(--gold-ink); font-weight: 800; }
+.mm-alert-price { display: flex; align-items: center; gap: 8px; }
+.mm-alert-price .mk-input { flex: 1 1 auto; max-width: 260px; }
+.mm-alert-unit { font-size: 13px; font-weight: 600; color: var(--text-sub); }
+.mm-alert-row { display: flex; flex-wrap: wrap; gap: 8px; }
+.mm-alert-off { margin: 0; font-size: 13px; color: var(--text-faint); }
+.mm-message { margin: -4px 0 0; font-size: 13px; font-weight: 600; color: var(--mk-rise); }
+.mm-side-empty { margin: 0; font-size: 13px; color: var(--text-faint); }
+
 /* 오른쪽: 내가 등록한 관심 품목 — 누르면 왼쪽이 그 품목으로 */
 .mm-side {
   display: flex;
@@ -2880,12 +2945,14 @@ html.orbit-mode { overflow: hidden; }
   .mm-body { grid-template-columns: minmax(0, 1fr); height: auto; }
   .mm-chart { flex: none !important; height: 320px; }
   .mm-side { padding: 18px 0 0; border-left: 0; border-top: 1px solid var(--gold-line); }
+  .mm-head { padding-right: 52px; } /* 한 칸이면 닫기 버튼이 별 · 종 옆에 오므로 */
 }
 @media (max-width: 720px) {
-  .mm-head { flex-direction: column; align-items: flex-start; }
-  .mm-price { justify-items: start; }
+  .mm-name-row .mm-price { padding-left: 0; border-left: 0; }
+  .mm-overview { grid-template-columns: minmax(0, 1fr); }
   .mm-stats { grid-template-columns: repeat(2, minmax(0, 1fr)); }
 }
 @media (prefers-reduced-motion: reduce) {
-  .mk-row.opens, .mm-pick { transition: none; }
+  .mk-row.opens, .mm-pick, .mm-tool { transition: none; }
+  .mm-star.on svg { animation: none; }
 }

@@ -66,7 +66,7 @@ function row(item, quote) {
   const sub = [item.bundleCount > 1 && `${item.bundleCount}개 단위`, item.grade].filter(Boolean).join(' · ');
 
   // 카드를 누르면 시세 상세 모달 (prd.md F11 "품목 상세 모달") — 버튼 · 목표가 입력칸은 제외
-  const open = () => openMarketModal({ watch, data: quotes?.data || {}, demo: store.demo, id: item.id });
+  const open = () => openMarketModal({ watch, data: quotes?.data || {}, demo: store.demo, id: item.id, actions: modalActions });
   return el('li', {
     class: `mk-row opens${reached ? ' reached' : ''}`, dataset: { id: String(item.id) },
     tabindex: '0', title: '눌러서 시세 자세히 보기', 'aria-label': `${item.name} 시세 자세히 보기`,
@@ -143,6 +143,30 @@ function targetEditor(item) {
   requestAnimationFrame(() => input.focus());
   return form;
 }
+
+/** 상세 모달의 별(등록 · 취소) · 종(금액 알림) 버튼이 쓰는 동작 — 저장은 패널과 같은 store를 거치고, 끝나면 패널 · 모달을 함께 다시 그린다 */
+const modalActions = {
+  async register(item, quote) {
+    // 검색 결과와 같은 모양으로 넘겨 바로 시세를 채우게 한다
+    await store.add({
+      ...item,
+      currentMinPrice: quote?.currentMinPrice ?? null,
+      yDayAvgPrice: quote?.yDayAvgPrice ?? null,
+      recentPrice: quote?.recentPrice ?? null,
+    });
+    if (item.target) await store.setTarget(item.id, item.target); // 빼기 전에 정해 둔 금액 알림을 되살림
+    await reload();
+  },
+  async unregister(id) {
+    await removeItem(id);
+  },
+  async setTarget(id, target) {
+    await store.setTarget(id, target);
+    await reload();
+    // 저장하자마자 이미 닿아 있으면 서비스 워커가 바로 알림을 보내게 한다 (체험 모드는 알림 없음)
+    if (!store.demo && target) chrome.runtime.sendMessage({ type: 'loa-market-targets' }).catch(() => {});
+  },
+};
 
 async function removeItem(id) {
   if (editingId === id) editingId = null;

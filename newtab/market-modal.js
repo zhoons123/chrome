@@ -14,38 +14,49 @@ const $ = (id) => document.getElementById(id);
 const PAD = { top: 30, right: 22, bottom: 40, left: 70 };
 const MIN_LABEL_GAP = 58; // 날짜 글자 사이 최소 간격 — 좁으면 건너뛰며 쓴다
 
-// { watch, data, demo, id, item, quote } — item · quote는 지금 보는 품목 (id로 watch · data에서 고름)
+// { watch, data, demo, id, item, quote, registered } — item · quote는 지금 보는 품목 (id로 watch · data에서 고름)
 let current = null;
 let hoverIndex = null; // 키보드로 고른 날짜 (←/→)
 let resizeObserver = null;
+let actions = null;    // 패널(market-view.js)이 넘겨준 저장 동작 { register, unregister, setTarget }
+let message = '';      // 별 · 종 버튼 동작이 실패했을 때 안내
 
-/** 목록 · 시세에서 지금 볼 품목을 고른다 — 빠진 품목이면 목록의 첫 품목 */
-function pick({ watch, data, demo, id }) {
-  const item = watch.find((w) => w.id === id) || watch[0] || null;
-  return { watch, data, demo, id: item?.id ?? null, item, quote: item ? data[item.id] : null };
+/**
+ * 목록 · 시세에서 지금 볼 품목을 고른다.
+ * 별을 눌러 등록을 취소한 품목은 목록에서 빠져도 모달을 닫기 전까지 그대로 보여 준다 (다시 별을 눌러 되돌릴 수 있게)
+ */
+function pick({ watch, data, demo, id }, prev = null) {
+  const found = watch.find((w) => w.id === id);
+  if (found) return { watch, data, demo, id, item: found, quote: data[id] ?? prev?.quote ?? null, registered: true };
+  if (prev?.item?.id === id) return { watch, data, demo, id, item: prev.item, quote: prev.quote, registered: false };
+  const first = watch[0] || null;
+  return { watch, data, demo, id: first?.id ?? null, item: first, quote: first ? data[first.id] : null, registered: !!first };
 }
 
 /* ───────── 열기 · 닫기 ───────── */
-export function openMarketModal({ watch, data, demo, id }) {
+export function openMarketModal({ watch, data, demo, id, actions: acts }) {
+  actions = acts;
   current = pick({ watch, data, demo, id });
   hoverIndex = null;
+  message = '';
   const dialog = $('market-modal');
   if (!dialog.open) dialog.showModal();
   draw(); // 열린 뒤에 그려야 그래프 칸의 실제 너비를 잰다
   $('market-modal-close').focus({ preventScroll: true });
 }
 
-/** 패널이 새 시세 · 목록으로 다시 그릴 때 — 열려 있으면 같이 바꾸고, 품목이 하나도 없으면 닫는다 */
+/** 패널이 새 시세 · 목록으로 다시 그릴 때 — 열려 있으면 같이 바꾼다 (등록을 취소한 품목은 계속 보여 줌) */
 export function updateMarketModal({ watch, data, demo }) {
   const dialog = $('market-modal');
   if (!dialog.open || !current) return;
-  if (!watch.length) {
+  // 1분마다 패널을 다시 그릴 때처럼 바뀐 게 없으면 그대로 둔다 (커서 말풍선 · 포커스가 사라지지 않게)
+  if (watch === current.watch && data === current.data && demo === current.demo) return;
+  const next = pick({ watch, data, demo, id: current.id }, current);
+  if (!next.item) {
     dialog.close();
     return;
   }
-  // 1분마다 패널을 다시 그릴 때처럼 바뀐 게 없으면 그대로 둔다 (커서 말풍선 · 포커스가 사라지지 않게)
-  if (watch === current.watch && data === current.data && demo === current.demo) return;
-  current = pick({ watch, data, demo, id: current.id });
+  current = next;
   draw();
 }
 
@@ -66,6 +77,7 @@ function select(id) {
   if (id === current.id) return;
   current = pick({ ...current, id });
   hoverIndex = null;
+  message = '';
   draw();
   $('market-modal-body').querySelector(`.mm-pick[data-id="${CSS.escape(String(id))}"]`)?.focus({ preventScroll: true });
 }
@@ -78,7 +90,8 @@ function draw() {
     el('section', { class: 'mm-main' }, detail()),
     el('aside', { class: 'mm-side', 'aria-label': '내 관심 품목' },
       el('h3', { class: 'mm-side-title' }, '내 관심 품목', el('span', { class: 'mm-side-count' }, `${current.watch.length}개`)),
-      el('ul', { class: 'mm-picks' }, current.watch.map(pickCard))));
+      el('ul', { class: 'mm-picks' }, current.watch.map(pickCard)),
+      !current.watch.length && el('p', { class: 'mm-side-empty' }, '등록한 품목이 없어요. 별을 눌러 다시 등록할 수 있어요.')));
   $('market-modal-body').querySelector('.mm-picks').scrollTop = keep;
   drawChart();
   revealPicked();
@@ -103,22 +116,120 @@ function detail() {
   const rate = rateLabel(changeRate(quote));
   const stats = chartStats(quote);
   return [
+    // 왼쪽 위: "거래소 시세" 배지 → 품목 이름 · 오른쪽에 현재 최저가(한 줄) / 오른쪽 위: 별(등록 · 취소) · 종(금액 알림)
+    // 이름 밑 등급 줄은 두지 않는다 (사용자 결정, 2026-12-07)
     el('header', { class: 'mm-head' },
       el('div', { class: 'mm-title-box' },
-        el('h2', { class: 'mm-title', id: 'market-modal-title' }, item.name),
-        subText(item) && el('span', { class: 'mm-sub' }, subText(item))),
-      el('div', { class: 'mm-price' },
-        el('span', { class: 'mm-label' }, '현재 최저가'),
-        el('strong', { class: 'mm-now' }, formatGold(price), el('small', {}, ' 골드')),
-        el('span', { class: `mk-rate ${rate.cls}` }, `전날 평균 대비 ${rate.text}`))),
-    demo && el('p', { class: 'mm-demo' }, '체험 모드 — 샘플 시세예요.'),
-    item.target && el('p', { class: `mm-target${reached ? ' reached' : ''}` },
-      reached ? '목표 도달 · ' : '목표 · ',
-      `${formatGold(item.target.price)} 골드 ${item.target.dir === 'above' ? '이상' : '이하'}`),
-    summary(stats),
+        el('span', { class: 'mm-eyebrow' }, '거래소 시세'),
+        el('div', { class: 'mm-name-row' },
+          el('h2', { class: 'mm-title', id: 'market-modal-title' }, item.name),
+          el('div', { class: 'mm-price' },
+            el('span', { class: 'mm-label' }, '현재 최저가'),
+            el('strong', { class: 'mm-now' }, formatGold(price), el('small', {}, ' 골드')),
+            el('span', { class: `mk-rate ${rate.cls}` }, `전날 평균 대비 ${rate.text}`)))),
+      tools()),
+    message && el('p', { class: 'mm-message', role: 'alert' }, message),
+    demo && el('p', { class: 'mm-demo' }, '체험 모드 — 샘플 시세예요. 등록 · 알림을 바꿔 볼 수 있지만 저장하지 않고 알림도 보내지 않아요.'),
+    // 작게 줄인 기간 최저 · 최고 · 평균 옆 남는 자리에 금액 알림 카드
+    el('div', { class: 'mm-overview' }, summary(stats), alertCard(item, reached)),
     el('div', { class: 'mm-chart', id: 'market-modal-chart' }),
     stats.length >= 2 && el('p', { class: 'mm-hint' }, '그래프에 커서를 올리면 그날의 평균가가 보여요. 키보드는 ←/→.'),
   ];
+}
+
+/* ───────── 별(등록 · 취소) · 종(금액 알림) ───────── */
+function tools() {
+  const { item, registered } = current;
+  const hasTarget = registered && !!item.target;
+  return el('div', { class: 'mm-tools' },
+    el('button', {
+      class: `mm-tool mm-star${registered ? ' on' : ''}`, type: 'button',
+      'aria-pressed': String(registered),
+      title: registered ? '관심 품목에서 빼기' : '관심 품목으로 등록',
+      'aria-label': registered ? `${item.name} 관심 품목 등록 취소` : `${item.name} 관심 품목 등록`,
+      onclick: toggleRegister,
+    }, starIcon(registered)),
+    el('button', {
+      class: `mm-tool mm-bell${hasTarget ? ' on' : ''}`, type: 'button',
+      disabled: !registered,
+      title: !registered ? '별을 눌러 등록하면 금액 알림을 정할 수 있어요' : hasTarget ? '금액 알림 바꾸기' : '금액 알림 정하기',
+      'aria-label': `${item.name} 금액 알림`,
+      // 금액 알림 카드는 늘 보이므로 종은 그 금액 칸으로 바로 데려간다
+      onclick: () => $('mm-alert-price')?.focus(),
+    }, bellIcon(hasTarget)));
+}
+
+/** 별: 등록돼 있으면 빼고, 빠져 있으면 다시 등록 (목표가는 되살림) */
+async function toggleRegister() {
+  const { item, quote, registered } = current;
+  message = '';
+  try {
+    if (registered) await actions.unregister(item.id);
+    else await actions.register(item, quote);
+  } catch (err) {
+    message = err.message || '바꾸지 못했어요. 잠시 뒤 다시 해 주세요.';
+    draw();
+  }
+  $('market-modal-body').querySelector('.mm-star')?.focus({ preventScroll: true });
+}
+
+/**
+ * 금액 알림 카드: 이 금액 이하로 내려가면 / 이상으로 오르면 바탕화면 알림 (prd.md F11 목표가 — 알림은 서비스 워커가 보냄).
+ * 첫 줄 금액 칸, 그 밑 줄에 방향 · 저장 (· 알림 끄기). 등록하지 않은 품목은 안내만
+ */
+function alertCard(item, reached) {
+  const head = el('div', { class: 'mm-alert-head' },
+    el('span', { class: 'mm-alert-title' }, '금액 알림'),
+    current.registered && item.target && el('span', { class: `mm-alert-state${reached ? ' reached' : ''}` },
+      `${reached ? '목표 도달' : '설정됨'} · ${formatGold(item.target.price)} 골드 ${item.target.dir === 'above' ? '이상' : '이하'}`));
+  if (!current.registered) {
+    return el('div', { class: 'mm-alert off' }, head, el('p', { class: 'mm-alert-off' }, '별을 눌러 등록하면 금액 알림을 정할 수 있어요.'));
+  }
+  const input = el('input', {
+    class: 'mk-input', type: 'number', min: '0', step: 'any', inputmode: 'decimal', id: 'mm-alert-price',
+    placeholder: '골드', 'aria-label': '알림 받을 금액', value: item.target ? String(item.target.price) : '',
+  });
+  const dir = el('select', { class: 'mk-select', 'aria-label': '방향' },
+    el('option', { value: 'below' }, '이하로 내려가면'),
+    el('option', { value: 'above' }, '이상으로 오르면'));
+  dir.value = item.target?.dir || 'below';
+  const save = async (target) => {
+    try {
+      await actions.setTarget(item.id, target);
+    } catch (err) {
+      message = err.message || '저장하지 못했어요.';
+    }
+    draw();
+    $('market-modal-body').querySelector('.mm-bell')?.focus({ preventScroll: true });
+  };
+  const form = el('form', { class: 'mm-alert' },
+    head,
+    el('label', { class: 'mm-alert-price' }, input, el('span', { class: 'mm-alert-unit' }, '골드')),
+    el('div', { class: 'mm-alert-row' },
+      dir,
+      el('button', { class: 'mk-btn primary', type: 'submit' }, '저장'),
+      item.target && el('button', { class: 'mk-btn', type: 'button', onclick: () => save(null) }, '알림 끄기')));
+  form.addEventListener('submit', (e) => {
+    e.preventDefault();
+    const price = Number(input.value);
+    if (!Number.isFinite(price) || price <= 0) {
+      input.focus();
+      return;
+    }
+    save({ price, dir: dir.value });
+  });
+  return form;
+}
+
+function starIcon(filled) {
+  return svgEl('svg', { viewBox: '0 0 24 24', 'aria-hidden': 'true', fill: filled ? 'currentColor' : 'none', stroke: 'currentColor', 'stroke-width': 1.8, 'stroke-linejoin': 'round' },
+    svgEl('path', { d: 'M12 3.4l2.65 5.37 5.93.86-4.29 4.18 1.01 5.9L12 16.92l-5.3 2.79 1.01-5.9-4.29-4.18 5.93-.86z' }));
+}
+
+function bellIcon(filled) {
+  return svgEl('svg', { viewBox: '0 0 24 24', 'aria-hidden': 'true', fill: 'none', stroke: 'currentColor', 'stroke-width': 1.8, 'stroke-linecap': 'round', 'stroke-linejoin': 'round' },
+    svgEl('path', { d: 'M6 16.5V11a6 6 0 0 1 12 0v5.5l1.6 1.9H4.4z', fill: filled ? 'currentColor' : 'none' }),
+    svgEl('path', { d: 'M10 20.6a2.1 2.1 0 0 0 4 0' }));
 }
 
 const subText = (item) => [item.bundleCount > 1 && `${item.bundleCount}개 단위`, item.grade].filter(Boolean).join(' · ');
