@@ -41,8 +41,9 @@ function draw() {
   const data = quotes?.data || {};
   updateMarketModal({ watch, data, demo: store.demo });
   $('market-meta').textContent = store.demo
-    ? `체험 · ${watch.length}개`
-    : quotes?.savedAt && watch.length ? `${watch.length}개 · ${formatAgo(quotes.savedAt)} 갱신` : `${watch.length} / ${MAX_WATCH}`;
+    ? '체험'
+    // 품목 개수("n개")는 쓰지 않는다 — 갱신 시각만 (사용자 결정, 2026-12-07)
+    : quotes?.savedAt && watch.length ? `${formatAgo(quotes.savedAt)} 갱신` : `${watch.length} / ${MAX_WATCH}`;
   $('market-add').disabled = watch.length >= MAX_WATCH;
   $('market-add').title = watch.length >= MAX_WATCH ? `관심 품목은 ${MAX_WATCH}개까지예요` : '이름으로 찾아 관심 품목에 추가';
 

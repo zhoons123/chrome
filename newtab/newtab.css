@@ -470,6 +470,8 @@ button { font: inherit; color: inherit; }
 /* 메모 버튼 → 그 밑에 즐겨찾기 • 북마크 버튼, 한 줄에 하나씩 (prd.md F12) */
 .shortcuts { display: flex; flex-direction: column; align-items: center; gap: var(--stack-gap); }
 /* 메모 버튼에 마우스를 올리면 오른쪽에 + (메모 한 장 더). 메모 버튼은 가운데 그대로 — +는 겹쳐 띄운다 */
+/* 날씨(켜기/끄기) · 메모 버튼을 한 줄에 (사용자 결정, 2026-12-07) — 간격은 위젯 버튼끼리와 같게 */
+.below-search-row { display: flex; justify-content: center; align-items: center; gap: clamp(12px, 1.6vw, 20px); }
 .memo-btns { position: relative; display: flex; }
 .memo-add {
   position: absolute;
@@ -614,6 +616,7 @@ button { font: inherit; color: inherit; }
 .wx-toggle-slash { opacity: 0; transition: opacity 0.2s; }
 .wx-toggle[aria-pressed="false"] .wx-toggle-slash { opacity: 1; }
 .wx-toggle[aria-pressed="false"] .wx-toggle-mercury { opacity: 0; }
+.wx-toggle[aria-pressed="true"] .quick-icon { color: var(--gold-text); }
 /* 패널이 열려 있으면 이름표가 패널을 가리지 않게 숨김 */
 body.panel-open .dock-btn::after { display: none; }
 

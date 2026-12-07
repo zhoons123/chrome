@@ -69,16 +69,6 @@
         <path d="M19.4 15a1.7 1.7 0 0 0 .3 1.8l.1.1a2 2 0 1 1-2.8 2.8l-.1-.1a1.7 1.7 0 0 0-1.8-.3 1.7 1.7 0 0 0-1 1.5V21a2 2 0 1 1-4 0v-.1a1.7 1.7 0 0 0-1.1-1.5 1.7 1.7 0 0 0-1.8.3l-.1.1a2 2 0 1 1-2.8-2.8l.1-.1a1.7 1.7 0 0 0 .3-1.8 1.7 1.7 0 0 0-1.5-1H3a2 2 0 1 1 0-4h.1a1.7 1.7 0 0 0 1.5-1.1 1.7 1.7 0 0 0-.3-1.8l-.1-.1a2 2 0 1 1 2.8-2.8l.1.1a1.7 1.7 0 0 0 1.8.3H9a1.7 1.7 0 0 0 1-1.5V3a2 2 0 1 1 4 0v.1a1.7 1.7 0 0 0 1 1.5 1.7 1.7 0 0 0 1.8-.3l.1-.1a2 2 0 1 1 2.8 2.8l-.1.1a1.7 1.7 0 0 0-.3 1.8V9a1.7 1.7 0 0 0 1.5 1H21a2 2 0 1 1 0 4h-.1a1.7 1.7 0 0 0-1.5 1z"/>
       </svg>
     </button>
-    <!-- 날씨 위젯 켜기/끄기 (prd.md F9, newtab/weather-view.js) — 끄면 사선이 그어진다 -->
-    <button class="dock-btn wx-toggle" id="weather-toggle" type="button" aria-pressed="true" aria-label="날씨 위젯 보이기" data-label="날씨 끄기">
-      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
-        <path d="M14 14.8V4.5a2 2 0 0 0-4 0v10.3a4 4 0 1 0 4 0z"/>
-        <circle class="wx-toggle-bulb" cx="12" cy="17.8" r="1.7" fill="currentColor" stroke="none"/>
-        <path class="wx-toggle-mercury" d="M12 16V9"/>
-        <path d="M16.5 6h2M16.5 9h1.5M16.5 12h2"/>
-        <path class="wx-toggle-slash" d="M4 3.5l16 17"/>
-      </svg>
-    </button>
   </nav>
 
   <!-- 버튼을 누르면 열리는 패널. 제목 줄을 끌어 옮기고, 오른쪽 위 압핀으로 위치를 고정한다 (newtab/panels.js) -->
@@ -237,6 +227,20 @@
       <section class="shortcuts" id="shortcuts" aria-label="메모 · 즐겨찾기 • 북마크" aria-hidden="true" inert>
         <!-- 메모 카드 열기 (prd.md F12, newtab/memo.js) — 검색창 바로 밑, 즐겨찾기 • 북마크는 그 밑 -->
         <!-- 메모 버튼 + 마우스를 올리면 오른쪽에 나오는 + (메모 한 장 더, prd.md F12) -->
+        <!-- 날씨 위젯 켜기/끄기 (prd.md F9, newtab/weather-view.js) — 메모 버튼 왼쪽, 같은 카드 모양 (사용자 결정, 2026-12-07 — 예전엔 오른쪽 아래 온도계 버튼). 끄면 사선 -->
+        <div class="below-search-row">
+        <button class="quick-btn wx-toggle" id="weather-toggle" type="button" aria-pressed="true" aria-label="날씨 위젯 보이기" title="날씨 끄기">
+          <span class="quick-icon">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+            <path d="M14 14.8V4.5a2 2 0 0 0-4 0v10.3a4 4 0 1 0 4 0z"/>
+            <circle class="wx-toggle-bulb" cx="12" cy="17.8" r="1.7" fill="currentColor" stroke="none"/>
+            <path class="wx-toggle-mercury" d="M12 16V9"/>
+            <path d="M16.5 6h2M16.5 9h1.5M16.5 12h2"/>
+            <path class="wx-toggle-slash" d="M4 3.5l16 17"/>
+          </svg>
+          </span>
+          <span class="quick-label">날씨</span>
+        </button>
         <div class="memo-btns">
           <!-- 위젯 버튼(원정대 숙제 등)과 같은 카드 모양 (사용자 결정, 2026-12-07) — data-panel이 없어 panels.js는 건드리지 않는다 -->
           <button class="quick-btn memo-open" id="memo-open" type="button" aria-expanded="false">
@@ -250,6 +254,7 @@
           <button class="memo-add" id="memo-add" type="button" aria-label="메모 한 장 추가" title="메모 추가">
             <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" aria-hidden="true"><path d="M12 5v14M5 12h14"/></svg>
           </button>
+        </div>
         </div>
         <button class="orbit-open" id="orbit-open" type="button" title="휠을 아래로 내려도 열려요">
           <span class="orbit-open-gem" aria-hidden="true"></span>즐겨찾기 • 북마크

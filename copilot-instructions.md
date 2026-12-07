@@ -54,7 +54,7 @@
 - 끌어서 끄기 (사용자 결정, 2026-12-07): `makeDraggable()`에 `onDrop`을 주면 끄는 동안 6시 방향 X 버튼(`.drop-zone`, 한 개를 같이 씀)이 뜨고, 마우스가 `DROP_RADIUS` 안이면 카드에 `.drop-near`(`--suck-x` · `--suck-y`로 버튼 쪽 `translate` · `scale` — 패널 `transform`과 겹치지 않게 따로 쓰는 속성), 놓으면 `.drop-gone` 뒤 `onDrop(끌기 전 위치)` — 이때 `onEnd`는 부르지 않아 압핀 위치를 버튼 자리로 저장하지 않는다. 패널은 `hide()` + 고정이면 `pins[id] = { ...끌기 전, closed: true }`(새 탭에서 닫힌 채, 버튼으로 열면 `closed`를 지움), 날씨는 `setWeatherHidden(true)`. `makeDraggable()`은 `canStart`가 아니어도 `onGrabEdge()`(가장자리 `EDGE_GRAB` 10px, 스크롤바 · `resize` 카드의 오른쪽 아래 `RESIZE_CORNER` 제외)면 끈다 — 모든 카드 테두리로 끌기(사용자 결정, 2026-12-07), 테두리 위 커서는 `.edge-grab`. `clampPosition()`은 작아진 동안에도 맞게 `offsetWidth`로 재고, 아래로는 위쪽 `KEEP_VISIBLE`(56px)만 화면에 남으면 카드가 브라우저 밑으로 나가도 된다(잘려 보임, 사용자 결정 2026-12-07).
 - 날씨 위젯은 `newtab/drag.js`로 끌고, 압핀 위치는 `KEYS.WEATHER_PIN`(패널의 `PANEL_PINS`와 따로 — 서로 덮어쓰지 않게).
 - 위젯의 오늘 날짜는 `formatDateLabel()`(KST)로 그리고 1분마다 확인해 자정에 바뀐다. 그 오른쪽에 나침반 아이콘 + `shortPlaceName()`(lib/weather-api.js)으로 줄인 지역 이름 (특별시 · 광역시 · 시 · 군 · 구 · 읍 · 면 · 동 · 리를 뗌, 한 글자만 남으면 그대로).
-- 최저/최고 기온은 현재 기온 오른쪽에 굵게(`.wx-now-row`). 오른쪽 아래 온도계 버튼(`#weather-toggle`)으로 위젯을 켜고 끄며 상태는 `KEYS.WEATHER_HIDDEN`. 꺼도 날씨는 계속 받는다 (배경 장면 · 날씨 효과가 씀).
+- 최저/최고 기온은 현재 기온 오른쪽에 굵게(`.wx-now-row`). 검색창 밑 메모 버튼 왼쪽의 "날씨" 카드 버튼(`#weather-toggle`, `.quick-btn.wx-toggle` — 온도계 아이콘, 끄면 사선, 사용자 결정 2026-12-07)으로 위젯을 켜고 끄며 상태는 `KEYS.WEATHER_HIDDEN`. 꺼도 날씨는 계속 받는다 (배경 장면 · 날씨 효과가 씀).
 - 우산 말풍선 기준은 `UMBRELLA_THRESHOLD`(60%). X로 닫은 날짜(KST)는 `KEYS.UMBRELLA_HIDDEN_DAY`.
 
 ## 별궤도 서고 (바로가기 · 즐겨찾기 갤러리, prd.md F10)

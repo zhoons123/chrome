@@ -32,7 +32,8 @@ export async function setupWeather() {
 /** 꺼 두어도 날씨는 계속 받는다 — 배경 장면 · 날씨 효과가 같은 날씨를 쓰기 때문 */
 async function setupToggle() {
   applyHidden(await getValue(KEYS.WEATHER_HIDDEN, false));
-  document.getElementById('weather-toggle').addEventListener('click', () => {
+  document.getElementById('weather-toggle').addEventListener('click', (e) => {
+    e.stopPropagation(); // 예전 오른쪽 아래 버튼처럼 눌러도 열린 패널은 닫지 않는다
     setWeatherHidden(!document.getElementById('weather').classList.contains('off'));
   });
 }
@@ -42,7 +43,7 @@ function applyHidden(hidden) {
   const btn = document.getElementById('weather-toggle');
   document.getElementById('weather').classList.toggle('off', hidden);
   btn.setAttribute('aria-pressed', String(!hidden));
-  btn.dataset.label = hidden ? '날씨 켜기' : '날씨 끄기';
+  btn.title = hidden ? '날씨 켜기' : '날씨 끄기';
 }
 
 /** 온도계 버튼 · 6시 방향 X 버튼 공통 — 끄면 저장해 다음 새 탭에도 꺼진 채로 */
