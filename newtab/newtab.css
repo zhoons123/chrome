@@ -2669,7 +2669,8 @@ html.orbit-mode { overflow: hidden; }
 .pm-tally-item.zero { opacity: 0.45; }
 .pm-filter-clear { justify-self: end; padding: 0; border: 0; background: none; color: var(--accent); font: inherit; font-size: 13px; font-weight: 700; text-decoration: underline; text-underline-offset: 3px; cursor: pointer; }
 .pm-links { display: grid; gap: 10px; margin-top: auto; }
-.pm-links .cm-roster-open { margin-top: 0; align-self: auto; }
+/* 밸패 사이트 열기 · 공지 원문: 오른쪽 칸 너비를 꽉 채운다 (사용자 결정, 2026-12-07) */
+.pm-links .cm-roster-open { margin-top: 0; align-self: auto; justify-self: stretch; }
 .pm-link-sub { font-size: 15px; }
 /* 좁은 창(두 칸이 위아래로 쌓일 때): 본문 전체가 스크롤되고 머리만 위에 붙어 있는다 */
 @media (max-width: 1180px) {
