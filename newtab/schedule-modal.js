@@ -53,7 +53,7 @@ function draw() {
   const sections = scheduleDetails(current.calendar, now);
   replaceChildren($('schedule-modal-body'),
     el('h2', { class: 'sm-title', id: 'schedule-modal-title' }, '일정 상세'),
-    current.demo && el('p', { class: 'sm-demo' }, '체험 모드 — 샘플 일정이라 사진 대신 이름 첫 글자를 보여 줘요.'),
+    current.demo && el('p', { class: 'sm-demo' }, '체험 모드 — 샘플 일정이에요. 모험섬은 사진 대신 이름 첫 글자를 보여 줘요.'),
     sections.map((s) => section(s, now)));
 }
 
