@@ -16,7 +16,8 @@ export function setupRestore() {
   btn = $('restore-open');
   pop = $('restore-pop');
   list = $('restore-list');
-  if (!btn || !pop || !chrome.sessions) return;
+  // sessions 권한이 아직 없어도(확장 프로그램을 새로고침하지 않음) 버튼은 열리고 팝오버에 안내를 띄운다
+  if (!btn || !pop) return;
 
   btn.addEventListener('click', (e) => {
     e.stopPropagation(); // 바깥 클릭으로 보고 바로 닫지 않게 (panels.js의 바깥 클릭도 건드리지 않음)
@@ -33,7 +34,7 @@ export function setupRestore() {
     btn.focus();
   }, true);
   // 열려 있는 동안 다른 탭을 닫으면 목록도 바로 바뀐다
-  chrome.sessions.onChanged.addListener(() => { if (isOpen()) draw(); });
+  chrome.sessions?.onChanged.addListener(() => { if (isOpen()) draw(); });
 }
 
 function isOpen() {
@@ -41,9 +42,11 @@ function isOpen() {
 }
 
 async function open(byKeyboard = false) {
-  await draw();
+  // 먼저 열고 채운다 — 목록 받기가 늦거나 실패해도 버튼이 아무 반응 없어 보이지 않게
+  list.replaceChildren(el('li', { class: 'restore-empty' }, '불러오는 중…'));
   pop.hidden = false;
   btn.setAttribute('aria-expanded', 'true');
+  await draw();
   // 키보드로 열었을 때만 첫 항목으로 — 마우스로 열면 포커스 강조와 마우스 강조가 겹쳐 보이지 않게
   if (byKeyboard) list.querySelector('button')?.focus({ preventScroll: true });
 }
@@ -67,17 +70,32 @@ async function recentEntries() {
 }
 
 async function draw() {
-  let entries = [];
-  try {
-    entries = await recentEntries();
-  } catch {
-    entries = [];
-  }
-  if (!entries.length) {
-    list.replaceChildren(el('li', { class: 'restore-empty' }, '최근에 닫은 탭이 없어요'));
+  if (!chrome.sessions) {
+    showNote('chrome://extensions에서 확장 프로그램을 새로고침해 주세요 (탭 복원 권한)');
     return;
   }
-  list.replaceChildren(...entries.map((s) => el('li', null, entryButton(s))));
+  let items = [];
+  try {
+    // 줄 하나를 못 그려도 나머지는 보이게
+    items = (await recentEntries()).flatMap((s) => {
+      try {
+        return [el('li', null, entryButton(s))];
+      } catch (err) {
+        console.warn('[로아 새 탭] 최근 닫은 탭 한 줄을 그리지 못함:', err);
+        return [];
+      }
+    });
+  } catch (err) {
+    console.warn('[로아 새 탭] 최근 닫은 탭을 읽지 못함:', err);
+    showNote('최근 닫은 탭을 불러오지 못했어요');
+    return;
+  }
+  if (!items.length) showNote('최근에 닫은 탭이 없어요');
+  else list.replaceChildren(...items);
+}
+
+function showNote(text) {
+  list.replaceChildren(el('li', { class: 'restore-empty' }, text));
 }
 
 function entryButton(session) {
