@@ -229,6 +229,22 @@
         <!-- 메모 버튼 + 마우스를 올리면 오른쪽에 나오는 + (메모 한 장 더, prd.md F12) -->
         <!-- 날씨 위젯 켜기/끄기 (prd.md F9, newtab/weather-view.js) — 메모 버튼 왼쪽, 같은 카드 모양 (사용자 결정, 2026-12-07 — 예전엔 오른쪽 아래 온도계 버튼). 끄면 사선 -->
         <div class="below-search-row">
+        <!-- 탭 복원 (prd.md F13): 최근 닫은 탭 5개 팝오버 — 위젯 버튼과 같은 카드 모양 · 열리면 aria-expanded로 같은 켜짐 효과 -->
+        <div class="restore-wrap">
+          <button class="quick-btn restore-open" id="restore-open" type="button" aria-expanded="false" aria-haspopup="true" aria-controls="restore-pop" title="최근 닫은 탭 복원">
+            <span class="quick-icon">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+              <path d="M4.5 12a7.5 7.5 0 1 0 2.2-5.3"/><path d="M4.5 4.2v3.6h3.6"/>
+              <path d="M9.5 15.5v-4.2a1 1 0 0 1 1-1h3a1 1 0 0 1 1 1v4.2"/><path d="M8.5 15.5h7"/>
+            </svg>
+            </span>
+            <span class="quick-label">탭 복원</span>
+          </button>
+          <div class="restore-pop" id="restore-pop" role="dialog" aria-label="최근 닫은 탭" hidden>
+            <p class="restore-head">최근 닫은 탭</p>
+            <ul class="restore-list" id="restore-list"></ul>
+          </div>
+        </div>
         <button class="quick-btn wx-toggle" id="weather-toggle" type="button" aria-pressed="true" aria-label="날씨 위젯 보이기" title="날씨 끄기">
           <span class="quick-icon">
           <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">

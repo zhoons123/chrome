@@ -473,6 +473,53 @@ button { font: inherit; color: inherit; }
 /* 날씨(켜기/끄기) · 메모 버튼을 한 줄에 (사용자 결정, 2026-12-07) — 간격은 위젯 버튼끼리와 같게 */
 .below-search-row { display: flex; justify-content: center; align-items: center; gap: clamp(12px, 1.6vw, 20px); }
 .memo-btns { position: relative; display: flex; }
+/* ───────── 탭 복원 팝오버 (prd.md F13) — 버튼 밑 가운데, 패널과 같은 2px 테두리 + 안쪽 선 ───────── */
+.restore-wrap { position: relative; display: flex; }
+.restore-pop {
+  position: absolute;
+  top: calc(100% + 10px);
+  left: 50%;
+  translate: -50% 0;
+  z-index: 30;
+  width: min(340px, calc(100vw - 32px));
+  padding: 12px;
+  border: 2px solid transparent;
+  border-radius: 14px;
+  background:
+    linear-gradient(var(--panel-solid), var(--panel-solid)) padding-box,
+    linear-gradient(150deg, var(--edge-1), var(--edge-2) 55%, var(--edge-1)) border-box;
+  outline: 1.5px solid var(--inner-line);
+  outline-offset: -7px;
+  box-shadow: var(--shadow);
+  text-align: left;
+  animation: restore-in 0.18s ease-out;
+}
+.restore-pop[hidden] { display: none; }
+@keyframes restore-in { from { opacity: 0; translate: -50% -6px; } }
+.restore-head { margin: 2px 6px 8px; font-size: 13px; font-weight: 800; color: var(--title); text-align: center; }
+.restore-list { list-style: none; margin: 0; padding: 0; display: grid; gap: 2px; }
+.restore-item {
+  width: 100%;
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  padding: 8px 10px;
+  border: 0;
+  border-radius: 9px;
+  background: none;
+  color: var(--text);
+  font: inherit;
+  text-align: left;
+  cursor: pointer;
+}
+.restore-item:hover, .restore-item:focus-visible { background: var(--accent-soft); color: var(--accent); outline: none; }
+.restore-fav { width: 18px; height: 18px; flex: none; border-radius: 4px; color: var(--text-sub); }
+.restore-text { min-width: 0; flex: 1; display: grid; }
+.restore-title { overflow: hidden; white-space: nowrap; text-overflow: ellipsis; font-size: 13px; font-weight: 700; }
+.restore-sub { overflow: hidden; white-space: nowrap; text-overflow: ellipsis; font-size: 11px; color: var(--text-faint); }
+.restore-ago { flex: none; font-size: 11px; color: var(--text-faint); font-variant-numeric: tabular-nums; }
+.restore-empty { padding: 10px 6px 6px; font-size: 13px; color: var(--text-faint); text-align: center; }
+@media (prefers-reduced-motion: reduce) { .restore-pop { animation: none; } }
 .memo-add {
   position: absolute;
   top: 50%;

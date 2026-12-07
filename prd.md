@@ -25,7 +25,7 @@
 | 조건 | 이 프로젝트에서 쓰는 것 |
 |---|---|
 | ① 외부 API | 로스트아크 오픈 API (원정대·캐릭터·게임 일정 · 거래소 시세 F11) · 로아 밸패 사이트 (Google Apps Script 웹 앱, JSON) · Google 추천 검색어 (자동 완성) · Open-Meteo 날씨 (날씨 위젯) |
-| ② 크롬 내장 API | `chrome.storage` · `chrome.alarms` · `chrome.notifications` · `chrome.search` · `chrome.tabs` · `chrome.topSites` · `chrome.bookmarks` (F10) |
+| ② 크롬 내장 API | `chrome.storage` · `chrome.alarms` · `chrome.notifications` · `chrome.search` · `chrome.tabs` · `chrome.topSites` · `chrome.bookmarks` (F10) · `chrome.sessions` (F13) |
 | ③ 브라우저 조작 | 새 탭 교체(`chrome_url_overrides`) · 보고 있는 웹페이지 위에 일정 배너 삽입(content script) · 위젯 클릭 시 탭 열기(`chrome.tabs.create`) |
 
 ---
@@ -225,6 +225,18 @@
 | 크기 조절 | **다른 카드와 달리 크기를 바꿀 수 있음** — 오른쪽 아래 모서리를 끌어서. **최소 40×40px**. 메모마다 바꾼 크기가 저장돼 다음에도 그 크기 |
 | 닫기 | 메모 버튼을 다시 누르거나 X 버튼으로 끌어서. 바깥 클릭 · Esc로는 닫히지 않음 (쓰는 중에 닫히지 않게) |
 
+### F13. 탭 복원 — P1 (사용자 결정, 2026-12-08)
+실수로 닫은 탭을 Ctrl+Shift+T를 몰라도 **마우스로 바로** 되살린다.
+
+| 항목 | 내용 |
+|---|---|
+| 여는 방법 | 검색창 밑 **날씨 버튼 왼쪽의 "탭 복원"** 버튼 (검색창과 함께 나타남). 위젯 버튼과 같은 카드 모양 · 크기, 아이콘은 되돌리는 화살표가 탭을 감싼 모양. 팝오버가 열려 있으면 위젯 버튼이 열렸을 때와 같은 켜짐 효과(`aria-expanded`) |
+| 팝오버 | 버튼 밑 가운데에 **"최근 닫은 탭"** 목록 — `chrome.sessions.getRecentlyClosed()`의 **최근 5개**(가장 최근이 맨 위). 줄마다 사이트 아이콘(`_favicon`) · 제목(굵게, 길면 …) · 주소(호스트) · 닫은 지 얼마나(`방금` · `n분 전` · `n시간 전` · `n일 전`). 닫은 창은 `창 · 탭 n개`. 이 새 탭 자신(확장 프로그램 페이지 · chrome://newtab)은 빼고 셈. 없으면 "최근에 닫은 탭이 없어요" |
+| 복원 | 줄을 누르면 `chrome.sessions.restore()`로 그 탭(창)이 원래 자리 · 방문 기록 그대로 열리고 팝오버는 닫힘 |
+| 닫기 | 버튼을 다시 누르기 · 바깥 클릭 · Esc. 열려 있는 동안 다른 탭을 닫으면 목록이 바로 바뀜(`sessions.onChanged`) |
+| 스타일 | 패널과 같은 카드(2px 테두리 + 안쪽 테두리선), 라이트/다크 같은 규칙. 움직임 줄이기면 나타나는 효과 없음 |
+| 저장 | 저장하는 값 없음 (크롬이 가진 최근 닫은 목록을 읽기만) |
+
 ---
 
 ## 4. 화면 구성 (새 탭)
@@ -236,7 +248,7 @@
 │   (👤)    (📅)    (📝)    (📈)     │ 내용이 여기 │       │ ← 위젯 버튼 4개 (옛 날짜·시계 자리)
 │ 원정대 숙제 오늘의 일정 이번 주 밸패 거래소 시세 │ 열림   │       │
 │  [ 검색창 — 마우스 이동 시 등장 ]    └────────────┘       │
-│     [ 🌡 날씨 ] [ ✎ 메모 ]  ← 날씨 켜기/끄기 (F9) · 메모 (F12)  │
+│ [ ↺ 탭 복원 ] [ 🌡 날씨 ] [ ✎ 메모 ] ← 탭 복원 (F13) · 날씨 (F9) · 메모 (F12) │
 │        [ ◆ 즐겨찾기 • 북마크 ]  ← 바로가기·즐겨찾기 (F10)   │
 │           (배경: 다크/라이트 성)                (⚙)(☀/🌙)│ ← 설정 · 테마 전환
 └──────────────────────────────────────────────────────┘
@@ -315,6 +327,7 @@
 | | `topSites` | 바로가기 첫 목록을 자주 방문한 사이트로 채움 (F7) |
 | | `favicon` | 바로가기 · 별궤도 서고 카드의 사이트 아이콘 (F7 · F10) |
 | | `bookmarks` | 즐겨찾기를 읽어 별궤도 서고 카드로 보여 줌 (F10, 읽기만 함) |
+| | `sessions` | 최근 닫은 탭 목록을 읽고 되살림 (F13) |
 | `host_permissions` | `https://developer-lostark.game.onstove.com/*` | 로스트아크 API (원정대 · 일정 · 거래소 시세 F11 — F11은 권한을 새로 늘리지 않음: 주소 · `alarms` · `notifications` 모두 이미 있음) |
 | | `https://script.google.com/*`, `https://script.googleusercontent.com/*` | 밸패 사이트 JSON (응답이 googleusercontent로 넘어감) |
 | | `https://suggestqueries.google.com/*` | 검색어 자동 완성 (F7) |

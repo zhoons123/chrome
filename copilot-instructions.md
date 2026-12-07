@@ -67,6 +67,9 @@
 - 같은 카드를 되풀이해 채우지 않는다. 자리 순서는 `fillOrder()`: 가운데 줄 3장 → 위 2장 → 아래 2장 → 이후 가운데 · 위 · 아래 한 장씩 (사용자 결정, 2026-12-05). 화면에는 최대 120개(`MAX_GALLERY_ITEMS`).
 - 즐겨찾기가 없으면 바로가기 + 샘플 사이트(`SAMPLE_SITES`)와 "샘플" 띠.
 
+## 탭 복원 (prd.md F13)
+- `newtab/restore-view.js`의 `setupRestore()`. 버튼 `#restore-open`(`.quick-btn.restore-open`, `.restore-wrap` 안 — 날씨 버튼 왼쪽)은 `aria-expanded`로 위젯 버튼과 같은 켜짐 효과, 팝오버 `#restore-pop` · 목록 `#restore-list`. `chrome.sessions.getRecentlyClosed()`에서 이 새 탭 자신(`chrome.runtime.getURL('')` · chrome://newtab)을 빼고 최근 5개(`MAX_ITEMS`), 누르면 `chrome.sessions.restore(sessionId)`. 바깥 클릭 · Esc로 닫힘, 키보드로 열 때만 첫 항목에 포커스. 저장하는 값 없음. 아이콘은 `faviconUrl()`(lib/shortcuts.js), 제목 · 주소는 textContent.
+
 ## 메모 (prd.md F12)
 - `newtab/memo.js`의 `setupMemo()`. 메모는 여러 장 — `KEYS.MEMOS` = `[{ id, title, body, pin: { left, top, closed? } | null, size: { width, height } | null }]` 하나에 모두 저장(예전 한 장짜리 `KEYS.MEMO` · `MEMO_PIN` · `MEMO_SIZE`는 처음 열 때 첫 메모로 옮기고 지운다). 카드는 `makeCard()`가 `<article class="panel widget memo" data-memo-id>`로 만든다 — 패널 액자 · 끌어서 끄기 CSS를 그대로 쓰고, `panels.js`는 `.quick-btn[data-panel]`만 다루므로 메모를 건드리지 않는다(바깥 클릭 · Esc로 닫히지 않음).
 - 여는 버튼 `#memo-open`(위젯 버튼과 같은 `.quick-btn` 모양, `data-panel` 없음) = 모두 열기/모두 닫기, 마우스를 올리면(`.memo-btns:hover` · `:focus-within`) 오른쪽에 `#memo-add`(+) = 한 장 추가(제한 없음). 검색창 → 메모 → 즐겨찾기 사이는 위젯 버튼 → 검색창과 같은 `--stack-gap`(34px).
