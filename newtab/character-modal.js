@@ -59,7 +59,7 @@ function draw() {
     el('div', { class: 'cm-side' },
       profile(),
       armorySection()),
-    // 오른쪽: 일일/주간 숙제 → 이번 주 레이드 (사용자 결정, 2026-12-06)
+    // 오른쪽: 일일/주간 숙제 → 이번 주 레이드 → 맨 오른쪽 아래 "원정대 목록" 버튼 (사용자 결정, 2026-12-06 · 12-07)
     el('section', { class: 'cm-week' },
       el('h3', { class: 'cm-section-title' }, '일일/주간 숙제'),
       dailies(),

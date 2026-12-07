@@ -1420,11 +1420,10 @@ label.cm-daily:hover:not(.done) { box-shadow: inset 0 0 0 2px var(--accent); }
 .cm-core-tip-empty { color: var(--text-sub); }
 @media (prefers-reduced-motion: reduce) { .cm-core-tip { transition: none; } }
 
-/* 오른쪽 맨 아래 "원정대 목록" 버튼 */
+/* "원정대 목록" 버튼은 모달 오른쪽 아래 구석에 (사용자 결정, 2026-12-07 — 예전엔 이번 주 레이드 밑 남은 공간의 세로 가운데) */
 .cm-roster-open {
-  justify-self: stretch;
-  align-self: center;
-  margin-top: -14px; /* 위 줄과의 gap(14px)을 빼야 성당 밑 남은 공간의 정확한 가운데 */
+  justify-self: end;
+  align-self: end;
   padding: 11px 16px;
   border: 2px solid var(--edge-line);
   border-radius: 12px;
