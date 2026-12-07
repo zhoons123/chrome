@@ -41,6 +41,10 @@ export async function setupPanels() {
 
   const show = (id, { focus = true } = {}) => {
     const panel = $(id);
+    if (pins[id]?.closed) {
+      delete pins[id].closed; // X 버튼으로 껐던 고정 패널을 다시 켰다 → 다음 새 탭부터 다시 열려 있게
+      savePins();
+    }
     if (isPinned(id)) place(panel, pins[id].left, pins[id].top);
     else resetPlace(panel); // 고정 안 한 패널은 항상 기본 위치에서
     panel.classList.add('open');
@@ -122,6 +126,14 @@ export async function setupPanels() {
       onEnd: (moved) => {
         if (moved && isPinned(id)) savePins(); // 고정된 패널은 옮긴 자리가 새 고정 위치
       },
+      // 6시 방향 X 버튼에 놓으면 패널을 끈다 — 위젯 버튼은 꺼진 상태, 압핀 고정은 그대로 (사용자 결정, 2026-12-07)
+      onDrop: (from) => {
+        if (isPinned(id)) {
+          pins[id] = { ...from, closed: true }; // 고정 위치는 끌기 전 그대로, 새 탭을 열어도 닫힌 채로
+          savePins();
+        }
+        hide(id);
+      },
     });
   }
 
@@ -155,6 +167,6 @@ export async function setupPanels() {
     for (const id of open) if (isPinned(id)) place($(id), pins[id].left, pins[id].top);
   });
 
-  // 새 탭을 열면 고정한 패널은 그 자리에 바로 열어 둔다
-  for (const id of ids) if (isPinned(id)) show(id, { focus: false });
+  // 새 탭을 열면 고정한 패널은 그 자리에 바로 열어 둔다 (X 버튼으로 끈 패널은 닫힌 채로)
+  for (const id of ids) if (isPinned(id) && !pins[id].closed) show(id, { focus: false });
 }

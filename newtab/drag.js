@@ -6,11 +6,69 @@ const DRAG_THRESHOLD = 4;
 /** 이 요소 위에서 누르면 끌지 않고 원래 동작(클릭 · 입력)을 한다 */
 const INTERACTIVE = 'button, a, input, label, select, textarea';
 
+/** 마우스가 X 버튼 가운데에서 이만큼(px) 안에 들어오면 카드가 빨려 들어간다 */
+const DROP_RADIUS = 90;
+/** 놓았을 때 빨려 들어가 사라지는 시간 (CSS .drop-gone과 맞춘다) */
+const DROP_GONE_MS = 260;
+
+const reducedMotion = () => window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+
+/**
+ * 끄는 동안 화면 6시 방향에 뜨는 X 버튼 (사용자 결정, 2026-12-07) — 모든 카드가 한 개를 같이 쓴다.
+ * 끌기 전용 표시라 Tab으로 가지 않게 버튼이 아닌 div로 두고 화면 읽기에서도 뺀다.
+ */
+let dropZone = null;
+function getDropZone() {
+  if (dropZone) return dropZone;
+  dropZone = document.createElement('div');
+  dropZone.className = 'drop-zone';
+  dropZone.setAttribute('aria-hidden', 'true');
+  const ns = 'http://www.w3.org/2000/svg';
+  const svg = document.createElementNS(ns, 'svg');
+  svg.setAttribute('viewBox', '0 0 24 24');
+  const path = document.createElementNS(ns, 'path');
+  path.setAttribute('d', 'M6 6l12 12M18 6L6 18');
+  svg.append(path);
+  const label = document.createElement('span');
+  label.className = 'drop-zone-label';
+  label.textContent = '여기에 놓으면 끄기';
+  dropZone.append(svg, label);
+  document.body.append(dropZone);
+  return dropZone;
+}
+
+/** 마우스가 X 버튼 근처인지 */
+function isNearDropZone(zone, x, y) {
+  const r = zone.getBoundingClientRect();
+  return Math.hypot(x - (r.left + r.width / 2), y - (r.top + r.height / 2)) < DROP_RADIUS;
+}
+
+/** 카드 가운데에서 X 버튼 가운데까지 — 빨려 들어가는 방향 (CSS 변수 --suck-x · --suck-y) */
+function aimAtDropZone(el, zone) {
+  const z = zone.getBoundingClientRect();
+  const cx = el.offsetLeft + el.offsetWidth / 2;
+  const cy = el.offsetTop + el.offsetHeight / 2;
+  el.style.setProperty('--suck-x', `${Math.round(z.left + z.width / 2 - cx)}px`);
+  el.style.setProperty('--suck-y', `${Math.round(z.top + z.height / 2 - cy)}px`);
+}
+
+/** 빨려 들어간 효과를 끄면서 지운다 — 되돌아오는 움직임이 보이지 않게 */
+function clearSuck(el) {
+  el.style.transition = 'none';
+  el.classList.remove('drop-near', 'drop-gone');
+  el.style.removeProperty('--suck-x');
+  el.style.removeProperty('--suck-y');
+  void el.offsetWidth; // 지금 상태를 한 번 그리게 해 transition 없이 바뀌게
+  el.style.transition = '';
+}
+
 /** 요소를 (left, top)에 놓되 화면 밖으로 나가지 않게 맞춘다 → 실제로 놓인 위치 */
 export function clampPosition(el, left, top) {
-  const rect = el.getBoundingClientRect();
-  const x = Math.min(Math.max(0, left), Math.max(0, window.innerWidth - rect.width));
-  const y = Math.min(Math.max(0, top), Math.max(0, window.innerHeight - rect.height));
+  // 원래 크기로 잰다 — X 버튼 쪽으로 빨려 들며 작아진 동안(scale)에도 화면 밖으로 밀리지 않게
+  const width = el.offsetWidth;
+  const height = el.offsetHeight;
+  const x = Math.min(Math.max(0, left), Math.max(0, window.innerWidth - width));
+  const y = Math.min(Math.max(0, top), Math.max(0, window.innerHeight - height));
   el.style.left = `${Math.round(x)}px`;
   el.style.top = `${Math.round(y)}px`;
   el.style.right = 'auto';
@@ -27,11 +85,14 @@ export function resetPosition(el) {
 /**
  * 아무 곳이나 잡고 끌어 옮기기
  * @param {HTMLElement} el
- * @param {{ canStart?: (e: PointerEvent) => boolean, onMove?: (pos) => void, onEnd?: (moved: boolean) => void }} hooks
+ * onDrop을 주면 끄는 동안 6시 방향에 X 버튼이 뜨고, 그 위에서 놓으면 카드는 끌기 전 자리로 돌아간 뒤
+ * onDrop(끌기 전 위치)이 불린다 (이때 onEnd는 부르지 않는다 — 압핀 위치를 X 버튼 자리로 저장하지 않게).
+ * @param {{ canStart?: (e: PointerEvent) => boolean, onMove?: (pos) => void, onEnd?: (moved: boolean) => void, onDrop?: (startPos: { left: number, top: number }) => void }} hooks
  */
-export function makeDraggable(el, { canStart = () => true, onMove = () => {}, onEnd = () => {} } = {}) {
+export function makeDraggable(el, { canStart = () => true, onMove = () => {}, onEnd = () => {}, onDrop = null } = {}) {
   let start = null;
   let dragging = false;
+  let near = false;
 
   el.addEventListener('pointerdown', (e) => {
     if (e.button !== 0 || e.target.closest(INTERACTIVE) || !canStart(e)) return;
@@ -50,16 +111,39 @@ export function makeDraggable(el, { canStart = () => true, onMove = () => {}, on
       if (Math.hypot(dx, dy) < DRAG_THRESHOLD) return;
       dragging = true;
       el.classList.add('dragging');
+      if (onDrop) getDropZone().classList.add('show');
     }
     onMove(clampPosition(el, start.left + dx, start.top + dy));
+    if (onDrop) {
+      const zone = getDropZone();
+      near = isNearDropZone(zone, e.clientX, e.clientY);
+      zone.classList.toggle('near', near);
+      if (near) aimAtDropZone(el, zone);
+      el.classList.toggle('drop-near', near);
+    }
   });
-  const end = () => {
+  const end = (e) => {
     if (!start) return;
     const moved = dragging;
+    const dropped = Boolean(onDrop) && moved && near && e.type === 'pointerup';
+    const from = { left: Math.round(start.left), top: Math.round(start.top) };
     start = null;
     dragging = false;
+    near = false;
     el.classList.remove('dragging');
-    onEnd(moved);
+    if (onDrop) getDropZone().classList.remove('show', 'near');
+    if (!dropped) {
+      el.classList.remove('drop-near');
+      onEnd(moved);
+      return;
+    }
+    // X 버튼 속으로 사라진 뒤 끈다 → 다시 켤 때를 위해 자리는 끌기 전으로
+    el.classList.add('drop-gone');
+    setTimeout(() => {
+      onDrop(from);
+      clearSuck(el);
+      clampPosition(el, from.left, from.top);
+    }, reducedMotion() ? 0 : DROP_GONE_MS);
   };
   el.addEventListener('pointerup', end);
   el.addEventListener('pointercancel', end);

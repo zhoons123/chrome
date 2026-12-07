@@ -51,6 +51,7 @@
 - Open-Meteo는 키 없이 호출한다. 지역은 설정의 `location`(없으면 `DEFAULT_LOCATION` 서울), 캐시는 30분.
 - 한국 도시 검색은 "서울특별시"처럼 정식 이름으로만 잡히므로 `searchPlaces()`가 뒤붙임(시·광역시·특별시…)을 붙여 함께 찾고 인구순으로 정렬한다.
 - 날씨 아이콘은 `newtab/weather-view.js`에서 SVG로 직접 그리고, 색은 `--wx-*` 변수로 둔다.
+- 끌어서 끄기 (사용자 결정, 2026-12-07): `makeDraggable()`에 `onDrop`을 주면 끄는 동안 6시 방향 X 버튼(`.drop-zone`, 한 개를 같이 씀)이 뜨고, 마우스가 `DROP_RADIUS` 안이면 카드에 `.drop-near`(`--suck-x` · `--suck-y`로 버튼 쪽 `translate` · `scale` — 패널 `transform`과 겹치지 않게 따로 쓰는 속성), 놓으면 `.drop-gone` 뒤 `onDrop(끌기 전 위치)` — 이때 `onEnd`는 부르지 않아 압핀 위치를 버튼 자리로 저장하지 않는다. 패널은 `hide()` + 고정이면 `pins[id] = { ...끌기 전, closed: true }`(새 탭에서 닫힌 채, 버튼으로 열면 `closed`를 지움), 날씨는 `setWeatherHidden(true)`. `clampPosition()`은 작아진 동안에도 맞게 `offsetWidth`로 잰다.
 - 날씨 위젯은 `newtab/drag.js`로 끌고, 압핀 위치는 `KEYS.WEATHER_PIN`(패널의 `PANEL_PINS`와 따로 — 서로 덮어쓰지 않게).
 - 위젯의 오늘 날짜는 `formatDateLabel()`(KST)로 그리고 1분마다 확인해 자정에 바뀐다. 그 오른쪽에 나침반 아이콘 + `shortPlaceName()`(lib/weather-api.js)으로 줄인 지역 이름 (특별시 · 광역시 · 시 · 군 · 구 · 읍 · 면 · 동 · 리를 뗌, 한 글자만 남으면 그대로).
 - 최저/최고 기온은 현재 기온 오른쪽에 굵게(`.wx-now-row`). 오른쪽 아래 온도계 버튼(`#weather-toggle`)으로 위젯을 켜고 끄며 상태는 `KEYS.WEATHER_HIDDEN`. 꺼도 날씨는 계속 받는다 (배경 장면 · 날씨 효과가 씀).
