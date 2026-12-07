@@ -454,8 +454,10 @@ button { font: inherit; color: inherit; }
 
 /* ───────── 검색창 아래: 별궤도 서고 여는 버튼 자리 (바로가기 타일은 서고 안 카드로 옮김, prd.md F7) ───────── */
 .shortcuts {
+  /* 검색창 → 메모 버튼 → 즐겨찾기 • 북마크 버튼 사이를 같은 간격으로 (사용자 결정, 2026-12-07) */
+  --below-search-gap: 14px;
   max-width: 620px;
-  margin: 14px auto 0;
+  margin: var(--below-search-gap) auto 0;
   /* 검색창과 같이 처음엔 숨김 */
   opacity: 0;
   transform: translateY(18px);
@@ -466,10 +468,8 @@ button { font: inherit; color: inherit; }
 }
 .shortcuts.show { opacity: 1; transform: none; pointer-events: auto; }
 /* 메모 버튼 → 그 밑에 즐겨찾기 • 북마크 버튼, 한 줄에 하나씩 (prd.md F12) */
-.shortcuts { display: flex; flex-direction: column; align-items: center; }
-.shortcuts .orbit-open + .orbit-open { margin-top: 12px; }
-.memo-open-icon { width: 17px; height: 17px; margin-left: -4px; }
-.memo-open[aria-expanded="true"] { box-shadow: var(--shadow), 0 0 0 3px var(--gold-glow), 0 0 20px var(--gold-glow); }
+.shortcuts { display: flex; flex-direction: column; align-items: center; gap: var(--below-search-gap); }
+.shortcuts .orbit-open { margin-top: 0; }
 /* 바로가기 추가·수정 창 */
 .shortcut-dialog {
   width: min(400px, calc(100vw - 40px));
@@ -3028,7 +3028,7 @@ html.orbit-mode { overflow: hidden; }
   top: 170px;
   left: 24px;
   right: auto;
-  z-index: 18; /* 위젯 패널(19~)보다 한 칸 아래 */
+  z-index: 40; /* 늘 모든 패널(19~)과 날씨 위젯 · 아래 버튼 위에 (사용자 결정, 2026-12-07) — 6시 방향 X 버튼(70)보다는 아래 */
   box-sizing: border-box; /* 저장한 크기 = 보이는 크기 */
   width: 300px;
   height: 240px;
@@ -3043,14 +3043,16 @@ html.orbit-mode { overflow: hidden; }
   resize: both;
   transform-origin: top left;
 }
-.memo .widget-head { flex: none; margin-bottom: 10px; padding-bottom: 9px; }
+/* 제목은 가운데 (사용자 결정, 2026-12-07) — 압핀은 오른쪽 끝에 따로 띄워 제목이 한가운데에 오게 */
+.memo .widget-head { flex: none; justify-content: center; margin-bottom: 10px; padding-bottom: 9px; }
+.memo .widget-head .pin-btn { position: absolute; top: 50%; right: 0; translate: 0 calc(-50% - 4px); }
 /* 제목: 글자만큼만 넓어서 남는 제목 줄을 잡고 끌 수 있다 */
 .memo-title {
   field-sizing: content;
   min-width: 3em;
-  max-width: calc(100% - 44px);
+  max-width: calc(100% - 88px); /* 양쪽에 압핀 자리만큼 비워 가운데를 지킨다 */
   padding: 2px 4px;
-  margin-left: -4px;
+  text-align: center;
   border: 0;
   border-radius: 6px;
   background: transparent;
@@ -3064,7 +3066,6 @@ html.orbit-mode { overflow: hidden; }
 .memo-title::placeholder, .memo-body::placeholder { color: var(--text-faint); opacity: 1; }
 .memo-title:hover, .memo-body:hover { background: var(--accent-soft); }
 .memo-title:focus, .memo-body:focus { outline: none; background: var(--accent-soft); }
-.memo .widget-head .pin-btn { margin-left: auto; }
 .memo-body {
   flex: 1;
   min-height: 0;

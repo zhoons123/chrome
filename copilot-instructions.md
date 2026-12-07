@@ -68,7 +68,7 @@
 - 즐겨찾기가 없으면 바로가기 + 샘플 사이트(`SAMPLE_SITES`)와 "샘플" 띠.
 
 ## 메모 (prd.md F12)
-- `newtab/memo.js`의 `setupMemo()`. 카드는 `<article class="panel widget memo" id="memo">` — 패널 액자 · 끌어서 끄기 CSS를 그대로 쓰고, `panels.js`는 `.quick-btn[data-panel]`만 다루므로 메모를 건드리지 않는다(바깥 클릭 · Esc로 닫히지 않음). 여는 버튼 `#memo-open`은 `#shortcuts` 안 "즐겨찾기 • 북마크" 위.
+- `newtab/memo.js`의 `setupMemo()`. 카드는 `<article class="panel widget memo" id="memo">` — 패널 액자 · 끌어서 끄기 CSS를 그대로 쓰고, `panels.js`는 `.quick-btn[data-panel]`만 다루므로 메모를 건드리지 않는다(바깥 클릭 · Esc로 닫히지 않음). 여는 버튼 `#memo-open`은 `#shortcuts` 안 "즐겨찾기 • 북마크" 위 — 위젯 버튼과 같은 `.quick-btn` 모양(`data-panel`이 없어 panels.js 대상 아님), 검색창 → 메모 → 즐겨찾기 사이는 같은 `--below-search-gap`. 카드는 `z-index: 40`으로 늘 패널 위(6시 방향 X 버튼 70보다는 아래), 제목은 가운데(압핀은 오른쪽 끝에 띄움).
 - 제목은 `<input id="memo-title" placeholder="제목">`(`field-sizing: content`라 남는 제목 줄을 잡고 끈다), 내용은 `<textarea id="memo-body" placeholder="내용을 입력해주세요.">`. 저장 버튼 없이 입력 0.4초 뒤 · blur · `pagehide`에 `KEYS.MEMO`({ title, body }). 다른 탭 변경은 `storage.onChanged`로 받되 포커스 중인 칸은 덮지 않는다.
 - 크기는 CSS `resize: both`(`box-sizing: border-box`, 최소 40×40)로 바꾸고 `ResizeObserver`가 `KEYS.MEMO_SIZE`에 저장. 압핀 위치는 `KEYS.MEMO_PIN`({ left, top, closed? } — 패널과 같은 규칙).
 
