@@ -12,6 +12,27 @@ const INTERACTIVE = 'button, a, input, label, select, textarea';
  */
 const KEEP_VISIBLE = 56;
 
+/**
+ * 카드 테두리(바깥 금테 ~ 안쪽 테두리선)를 잡아도 끈다 (사용자 결정, 2026-12-07).
+ * 바깥 2px 테두리 + 안쪽 선(6px 안 · 1.5px)까지 덮도록 가장자리에서 이만큼(px).
+ */
+const EDGE_GRAB = 10;
+/** 크기를 바꾸는 카드(메모)의 오른쪽 아래 모서리는 끌기 대신 크기 조절 손잡이로 남긴다 */
+const RESIZE_CORNER = 20;
+
+/** 이 점이 카드 테두리 위인지 — 스크롤바 · 크기 조절 모서리는 빼고 */
+function onGrabEdge(el, x, y) {
+  const r = el.getBoundingClientRect();
+  const dx = x - r.left;
+  const dy = y - r.top;
+  if (dx < 0 || dy < 0 || dx > r.width || dy > r.height) return false;
+  // 세로 스크롤바 위(테두리 안쪽 · 내용 오른쪽)는 스크롤에 양보
+  const scrollbarLeft = el.clientLeft + el.clientWidth;
+  if (dx > scrollbarLeft && dx < r.width - el.clientLeft) return false;
+  if (getComputedStyle(el).resize !== 'none' && r.width - dx < RESIZE_CORNER && r.height - dy < RESIZE_CORNER) return false;
+  return dx < EDGE_GRAB || dy < EDGE_GRAB || r.width - dx < EDGE_GRAB || r.height - dy < EDGE_GRAB;
+}
+
 /** 마우스가 X 버튼 가운데에서 이만큼(px) 안에 들어오면 카드가 빨려 들어간다 */
 const DROP_RADIUS = 90;
 /** 놓았을 때 빨려 들어가 사라지는 시간 (CSS .drop-gone과 맞춘다) */
@@ -101,7 +122,8 @@ export function makeDraggable(el, { canStart = () => true, onMove = () => {}, on
   let near = false;
 
   el.addEventListener('pointerdown', (e) => {
-    if (e.button !== 0 || e.target.closest(INTERACTIVE) || !canStart(e)) return;
+    if (e.button !== 0 || e.target.closest(INTERACTIVE)) return;
+    if (!canStart(e) && !onGrabEdge(el, e.clientX, e.clientY)) return; // 제목 줄 등이 아니어도 테두리면 끈다
     const rect = el.getBoundingClientRect();
     start = { x: e.clientX, y: e.clientY, left: rect.left, top: rect.top, pointerId: e.pointerId };
     dragging = false;
@@ -110,7 +132,12 @@ export function makeDraggable(el, { canStart = () => true, onMove = () => {}, on
     e.preventDefault(); // 끄는 동안 글자가 선택되지 않게
   });
   el.addEventListener('pointermove', (e) => {
-    if (!start || e.pointerId !== start.pointerId) return;
+    // 끌기 전: 테두리 위면 잡는 손 커서로 알려 준다
+    if (!start) {
+      el.classList.toggle('edge-grab', !e.target.closest(INTERACTIVE) && onGrabEdge(el, e.clientX, e.clientY));
+      return;
+    }
+    if (e.pointerId !== start.pointerId) return;
     const dx = e.clientX - start.x;
     const dy = e.clientY - start.y;
     if (!dragging) {
@@ -153,4 +180,5 @@ export function makeDraggable(el, { canStart = () => true, onMove = () => {}, on
   };
   el.addEventListener('pointerup', end);
   el.addEventListener('pointercancel', end);
+  el.addEventListener('pointerleave', () => { if (!start) el.classList.remove('edge-grab'); });
 }
