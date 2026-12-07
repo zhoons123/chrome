@@ -2630,96 +2630,6 @@ html.orbit-mode { overflow: hidden; }
 /* 아이템 레벨 · 전투력 숫자 사이를 조금 좁힌다 — 원정대 숙제 패널 · 캐릭터 상세 모달(위 숫자 · 원정대 목록 카드) (사용자 결정, 2026-12-07) */
 .char-ilvl, .char-power, .cm-stat-value, .cm-roster-ilvl, .cm-roster-power { letter-spacing: -0.03em; }
 
-/* ───────── 오늘의 일정 — 일정 상세 모달 (prd.md F4 "일정 상세 모달", 사용자 결정 2026-12-07) ─────────
-   액자 · 닫기는 캐릭터 상세 모달(.char-modal). 모달은 카드 3장 너비에 맞춰 작게, 높이는 내용만큼.
-   모든 카드는 같은 크기(--sm-card-w × --sm-card-h) — 섬 · 보스 · 게이트가 한 줄에 3장씩 가로로 */
-.schedule-modal {
-  --sm-card-w: 196px;
-  --sm-card-h: 236px;
-  --sm-gap: 16px;
-  width: min(calc(var(--sm-card-w) * 3 + var(--sm-gap) * 2 + 144px), calc(100vw - 48px)); /* 여백 · 스크롤바 몫 */
-  height: auto;
-  max-height: calc(100vh - 48px);
-}
-.schedule-modal .char-modal-inner {
-  height: auto;
-  max-height: calc(100vh - 52px);
-  padding: 34px 40px 36px;
-}
-.schedule-modal .char-modal-close { top: 16px; right: 18px; }
-.sm-body { display: grid; gap: 22px; }
-.sm-title { margin: 0; padding-left: 12px; font-family: var(--font-title); font-size: 18px; font-weight: 800; color: var(--title); }
-.sm-demo { margin: -12px 0 0; padding-left: 12px; font-size: 13px; color: var(--text-sub); }
-.sm-section { display: grid; gap: 12px; padding: 4px 12px 0; border-radius: 14px; }
-.sm-section + .sm-section { padding-top: 20px; border-top: 1px solid var(--gold-line); }
-/* 누른 종류의 칸은 잠깐 빛나서 어디인지 보이게 */
-.sm-section.focused { animation: sm-focus 1.4s ease-out; }
-@keyframes sm-focus { 0%, 35% { box-shadow: 0 0 0 2px var(--accent), 0 0 18px var(--gold-glow); } 100% { box-shadow: 0 0 0 2px transparent; } }
-.sm-head { display: flex; align-items: baseline; justify-content: space-between; gap: 12px; }
-.sm-name { margin: 0; font-size: 16px; font-weight: 700; color: var(--title); }
-.sm-state { font-size: 14px; font-weight: 600; color: var(--gold-ink); font-variant-numeric: tabular-nums; }
-.sm-section.no-today .sm-state { color: var(--text-faint); }
-.sm-section.no-today .sm-name { color: var(--text-sub); }
-.sm-empty { margin: 0; padding: 18px 0; font-size: 14px; color: var(--text-faint); text-align: center; }
-/* 카드가 3장보다 적어도(예: 섬 2장) 가운데로 모이게 */
-.sm-cards {
-  display: flex;
-  flex-wrap: wrap;
-  gap: var(--sm-gap);
-  justify-content: center;
-  margin: 0;
-  padding: 0;
-  list-style: none;
-}
-.sm-card {
-  box-sizing: border-box;
-  flex: none;
-  width: var(--sm-card-w);
-  height: var(--sm-card-h);
-  display: grid;
-  grid-template-rows: auto minmax(0, 1fr) auto;
-  justify-items: center;
-  align-items: center;
-  gap: 8px;
-  padding: 14px 12px 12px;
-  border-radius: 14px;
-  background: var(--card);
-  box-shadow: inset 0 0 0 2px var(--edge-line);
-  text-align: center;
-}
-.sm-section.no-today .sm-card { opacity: 0.72; }
-.sm-photo {
-  display: grid;
-  place-items: center;
-  width: 120px;
-  height: 120px;
-  overflow: hidden;
-  border-radius: 12px;
-  background: color-mix(in srgb, var(--gold-line) 35%, transparent);
-  box-shadow: inset 0 0 0 1.5px var(--inner-line);
-}
-.sm-photo img { width: 100%; height: 100%; object-fit: cover; }
-.sm-initial { font-family: var(--font-title); font-size: 44px; font-weight: 800; color: var(--gold-ink); }
-.sm-card-name {
-  display: -webkit-box;
-  -webkit-box-orient: vertical;
-  -webkit-line-clamp: 2;
-  overflow: hidden;
-  font-size: 15px;
-  font-weight: 700;
-  line-height: 1.3;
-  color: var(--title);
-  word-break: keep-all;
-}
-.sm-card-time { font-size: 14px; font-weight: 700; color: var(--gold-ink); font-variant-numeric: tabular-nums; }
-/* 패널의 여는 곳: 다음 일정 카드 · 종류 이름 */
-.next-card.opens { cursor: pointer; }
-.next-card.opens:hover { box-shadow: 0 0 14px var(--gold-glow); }
-.next-card.opens:focus-visible, .event-open:focus-visible { outline: 2px solid var(--accent); outline-offset: 2px; }
-.event-open { padding: 0; border: 0; background: none; color: inherit; font: inherit; font-weight: 600; font-size: 14px; cursor: pointer; }
-.event-open:hover { color: var(--accent); text-decoration: underline; text-underline-offset: 3px; }
-@media (prefers-reduced-motion: reduce) { .sm-section.focused { animation: none; } }
-
 /* ───────── 거래소 시세 — 품목 상세 모달 (prd.md F11 "품목 상세 모달", 사용자 결정 2026-12-07) ─────────
    액자 · 닫기는 캐릭터 상세 모달(.char-modal). 그래프는 newtab/market-modal.js가 칸의 실제 너비로 그린다 */
 .mk-row.opens { cursor: pointer; transition: box-shadow 0.15s ease; }
@@ -2843,7 +2753,7 @@ html.orbit-mode { overflow: hidden; }
 .mm-tip-gold { font-size: 16px; font-weight: 800; color: var(--gold-ink); }
 .mm-empty { margin: 0; padding: 140px 0; text-align: center; font-size: 14px; color: var(--text-faint); }
 .mm-hint { margin: -4px 0 0; font-size: 12.5px; color: var(--text-faint); text-align: right; }
-/* 별(관심 품목 등록 · 취소) · 종(금액 알림) — 예전 현재 최저가 자리 */
+/* 별(관심 품목 등록 · 취소) — 예전 현재 최저가 자리 (종 버튼은 없앰, 사용자 결정 2026-12-07) */
 .mm-tools { display: flex; gap: 8px; flex: none; }
 .mm-tool {
   display: grid;
@@ -2865,7 +2775,7 @@ html.orbit-mode { overflow: hidden; }
 .mm-star.on svg { animation: mm-star-pop 0.3s ease-out; }
 @keyframes mm-star-pop { 50% { transform: scale(1.25); } }
 .mm-tool:disabled { opacity: 0.45; cursor: not-allowed; }
-/* 금액 알림 카드: 제목 → 금액 칸 → 방향 · 저장 (종 버튼은 금액 칸으로 데려감) */
+/* 금액 알림 설정 카드: 제목 → 금액 칸 → 방향 · 저장 */
 .mm-alert {
   display: grid;
   align-content: start;
