@@ -2831,7 +2831,7 @@ html.orbit-mode { overflow: hidden; }
 .mm-tool:disabled { opacity: 0.45; cursor: not-allowed; }
 /* 새로고침 중: 아이콘이 돈다 (흐리게 하지 않음) */
 .mm-refresh.spinning:disabled { opacity: 1; cursor: progress; }
-.mm-refresh.spinning svg { animation: mm-spin 0.8s linear infinite; }
+.mm-refresh.spinning svg { animation: mm-spin 0.8s linear var(--spin-delay, 0s) infinite; }
 @keyframes mm-spin { to { transform: rotate(360deg); } }
 @media (prefers-reduced-motion: reduce) { .mm-refresh.spinning svg { animation-duration: 2.4s; } }
 /* 금액 알림 설정 카드: 제목 → 금액 칸 → 방향 · 저장 */

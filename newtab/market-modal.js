@@ -22,6 +22,9 @@ let resizeObserver = null;
 let actions = null;    // 패널(market-view.js)이 넘겨준 동작 { register, unregister, setTarget, search, categories, preview }
 let message = '';      // 별 버튼 · 새로고침 · 금액 알림 설정이 실패했을 때 안내
 let refreshing = null; // 새로고침 중인 품목 id (버튼이 돌고 다시 누를 수 없음)
+let refreshStart = 0; // 새로고침을 누른 시각 — 다시 그려진 아이콘도 같은 각도에서 이어 돌게
+const SPIN_TURN_MS = 800; // 아이콘 한 바퀴 (CSS mm-spin 0.8s와 같게)
+const MIN_SPIN_TURNS = 2; // 빨리 끝나도 적어도 2바퀴는 돈다 (사용자 결정, 2026-12-08)
 // 오른쪽 위 검색창 — 모달을 열 때 한 번 만들어 다시 그릴 때마다 옮겨 붙인다 (입력한 글자 · 결과가 남게)
 let finder = null;     // { box, form, input, select, results, hits, status }
 
@@ -247,6 +250,8 @@ function tools() {
       class: `mm-tool mm-refresh${busy ? ' spinning' : ''}`, type: 'button',
       title: '시세 새로고침', 'aria-label': `${item.name} 시세 새로고침`,
       'aria-busy': String(busy), disabled: busy || current.loading,
+      // 도는 중에 다시 그려져도(패널 갱신 등) 처음부터가 아니라 지금 각도에서 이어 돈다
+      style: busy ? `--spin-delay: ${-(Date.now() - refreshStart)}ms` : null,
       onclick: refreshCurrent,
     }, refreshIcon()),
     el('button', {
@@ -263,13 +268,16 @@ async function refreshCurrent() {
   const { item, registered, quote } = current;
   const id = item.id;
   refreshing = id;
+  refreshStart = Date.now();
   message = '';
   draw();
   try {
     const fresh = await actions.refreshItem(item, { registered, prev: quote });
+    await finishSpin();
     // 등록한 품목은 패널이 다시 그리며 모달도 바뀐다. 미리 보기는 여기서 바꾼다
     if (!registered && fresh && current?.id === id) current = { ...current, quote: { ...current.quote, ...fresh } };
   } catch (err) {
+    await finishSpin();
     if (current?.id === id) message = err.message || '시세를 새로 받지 못했어요. 잠시 뒤 다시 해 주세요.';
   } finally {
     refreshing = null;
@@ -277,6 +285,14 @@ async function refreshCurrent() {
   if (current?.id !== id) return;
   draw();
   $('market-modal-body').querySelector('.mm-refresh')?.focus({ preventScroll: true });
+}
+
+/** 받기가 끝나도 아이콘이 적어도 2바퀴 · 바퀴가 딱 끝나는 자리까지 돌고 멈추게 기다린다 (움직임 줄이기면 바로) */
+function finishSpin() {
+  if (matchMedia('(prefers-reduced-motion: reduce)').matches) return Promise.resolve();
+  const elapsed = Date.now() - refreshStart;
+  const turns = Math.max(MIN_SPIN_TURNS, Math.ceil(elapsed / SPIN_TURN_MS));
+  return new Promise((r) => setTimeout(r, turns * SPIN_TURN_MS - elapsed));
 }
 
 function refreshIcon() {
