@@ -5,7 +5,7 @@
 
 import { el, svgEl, replaceChildren } from '../lib/dom.js';
 import { KEYS, getApiKey } from '../lib/storage.js';
-import { MARKET_STORE, MAX_WATCH, isReached, changeRate, formatGold, rateLabel } from '../lib/market.js';
+import { MARKET_STORE, MAX_WATCH, isReached, changeRate, formatGold, rateLabel, chartStats } from '../lib/market.js';
 import { createDemoMarketStore } from '../lib/demo.js';
 import { errorMessage } from '../lib/loa-api.js';
 import { formatAgo } from '../lib/time.js';
@@ -106,7 +106,7 @@ function row(item, quote) {
     el('div', { class: 'mk-main' },
       el('strong', { class: 'mk-name', title: item.name }, item.name),
       sub && el('span', { class: 'mk-sub' }, sub)),
-    sparkline(quote?.stats),
+    sparkline(chartStats(quote)),
     el('div', { class: 'mk-price' },
       el('strong', { class: 'mk-now', title: '현재 최저가' }, formatGold(price)),
       el('span', { class: `mk-rate ${rate.cls}`, title: '전날 평균가 대비' }, rate.text)),

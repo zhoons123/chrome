@@ -4,7 +4,7 @@
 // 액자 · 닫기는 캐릭터 상세 모달(.char-modal)과 같고, 데이터는 패널이 이미 가진 시세라 API를 더 부르지 않는다.
 
 import { el, svgEl, replaceChildren } from '../lib/dom.js';
-import { isReached, changeRate, formatGold, rateLabel } from '../lib/market.js';
+import { isReached, changeRate, formatGold, rateLabel, chartStats } from '../lib/market.js';
 import { formatDateLabel } from '../lib/time.js';
 
 const $ = (id) => document.getElementById(id);
@@ -63,7 +63,7 @@ function draw() {
   const reached = isReached(item.target, price);
   const rate = rateLabel(changeRate(quote));
   const sub = [item.bundleCount > 1 && `${item.bundleCount}개 단위`, item.grade].filter(Boolean).join(' · ');
-  const stats = quote?.stats || [];
+  const stats = chartStats(quote);
 
   replaceChildren($('market-modal-body'),
     el('header', { class: 'mm-head' },
@@ -127,9 +127,9 @@ function niceTicks(min, max, count = 5) {
 function drawChart() {
   const box = $('market-modal-chart');
   if (!box || !current) return;
-  const stats = current.quote?.stats || [];
+  const stats = chartStats(current.quote);
   if (stats.length < 2) {
-    replaceChildren(box, el('p', { class: 'mm-empty' }, '시세 기록이 아직 없어요. 하루 뒤에 다시 확인해 주세요.'));
+    replaceChildren(box, el('p', { class: 'mm-empty' }, '날짜별 평균가 기록이 없어요. 거래가 없던 날(0골드)은 그래프에서 빼요.'));
     return;
   }
 
