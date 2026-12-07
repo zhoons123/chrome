@@ -2731,14 +2731,23 @@ html.orbit-mode { overflow: hidden; }
 .market-modal {
   --mk-rise: #c94a4a;
   --mk-fall: #2f6fd0;
-  width: min(940px, calc(100vw - 48px));
-  height: fit-content; /* auto면 모달 dialog가 화면 높이까지 늘어난다 */
-  max-height: calc(100vh - 48px);
+  /* 최대 1320×860 — 왼쪽 그래프 · 오른쪽 관심 품목 목록 (사용자 결정, 2026-12-07) */
+  width: min(1320px, calc(100vw - 48px));
+  height: min(860px, calc(100vh - 48px));
 }
 :root[data-theme="dark"] .market-modal { --mk-rise: #ef6b6b; --mk-fall: #6aa6ff; }
-.market-modal .char-modal-inner { height: auto; max-height: calc(100vh - 52px); padding: 34px 44px 32px; }
+.market-modal .char-modal-inner { padding: 34px 40px 30px; }
 .market-modal .char-modal-close { top: 16px; right: 18px; }
-.mm-body { display: grid; grid-template-columns: minmax(0, 1fr); gap: 16px; } /* 그래프 SVG 너비가 칸을 넓히지 않게 */
+/* 왼쪽(넓게) 고른 품목 · 오른쪽(좁게) 목록. minmax(0, …)라 그래프 SVG 크기가 칸을 밀지 않는다 */
+.mm-body {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) minmax(260px, 320px);
+  gap: clamp(24px, 2.6vw, 40px);
+  height: 100%;
+  min-height: 0;
+}
+.mm-main { display: flex; flex-direction: column; gap: 14px; min-width: 0; min-height: 0; }
+.mm-main > * { flex: none; }
 .mm-head { display: flex; align-items: flex-end; justify-content: space-between; gap: 24px; padding-right: 48px; }
 .mm-title-box { display: grid; gap: 4px; min-width: 0; }
 .mm-title { margin: 0; font-family: var(--font-title); font-size: 22px; font-weight: 800; color: var(--title); overflow-wrap: anywhere; }
@@ -2769,15 +2778,16 @@ html.orbit-mode { overflow: hidden; }
 /* 그래프 칸: 축 · 선 · 면은 SVG, 커서 받는 칸(.mm-hit)과 말풍선(.mm-tip)은 그 위에 겹친다 */
 .mm-chart {
   position: relative;
+  flex: 1 1 auto !important; /* 남는 높이를 모두 그래프에 — 모달이 크면 그래프도 크게 */
   min-width: 0;
-  min-height: 340px;
+  min-height: 280px;
   overflow: hidden; /* 창을 줄일 때 옛 너비의 SVG가 칸을 밀지 않게 — 곧 새 너비로 다시 그림 */
   padding: 0;
   border-radius: 14px;
   background: var(--card);
   box-shadow: inset 0 0 0 1.5px var(--inner-line);
 }
-.mm-svg { display: block; overflow: visible; font-family: var(--font); font-variant-numeric: tabular-nums; }
+.mm-svg { position: absolute; top: 0; left: 0; display: block; overflow: visible; /* 칸 크기에 끼어들지 않게 */ font-family: var(--font); font-variant-numeric: tabular-nums; }
 .mm-grid { stroke: var(--gold-line); stroke-width: 1; }
 .mm-axis { stroke: var(--edge-line); stroke-width: 1.5; }
 .mm-xtick { stroke: var(--edge-line); stroke-width: 1.5; }
@@ -2812,11 +2822,70 @@ html.orbit-mode { overflow: hidden; }
 .mm-tip-gold { font-size: 16px; font-weight: 800; color: var(--gold-ink); }
 .mm-empty { margin: 0; padding: 140px 0; text-align: center; font-size: 14px; color: var(--text-faint); }
 .mm-hint { margin: -4px 0 0; font-size: 12.5px; color: var(--text-faint); text-align: right; }
+/* 오른쪽: 내가 등록한 관심 품목 — 누르면 왼쪽이 그 품목으로 */
+.mm-side {
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+  min-height: 0;
+  padding: 50px 0 0 clamp(20px, 2vw, 28px); /* 위는 닫기 버튼 자리 */
+  border-left: 1px solid var(--gold-line);
+}
+.mm-side-title { display: flex; align-items: baseline; gap: 8px; margin: 0; font-size: 16px; font-weight: 800; color: var(--title); }
+.mm-side-count { font-size: 13px; font-weight: 600; color: var(--text-sub); }
+.mm-picks {
+  display: grid;
+  align-content: start;
+  gap: 8px;
+  min-height: 0;
+  margin: 0;
+  padding: 2px 4px 4px 2px;
+  overflow-y: auto;
+  list-style: none;
+  scrollbar-width: thin;
+}
+.mm-pick {
+  box-sizing: border-box;
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) 72px auto;
+  align-items: center;
+  column-gap: 10px;
+  width: 100%;
+  padding: 10px 12px;
+  border: 0;
+  border-radius: 12px;
+  background: var(--card);
+  box-shadow: inset 0 0 0 1px var(--gold-line);
+  color: var(--text);
+  font: inherit;
+  text-align: left;
+  cursor: pointer;
+  transition: box-shadow 0.15s ease, background-color 0.15s ease;
+}
+.mm-pick:hover { box-shadow: inset 0 0 0 1.5px var(--edge-line), 0 0 12px var(--gold-glow); }
+.mm-pick:focus-visible { outline: 2px solid var(--accent); outline-offset: 2px; }
+.mm-pick.reached { box-shadow: inset 0 0 0 2px var(--edge-1), 0 0 10px var(--gold-glow); }
+/* 지금 보는 품목 */
+.mm-pick.on { background: var(--accent-soft); box-shadow: inset 0 0 0 2px var(--edge-line), 0 0 14px var(--gold-glow); }
+.mm-pick-text { display: grid; min-width: 0; }
+.mm-pick-name { font-size: 14px; font-weight: 800; color: var(--title); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.mm-pick-sub { font-size: 12px; color: var(--text-sub); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.mm-pick-price { display: grid; justify-items: end; font-variant-numeric: tabular-nums; white-space: nowrap; }
+.mm-pick-price strong { font-family: var(--font-title); font-size: 15px; font-weight: 800; color: var(--gold-ink); }
+.mm-pick-price .mk-rate { font-size: 11.5px; }
+/* 좁은 창: 목록을 그래프 밑으로, 모달은 내용 높이만큼 (스크롤) */
+@media (max-width: 900px) {
+  .market-modal { height: fit-content; max-height: calc(100vh - 48px); }
+  .market-modal .char-modal-inner { height: auto; max-height: calc(100vh - 52px); }
+  .mm-body { grid-template-columns: minmax(0, 1fr); height: auto; }
+  .mm-chart { flex: none !important; height: 320px; }
+  .mm-side { padding: 18px 0 0; border-left: 0; border-top: 1px solid var(--gold-line); }
+}
 @media (max-width: 720px) {
   .mm-head { flex-direction: column; align-items: flex-start; }
   .mm-price { justify-items: start; }
   .mm-stats { grid-template-columns: repeat(2, minmax(0, 1fr)); }
 }
 @media (prefers-reduced-motion: reduce) {
-  .mk-row.opens { transition: none; }
+  .mk-row.opens, .mm-pick { transition: none; }
 }

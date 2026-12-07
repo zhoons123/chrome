@@ -1,26 +1,33 @@
 // 거래소 시세 — 품목 상세 모달 (prd.md F11 "품목 상세 모달").
-// 관심 품목 카드를 누르면 날짜별 평균가를 큰 선 그래프로 보여 준다: x축 날짜 · y축 골드,
-// 선이나 면에 커서를 올리면 커서 옆 말풍선에 날짜 → 골드 순으로.
+// 관심 품목 카드를 누르면 왼쪽에 날짜별 평균가를 큰 선 그래프로(x축 날짜 · y축 골드, 커서 옆 말풍선은 날짜 → 골드),
+// 오른쪽에 내가 등록한 관심 품목 목록 — 목록 카드를 누르면 모달을 닫지 않고 왼쪽이 그 품목으로 바뀐다.
 // 액자 · 닫기는 캐릭터 상세 모달(.char-modal)과 같고, 데이터는 패널이 이미 가진 시세라 API를 더 부르지 않는다.
 
 import { el, svgEl, replaceChildren } from '../lib/dom.js';
 import { isReached, changeRate, formatGold, rateLabel, chartStats } from '../lib/market.js';
 import { formatDateLabel } from '../lib/time.js';
+import { sparkline } from './market-spark.js';
 
 const $ = (id) => document.getElementById(id);
 
 // 그래프 여백 (px) — 왼쪽은 골드 눈금 숫자, 아래는 날짜 글자 자리
 const PAD = { top: 30, right: 22, bottom: 40, left: 70 };
-const CHART_H = 340;
 const MIN_LABEL_GAP = 58; // 날짜 글자 사이 최소 간격 — 좁으면 건너뛰며 쓴다
 
-let current = null;   // { item, quote, demo }
+// { watch, data, demo, id, item, quote } — item · quote는 지금 보는 품목 (id로 watch · data에서 고름)
+let current = null;
 let hoverIndex = null; // 키보드로 고른 날짜 (←/→)
 let resizeObserver = null;
 
+/** 목록 · 시세에서 지금 볼 품목을 고른다 — 빠진 품목이면 목록의 첫 품목 */
+function pick({ watch, data, demo, id }) {
+  const item = watch.find((w) => w.id === id) || watch[0] || null;
+  return { watch, data, demo, id: item?.id ?? null, item, quote: item ? data[item.id] : null };
+}
+
 /* ───────── 열기 · 닫기 ───────── */
-export function openMarketModal({ item, quote, demo }) {
-  current = { item, quote, demo };
+export function openMarketModal({ watch, data, demo, id }) {
+  current = pick({ watch, data, demo, id });
   hoverIndex = null;
   const dialog = $('market-modal');
   if (!dialog.open) dialog.showModal();
@@ -28,19 +35,17 @@ export function openMarketModal({ item, quote, demo }) {
   $('market-modal-close').focus({ preventScroll: true });
 }
 
-/** 패널이 새 시세 · 목록으로 다시 그릴 때 — 열려 있으면 같이 바꾸고, 품목이 빠졌으면 닫는다 */
+/** 패널이 새 시세 · 목록으로 다시 그릴 때 — 열려 있으면 같이 바꾸고, 품목이 하나도 없으면 닫는다 */
 export function updateMarketModal({ watch, data, demo }) {
   const dialog = $('market-modal');
   if (!dialog.open || !current) return;
-  const item = watch.find((w) => w.id === current.item.id);
-  if (!item) {
+  if (!watch.length) {
     dialog.close();
     return;
   }
-  const quote = data[item.id];
   // 1분마다 패널을 다시 그릴 때처럼 바뀐 게 없으면 그대로 둔다 (커서 말풍선 · 포커스가 사라지지 않게)
-  if (item === current.item && quote === current.quote && demo === current.demo) return;
-  current = { item, quote, demo };
+  if (watch === current.watch && data === current.data && demo === current.demo) return;
+  current = pick({ watch, data, demo, id: current.id });
   draw();
 }
 
@@ -51,25 +56,57 @@ export function setupMarketModal() {
   // Esc는 모달만 닫고 뒤의 거래소 패널까지 닫히지 않게 (newtab/panels.js의 Esc)
   dialog.addEventListener('keydown', (e) => { if (e.key === 'Escape') e.stopPropagation(); });
   dialog.addEventListener('close', () => { current = null; });
-  // 창 너비가 바뀌면 그래프를 그 너비로 다시 그린다 (글자가 늘어나지 않게 viewBox = 실제 픽셀)
+  // 창 크기가 바뀌면 그래프를 그 칸 크기로 다시 그린다 (글자가 늘어나지 않게 viewBox = 실제 픽셀)
   resizeObserver = new ResizeObserver(() => { if (current && dialog.open) drawChart(); });
   resizeObserver.observe($('market-modal-inner'));
 }
 
+/** 오른쪽 목록에서 다른 품목을 고름 — 모달은 그대로, 왼쪽만 바뀐다 */
+function select(id) {
+  if (id === current.id) return;
+  current = pick({ ...current, id });
+  hoverIndex = null;
+  draw();
+  $('market-modal-body').querySelector(`.mm-pick[data-id="${CSS.escape(String(id))}"]`)?.focus({ preventScroll: true });
+}
+
 /* ───────── 그리기 ───────── */
 function draw() {
+  // 다시 그려도 목록 스크롤 자리는 그대로 (다른 품목을 눌렀을 때 목록이 맨 위로 튀지 않게)
+  const keep = $('market-modal-body').querySelector('.mm-picks')?.scrollTop ?? 0;
+  replaceChildren($('market-modal-body'),
+    el('section', { class: 'mm-main' }, detail()),
+    el('aside', { class: 'mm-side', 'aria-label': '내 관심 품목' },
+      el('h3', { class: 'mm-side-title' }, '내 관심 품목', el('span', { class: 'mm-side-count' }, `${current.watch.length}개`)),
+      el('ul', { class: 'mm-picks' }, current.watch.map(pickCard))));
+  $('market-modal-body').querySelector('.mm-picks').scrollTop = keep;
+  drawChart();
+  revealPicked();
+}
+
+/** 지금 보는 품목 카드가 목록 안에서 보이게 — scrollIntoView는 좁은 창에서 모달 전체를 목록까지 내려 버려서 목록만 굴린다 */
+function revealPicked() {
+  const list = $('market-modal-body').querySelector('.mm-picks');
+  const on = list?.querySelector('.mm-pick.on');
+  if (!on) return;
+  const l = list.getBoundingClientRect();
+  const r = on.getBoundingClientRect();
+  if (r.top < l.top) list.scrollTop -= l.top - r.top + 4;
+  else if (r.bottom > l.bottom) list.scrollTop += r.bottom - l.bottom + 4;
+}
+
+/** 왼쪽: 고른 품목의 시세 · 큰 그래프 */
+function detail() {
   const { item, quote, demo } = current;
   const price = quote?.currentMinPrice ?? null;
   const reached = isReached(item.target, price);
   const rate = rateLabel(changeRate(quote));
-  const sub = [item.bundleCount > 1 && `${item.bundleCount}개 단위`, item.grade].filter(Boolean).join(' · ');
   const stats = chartStats(quote);
-
-  replaceChildren($('market-modal-body'),
+  return [
     el('header', { class: 'mm-head' },
       el('div', { class: 'mm-title-box' },
         el('h2', { class: 'mm-title', id: 'market-modal-title' }, item.name),
-        sub && el('span', { class: 'mm-sub' }, sub)),
+        subText(item) && el('span', { class: 'mm-sub' }, subText(item))),
       el('div', { class: 'mm-price' },
         el('span', { class: 'mm-label' }, '현재 최저가'),
         el('strong', { class: 'mm-now' }, formatGold(price), el('small', {}, ' 골드')),
@@ -80,8 +117,32 @@ function draw() {
       `${formatGold(item.target.price)} 골드 ${item.target.dir === 'above' ? '이상' : '이하'}`),
     summary(stats),
     el('div', { class: 'mm-chart', id: 'market-modal-chart' }),
-    stats.length >= 2 && el('p', { class: 'mm-hint' }, '그래프에 커서를 올리면 그날의 평균가가 보여요. 키보드는 ←/→.'));
-  drawChart();
+    stats.length >= 2 && el('p', { class: 'mm-hint' }, '그래프에 커서를 올리면 그날의 평균가가 보여요. 키보드는 ←/→.'),
+  ];
+}
+
+const subText = (item) => [item.bundleCount > 1 && `${item.bundleCount}개 단위`, item.grade].filter(Boolean).join(' · ');
+
+/** 오른쪽 목록 카드 하나: 이름 · 묶음/등급 · 작은 그래프 · 현재 최저가 · 전날 대비 */
+function pickCard(item) {
+  const quote = current.data[item.id];
+  const price = quote?.currentMinPrice ?? null;
+  const rate = rateLabel(changeRate(quote));
+  const on = item.id === current.id;
+  const reached = isReached(item.target, price);
+  return el('li', {},
+    el('button', {
+      class: `mm-pick${on ? ' on' : ''}${reached ? ' reached' : ''}`, type: 'button',
+      dataset: { id: String(item.id) }, 'aria-pressed': String(on),
+      onclick: () => select(item.id),
+    },
+      el('span', { class: 'mm-pick-text' },
+        el('strong', { class: 'mm-pick-name', title: item.name }, item.name),
+        subText(item) && el('span', { class: 'mm-pick-sub' }, subText(item))),
+      sparkline(chartStats(quote)),
+      el('span', { class: 'mm-pick-price' },
+        el('strong', {}, formatGold(price)),
+        el('span', { class: `mk-rate ${rate.cls}` }, rate.text))));
 }
 
 /** 기간 최저 · 최고 · 평균 */
@@ -134,7 +195,7 @@ function drawChart() {
   }
 
   const W = Math.max(320, Math.floor(box.clientWidth));
-  const H = CHART_H;
+  const H = Math.max(260, Math.floor(box.clientHeight));
   const plotW = W - PAD.left - PAD.right;
   const plotH = H - PAD.top - PAD.bottom;
   const values = stats.map((s) => s.avgPrice);

@@ -10,6 +10,7 @@ import { createDemoMarketStore } from '../lib/demo.js';
 import { errorMessage } from '../lib/loa-api.js';
 import { formatAgo } from '../lib/time.js';
 import { openMarketModal, updateMarketModal, setupMarketModal } from './market-modal.js';
+import { sparkline } from './market-spark.js';
 
 const $ = (id) => document.getElementById(id);
 const SETTINGS_ERRORS = new Set(['NO_KEY', 'UNAUTHORIZED']);
@@ -21,33 +22,6 @@ let quotes = null;         // { savedAt, data: { id: quote } }
 let editingId = null;      // 목표가를 고치고 있는 품목
 let lastError = null;
 let categoriesLoaded = false;
-
-/* ───────── 작은 선 그래프 ───────── */
-const SPARK_W = 72;
-const SPARK_H = 26;
-
-/** 날짜별 평균가로 그린 선 + 아래 옅은 면. 기록이 2개보다 적으면 빈 자리 */
-function sparkline(stats = []) {
-  const values = stats.map((s) => s.avgPrice);
-  const svg = svgEl('svg', { class: 'mk-spark', viewBox: `0 0 ${SPARK_W} ${SPARK_H}`, 'aria-hidden': 'true' });
-  if (values.length < 2) return svg;
-  const min = Math.min(...values);
-  const max = Math.max(...values);
-  const span = max - min || 1;
-  const pad = 3;
-  const pts = values.map((v, i) => [
-    (i / (values.length - 1)) * SPARK_W,
-    pad + (1 - (v - min) / span) * (SPARK_H - pad * 2),
-  ]);
-  const line = pts.map(([x, y], i) => `${i ? 'L' : 'M'}${x.toFixed(1)} ${y.toFixed(1)}`).join('');
-  const [lx, ly] = pts[pts.length - 1];
-  svg.append(
-    svgEl('path', { class: 'mk-spark-area', d: `${line}L${SPARK_W} ${SPARK_H}L0 ${SPARK_H}Z` }),
-    svgEl('path', { class: 'mk-spark-line', d: line }),
-    svgEl('circle', { class: 'mk-spark-dot', cx: lx.toFixed(1), cy: ly.toFixed(1), r: 2.2 }),
-  );
-  return svg;
-}
 
 /* ───────── 그리기 ───────── */
 function notice(message, { error = false, withSettings = false } = {}) {
@@ -92,7 +66,7 @@ function row(item, quote) {
   const sub = [item.bundleCount > 1 && `${item.bundleCount}개 단위`, item.grade].filter(Boolean).join(' · ');
 
   // 카드를 누르면 시세 상세 모달 (prd.md F11 "품목 상세 모달") — 버튼 · 목표가 입력칸은 제외
-  const open = () => openMarketModal({ item, quote, demo: store.demo });
+  const open = () => openMarketModal({ watch, data: quotes?.data || {}, demo: store.demo, id: item.id });
   return el('li', {
     class: `mk-row opens${reached ? ' reached' : ''}`, dataset: { id: String(item.id) },
     tabindex: '0', title: '눌러서 시세 자세히 보기', 'aria-label': `${item.name} 시세 자세히 보기`,
