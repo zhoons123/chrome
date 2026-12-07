@@ -20,7 +20,8 @@ let current = null;
 let hoverIndex = null; // 키보드로 고른 날짜 (←/→)
 let resizeObserver = null;
 let actions = null;    // 패널(market-view.js)이 넘겨준 동작 { register, unregister, setTarget, search, categories, preview }
-let message = '';      // 별 버튼 · 금액 알림 설정이 실패했을 때 안내
+let message = '';      // 별 버튼 · 새로고침 · 금액 알림 설정이 실패했을 때 안내
+let refreshing = null; // 새로고침 중인 품목 id (버튼이 돌고 다시 누를 수 없음)
 // 오른쪽 위 검색창 — 모달을 열 때 한 번 만들어 다시 그릴 때마다 옮겨 붙인다 (입력한 글자 · 결과가 남게)
 let finder = null;     // { box, form, input, select, results, hits, status }
 
@@ -236,10 +237,18 @@ function detail() {
   ];
 }
 
-/* ───────── 별(등록 · 취소) ───────── */
+/* ───────── 새로고침 · 별(등록 · 취소) ───────── */
 function tools() {
   const { item, registered } = current;
+  const busy = refreshing === item.id;
   return el('div', { class: 'mm-tools' },
+    // 별 왼쪽: 이 품목의 시세만 지금 다시 받기 (사용자 결정, 2026-12-07)
+    el('button', {
+      class: `mm-tool mm-refresh${busy ? ' spinning' : ''}`, type: 'button',
+      title: '시세 새로고침', 'aria-label': `${item.name} 시세 새로고침`,
+      'aria-busy': String(busy), disabled: busy || current.loading,
+      onclick: refreshCurrent,
+    }, refreshIcon()),
     el('button', {
       class: `mm-tool mm-star${registered ? ' on' : ''}`, type: 'button',
       'aria-pressed': String(registered),
@@ -247,6 +256,33 @@ function tools() {
       'aria-label': registered ? `${item.name} 관심 품목 등록 취소` : `${item.name} 관심 품목 등록`,
       onclick: toggleRegister,
     }, starIcon(registered)));
+}
+
+/** 새로고침: 지금 보는 품목의 현재 최저가 · 날짜별 평균가를 새로 받는다 (등록한 품목은 저장 → 패널도 바뀜) */
+async function refreshCurrent() {
+  const { item, registered, quote } = current;
+  const id = item.id;
+  refreshing = id;
+  message = '';
+  draw();
+  try {
+    const fresh = await actions.refreshItem(item, { registered, prev: quote });
+    // 등록한 품목은 패널이 다시 그리며 모달도 바뀐다. 미리 보기는 여기서 바꾼다
+    if (!registered && fresh && current?.id === id) current = { ...current, quote: { ...current.quote, ...fresh } };
+  } catch (err) {
+    if (current?.id === id) message = err.message || '시세를 새로 받지 못했어요. 잠시 뒤 다시 해 주세요.';
+  } finally {
+    refreshing = null;
+  }
+  if (current?.id !== id) return;
+  draw();
+  $('market-modal-body').querySelector('.mm-refresh')?.focus({ preventScroll: true });
+}
+
+function refreshIcon() {
+  return svgEl('svg', { viewBox: '0 0 24 24', fill: 'none', stroke: 'currentColor', 'stroke-width': 2, 'stroke-linecap': 'round', 'stroke-linejoin': 'round', 'aria-hidden': 'true' },
+    svgEl('path', { d: 'M20 12a8 8 0 1 1-2.34-5.66' }),
+    svgEl('path', { d: 'M20 4v5h-5' }));
 }
 
 /** 별: 등록돼 있으면 빼고, 빠져 있으면 다시 등록 (목표가는 되살림) */

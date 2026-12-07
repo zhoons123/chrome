@@ -166,6 +166,15 @@ const modalActions = {
   search: (query) => store.search(query),
   categories: () => store.categories(),
   preview: (found) => store.preview(found),
+  // 상세 모달의 새로고침: 그 품목만 다시 받는다. 등록한 품목은 저장하고 패널 · 모달을 다시 그린다
+  async refreshItem(item, { registered, prev }) {
+    const quote = await store.refreshItem(item, { save: registered, prev });
+    if (registered) {
+      await reload();
+      if (!store.demo) chrome.runtime.sendMessage({ type: 'loa-market-targets' }).catch(() => {}); // 새 값으로 목표가 확인
+    }
+    return quote;
+  },
   async setTarget(id, target) {
     await store.setTarget(id, target);
     await reload();
