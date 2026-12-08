@@ -41,8 +41,9 @@ function draw() {
   const data = quotes?.data || {};
   updateMarketModal({ watch, data, demo: store.demo });
   $('market-meta').textContent = store.demo
-    ? `체험 · ${watch.length}개`
-    : quotes?.savedAt && watch.length ? `${watch.length}개 · ${formatAgo(quotes.savedAt)} 갱신` : `${watch.length} / ${MAX_WATCH}`;
+    ? '체험'
+    // 품목 개수("n개")는 쓰지 않는다 — 갱신 시각만 (사용자 결정, 2026-12-07)
+    : quotes?.savedAt && watch.length ? `${formatAgo(quotes.savedAt)} 갱신` : `${watch.length} / ${MAX_WATCH}`;
   $('market-add').disabled = watch.length >= MAX_WATCH;
   $('market-add').title = watch.length >= MAX_WATCH ? `관심 품목은 ${MAX_WATCH}개까지예요` : '이름으로 찾아 관심 품목에 추가';
 
@@ -87,9 +88,10 @@ function row(item, quote) {
     el('div', { class: 'mk-actions' },
       el('button', {
         class: `mk-icon mk-target-btn${item.target ? ' on' : ''}`, type: 'button',
-        title: item.target ? '목표가 바꾸기' : '목표가 정하기', 'aria-label': `${item.name} 목표가`,
+        // 종 그림 · "알림 설정" 문구 (사용자 결정, 2026-12-07 — 예전엔 과녁 · "목표가 정하기")
+        title: '알림 설정', 'aria-label': `${item.name} 알림 설정`,
         onclick: () => { editingId = editingId === item.id ? null : item.id; draw(); },
-      }, targetIcon()),
+      }, bellIcon(Boolean(item.target))),
       el('button', {
         class: 'mk-icon mk-del', type: 'button', title: '관심 품목에서 빼기', 'aria-label': `${item.name} 삭제`,
         onclick: () => removeItem(item.id),
@@ -101,15 +103,15 @@ function row(item, quote) {
   );
 }
 
-/** 과녁 아이콘 (목표가 버튼) */
-function targetIcon() {
-  return svgEl('svg', { viewBox: '0 0 24 24', fill: 'none', stroke: 'currentColor', 'stroke-width': 1.8, 'aria-hidden': 'true' },
-    svgEl('circle', { cx: 12, cy: 12, r: 8 }),
-    svgEl('circle', { cx: 12, cy: 12, r: 4 }),
-    svgEl('circle', { cx: 12, cy: 12, r: 1, fill: 'currentColor' }));
+/** 종 아이콘 (알림 설정 버튼) — 알림을 정해 두면 채워진다.
+ * 종 그림은 위 5 ~ 아래 22.1이라 아래로 치우침 → viewBox를 1.5 내려 버튼 정가운데에 */
+function bellIcon(filled) {
+  return svgEl('svg', { viewBox: '0 1.5 24 24', fill: 'none', stroke: 'currentColor', 'stroke-width': 1.8, 'stroke-linecap': 'round', 'stroke-linejoin': 'round', 'aria-hidden': 'true' },
+    svgEl('path', { d: 'M6 16.5V11a6 6 0 0 1 12 0v5.5l1.6 1.9H4.4z', fill: filled ? 'currentColor' : 'none' }),
+    svgEl('path', { d: 'M10 20.6a2.1 2.1 0 0 0 4 0' }));
 }
 
-/** 목표가 입력 줄: 가격 · 방향(이하/이상) · 저장 · 지우기 */
+/** 목표가 입력 줄: 가격 · 방향(이하/이상) · 저장 · 삭제 */
 function targetEditor(item) {
   const input = el('input', {
     class: 'mk-input', type: 'number', min: '0', step: 'any', inputmode: 'decimal',
@@ -124,9 +126,10 @@ function targetEditor(item) {
     input, dir,
     el('button', { class: 'mk-btn primary', type: 'submit' }, '저장'),
     item.target && el('button', {
-      class: 'mk-btn', type: 'button',
+      // 삭제도 저장과 같은 색 · 글자색 (사용자 결정, 2026-12-07 — 예전엔 흐린 '지우기')
+      class: 'mk-btn primary', type: 'button', 'aria-label': `${item.name} 알림 삭제`,
       onclick: async () => { await store.setTarget(item.id, null); editingId = null; await reload(); },
-    }, '지우기'));
+    }, '삭제'));
   form.addEventListener('submit', async (e) => {
     e.preventDefault();
     const price = Number(input.value);
@@ -164,6 +167,15 @@ const modalActions = {
   search: (query) => store.search(query),
   categories: () => store.categories(),
   preview: (found) => store.preview(found),
+  // 상세 모달의 새로고침: 그 품목만 다시 받는다. 등록한 품목은 저장하고 패널 · 모달을 다시 그린다
+  async refreshItem(item, { registered, prev }) {
+    const quote = await store.refreshItem(item, { save: registered, prev });
+    if (registered) {
+      await reload();
+      if (!store.demo) chrome.runtime.sendMessage({ type: 'loa-market-targets' }).catch(() => {}); // 새 값으로 목표가 확인
+    }
+    return quote;
+  },
   async setTarget(id, target) {
     await store.setTarget(id, target);
     await reload();

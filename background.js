@@ -12,8 +12,6 @@ const ALARM_DAILY = 'daily-refresh';
 const ALARM_WEEKLY = 'weekly-reset';
 const ALARM_MARKET = 'market-refresh'; // 거래소 관심 품목 시세 · 목표가 확인 (30분마다)
 const EVENT_PREFIX = 'event|'; // event|<종류>|<시작 ISO>
-// 카오스게이트는 매 정시에 열려 설정과 상관없이 정시 5분 전(매시 55분)에 알린다 (prd.md F4)
-const FIXED_LEAD_MINUTES = { chaosGate: 5 };
 
 /* ───────── 고정 알람: 매일 06:00 일정 갱신 · 매주 수요일 06:00 초기화 ───────── */
 async function setupFixedAlarms() {
@@ -39,8 +37,8 @@ async function scheduleEventAlarms({ forceFetch = false } = {}) {
   }
 
   const settings = await getSettings();
-  const defaultLead = Math.max(1, Number(settings.leadMinutes) || 10);
-  const leadFor = (type) => (FIXED_LEAD_MINUTES[type] ?? defaultLead) * 60 * 1000;
+  // 모든 종류가 같은 "N분 전" — 카오스게이트도 (사용자 결정, 2026-12-07 — 예전엔 카오스게이트만 5분 전 고정)
+  const lead = Math.max(1, Number(settings.leadMinutes) || 10) * 60 * 1000;
   const now = Date.now();
   const horizon = getNextDailyReset().getTime() + 24 * 60 * 60 * 1000; // 내일 06:00 이후 하루까지
 
@@ -49,7 +47,7 @@ async function scheduleEventAlarms({ forceFetch = false } = {}) {
     if (!settings.notify[entry.type]) continue;
     for (const iso of entry.times) {
       const start = new Date(iso).getTime();
-      const when = start - leadFor(entry.type);
+      const when = start - lead;
       const name = `${EVENT_PREFIX}${entry.type}|${iso}`;
       if (when <= now || start > horizon || seen.has(name)) continue;
       seen.add(name);

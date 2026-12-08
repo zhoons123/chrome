@@ -69,16 +69,6 @@
         <path d="M19.4 15a1.7 1.7 0 0 0 .3 1.8l.1.1a2 2 0 1 1-2.8 2.8l-.1-.1a1.7 1.7 0 0 0-1.8-.3 1.7 1.7 0 0 0-1 1.5V21a2 2 0 1 1-4 0v-.1a1.7 1.7 0 0 0-1.1-1.5 1.7 1.7 0 0 0-1.8.3l-.1.1a2 2 0 1 1-2.8-2.8l.1-.1a1.7 1.7 0 0 0 .3-1.8 1.7 1.7 0 0 0-1.5-1H3a2 2 0 1 1 0-4h.1a1.7 1.7 0 0 0 1.5-1.1 1.7 1.7 0 0 0-.3-1.8l-.1-.1a2 2 0 1 1 2.8-2.8l.1.1a1.7 1.7 0 0 0 1.8.3H9a1.7 1.7 0 0 0 1-1.5V3a2 2 0 1 1 4 0v.1a1.7 1.7 0 0 0 1 1.5 1.7 1.7 0 0 0 1.8-.3l.1-.1a2 2 0 1 1 2.8 2.8l-.1.1a1.7 1.7 0 0 0-.3 1.8V9a1.7 1.7 0 0 0 1.5 1H21a2 2 0 1 1 0 4h-.1a1.7 1.7 0 0 0-1.5 1z"/>
       </svg>
     </button>
-    <!-- 날씨 위젯 켜기/끄기 (prd.md F9, newtab/weather-view.js) — 끄면 사선이 그어진다 -->
-    <button class="dock-btn wx-toggle" id="weather-toggle" type="button" aria-pressed="true" aria-label="날씨 위젯 보이기" data-label="날씨 끄기">
-      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
-        <path d="M14 14.8V4.5a2 2 0 0 0-4 0v10.3a4 4 0 1 0 4 0z"/>
-        <circle class="wx-toggle-bulb" cx="12" cy="17.8" r="1.7" fill="currentColor" stroke="none"/>
-        <path class="wx-toggle-mercury" d="M12 16V9"/>
-        <path d="M16.5 6h2M16.5 9h1.5M16.5 12h2"/>
-        <path class="wx-toggle-slash" d="M4 3.5l16 17"/>
-      </svg>
-    </button>
   </nav>
 
   <!-- 버튼을 누르면 열리는 패널. 제목 줄을 끌어 옮기고, 오른쪽 위 압핀으로 위치를 고정한다 (newtab/panels.js) -->
@@ -234,13 +224,72 @@
 
       <!-- 별궤도 서고 열기 (prd.md F10): 검색창과 함께 나타난다. 휠을 아래로 내려도 열린다.
            바로가기는 여기 타일로 두지 않고 별궤도 서고 안에서 즐겨찾기와 함께 카드로 보여 준다 (prd.md F7) -->
-      <section class="shortcuts" id="shortcuts" aria-label="즐겨찾기 • 북마크" aria-hidden="true" inert>
+      <section class="shortcuts" id="shortcuts" aria-label="메모 · 즐겨찾기 • 북마크" aria-hidden="true" inert>
+        <!-- 메모 카드 열기 (prd.md F12, newtab/memo.js) — 검색창 바로 밑, 즐겨찾기 • 북마크는 그 밑 -->
+        <!-- 메모 버튼 + 마우스를 올리면 오른쪽에 나오는 + (메모 한 장 더, prd.md F12) -->
+        <!-- 날씨 위젯 켜기/끄기 (prd.md F9, newtab/weather-view.js) — 맨 왼쪽(날씨 → 탭 복원 → 메모), 같은 카드 모양 (사용자 결정, 2026-12-07 · 순서 2026-12-08 — 예전엔 오른쪽 아래 온도계 버튼). 끄면 사선 -->
+        <div class="below-search-row">
+        <button class="quick-btn wx-toggle" id="weather-toggle" type="button" aria-pressed="true" aria-label="날씨 위젯 보이기" title="날씨 끄기">
+          <span class="quick-icon">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+            <path d="M14 14.8V4.5a2 2 0 0 0-4 0v10.3a4 4 0 1 0 4 0z"/>
+            <circle class="wx-toggle-bulb" cx="12" cy="17.8" r="1.7" fill="currentColor" stroke="none"/>
+            <path class="wx-toggle-mercury" d="M12 16V9"/>
+            <path d="M16.5 6h2M16.5 9h1.5M16.5 12h2"/>
+            <path class="wx-toggle-slash" d="M4 3.5l16 17"/>
+          </svg>
+          </span>
+          <span class="quick-label">날씨</span>
+        </button>
+        <!-- 탭 복원 (prd.md F13): 최근 닫은 탭 5개 팝오버 — 위젯 버튼과 같은 카드 모양 · 열리면 aria-expanded로 같은 켜짐 효과 -->
+        <div class="restore-wrap">
+          <button class="quick-btn restore-open" id="restore-open" type="button" aria-expanded="false" aria-haspopup="true" aria-controls="restore-pop" title="최근 닫은 탭 복원">
+            <span class="quick-icon">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+              <path d="M4.5 12a7.5 7.5 0 1 0 2.2-5.3"/><path d="M4.5 4.2v3.6h3.6"/>
+              <path d="M9.5 15.5v-4.2a1 1 0 0 1 1-1h3a1 1 0 0 1 1 1v4.2"/><path d="M8.5 15.5h7"/>
+            </svg>
+            </span>
+            <span class="quick-label">탭 복원</span>
+          </button>
+          <div class="restore-pop" id="restore-pop" role="dialog" aria-label="최근 닫은 탭" hidden>
+            <p class="restore-head">최근 닫은 탭</p>
+            <ul class="restore-list" id="restore-list"></ul>
+          </div>
+        </div>
+        <div class="memo-btns">
+          <!-- 위젯 버튼(원정대 숙제 등)과 같은 카드 모양 (사용자 결정, 2026-12-07) — data-panel이 없어 panels.js는 건드리지 않는다 -->
+          <button class="quick-btn memo-open" id="memo-open" type="button" aria-expanded="false">
+            <span class="quick-icon">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+              <path d="M5 4h10l4 4v12H5z"/><path d="M15 4v4h4"/><path d="M8.5 12.5h7M8.5 16h5"/>
+            </svg>
+            </span>
+            <span class="quick-label">메모</span>
+          </button>
+          <button class="memo-add" id="memo-add" type="button" aria-label="메모 한 장 추가" title="메모 추가">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" aria-hidden="true"><path d="M12 5v14M5 12h14"/></svg>
+          </button>
+        </div>
+        </div>
         <button class="orbit-open" id="orbit-open" type="button" title="휠을 아래로 내려도 열려요">
           <span class="orbit-open-gem" aria-hidden="true"></span>즐겨찾기 • 북마크
         </button>
       </section>
     </header>
   </main>
+
+  <!-- 메모 카드는 newtab/memo.js가 메모마다 만든다 (prd.md F12). 아래는 삭제 확인 창 · 삭제 알림 -->
+  <dialog class="memo-confirm" id="memo-confirm" aria-labelledby="memo-confirm-msg">
+    <form method="dialog">
+      <p class="memo-confirm-msg" id="memo-confirm-msg">삭제시 복구할 수 없습니다.<br>정말로 삭제하시겠습니까?</p>
+      <div class="memo-confirm-actions">
+        <button class="memo-confirm-btn" type="submit" value="cancel">취소</button>
+        <button class="memo-confirm-btn primary" type="submit" value="ok">확인</button>
+      </div>
+    </form>
+  </dialog>
+  <div class="memo-toast" id="memo-toast" role="status" hidden>메모가 삭제 되었습니다.</div>
 
   <!-- 별궤도 서고 (prd.md F10, newtab/gallery.js): 바로가기 + 즐겨찾기 카드가 구체 안쪽 면에 붙어 돈다 -->
   <section class="orbit" id="orbit" aria-label="별궤도 서고 — 바로가기와 즐겨찾기. 끌어서 둘러보고 Esc로 닫기" hidden>
@@ -278,14 +327,6 @@
   </dialog>
 
   <!-- 이번 주 밸패 — 직업 이름을 누르면 그 직업의 변경 내용 (prd.md F5, 캐릭터 상세 모달과 같은 액자) -->
-  <!-- 오늘의 일정 — 일정 상세 모달 (prd.md F4, newtab/schedule-modal.js) -->
-  <dialog class="char-modal schedule-modal" id="schedule-modal" aria-labelledby="schedule-modal-title">
-    <div class="char-modal-inner" id="schedule-modal-inner">
-      <button class="char-modal-close" id="schedule-modal-close" type="button" aria-label="닫기" title="닫기 (Esc)">×</button>
-      <div class="sm-body" id="schedule-modal-body"></div>
-    </div>
-  </dialog>
-
   <!-- 거래소 시세 — 품목 카드를 누르면 시세 상세 그래프 (prd.md F11, newtab/market-modal.js) -->
   <dialog class="char-modal market-modal" id="market-modal" aria-labelledby="market-modal-title">
     <div class="char-modal-inner" id="market-modal-inner">

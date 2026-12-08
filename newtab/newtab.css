@@ -3,6 +3,7 @@
  * theme-init.js가 저장된 선택(없으면 라이트 모드)을 첫 화면이 그려지기 전에 넣는다.
  */
 :root {
+  --stack-gap: 34px; /* 위젯 버튼 → 검색창 → 메모 → 즐겨찾기 • 북마크 세로 간격 (사용자 결정, 2026-12-07) */
   /* 배경 이미지 — 기본 장면 (라이트 = 베른 맑은 낮, 다크 = 페트라니아 밤). 장면 목록은 newtab/background.js (skills.md S6) */
   --bg-light-image: url('../images/베른맑은낮.png');
   --bg-dark-image: url('../images/페트라니아밤.png');
@@ -110,9 +111,9 @@ html, body {
   z-index: -1;
 }
 /*
- * 사진이 잘리지 않게 contain으로 화면 안에 통째로 넣는다.
- * 창 비율이 16:9가 아니면(주소창·탭 때문에 세로가 줄어든 경우 등) 남는 가장자리는
- * 같은 사진을 흐리게 깔아서 빈 띠가 보이지 않게 채운다.
+ * 사진은 창 너비에 딱 맞춘다 (사용자 결정, 2026-12-07 — 예전엔 contain이라 최대화한 창에서
+ * 좌우가 흐린 띠로 남았다). 창이 사진보다 가로로 길면 위아래가 조금 잘리고,
+ * 세로로 길면 남는 위아래 가장자리는 같은 사진을 흐리게 깔아서 빈 띠가 보이지 않게 채운다.
  */
 .bg-layer {
   position: absolute;
@@ -127,12 +128,12 @@ html, body {
   background: var(--img) center / cover no-repeat, var(--fallback);
   filter: blur(30px) saturate(1.1);
 }
-/* 앞: 잘리지 않는 원본 사진 */
+/* 앞: 창 너비에 맞춘 원본 사진 */
 .bg-layer::after {
   content: "";
   position: absolute;
   inset: 0;
-  background: var(--img) center / contain no-repeat;
+  background: var(--img) center / 100% auto no-repeat;
 }
 /* 시간대·날씨로 장면이 바뀔 때 두 사진이 겹치며 부드럽게 바뀐다 (사진은 newtab/background.js가 미리 받아 둔다) */
 .bg-layer::before, .bg-layer::after { transition: background-image 1.2s ease; }
@@ -239,7 +240,7 @@ button { font: inherit; color: inherit; }
   display: flex;
   justify-content: center;
   gap: clamp(12px, 1.6vw, 20px);
-  margin-bottom: 34px;
+  margin-bottom: var(--stack-gap);
 }
 .quick-btn {
   display: flex;
@@ -280,13 +281,13 @@ button { font: inherit; color: inherit; }
 .quick-btn:hover .quick-icon { color: var(--gold-text); }
 .quick-btn:focus-visible { outline: 2px solid var(--accent); outline-offset: 3px; }
 /* 열려 있는 패널의 카드: 테두리 빛 + 아이콘·이름 금색 */
-.quick-btn[aria-expanded="true"] {
+.quick-btn:is([aria-expanded="true"], [aria-pressed="true"]) {
   color: var(--gold-text);
   box-shadow: var(--shadow), 0 0 0 3px var(--gold-glow), 0 0 20px var(--gold-glow);
 }
-.quick-btn[aria-expanded="true"] .quick-icon { color: var(--gold-text); }
+.quick-btn:is([aria-expanded="true"], [aria-pressed="true"]) .quick-icon { color: var(--gold-text); }
 /* 다크 모드: 패널이 닫힌 버튼은 금테 빛을 끄고 흐린 금선만 — 열린 버튼 · 마우스를 올린 버튼만 금빛 (사용자 결정, 2026-12-07) */
-:root[data-theme="dark"] .quick-btn:not([aria-expanded="true"]):not(:hover) {
+:root[data-theme="dark"] .quick-btn:not([aria-expanded="true"]):not([aria-pressed="true"]):not(:hover) {
   background:
     linear-gradient(var(--btn-bg), var(--btn-bg)) padding-box,
     linear-gradient(150deg, rgba(215, 192, 143, 0.3), rgba(142, 119, 80, 0.3) 55%, rgba(215, 192, 143, 0.3)) border-box;
@@ -455,7 +456,8 @@ button { font: inherit; color: inherit; }
 /* ───────── 검색창 아래: 별궤도 서고 여는 버튼 자리 (바로가기 타일은 서고 안 카드로 옮김, prd.md F7) ───────── */
 .shortcuts {
   max-width: 620px;
-  margin: 14px auto 0;
+  /* 검색창 → 메모 버튼 → 즐겨찾기 • 북마크 버튼 사이도 위젯 버튼 → 검색창과 같은 간격 (사용자 결정, 2026-12-07) */
+  margin: var(--stack-gap) auto 0;
   /* 검색창과 같이 처음엔 숨김 */
   opacity: 0;
   transform: translateY(18px);
@@ -465,6 +467,94 @@ button { font: inherit; color: inherit; }
     transform 0.5s cubic-bezier(0.2, 0.8, 0.2, 1) 0.08s;
 }
 .shortcuts.show { opacity: 1; transform: none; pointer-events: auto; }
+/* 메모 버튼 → 그 밑에 즐겨찾기 • 북마크 버튼, 한 줄에 하나씩 (prd.md F12) */
+.shortcuts { display: flex; flex-direction: column; align-items: center; gap: var(--stack-gap); }
+/* 메모 버튼에 마우스를 올리면 오른쪽에 + (메모 한 장 더). 메모 버튼은 가운데 그대로 — +는 겹쳐 띄운다 */
+/* 날씨(켜기/끄기) · 메모 버튼을 한 줄에 (사용자 결정, 2026-12-07) — 간격은 위젯 버튼끼리와 같게 */
+.below-search-row { display: flex; justify-content: center; align-items: center; gap: clamp(12px, 1.6vw, 20px); }
+.memo-btns { position: relative; display: flex; }
+/* ───────── 탭 복원 팝오버 (prd.md F13) — 버튼 밑 가운데, 패널과 같은 2px 테두리 + 안쪽 선 ───────── */
+.restore-wrap { position: relative; display: flex; }
+.restore-pop {
+  position: absolute;
+  top: calc(100% + 10px);
+  left: 50%;
+  translate: -50% 0;
+  z-index: 30;
+  width: min(340px, calc(100vw - 32px));
+  padding: 12px;
+  border: 2px solid transparent;
+  border-radius: 14px;
+  background:
+    linear-gradient(var(--panel-solid), var(--panel-solid)) padding-box,
+    linear-gradient(150deg, var(--edge-1), var(--edge-2) 55%, var(--edge-1)) border-box;
+  outline: 1.5px solid var(--inner-line);
+  outline-offset: -7px;
+  box-shadow: var(--shadow);
+  text-align: left;
+  animation: restore-in 0.18s ease-out;
+}
+.restore-pop[hidden] { display: none; }
+@keyframes restore-in { from { opacity: 0; translate: -50% -6px; } }
+.restore-head { margin: 2px 6px 8px; font-size: 13px; font-weight: 800; color: var(--title); text-align: center; }
+.restore-list { list-style: none; margin: 0; padding: 0; display: grid; gap: 2px; }
+.restore-item {
+  width: 100%;
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  padding: 8px 10px;
+  border: 0;
+  border-radius: 9px;
+  background: none;
+  color: var(--text);
+  font: inherit;
+  text-align: left;
+  cursor: pointer;
+}
+.restore-item:hover, .restore-item:focus-visible { background: var(--accent-soft); color: var(--accent); outline: none; }
+.restore-fav { width: 18px; height: 18px; flex: none; border-radius: 4px; color: var(--text-sub); }
+.restore-text { min-width: 0; flex: 1; display: grid; }
+.restore-title { overflow: hidden; white-space: nowrap; text-overflow: ellipsis; font-size: 13px; font-weight: 700; }
+.restore-sub { overflow: hidden; white-space: nowrap; text-overflow: ellipsis; font-size: 11px; color: var(--text-faint); }
+.restore-ago { flex: none; font-size: 11px; color: var(--text-faint); font-variant-numeric: tabular-nums; }
+.restore-empty { padding: 10px 6px 6px; font-size: 13px; color: var(--text-faint); text-align: center; }
+@media (prefers-reduced-motion: reduce) { .restore-pop { animation: none; } }
+.memo-add {
+  position: absolute;
+  top: 50%;
+  left: calc(100% + 10px);
+  width: 34px;
+  height: 34px;
+  display: grid;
+  place-items: center;
+  padding: 0;
+  border: 2px solid transparent;
+  border-radius: 50%;
+  background:
+    linear-gradient(var(--btn-bg), var(--btn-bg)) padding-box,
+    linear-gradient(150deg, var(--edge-1), var(--edge-2) 55%, var(--edge-1)) border-box;
+  color: var(--gold-text);
+  box-shadow: var(--shadow);
+  cursor: pointer;
+  opacity: 0;
+  visibility: hidden;
+  translate: -6px -50%;
+  /* 메모 버튼에서 +로 옮겨 가는 사이에 사라지지 않게 늦게 숨긴다 */
+  transition: opacity 0.2s ease 0.3s, translate 0.2s ease 0.3s, visibility 0s 0.5s, box-shadow 0.25s;
+}
+/* 메모 버튼과 + 사이 틈도 마우스가 머무는 자리로 */
+.memo-add::before { content: ""; position: absolute; inset: -4px -4px -4px -16px; }
+.memo-add svg { width: 18px; height: 18px; }
+.memo-btns:hover .memo-add, .memo-btns:focus-within .memo-add {
+  opacity: 1;
+  visibility: visible;
+  translate: 0 -50%;
+  transition: opacity 0.2s ease, translate 0.2s ease, visibility 0s, box-shadow 0.25s;
+}
+.memo-add:hover, .memo-add:focus-visible { box-shadow: var(--shadow), 0 0 18px var(--gold-glow); outline: none; }
+@media (prefers-reduced-motion: reduce) { .memo-add, .memo-btns:hover .memo-add, .memo-btns:focus-within .memo-add { transition: none; translate: 0 -50%; } }
+.shortcuts .orbit-open { margin-top: 0; }
 /* 바로가기 추가·수정 창 */
 .shortcut-dialog {
   width: min(400px, calc(100vw - 40px));
@@ -569,7 +659,6 @@ button { font: inherit; color: inherit; }
 }
 .dock-btn:hover::after { opacity: 1; transform: translate(-50%, 0); }
 /* 날씨 켜기/끄기: 켜져 있으면 금색, 끄면 흐린 색에 사선 */
-.wx-toggle[aria-pressed="true"] { color: var(--gold-text); }
 .wx-toggle-slash { opacity: 0; transition: opacity 0.2s; }
 .wx-toggle[aria-pressed="false"] .wx-toggle-slash { opacity: 1; }
 .wx-toggle[aria-pressed="false"] .wx-toggle-mercury { opacity: 0; }
@@ -716,6 +805,15 @@ body.panel-open .dock-btn::after { display: none; }
 @media (prefers-reduced-motion: reduce) { .pin-btn svg { transition: none; } }
 .widget-tools { display: flex; align-items: center; gap: 8px; }
 .widget-meta { font-size: 12px; color: var(--text-faint); }
+/* 오늘의 일정 제목 오른쪽 "알림 설정 [10분 ▾] 전" — 패널 안에서 알림 시간을 바로 고름 (사용자 결정, 2026-12-07) */
+#schedule-meta { display: inline-flex; align-items: center; gap: 4px; color: var(--text-sub); font-weight: 600; }
+#schedule-meta.off { opacity: 0.55; }
+.lead-select {
+  padding: 2px 4px; border: 1.5px solid var(--edge-line); border-radius: 7px;
+  background: var(--card); color: var(--gold-ink); font: inherit; font-size: 12px; font-weight: 800; cursor: pointer;
+}
+.lead-select:hover { box-shadow: 0 0 10px var(--gold-glow); }
+.lead-select:focus-visible { outline: 2px solid var(--accent); outline-offset: 2px; }
 
 .icon-btn {
   width: 30px;
@@ -1420,11 +1518,10 @@ label.cm-daily:hover:not(.done) { box-shadow: inset 0 0 0 2px var(--accent); }
 .cm-core-tip-empty { color: var(--text-sub); }
 @media (prefers-reduced-motion: reduce) { .cm-core-tip { transition: none; } }
 
-/* 오른쪽 맨 아래 "원정대 목록" 버튼 */
+/* "원정대 목록" 버튼은 모달 오른쪽 아래 구석에 (사용자 결정, 2026-12-07 — 예전엔 이번 주 레이드 밑 남은 공간의 세로 가운데) */
 .cm-roster-open {
-  justify-self: stretch;
-  align-self: center;
-  margin-top: -14px; /* 위 줄과의 gap(14px)을 빼야 성당 밑 남은 공간의 정확한 가운데 */
+  justify-self: end;
+  align-self: end;
   padding: 11px 16px;
   border: 2px solid var(--edge-line);
   border-radius: 12px;
@@ -1437,6 +1534,8 @@ label.cm-daily:hover:not(.done) { box-shadow: inset 0 0 0 2px var(--accent); }
 }
 .cm-roster-open:hover { color: var(--accent); box-shadow: 0 0 14px var(--gold-glow); }
 .cm-roster-open:focus-visible { outline: 2px solid var(--accent); outline-offset: 2px; }
+/* 캐릭터 상세 모달의 버튼만: 오른쪽 칸 너비를 꽉 채운 가로로 긴 버튼 (사용자 결정, 2026-12-07) — 밸패 모달의 같은 모양 버튼은 그대로 */
+#cm-roster-open { justify-self: stretch; }
 
 /* 원정대 목록: 모달 안을 덮는 판 (모달은 그대로) */
 .cm-roster {
@@ -1607,7 +1706,8 @@ label.cm-daily:hover:not(.done) { box-shadow: inset 0 0 0 2px var(--accent); }
 
 /* ───────── 이번 주 밸패 ───────── */
 
-.patch-title { margin: 0 0 12px; font-size: 15px; font-weight: 700; white-space: nowrap; }
+/* 날짜(제목)와 설명 줄 사이에도 직업 줄과 같은 가는 구분선 (사용자 결정, 2026-12-08) */
+.patch-title { margin: 0 0 6px; padding-bottom: 6px; border-bottom: 1px solid color-mix(in srgb, var(--edge-1) 55%, transparent); text-align: center; font-size: 15px; font-weight: 700; white-space: nowrap; }
 /* 직업 이름 굵게 (prd.md F5) — 누르면 그 직업의 변경 내용 모달 */
 .patch-job-name { padding: 0; border: 0; background: none; color: inherit; font: inherit; font-weight: 700; text-align: left; cursor: pointer; }
 .patch-job-name:hover { color: var(--accent); text-decoration: underline; text-underline-offset: 3px; }
@@ -1627,7 +1727,7 @@ label.cm-daily:hover:not(.done) { box-shadow: inset 0 0 0 2px var(--accent); }
 .badge.down { color: var(--down); background: color-mix(in srgb, var(--down) 14%, transparent); }
 .badge.mixed { color: var(--mixed); background: color-mix(in srgb, var(--mixed) 14%, transparent); }
 /* 제목 바로 밑 배지 설명 */
-.patch-legend { display: flex; gap: 10px; margin: -8px 0 12px; }
+.patch-legend { display: flex; justify-content: center; gap: 10px; margin: 0 0 12px; }
 .legend { font-size: 11px; font-weight: 600; white-space: nowrap; }
 .legend.up { color: var(--up); }
 .legend.down { color: var(--down); }
@@ -2496,10 +2596,10 @@ html.orbit-mode { overflow: hidden; }
  * 아이콘은 남색, 고르지 않은 버튼은 옅은 베이지, 고른 버튼(열린 위젯 · 고른 서고 폴더)은 남색 바탕에 아이보리 글자.
  * 다크 모드는 검정 바탕에 남색이 안 보여 예전처럼 금빛 테두리로만 표시한다. */
 :root[data-theme="light"] :is(.quick-icon, .dock-btn) { color: var(--gold-text); }
-:root[data-theme="light"] :is(.quick-btn:not([aria-expanded="true"]), .dock-btn:not([aria-expanded="true"])) { --btn-bg: var(--btn-idle); }
+:root[data-theme="light"] :is(.quick-btn:not([aria-expanded="true"]):not([aria-pressed="true"]), .dock-btn:not([aria-expanded="true"])) { --btn-bg: var(--btn-idle); }
 :root[data-theme="light"] .orbit-folders .orbit-folder-name:not([aria-pressed="true"]) { background-color: var(--btn-idle); }
-:root[data-theme="light"] :is(.quick-btn, .dock-btn)[aria-expanded="true"] { --btn-bg: var(--btn-on); color: var(--panel-solid); }
-:root[data-theme="light"] .quick-btn[aria-expanded="true"] .quick-icon { color: var(--panel-solid); border-color: rgba(244, 245, 247, 0.5); }
+:root[data-theme="light"] :is(.quick-btn[aria-pressed="true"], :is(.quick-btn, .dock-btn)[aria-expanded="true"]) { --btn-bg: var(--btn-on); color: var(--panel-solid); }
+:root[data-theme="light"] .quick-btn:is([aria-expanded="true"], [aria-pressed="true"]) .quick-icon { color: var(--panel-solid); border-color: rgba(244, 245, 247, 0.5); }
 :root[data-theme="light"] .orbit-folders .orbit-folder-name[aria-pressed="true"] { background: var(--btn-on); color: var(--panel-solid); }
 :root[data-theme="light"] .orbit-open-gem { background: var(--btn-on); } /* 서고 여는 버튼의 ◆ = 고른 위젯 버튼 바탕색 (사용자 결정, 2026-12-06) */
 
@@ -2615,7 +2715,8 @@ html.orbit-mode { overflow: hidden; }
 .pm-tally-item.zero { opacity: 0.45; }
 .pm-filter-clear { justify-self: end; padding: 0; border: 0; background: none; color: var(--accent); font: inherit; font-size: 13px; font-weight: 700; text-decoration: underline; text-underline-offset: 3px; cursor: pointer; }
 .pm-links { display: grid; gap: 10px; margin-top: auto; }
-.pm-links .cm-roster-open { margin-top: 0; align-self: auto; }
+/* 밸패 사이트 열기 · 공지 원문: 오른쪽 칸 너비를 꽉 채운다 (사용자 결정, 2026-12-07) */
+.pm-links .cm-roster-open { margin-top: 0; align-self: auto; justify-self: stretch; }
 .pm-link-sub { font-size: 15px; }
 /* 좁은 창(두 칸이 위아래로 쌓일 때): 본문 전체가 스크롤되고 머리만 위에 붙어 있는다 */
 @media (max-width: 1180px) {
@@ -2629,96 +2730,6 @@ html.orbit-mode { overflow: hidden; }
 
 /* 아이템 레벨 · 전투력 숫자 사이를 조금 좁힌다 — 원정대 숙제 패널 · 캐릭터 상세 모달(위 숫자 · 원정대 목록 카드) (사용자 결정, 2026-12-07) */
 .char-ilvl, .char-power, .cm-stat-value, .cm-roster-ilvl, .cm-roster-power { letter-spacing: -0.03em; }
-
-/* ───────── 오늘의 일정 — 일정 상세 모달 (prd.md F4 "일정 상세 모달", 사용자 결정 2026-12-07) ─────────
-   액자 · 닫기는 캐릭터 상세 모달(.char-modal). 모달은 카드 3장 너비에 맞춰 작게, 높이는 내용만큼.
-   모든 카드는 같은 크기(--sm-card-w × --sm-card-h) — 섬 · 보스 · 게이트가 한 줄에 3장씩 가로로 */
-.schedule-modal {
-  --sm-card-w: 196px;
-  --sm-card-h: 236px;
-  --sm-gap: 16px;
-  width: min(calc(var(--sm-card-w) * 3 + var(--sm-gap) * 2 + 144px), calc(100vw - 48px)); /* 여백 · 스크롤바 몫 */
-  height: auto;
-  max-height: calc(100vh - 48px);
-}
-.schedule-modal .char-modal-inner {
-  height: auto;
-  max-height: calc(100vh - 52px);
-  padding: 34px 40px 36px;
-}
-.schedule-modal .char-modal-close { top: 16px; right: 18px; }
-.sm-body { display: grid; gap: 22px; }
-.sm-title { margin: 0; padding-left: 12px; font-family: var(--font-title); font-size: 18px; font-weight: 800; color: var(--title); }
-.sm-demo { margin: -12px 0 0; padding-left: 12px; font-size: 13px; color: var(--text-sub); }
-.sm-section { display: grid; gap: 12px; padding: 4px 12px 0; border-radius: 14px; }
-.sm-section + .sm-section { padding-top: 20px; border-top: 1px solid var(--gold-line); }
-/* 누른 종류의 칸은 잠깐 빛나서 어디인지 보이게 */
-.sm-section.focused { animation: sm-focus 1.4s ease-out; }
-@keyframes sm-focus { 0%, 35% { box-shadow: 0 0 0 2px var(--accent), 0 0 18px var(--gold-glow); } 100% { box-shadow: 0 0 0 2px transparent; } }
-.sm-head { display: flex; align-items: baseline; justify-content: space-between; gap: 12px; }
-.sm-name { margin: 0; font-size: 16px; font-weight: 700; color: var(--title); }
-.sm-state { font-size: 14px; font-weight: 600; color: var(--gold-ink); font-variant-numeric: tabular-nums; }
-.sm-section.no-today .sm-state { color: var(--text-faint); }
-.sm-section.no-today .sm-name { color: var(--text-sub); }
-.sm-empty { margin: 0; padding: 18px 0; font-size: 14px; color: var(--text-faint); text-align: center; }
-/* 카드가 3장보다 적어도(예: 섬 2장) 가운데로 모이게 */
-.sm-cards {
-  display: flex;
-  flex-wrap: wrap;
-  gap: var(--sm-gap);
-  justify-content: center;
-  margin: 0;
-  padding: 0;
-  list-style: none;
-}
-.sm-card {
-  box-sizing: border-box;
-  flex: none;
-  width: var(--sm-card-w);
-  height: var(--sm-card-h);
-  display: grid;
-  grid-template-rows: auto minmax(0, 1fr) auto;
-  justify-items: center;
-  align-items: center;
-  gap: 8px;
-  padding: 14px 12px 12px;
-  border-radius: 14px;
-  background: var(--card);
-  box-shadow: inset 0 0 0 2px var(--edge-line);
-  text-align: center;
-}
-.sm-section.no-today .sm-card { opacity: 0.72; }
-.sm-photo {
-  display: grid;
-  place-items: center;
-  width: 120px;
-  height: 120px;
-  overflow: hidden;
-  border-radius: 12px;
-  background: color-mix(in srgb, var(--gold-line) 35%, transparent);
-  box-shadow: inset 0 0 0 1.5px var(--inner-line);
-}
-.sm-photo img { width: 100%; height: 100%; object-fit: cover; }
-.sm-initial { font-family: var(--font-title); font-size: 44px; font-weight: 800; color: var(--gold-ink); }
-.sm-card-name {
-  display: -webkit-box;
-  -webkit-box-orient: vertical;
-  -webkit-line-clamp: 2;
-  overflow: hidden;
-  font-size: 15px;
-  font-weight: 700;
-  line-height: 1.3;
-  color: var(--title);
-  word-break: keep-all;
-}
-.sm-card-time { font-size: 14px; font-weight: 700; color: var(--gold-ink); font-variant-numeric: tabular-nums; }
-/* 패널의 여는 곳: 다음 일정 카드 · 종류 이름 */
-.next-card.opens { cursor: pointer; }
-.next-card.opens:hover { box-shadow: 0 0 14px var(--gold-glow); }
-.next-card.opens:focus-visible, .event-open:focus-visible { outline: 2px solid var(--accent); outline-offset: 2px; }
-.event-open { padding: 0; border: 0; background: none; color: inherit; font: inherit; font-weight: 600; font-size: 14px; cursor: pointer; }
-.event-open:hover { color: var(--accent); text-decoration: underline; text-underline-offset: 3px; }
-@media (prefers-reduced-motion: reduce) { .sm-section.focused { animation: none; } }
 
 /* ───────── 거래소 시세 — 품목 상세 모달 (prd.md F11 "품목 상세 모달", 사용자 결정 2026-12-07) ─────────
    액자 · 닫기는 캐릭터 상세 모달(.char-modal). 그래프는 newtab/market-modal.js가 칸의 실제 너비로 그린다 */
@@ -2843,7 +2854,7 @@ html.orbit-mode { overflow: hidden; }
 .mm-tip-gold { font-size: 16px; font-weight: 800; color: var(--gold-ink); }
 .mm-empty { margin: 0; padding: 140px 0; text-align: center; font-size: 14px; color: var(--text-faint); }
 .mm-hint { margin: -4px 0 0; font-size: 12.5px; color: var(--text-faint); text-align: right; }
-/* 별(관심 품목 등록 · 취소) · 종(금액 알림) — 예전 현재 최저가 자리 */
+/* 별(관심 품목 등록 · 취소) — 예전 현재 최저가 자리 (종 버튼은 없앰, 사용자 결정 2026-12-07) */
 .mm-tools { display: flex; gap: 8px; flex: none; }
 .mm-tool {
   display: grid;
@@ -2865,7 +2876,13 @@ html.orbit-mode { overflow: hidden; }
 .mm-star.on svg { animation: mm-star-pop 0.3s ease-out; }
 @keyframes mm-star-pop { 50% { transform: scale(1.25); } }
 .mm-tool:disabled { opacity: 0.45; cursor: not-allowed; }
-/* 금액 알림 카드: 제목 → 금액 칸 → 방향 · 저장 (종 버튼은 금액 칸으로 데려감) */
+/* 새로고침 중: 아이콘이 돈다 (흐리게 하지 않음) */
+/* 도는 동안은 켜진 별(.on)과 같은 바탕 + 마우스를 올린 빛을 계속 — 받고 있다는 게 보이게 (사용자 결정, 2026-12-08) */
+.mm-refresh.spinning:disabled { opacity: 1; cursor: progress; color: var(--gold-ink); background: var(--accent-soft); box-shadow: 0 0 14px var(--gold-glow); }
+.mm-refresh.spinning svg { animation: mm-spin 0.8s linear var(--spin-delay, 0s) infinite; }
+@keyframes mm-spin { to { transform: rotate(360deg); } }
+@media (prefers-reduced-motion: reduce) { .mm-refresh.spinning svg { animation-duration: 2.4s; } }
+/* 금액 알림 설정 카드: 제목 → 금액 칸 → 방향 · 저장 */
 .mm-alert {
   display: grid;
   align-content: start;
@@ -3011,3 +3028,249 @@ html.orbit-mode { overflow: hidden; }
   .mk-row.opens, .mm-pick, .mm-tool { transition: none; }
   .mm-star.on svg { animation: none; }
 }
+
+/* ───────── 끌어서 끄기: 카드(패널 · 날씨 위젯)를 끄는 동안 6시 방향에 뜨는 X 버튼 (사용자 결정, 2026-12-07) ─────────
+ * 버튼 근처로 가져가면 카드가 버튼 속으로 빨려 들어가듯 작아지고(.drop-near), 그때 놓으면 사라지며 꺼진다(.drop-gone).
+ * 방향은 newtab/drag.js가 --suck-x · --suck-y로 넣는다. transform을 쓰는 패널 등장 효과와 겹치지 않게
+ * 따로 쓰는 translate · scale · rotate 속성만 쓴다.
+ */
+.drop-zone {
+  position: fixed;
+  left: 50%;
+  bottom: 34px;
+  z-index: 1000; /* 빨려 들어가는 카드(메모는 몇 장이든 40부터)보다 위 */
+  width: 64px;
+  height: 64px;
+  display: grid;
+  place-items: center;
+  border: 2px solid transparent;
+  border-radius: 50%;
+  background:
+    linear-gradient(var(--btn-bg), var(--btn-bg)) padding-box,
+    linear-gradient(150deg, var(--edge-1), var(--edge-2) 55%, var(--edge-1)) border-box;
+  color: var(--text-sub);
+  box-shadow: var(--shadow);
+  pointer-events: none;
+  opacity: 0;
+  translate: -50% 24px;
+  scale: 0.8;
+  transition: opacity 0.22s ease, translate 0.28s cubic-bezier(0.2, 0.8, 0.2, 1), scale 0.28s cubic-bezier(0.2, 0.8, 0.2, 1), color 0.2s, box-shadow 0.25s;
+}
+.drop-zone svg { width: 26px; height: 26px; fill: none; stroke: currentColor; stroke-width: 2.4; stroke-linecap: round; }
+/* 소용돌이 고리: 가까이 가면 돌며 빨아들이는 느낌 */
+.drop-zone::before {
+  content: "";
+  position: absolute;
+  inset: -10px;
+  border-radius: 50%;
+  background: conic-gradient(from 0deg, transparent, var(--gold-glow), var(--accent), transparent 70%);
+  -webkit-mask: radial-gradient(circle, transparent 58%, #000 60%, #000 70%, transparent 72%);
+  mask: radial-gradient(circle, transparent 58%, #000 60%, #000 70%, transparent 72%);
+  opacity: 0;
+  transition: opacity 0.2s;
+}
+.drop-zone-label {
+  position: absolute;
+  bottom: calc(100% + 12px);
+  left: 50%;
+  translate: -50% 0;
+  white-space: nowrap;
+  padding: 4px 10px;
+  border-radius: 8px;
+  background: var(--card);
+  border: 1px solid var(--card-border);
+  color: var(--text);
+  font-size: 12px;
+  font-weight: 700;
+  box-shadow: var(--shadow);
+}
+.drop-zone.show { opacity: 1; translate: -50% 0; scale: 1; }
+.drop-zone.near { scale: 1.18; color: var(--accent); box-shadow: var(--shadow), 0 0 0 4px var(--gold-glow), 0 0 26px var(--gold-glow); }
+.drop-zone.near::before { opacity: 1; animation: drop-swirl 0.9s linear infinite; }
+@keyframes drop-swirl { to { rotate: 360deg; } }
+
+/* 카드가 X 버튼 쪽으로 작아지며 빨려 들어간다 (끄는 중이라도 이 움직임은 부드럽게) */
+:is(.panel, .weather).drop-near {
+  translate: var(--suck-x, 0) var(--suck-y, 0);
+  scale: 0.32;
+  rotate: -8deg;
+  opacity: 0.85;
+  filter: blur(0.6px);
+  transform-origin: center;
+  transition: translate 0.3s cubic-bezier(0.3, 0.7, 0.2, 1), scale 0.3s cubic-bezier(0.3, 0.7, 0.2, 1), rotate 0.3s ease, opacity 0.3s ease, filter 0.3s ease;
+}
+/* 놓으면 소용돌이 속으로 완전히 사라진다 (drag.js DROP_GONE_MS와 같은 시간) */
+:is(.panel, .weather).drop-near.drop-gone {
+  scale: 0;
+  rotate: -40deg;
+  opacity: 0;
+  transition: scale 0.26s cubic-bezier(0.5, 0, 0.8, 0.3), rotate 0.26s ease-in, opacity 0.26s ease-in;
+}
+@media (prefers-reduced-motion: reduce) {
+  .drop-zone, .drop-zone::before, :is(.panel, .weather).drop-near, :is(.panel, .weather).drop-near.drop-gone { transition: none; }
+  .drop-zone.near::before { animation: none; }
+  :is(.panel, .weather).drop-near { rotate: 0deg; filter: none; }
+}
+
+/* ───────── 메모 카드 (prd.md F12, newtab/memo.js) ─────────
+ * 패널(.panel.widget)과 같은 액자 · 열고 닫는 효과 · 끌어서 끄기를 그대로 쓰고, 자리 · 크기만 다르다.
+ * 다른 카드와 달리 오른쪽 아래 모서리로 크기를 바꾼다 (CSS resize, 최소 40×40 — 사용자 결정 2026-12-07).
+ */
+.panel.memo {
+  top: 170px;
+  left: 24px;
+  right: auto;
+  z-index: 40; /* 늘 모든 패널(19~) 위 (사용자 결정, 2026-12-07) — 메모끼리는 memo.js가 40부터 앞뒤를 매긴다 */
+  box-sizing: border-box; /* 저장한 크기 = 보이는 크기 */
+  width: 300px;
+  height: 240px;
+  min-width: 40px;
+  min-height: 40px;
+  max-width: 100vw;
+  max-height: none;
+  display: flex;
+  flex-direction: column;
+  padding: 16px 18px 14px;
+  overflow: hidden;
+  resize: both;
+  transform-origin: top left;
+}
+/* 제목은 가운데 (사용자 결정, 2026-12-07) — 압핀은 오른쪽 끝에 따로 띄워 제목이 한가운데에 오게 */
+.memo .widget-head { flex: none; justify-content: center; margin-bottom: 10px; padding-bottom: 9px; }
+.memo .widget-head .pin-btn { position: absolute; top: 50%; right: 0; translate: 0 calc(-50% - 4px); }
+/* 최소화 ↔ 최대화: 압핀 왼쪽 (사용자 결정, 2026-12-07) */
+.memo-min, .memo-close {
+  position: absolute;
+  top: 50%;
+  right: 28px;
+  translate: 0 calc(-50% - 4px);
+  width: 24px;
+  height: 24px;
+  display: grid;
+  place-items: center;
+  padding: 0;
+  border: 0;
+  border-radius: 7px;
+  background: none;
+  color: var(--text-faint);
+  cursor: pointer;
+}
+.memo-min svg, .memo-close svg { width: 15px; height: 15px; }
+.memo-min:hover, .memo-close:hover { color: var(--accent); background: var(--accent-soft); }
+.memo-min:focus-visible, .memo-close:focus-visible { outline: 2px solid var(--accent); outline-offset: 1px; }
+/*
+ * 최소화: 제목 줄만 남고(높이는 제목 줄 그대로), 너비는 제목 4글자가 들어가는 만큼으로 줄인다 (사용자 결정, 2026-12-07).
+ * 저장한 크기(인라인 width · height)보다 우선하고, 크기는 최대화한 뒤에만 바꾼다. 더 긴 제목은 … 로 줄인다.
+ */
+.panel.memo.minimized { width: auto !important; height: auto !important; min-width: 0; min-height: 0; padding: 12px 14px; resize: none; }
+.memo.minimized .widget-head { justify-content: flex-start; gap: 4px; margin-bottom: 0; padding-bottom: 0; }
+.memo.minimized .widget-head::after, .memo.minimized .memo-body, .memo.minimized .memo-foot { display: none; }
+.memo.minimized .memo-title { field-sizing: fixed; flex: none; width: 4.6em; min-width: 0; max-width: none; margin-right: 4px; text-overflow: ellipsis; }
+/* X(삭제)는 최소화했을 때만 최대화 버튼 왼쪽에 (사용자 결정, 2026-12-08) */
+.memo-close { display: none; }
+.memo.minimized .memo-close { display: grid; }
+.memo.minimized .widget-head .pin-btn, .memo.minimized :is(.memo-min, .memo-close) { position: static; translate: none; flex: none; }
+/* 제목: 글자만큼만 넓어서 남는 제목 줄을 잡고 끌 수 있다 */
+.memo-title {
+  field-sizing: content;
+  min-width: 3em;
+  max-width: calc(100% - 124px); /* 양쪽에 오른쪽 버튼 두 개(최소화 · 압핀) 자리만큼 비워 가운데를 지킨다 */
+  padding: 2px 4px;
+  text-align: center;
+  border: 0;
+  border-radius: 6px;
+  background: transparent;
+  color: var(--gold-text);
+  font-family: var(--font-title);
+  font-size: 18px;
+  font-weight: 800;
+  letter-spacing: 0.03em;
+  cursor: text;
+}
+.memo-title::placeholder, .memo-body::placeholder { color: var(--text-faint); opacity: 1; }
+.memo-title:hover, .memo-body:hover { background: var(--accent-soft); }
+.memo-title:focus, .memo-body:focus { outline: none; background: var(--accent-soft); }
+.memo-body {
+  flex: 1;
+  min-height: 0;
+  width: 100%;
+  box-sizing: border-box;
+  padding: 6px 8px;
+  border: 0;
+  border-radius: 8px;
+  background: transparent;
+  color: var(--text);
+  font: inherit;
+  font-size: 15px;
+  line-height: 1.6;
+  resize: none; /* 크기는 카드 모서리로만 */
+  overflow-y: auto;
+  scrollbar-width: thin;
+}
+
+/* 메모 삭제: 내용 칸 밑 (prd.md F12) */
+.memo-foot { flex: none; display: flex; justify-content: flex-end; padding-top: 8px; }
+.memo-delete {
+  padding: 5px 12px;
+  border: 1.5px solid var(--edge-line);
+  border-radius: 8px;
+  background: var(--card);
+  color: var(--text-sub);
+  font: inherit;
+  font-size: 13px;
+  font-weight: 700;
+  cursor: pointer;
+}
+.memo-delete:hover { color: var(--accent); box-shadow: 0 0 12px var(--gold-glow); }
+.memo-delete:focus-visible { outline: 2px solid var(--accent); outline-offset: 2px; }
+
+/* 삭제 확인 창 · 삭제 알림 — 카드와 같은 금테 */
+.memo-confirm, .memo-toast {
+  border: 2px solid transparent;
+  border-radius: var(--radius);
+  background:
+    linear-gradient(var(--panel-solid), var(--panel-solid)) padding-box,
+    linear-gradient(155deg, var(--edge-1), var(--edge-2) 40%, var(--edge-1) 70%, var(--edge-2)) border-box;
+  outline: 1.5px solid var(--inner-line);
+  outline-offset: -6px;
+  box-shadow: var(--shadow), 0 12px 40px rgba(0, 0, 0, 0.28);
+  color: var(--text);
+}
+.memo-confirm { width: min(380px, calc(100vw - 40px)); padding: 28px 28px 22px; }
+.memo-confirm::backdrop { background: rgba(8, 10, 20, 0.45); }
+.memo-confirm-msg { margin: 0 0 22px; text-align: center; font-size: 16px; font-weight: 700; line-height: 1.6; color: var(--title); }
+.memo-confirm-actions { display: flex; justify-content: center; gap: 12px; }
+.memo-confirm-btn {
+  min-width: 96px;
+  padding: 9px 18px;
+  border: 2px solid var(--edge-line);
+  border-radius: 10px;
+  background: var(--card);
+  color: var(--title);
+  font: inherit;
+  font-size: 15px;
+  font-weight: 800;
+  cursor: pointer;
+}
+.memo-confirm-btn.primary { background: var(--accent); border-color: var(--accent); color: var(--panel-solid); }
+.memo-confirm-btn:hover { box-shadow: 0 0 14px var(--gold-glow); }
+.memo-confirm-btn:focus-visible { outline: 2px solid var(--accent); outline-offset: 2px; }
+.memo-toast {
+  position: fixed;
+  left: 50%;
+  top: 50%;
+  z-index: 1001;
+  padding: 20px 34px;
+  font-size: 16px;
+  font-weight: 800;
+  color: var(--title);
+  cursor: pointer;
+  opacity: 0;
+  translate: -50% calc(-50% + 10px);
+  transition: opacity 0.25s ease, translate 0.25s ease;
+}
+.memo-toast.show { opacity: 1; translate: -50% -50%; }
+@media (prefers-reduced-motion: reduce) { .memo-toast { transition: none; } }
+
+/* 카드 테두리 위에서는 잡는 손 — 테두리를 잡고도 끈다 (newtab/drag.js onGrabEdge, 사용자 결정 2026-12-07) */
+.edge-grab { cursor: grab; }

@@ -1,7 +1,7 @@
 // 새 탭 화면: 검색창(search.js) · 바로가기(shortcuts-view.js) · 원정대 숙제 · 오늘의 일정 · 이번 주 밸패 · 거래소 시세(market-view.js)
 
 import { el, svgEl, replaceChildren, formatNumber, truncateBytes } from '../lib/dom.js';
-import { KEYS, getSettings, getApiKey } from '../lib/storage.js';
+import { KEYS, LEAD_MINUTE_CHOICES, getSettings, saveSettings, getApiKey } from '../lib/storage.js';
 import { DEMO_ROSTER, createDemoCheckStore, createDemoArmoryStore, demoCalendar } from '../lib/demo.js';
 import { createDailyStore, dailiesFor, isDoneNow, isWeekly } from '../lib/daily-content.js';
 import {
@@ -14,7 +14,6 @@ import {
 import { ensureWeeklyReset, topCharacters, raidsFor, raidQuota, clearedCount, getChecks, toggleCheck } from '../lib/checklist.js';
 import { RAIDS } from '../data/raids.js';
 import { upcomingByType } from '../lib/schedule.js';
-import { openScheduleModal, updateScheduleModal, setupScheduleModal } from './schedule-modal.js';
 import { getEntryChecks, setEntered } from '../lib/daily-checks.js';
 import { PATCH_SITE_URL, patchLabel } from '../lib/patch-api.js';
 import { setupSearch } from './search.js';
@@ -22,6 +21,8 @@ import { setupPanels } from './panels.js';
 import { setupBackground } from './background.js';
 import { setupShortcuts, revealShortcuts } from './shortcuts-view.js';
 import { setupWeather } from './weather-view.js';
+import { setupMemo } from './memo.js';
+import { setupRestore } from './restore-view.js';
 import { setupGallery } from './gallery.js';
 import { setupMarket } from './market-view.js';
 import { setupCharacterModal, openCharacterModal, openRosterModal, refreshCharacterModal } from './character-modal.js';
@@ -406,10 +407,27 @@ async function renderSchedule() {
 }
 
 /** 패널 위 알림 안내 — 카오스게이트만 5분 전 고정이라 켠 종류에 따라 문구가 달라진다 (prd.md F4) */
-function scheduleAlertLabel(enabled, leadMinutes) {
-  const others = enabled.filter((t) => t !== 'chaosGate');
-  if (!others.length) return '알림 5분 전';
-  return enabled.includes('chaosGate') ? `알림 ${leadMinutes}분 전 · 카게 5분 전` : `알림 ${leadMinutes}분 전`;
+/**
+ * 패널 제목 오른쪽 "알림 설정 [10분 ▾] 전" (사용자 결정, 2026-12-07 — 처음엔 "[10분 ▾] 전 알림 설정") — 고르면 바로 저장하고, 서비스 워커가 설정이 바뀐 것을 보고 알림을 다시 예약한다.
+ * 카오스게이트도 같은 시간 (사용자 결정, 2026-12-07 — 예전엔 "알림 10분 전 · 카게 5분 전"으로 따로).
+ * 30초마다 다시 그려도 고르는 중인 목록이 닫히지 않게 select는 한 번만 만든다.
+ */
+function drawAlertSetting(leadMinutes, anyOn) {
+  const meta = $('schedule-meta');
+  let select = meta.querySelector('select');
+  if (!select) {
+    select = el('select', { class: 'lead-select', 'aria-label': '일정 시작 몇 분 전에 알릴지' },
+      LEAD_MINUTE_CHOICES.map((m) => el('option', { value: String(m) }, `${m}분`)));
+    select.addEventListener('change', async () => {
+      await saveSettings({ leadMinutes: Number(select.value) });
+      drawSchedule();
+    });
+    replaceChildren(meta, el('span', { class: 'lead-text' }, '알림 설정'), select, el('span', { class: 'lead-text' }, '전'));
+  }
+  if (document.activeElement !== select) select.value = String(leadMinutes);
+  // 종류별 알림을 모두 꺼 두었으면 흐리게 + 이유를 말풍선으로
+  meta.classList.toggle('off', !anyOn);
+  meta.title = anyOn ? '' : '바탕화면 알림이 모두 꺼져 있어요 — 설정에서 켤 수 있어요';
 }
 
 async function drawSchedule() {
@@ -418,9 +436,7 @@ async function drawSchedule() {
   const settings = await getSettings();
   const groups = upcomingByType(calendarData, now);
   const enabled = Object.entries(settings.notify).filter(([, on]) => on).map(([k]) => k);
-  $('schedule-meta').textContent = calendarIsDemo
-    ? '체험 · 알림 없음'
-    : enabled.length ? scheduleAlertLabel(enabled, settings.leadMinutes) : '알림 꺼짐';
+  drawAlertSetting(settings.leadMinutes, enabled.length > 0);
 
   const entered = calendarIsDemo ? demoEntered : await getEntryChecks(now.getTime());
 
@@ -430,9 +446,7 @@ async function drawSchedule() {
     const done = Boolean(entered[g.type]);
     list.append(el('li', { class: done ? 'event-row entered' : 'event-row' },
       el('div', { class: 'event-title' },
-        // 종류 이름을 누르면 일정 상세 모달 — 그 종류 칸으로 (prd.md F4, 사용자 결정 2026-12-07)
-        el('button', { type: 'button', class: 'event-name event-open', title: `${g.label} 일정 자세히`, onclick: () => openSchedule(g.type) },
-          `${g.emoji} ${g.label}`),
+        el('span', { class: 'event-name' }, `${g.emoji} ${g.label}`),
         // 오늘 일정이 아예 없는 종류(예: 카오스게이트가 없는 날)는 체크할 일이 없으니 숨긴다
         g.hasToday && entryCheck(g, done),
         next
@@ -447,27 +461,6 @@ async function drawSchedule() {
     calendarIsDemo && demoNotice('오늘 날짜에 맞춘 샘플 일정이에요. 알림은 보내지 않아요.'),
     nextEventCard(groups, entered, now),
     list);
-  updateScheduleModal({ calendar: calendarData, demo: calendarIsDemo });
-}
-
-/** 일정 상세 모달 열기 (prd.md F4 "일정 상세 모달") */
-function openSchedule(focusType) {
-  openScheduleModal({ calendar: calendarData, demo: calendarIsDemo, focusType });
-}
-
-/** 다음 일정 카드를 버튼처럼 — 누르거나 Enter · Space면 모달 */
-function makeOpener(card, focusType) {
-  card.classList.add('opens');
-  card.setAttribute('role', 'button');
-  card.tabIndex = 0;
-  card.title = '일정 자세히';
-  card.addEventListener('click', () => openSchedule(focusType));
-  card.addEventListener('keydown', (e) => {
-    if (e.key !== 'Enter' && e.key !== ' ') return;
-    e.preventDefault();
-    openSchedule(focusType);
-  });
-  return card;
 }
 
 /** 패널 맨 위: 가장 가까운 일정을 크게 ("오늘 입장"을 체크한 종류는 건너뜀).
@@ -477,9 +470,9 @@ function nextEventCard(groups, entered, now) {
     .filter((g) => !entered[g.type] && g.times.length)
     .map((g) => ({ group: g, time: g.times[0] }));
   if (!candidates.length) {
-    return makeOpener(el('div', { class: 'next-card none' },
+    return el('div', { class: 'next-card none' },
       el('span', { class: 'next-kind' }, '다음 일정'),
-      el('strong', { class: 'next-empty' }, '오늘 남은 일정이 없어요')));
+      el('strong', { class: 'next-empty' }, '오늘 남은 일정이 없어요'));
   }
   const first = Math.min(...candidates.map((c) => c.time.getTime()));
   // 분 단위로 같으면 겹치는 일정으로 본다 (캘린더 시각에 초가 섞여 와도 같이 묶이게)
@@ -488,7 +481,7 @@ function nextEventCard(groups, entered, now) {
   const time = together[0].time;
   const island = together.find((c) => c.group.type === 'adventureIsland');
   const names = island ? island.group.namesAt(time).join(' · ') : '';
-  return makeOpener(el('div', { class: 'next-card', dataset: { types: together.map((c) => c.group.type).join(' ') } },
+  return el('div', { class: 'next-card', dataset: { types: together.map((c) => c.group.type).join(' ') } },
     el('span', { class: 'next-kind' }, '다음 일정'),
     el('div', { class: 'next-kinds' },
       together.map(({ group }) => el('span', { class: 'next-kind-chip' }, `${group.emoji} ${group.label}`))),
@@ -496,7 +489,7 @@ function nextEventCard(groups, entered, now) {
       el('strong', { class: 'next-time' }, formatHM(time)),
       // "41분 남음" (사용자 결정, 2026-12-06 — 예전엔 "뒤"). 1분 이하면 "곧 시작"
       el('span', { class: 'next-left' }, time - now <= 60 * 1000 ? '곧 시작' : `${formatRemaining(time - now)} 남음`)),
-    names && el('span', { class: 'next-names' }, names)), together[0].group.type);
+    names && el('span', { class: 'next-names' }, names));
 }
 
 /** "오늘 입장" 체크박스 — 체크하면 다음 05:55까지 이 종류의 알림·배너를 보내지 않는다 */
@@ -604,11 +597,12 @@ function init() {
   renderSchedule();
   renderPatch();
   setupWeather();
+  setupMemo();
+  setupRestore();
   setupGallery();
   setupMarket();
   setupCharacterModal();
   setupPatchModal();
-  setupScheduleModal();
 
   // 남은 시간 표시는 30초마다 갱신
   setInterval(drawSchedule, 30 * 1000);
