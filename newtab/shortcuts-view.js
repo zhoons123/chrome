@@ -1,8 +1,8 @@
 // 바로가기 추가·수정·삭제 창 (prd.md F7)
 //
-// 바로가기 목록은 검색창 아래 타일로 두지 않고 별궤도 서고(newtab/gallery.js) 안에서
+// 바로가기 목록은 검색창 아래 타일로 두지 않고 즐겨찾기 • 북마크(newtab/gallery.js) 안에서
 // 즐겨찾기와 함께 카드로 보여 준다 (사용자 결정, 2026-12-05). 여기서는 창만 다룬다:
-// 서고 위쪽 "+ 바로가기" 버튼 → 추가, 바로가기 카드의 ⋯ 버튼 → 수정·삭제(카테고리도 여기서 고름).
+// 즐겨찾기 화면 위쪽 "+ 바로가기" 버튼 → 추가, 바로가기 카드의 ⋯ 버튼 → 수정·삭제(카테고리도 여기서 고름).
 // "+ 카테고리" 버튼 → 바로가기를 담을 새 카테고리(폴더) 만들기 (prd.md F10).
 
 import { saveShortcut, removeShortcut, normalizeUrl, getCategories, DEFAULT_CATEGORY } from '../lib/shortcuts.js';
@@ -66,7 +66,7 @@ function setupShortcutDialog() {
   $('shortcut-cancel').addEventListener('click', () => dialog.close());
   // 창 바깥(어두운 부분)을 누르면 닫는다
   dialog.addEventListener('click', (e) => { if (e.target === dialog) dialog.close(); });
-  // 별궤도 서고가 열려 있을 때 Esc가 서고까지 닫지 않게 창 안에서 멈춘다
+  // 즐겨찾기 • 북마크가 열려 있을 때 Esc가 즐겨찾기 화면까지 닫지 않게 창 안에서 멈춘다
   dialog.addEventListener('keydown', (e) => { if (e.key === 'Escape') e.stopPropagation(); });
 }
 

@@ -1,4 +1,4 @@
-// 별궤도 서고 (prd.md F10): 내 바로가기와 즐겨찾기를 금테 카드로 만들어
+// 즐겨찾기 • 북마크 (prd.md F10): 내 바로가기와 즐겨찾기를 금테 카드로 만들어
 // 보는 사람을 둘러싼 구체 안쪽 면에 붙여 놓고, 끌어서 둘러보는 장면.
 // (처음 만든 Moment 방식 — garcy.studio/#/moment 효과, 사용자 결정 2026-12-05)
 //
@@ -236,7 +236,7 @@ function setupBookmarkDelete() {
   const dialog = $('bookmark-confirm');
   // 확인 창 바깥(어두운 배경)을 누르면 취소
   dialog.addEventListener('click', (e) => { if (e.target === dialog) dialog.close('cancel'); });
-  // 확인 창 안 Esc가 서고까지 닫지 않게 (창만 닫힘)
+  // 확인 창 안 Esc가 즐겨찾기 화면까지 닫지 않게 (창만 닫힘)
   dialog.addEventListener('keydown', (e) => { if (e.key === 'Escape') e.stopPropagation(); });
   $('bookmark-toast').addEventListener('click', hideBookmarkToast);
 }
@@ -503,7 +503,7 @@ export async function openGallery() {
   const overlay = $('orbit');
   overlay.hidden = false;
   document.documentElement.classList.add('orbit-mode');
-  // 뒤쪽 화면은 Tab으로 가지 않게 잠근다 (바로가기 창 <dialog>는 서고 위에서 열려야 하니 제외)
+  // 뒤쪽 화면은 Tab으로 가지 않게 잠근다 (바로가기 창 <dialog>는 즐겨찾기 화면 위에서 열려야 하니 제외)
   inertTargets = [...document.body.children].filter((n) => n !== overlay && !n.matches('.bg, script, dialog') && !n.inert);
   inertTargets.forEach((n) => { n.inert = true; });
 
@@ -602,7 +602,7 @@ function setupPointer() {
 }
 
 function setupKeys() {
-  // 캡처 단계에서 받아 패널 · 검색창의 Esc 처리보다 먼저 서고를 닫는다
+  // 캡처 단계에서 받아 패널 · 검색창의 Esc 처리보다 먼저 즐겨찾기 화면을 닫는다
   document.addEventListener('keydown', (e) => {
     if (!state.open) return;
     if (document.querySelector('dialog[open]')) return;   // 바로가기 창이 열려 있으면 그 창이 키를 받는다

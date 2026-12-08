@@ -362,7 +362,7 @@ function setupToast() {
   dialog.addEventListener('click', (e) => {
     if (e.target === dialog) dialog.close('cancel');
   });
-  // 확인 창 안 Esc가 뒤 화면(패널 · 서고)까지 닫지 않게
+  // 확인 창 안 Esc가 뒤 화면(패널 · 즐겨찾기 화면)까지 닫지 않게
   dialog.addEventListener('keydown', (e) => { if (e.key === 'Escape') e.stopPropagation(); });
 }
 function showToast() {
