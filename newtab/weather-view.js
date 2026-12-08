@@ -1,4 +1,4 @@
-// 새 탭 왼쪽 위 날씨 위젯 (prd.md F9)
+// 새 탭 날씨 위젯 (prd.md F9) — 기본 자리는 위젯 버튼 줄 바로 위 가운데 (사용자 결정, 2026-12-08)
 // 왼쪽부터: 날씨 아이콘 · 오늘 날짜와 현재 기온(오른쪽에 굵게 최저/최고) · 강수확률(60% 이상이면 밑에 우산 말풍선)
 // 오른쪽 아래 온도계 버튼으로 위젯을 켜고 끈다 (KEYS.WEATHER_HIDDEN)
 
@@ -17,6 +17,7 @@ export async function setupWeather() {
   await setupToggle();
   await restorePin(); // 고정 위치를 먼저 놓고 나서 보여 줘야 기본 자리에서 튀어 오지 않는다
   setupPin();
+  document.fonts.ready.then(placeHome); // 글꼴이 늦게 오면 위젯 버튼 · 날씨 크기가 바뀌므로 한 번 더 잰다
   setupPlacePicker();
   await renderWeather();
   setInterval(renderWeather, REFRESH_MS);
@@ -71,6 +72,7 @@ async function renderWeather() {
     // 3) 실패: 저장된 날씨가 있으면 그대로 두고, 없으면 카드 안에 안내
     if (!current?.data) {
       box.hidden = false;
+      placeHome();
       replaceChildren(document.getElementById('weather-main'), el('span', { class: 'wx-error' }, '날씨를 불러오지 못했어요'));
     }
   }
@@ -87,6 +89,7 @@ async function drawWeather(cache) {
 
   box.hidden = false;
   if (pinned) clampPosition(box, pinned.left, pinned.top); // 내용 크기가 정해진 뒤 화면 안으로
+  else placeHome(); // 내용이 바뀌면 너비 · 높이도 바뀌므로 기본 자리를 다시 잰다
   box.title = `${place} · ${label} · ${formatAgo(cache.savedAt)} 갱신`;
   box.setAttribute('aria-label',
     `${place} 날씨 ${label}, 현재 ${degree(w.temp)}, 최저 ${degree(w.min)} 최고 ${degree(w.max)}, 강수확률 ${w.rainChance ?? '-'}%`);
@@ -210,7 +213,27 @@ function weatherIcon(kind, isDay) {
 }
 
 /* ───────── 끌어 옮기기 · 압핀 고정 (prd.md F9) ───────── */
-let pinned = null; // 고정 위치 { left, top } — 없으면 왼쪽 위 기본 자리
+let pinned = null; // 고정 위치 { left, top } — 없으면 위젯 버튼 줄 위 기본 자리
+let movedHere = false; // 이 새 탭에서 끌어 옮겼으면 기본 자리로 되돌리지 않는다
+
+/**
+ * 고정하지 않았을 때의 기본 자리: 위젯 버튼 줄(#quick) 바로 위 가운데.
+ * 간격은 위젯 버튼 → 검색창 → 메모와 같은 --stack-gap (사용자 결정, 2026-12-08)
+ */
+function placeHome() {
+  const box = document.getElementById('weather');
+  const quick = document.getElementById('quick');
+  if (pinned || movedHere || !quick || box.hidden) return;
+  const rect = quick.getBoundingClientRect();
+  // 위젯 버튼은 나타나기 전 살짝 위로 밀려 있다(translateY) — 그 움직임을 빼고 제자리를 기준으로 잰다
+  const transform = getComputedStyle(quick).transform;
+  const shift = transform && transform !== 'none' ? new DOMMatrixReadOnly(transform).m42 : 0;
+  const gap = parseFloat(getComputedStyle(document.documentElement).getPropertyValue('--stack-gap')) || 34;
+  const top = rect.top - shift - gap - box.offsetHeight;
+  const left = rect.left + rect.width / 2 - box.offsetWidth / 2;
+  box.style.left = `${Math.round(Math.max(8, left))}px`;
+  box.style.top = `${Math.round(Math.max(8, top))}px`;
+}
 
 async function restorePin() {
   pinned = await getValue(KEYS.WEATHER_PIN, null);
@@ -226,12 +249,13 @@ function setupPin() {
   const pin = document.getElementById('weather-pin');
   const sync = () => {
     pin.setAttribute('aria-pressed', String(Boolean(pinned)));
-    pin.title = pinned ? '위치 고정 해제 (다음 새 탭부터 왼쪽 위)' : '이 위치에 고정 (새 탭에서도 여기에)';
+    pin.title = pinned ? '위치 고정 해제 (다음 새 탭부터 위젯 버튼 위)' : '이 위치에 고정 (새 탭에서도 여기에)';
     box.classList.toggle('pinned', Boolean(pinned));
   };
   pin.addEventListener('click', async () => {
     if (pinned) {
       pinned = null;
+      movedHere = true; // 고정을 풀어도 이 탭에서는 지금 자리에 둔다 (다음 새 탭부터 기본 자리)
       await setValue(KEYS.WEATHER_PIN, null);
     } else {
       const rect = box.getBoundingClientRect();
@@ -244,6 +268,7 @@ function setupPin() {
     // 지역 설정 창 안에서는 끌지 않는다 (글자 선택 · 목록 스크롤)
     canStart: (e) => !e.target.closest('.wx-place'),
     onMove: (pos) => {
+      movedHere = true;
       if (pinned) pinned = pos;
       placeBubble(); // 끌어서 아래쪽에 가까워지면 말풍선을 위로
     },
@@ -259,6 +284,7 @@ function setupPin() {
   // 창 크기가 바뀌어도 화면 밖으로 나가지 않게
   window.addEventListener('resize', () => {
     if (pinned) clampPosition(box, pinned.left, pinned.top);
+    else placeHome();
     placeBubble();
   });
   sync();

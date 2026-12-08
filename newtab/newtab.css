@@ -150,7 +150,6 @@ html, body {
 :root:not([data-theme="dark"])[data-light-tone="dark"] {
   --hero-shadow: rgba(6, 10, 30, 0.85);
 }
-:root:not([data-theme="dark"])[data-light-tone="dark"] .search-hint { color: #d9dcef; }
 .bg::after {
   /* 배경 위 덮개 — 글자가 안 보이면 --overlay 투명도만 조절 */
   content: "";
@@ -220,9 +219,6 @@ button { font: inherit; color: inherit; }
 }
 
 .hero { text-align: center; width: 100%; }
-/* 배경 사진 위에서도 글자가 읽히도록 은은한 그림자 */
-.search-hint { text-shadow: 0 1px 12px var(--hero-shadow), 0 0 2px var(--hero-shadow); }
-.search-hint { color: var(--text-sub); font-weight: 500; }
 /* 화면에는 안 보이지만 화면 읽기 프로그램에는 페이지 제목으로 읽힌다 */
 .visually-hidden {
   position: absolute;
@@ -241,7 +237,15 @@ button { font: inherit; color: inherit; }
   justify-content: center;
   gap: clamp(12px, 1.6vw, 20px);
   margin-bottom: var(--stack-gap);
+  /* 검색창과 함께 나타난다 (사용자 결정, 2026-12-08) — 처음엔 숨김 */
+  opacity: 0;
+  transform: translateY(-18px);
+  pointer-events: none;
+  transition:
+    opacity 0.5s cubic-bezier(0.2, 0.8, 0.2, 1),
+    transform 0.5s cubic-bezier(0.2, 0.8, 0.2, 1);
 }
+.quick.show { opacity: 1; transform: none; pointer-events: auto; }
 .quick-btn {
   display: flex;
   align-items: center;
@@ -409,17 +413,6 @@ button { font: inherit; color: inherit; }
 .search-input:focus { border-color: var(--gold-1); box-shadow: var(--shadow), 0 0 0 3px var(--gold-glow), 0 0 26px var(--gold-glow); }
 .search-input::placeholder { color: var(--text-faint); }
 
-.search-hint {
-  margin: -40px 0 0;
-  height: 40px;
-  line-height: 40px;
-  font-size: 13px;
-  color: var(--text-faint);
-  transition: opacity 0.15s;
-  /* 안내 문구는 검색창 아래쪽에 겹쳐 있어서, 투명해진 뒤에도 클릭을 가로채지 않게 한다 */
-  pointer-events: none;
-}
-.search.show + .search-hint { opacity: 0; }
 
 /* ───────── 검색 기록 · 자동 완성 목록 (prd.md F7) ───────── */
 .search-suggest {
@@ -597,7 +590,7 @@ button { font: inherit; color: inherit; }
 .btn[hidden] { display: none; }
 
 @media (prefers-reduced-motion: reduce) {
-  .search, .search-hint, .bg, .shortcuts { transition: none; }
+  .search, .bg, .shortcuts, .quick { transition: none; }
 }
 
 /* ───────── 오른쪽 아래: 설정 · 날씨 켜기/끄기 버튼을 테마 전환 버튼(52px, right 22px) 왼쪽에 나란히 (prd.md 4장) ───────── */
@@ -1847,6 +1840,14 @@ label.cm-daily:hover:not(.done) { box-shadow: inset 0 0 0 2px var(--accent); }
 .mk-btn.primary { border-color: transparent; background: var(--btn-on); color: var(--panel-solid); }
 :root[data-theme="dark"] .mk-btn.primary { background: var(--accent); color: var(--panel-solid); }
 .mk-btn:hover { border-color: var(--accent); }
+/* 다크 모드의 보조 버튼(예: 거래소 모달 "알림 끄기") — --btn-idle은 라이트용 밝은 회색이라 아이보리 글자가 묻힌다.
+   흑요석 바탕 + 샴페인 골드 테두리로 다크 테마에 맞춘다 */
+:root[data-theme="dark"] .mk-btn:not(.primary) {
+  border-color: rgba(215, 192, 143, 0.55);
+  background: var(--panel-solid);
+  color: var(--text);
+}
+:root[data-theme="dark"] .mk-btn:not(.primary):hover { border-color: var(--accent); background: var(--accent-soft); color: var(--accent); }
 .mk-empty { contain: inline-size; }
 /* "+ 품목" 검색 */
 .mk-search { margin-top: 12px; padding-top: 12px; border-top: 1px solid var(--gold-line); }

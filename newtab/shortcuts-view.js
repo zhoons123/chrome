@@ -70,10 +70,12 @@ function setupShortcutDialog() {
   dialog.addEventListener('keydown', (e) => { if (e.key === 'Escape') e.stopPropagation(); });
 }
 
-/** 검색창과 함께 "즐겨찾기 • 북마크" 버튼을 나타나게 한다 */
+/** 검색창과 함께 위쪽 위젯 버튼 · 아래쪽 날씨 · 메모 · 즐겨찾기 • 북마크 버튼을 나타나게 한다 */
 export function revealShortcuts() {
-  const section = $('shortcuts');
-  section.classList.add('show');
-  section.removeAttribute('aria-hidden');
-  section.inert = false;
+  for (const id of ['quick', 'shortcuts']) {
+    const section = $(id);
+    section.classList.add('show');
+    section.removeAttribute('aria-hidden');
+    section.inert = false;
+  }
 }

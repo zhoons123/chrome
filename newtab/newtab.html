@@ -159,8 +159,9 @@
       <!-- 날짜·시계는 넣지 않는다 (사용자 결정, 2026-12-05) -->
       <h1 class="visually-hidden">새 탭</h1>
 
-      <!-- 위젯 버튼 4개: 예전 날짜·시계 자리. 누르면 오른쪽 위에 패널이 열린다 (prd.md 4장, newtab/panels.js) -->
-      <nav class="quick" aria-label="위젯">
+      <!-- 위젯 버튼 4개: 예전 날짜·시계 자리. 누르면 오른쪽 위에 패널이 열린다 (prd.md 4장, newtab/panels.js)
+           처음엔 숨기고 마우스를 움직이면 검색창과 함께 나타난다 (사용자 결정, 2026-12-08) -->
+      <nav class="quick" id="quick" aria-label="위젯" aria-hidden="true" inert>
         <!-- 원정대 숙제: 사람 -->
         <button class="quick-btn" type="button" data-panel="panel-roster" aria-controls="panel-roster" aria-expanded="false">
           <span class="quick-icon">
@@ -220,7 +221,6 @@
         <!-- 등장할 때 위에서 아래로 덮었다가 걷히는 포인트 색 연기 (prd.md F2) — 조각 위치 · 크기 · 늦춤은 CSS nth-child -->
         <span class="search-smoke" aria-hidden="true"><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i></span>
       </form>
-      <p class="search-hint" id="search-hint">마우스를 움직여 검색창 열기</p>
 
       <!-- 즐겨찾기 • 북마크 열기 (prd.md F10): 검색창과 함께 나타난다. 휠을 아래로 내려도 열린다.
            바로가기는 여기 타일로 두지 않고 즐겨찾기 • 북마크 안에서 즐겨찾기와 함께 카드로 보여 준다 (prd.md F7) -->
