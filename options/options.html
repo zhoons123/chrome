@@ -29,6 +29,12 @@
           <input id="main-character" type="text" spellcheck="false" placeholder="예: 캐릭터이름">
           <span class="help">이 캐릭터와 같은 서버의 원정대 캐릭터를 불러와요.</span>
         </label>
+
+        <!-- 로그아웃 (prd.md F6) — API 키가 저장돼 있을 때만 보인다 -->
+        <div class="logout-row" id="logout-row" hidden>
+          <span class="help">다른 계정으로 바꾸거나 이 PC에서 내 정보를 지우려면</span>
+          <button id="logout" type="button" class="ghost danger">로그아웃</button>
+        </div>
       </section>
 
       <section class="card">
@@ -80,6 +86,17 @@
       <p id="status" class="status" role="status" aria-live="polite"></p>
     </form>
   </main>
+
+  <dialog class="confirm" id="logout-confirm" aria-labelledby="logout-confirm-msg">
+    <form method="dialog">
+      <p class="confirm-msg" id="logout-confirm-msg">로그아웃하시겠습니까?</p>
+      <p class="confirm-note">API 키 · 대표 캐릭터와 원정대 정보 · 레이드/숙제 체크가 이 PC에서 지워지고, 새 탭은 체험 모드로 바뀌어요.</p>
+      <div class="confirm-actions">
+        <button type="submit" value="cancel" class="ghost">취소</button>
+        <button type="submit" value="ok" class="primary">로그아웃</button>
+      </div>
+    </form>
+  </dialog>
   <script type="module" src="options.js"></script>
 </body>
 </html>

@@ -1,6 +1,6 @@
 // 설정 화면: API 키 · 대표 캐릭터 · 알림 설정 (prd.md F6)
 
-import { KEYS, EVENT_TYPES, getApiKey, getSettings, saveSettings, setValue } from '../lib/storage.js';
+import { KEYS, EVENT_TYPES, getApiKey, getSettings, saveSettings, setValue, logout } from '../lib/storage.js';
 import { getSiblings, errorMessage } from '../lib/loa-api.js';
 import { searchPlaces, DEFAULT_LOCATION } from '../lib/weather-api.js';
 
@@ -63,6 +63,7 @@ async function load() {
   const [apiKey, settings] = await Promise.all([getApiKey(), getSettings()]);
   $('api-key').value = apiKey;
   $('main-character').value = settings.mainCharacter;
+  $('logout-row').hidden = !apiKey;
   for (const type of Object.keys(EVENT_TYPES)) $(`notify-${type}`).checked = Boolean(settings.notify[type]);
   $('lead-minutes').value = String(settings.leadMinutes);
   $('page-banner').checked = settings.pageBanner;
@@ -114,7 +115,35 @@ $('form').addEventListener('submit', async (e) => {
   const { apiKey, settings } = readForm();
   await setValue(KEYS.API_KEY, apiKey);
   await saveSettings(settings);
+  $('logout-row').hidden = !apiKey;
   setStatus('저장했어요. 새 탭을 열면 바로 반영돼요.', 'ok');
+});
+
+/* ───────── 로그아웃 (prd.md F6): 확인 창 → API 키와 계정 데이터 지우기 ───────── */
+
+/** "로그아웃하시겠습니까?" — 로그아웃을 고르면 true */
+function confirmLogout() {
+  const dialog = $('logout-confirm');
+  return new Promise((resolve) => {
+    dialog.returnValue = '';
+    dialog.addEventListener('close', () => resolve(dialog.returnValue === 'ok'), { once: true });
+    dialog.showModal();
+    dialog.querySelector('[value="cancel"]').focus(); // 실수로 Enter를 눌러도 로그아웃되지 않게
+  });
+}
+
+// 확인 창 바깥(어두운 배경)을 누르면 취소
+$('logout-confirm').addEventListener('click', (e) => {
+  if (e.target === e.currentTarget) e.currentTarget.close('cancel');
+});
+
+$('logout').addEventListener('click', async () => {
+  if (!(await confirmLogout())) return;
+  await logout();
+  $('api-key').value = '';
+  $('main-character').value = '';
+  $('logout-row').hidden = true;
+  setStatus('로그아웃했어요. 새 탭은 체험 모드로 보여요.', 'ok');
 });
 
 load();

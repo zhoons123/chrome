@@ -36,3 +36,19 @@ button { font: inherit; height: 40px; padding: 0 18px; border-radius: 10px; curs
 .status { min-height: 22px; text-align: right; font-size: 14px; color: var(--sub); }
 .status.ok { color: var(--ok); }
 .status.err { color: var(--err); }
+
+/* 로그아웃 (prd.md F6) — 실수로 누르지 않게 카드 아래 오른쪽, 빨간 글자 */
+.logout-row { display: flex; align-items: center; justify-content: flex-end; gap: 12px; margin-top: 18px; padding-top: 14px; border-top: 1px solid var(--border); }
+.logout-row[hidden] { display: none; }
+.ghost.danger { border-color: var(--err); color: var(--err); font-weight: 600; }
+.ghost.danger:hover { background: color-mix(in srgb, var(--err) 10%, transparent); }
+.confirm {
+  width: min(400px, calc(100vw - 40px)); padding: 26px 26px 20px;
+  border: 2px solid var(--edge); border-radius: 16px; background: var(--card); color: var(--text);
+  box-shadow: 0 12px 40px rgba(0, 0, 0, .28);
+}
+.confirm::backdrop { background: rgba(8, 10, 20, .45); }
+.confirm-msg { margin: 0 0 8px; text-align: center; font-size: 17px; font-weight: 700; }
+.confirm-note { margin: 0 0 20px; text-align: center; font-size: 13px; color: var(--sub); }
+.confirm-actions { display: flex; justify-content: center; gap: 10px; }
+.confirm-actions button { min-width: 96px; }

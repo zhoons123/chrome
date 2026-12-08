@@ -720,6 +720,21 @@ body.panel-open .dock-btn::after { display: none; }
   scrollbar-width: none;
 }
 .panel.widget-roster::-webkit-scrollbar { display: none; }
+/* 패널 전체가 스크롤되면 카드가 안쪽 테두리선(outline-offset -6px) 위로 지나가서,
+   제목 · 진행률은 제자리에 두고 캐릭터 목록만 테두리선 안에서 스크롤한다 (사용자 결정, 2026-12-08) */
+.panel.widget-roster { display: flex; flex-direction: column; overflow: hidden; }
+.panel.widget-roster > :is(.widget-head, .roster-summary) { flex: none; }
+.panel.widget-roster > #roster-body {
+  flex: 1 1 auto;
+  min-height: 0;
+  overflow-y: auto;
+  overscroll-behavior: contain;
+  scrollbar-width: none;
+  /* 완료 카드의 ✓ 표식(-5px) · 금빛이 잘리지 않게 안쪽 여유를 두고 그만큼 바깥으로 */
+  margin: -6px -8px;
+  padding: 6px 8px;
+}
+.panel.widget-roster > #roster-body::-webkit-scrollbar { display: none; }
 
 @media (prefers-reduced-motion: reduce) {
   .dock-btn, .dock-btn::after, .panel, .panel.open { transition: none; }
