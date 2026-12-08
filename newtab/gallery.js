@@ -6,8 +6,8 @@
 // 세계(world) 전체를 시선 방향만큼 돌린다. 보는 사람은 구의 한가운데 있다.
 // 카메라 뒤 · 옆 카드는 매 프레임 숨기고, 가장자리로 갈수록 흐리게 한다.
 
-import { el, replaceChildren } from '../lib/dom.js';
-import { getGalleryItems, onBookmarksChanged } from '../lib/bookmarks.js';
+import { el, svgEl, replaceChildren } from '../lib/dom.js';
+import { getGalleryItems, onBookmarksChanged, removeBookmark } from '../lib/bookmarks.js';
 import { faviconUrl, titleFromUrl, getFolderOrder, saveFolderOrder, removeCategory } from '../lib/shortcuts.js';
 import { KEYS } from '../lib/storage.js';
 import { openShortcutDialog } from './shortcuts-view.js';
@@ -182,8 +182,76 @@ function cardFor(item, slot, W, H, order, total) {
         if (moved > DRAG_MOVE) return;
         openShortcutDialog(item.shortcut);
       },
-    }, '⋯')));
+    }, '⋯'),
+    // 즐겨찾기 카드만: 왼쪽 위 삭제 버튼 → 확인 창 → 크롬 북마크에서 지움 (prd.md F10, 사용자 결정 2026-12-08)
+    item.bookmark && el('button', {
+      class: 'oc-edit oc-delete',
+      type: 'button',
+      title: '즐겨찾기 삭제',
+      'aria-label': `${item.title} 즐겨찾기 삭제`,
+      onclick: (e) => {
+        e.preventDefault();
+        if (moved > DRAG_MOVE) return;
+        askDeleteBookmark(item);
+      },
+    }, trashIcon())));
   return card;
+}
+
+/** 휴지통 아이콘 (글자색을 따라감) */
+function trashIcon() {
+  const line = { fill: 'none', stroke: 'currentColor', 'stroke-width': '2', 'stroke-linecap': 'round', 'stroke-linejoin': 'round' };
+  return svgEl('svg', { viewBox: '0 0 24 24', 'aria-hidden': 'true' },
+    svgEl('path', { ...line, d: 'M4 7h16M10 3h4M6 7l1 13h10l1-13M10 11v6M14 11v6' }));
+}
+
+/* ───────── 즐겨찾기 삭제: 확인 창 → 지움 → 알림 ───────── */
+
+const TOAST_MS = 2000;
+let toastTimer = 0;
+
+/** "이 즐겨찾기를 삭제하시겠습니까?" — 확인이면 true */
+function confirmBookmarkDelete(title) {
+  const dialog = $('bookmark-confirm');
+  $('bookmark-confirm-title').textContent = title;
+  return new Promise((resolve) => {
+    dialog.returnValue = '';
+    dialog.addEventListener('close', () => resolve(dialog.returnValue === 'ok'), { once: true });
+    dialog.showModal();
+    dialog.querySelector('[value="cancel"]').focus(); // 실수로 Enter를 눌러도 지워지지 않게
+  });
+}
+
+async function askDeleteBookmark(item) {
+  if (!(await confirmBookmarkDelete(item.title))) return;
+  try {
+    await removeBookmark(item.bookmark);
+  } catch {
+    return; // 이미 다른 곳에서 지워졌으면 onRemoved로 장면이 다시 그려진다
+  }
+  showBookmarkToast(); // 장면은 bookmarks.onRemoved → reload()로 바로 바뀐다
+}
+
+function setupBookmarkDelete() {
+  const dialog = $('bookmark-confirm');
+  // 확인 창 바깥(어두운 배경)을 누르면 취소
+  dialog.addEventListener('click', (e) => { if (e.target === dialog) dialog.close('cancel'); });
+  // 확인 창 안 Esc가 서고까지 닫지 않게 (창만 닫힘)
+  dialog.addEventListener('keydown', (e) => { if (e.key === 'Escape') e.stopPropagation(); });
+  $('bookmark-toast').addEventListener('click', hideBookmarkToast);
+}
+function showBookmarkToast() {
+  const toast = $('bookmark-toast');
+  clearTimeout(toastTimer);
+  toast.hidden = false;
+  requestAnimationFrame(() => toast.classList.add('show'));
+  toastTimer = setTimeout(hideBookmarkToast, TOAST_MS);
+}
+function hideBookmarkToast() {
+  const toast = $('bookmark-toast');
+  clearTimeout(toastTimer);
+  toast.classList.remove('show');
+  toastTimer = setTimeout(() => { toast.hidden = true; }, 250);
 }
 
 function visibleItems() {
@@ -609,6 +677,7 @@ export function setupGallery() {
   setupKeys();
   setupSearchBox();
   setupWheelOpen();
+  setupBookmarkDelete();
   addEventListener('resize', () => { if (state.open) resize(); });
   onBookmarksChanged(reload);
   // 바로가기를 추가 · 수정 · 삭제하면 바로 반영

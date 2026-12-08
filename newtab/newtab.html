@@ -291,6 +291,20 @@
   </dialog>
   <div class="memo-toast" id="memo-toast" role="status" hidden>메모가 삭제 되었습니다.</div>
 
+  <!-- 별궤도 서고 즐겨찾기 카드 삭제 확인 창 · 알림 (prd.md F10, 메모 확인 창과 같은 모양) -->
+  <dialog class="memo-confirm" id="bookmark-confirm" aria-labelledby="bookmark-confirm-msg">
+    <form method="dialog">
+      <p class="memo-confirm-msg" id="bookmark-confirm-msg">이 즐겨찾기를 삭제하시겠습니까?</p>
+      <p class="bookmark-confirm-title" id="bookmark-confirm-title"></p>
+      <p class="bookmark-confirm-note">크롬 북마크에서도 지워지며 복구할 수 없습니다.</p>
+      <div class="memo-confirm-actions">
+        <button class="memo-confirm-btn" type="submit" value="cancel">취소</button>
+        <button class="memo-confirm-btn primary" type="submit" value="ok">확인</button>
+      </div>
+    </form>
+  </dialog>
+  <div class="memo-toast" id="bookmark-toast" role="status" hidden>즐겨찾기가 삭제 되었습니다.</div>
+
   <!-- 별궤도 서고 (prd.md F10, newtab/gallery.js): 바로가기 + 즐겨찾기 카드가 구체 안쪽 면에 붙어 돈다 -->
   <section class="orbit" id="orbit" aria-label="별궤도 서고 — 바로가기와 즐겨찾기. 끌어서 둘러보고 Esc로 닫기" hidden>
     <div class="orbit-stage" id="orbit-stage">

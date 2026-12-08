@@ -60,7 +60,7 @@ chrome/
 │  ├─ suggest-api.js      Google 추천 검색어 호출 (자동 완성)
 │  ├─ weather-api.js      Open-Meteo 날씨 · 지역 검색 호출 (날씨 위젯)
 │  ├─ shortcuts.js        바로가기 목록 저장 · 주소 검사
-│  ├─ bookmarks.js        서고 카드 목록 = 바로가기 + 즐겨찾기(chrome.bookmarks, 읽기만) · 없을 때 샘플 (F10)
+│  ├─ bookmarks.js        서고 카드 목록 = 바로가기 + 즐겨찾기(chrome.bookmarks — 읽기 + 카드 삭제만) · 없을 때 샘플 (F10)
 │  ├─ daily-checks.js     오늘의 일정 "오늘 입장" 체크 (다음 05:55까지 알림 끔)
 │  ├─ market.js           거래소 관심 품목 저장 · 시세 캐시(30분) · 목표가 확인 (F11, 새 탭 · 서비스 워커 공통)
 │  ├─ demo.js             체험 모드 샘플 원정대·일정·거래소 시세 (API 키가 없을 때 새 탭에서만 사용)
@@ -75,7 +75,7 @@ chrome/
 ├─ data/
 │  ├─ raids.js            레벨별 주간 레이드 (사용자 제공 예정)
 │  └─ dailies.js          일일/주간 숙제 목록 · 기준 레벨(1730) · 초기화 주기(reset)
-├─ images/                배경 원본 (라이트 = 베른*.png 5장, 다크 = 페트라니아*.png 2장 — 1457×720)
+├─ images/                배경 원본 (라이트 = bern-*.png 5장, 다크 = petrania-*.png 2장 — 1457×720)
 ├─ fonts/                글꼴: Manrope(영어·숫자) · Wanted Sans(한글) + fonts.css + 라이선스(OFL)
 ├─ icons/                 확장 프로그램 아이콘
 ├─ prd.md · agents.md · skills.md

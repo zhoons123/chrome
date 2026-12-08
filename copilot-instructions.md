@@ -32,7 +32,7 @@
 
 ## 화면 (새 탭)
 - 색은 CSS 변수로 두고, 새 탭의 다크 모드는 `:root[data-theme="dark"]`에서 변수만 바꾼다. 테마 값은 `newtab/theme-init.js`(`window.loaTheme`)만 다룬다.
-- 배경 이미지는 원본(라이트 = `images/베른*.png`, 다크 = `images/페트라니아*.png`)을 창 너비에 맞춰(`100% auto`) 보여 준다 — 위아래는 조금 잘릴 수 있고, 남는 위아래 가장자리는 같은 사진을 흐리게 (사용자 결정, 2026-12-07). 기본 테마는 라이트 모드.
+- 배경 이미지는 원본(라이트 = `images/bern-*.png`, 다크 = `images/petrania-*.png`)을 창 너비에 맞춰(`100% auto`) 보여 준다 — 위아래는 조금 잘릴 수 있고, 남는 위아래 가장자리는 같은 사진을 흐리게 (사용자 결정, 2026-12-07). 기본 테마는 라이트 모드.
 - 어떤 사진을 쓸지는 `lib/scene.js`의 `pickScene(날씨, 시각)`이 정하고(prd.md F1 "배경 장면 규칙"), `newtab/background.js`가 적용한다. 규칙을 바꿀 때는 PRD 표와 `scene.js`를 같이 고친다.
 - 날씨 효과는 `newtab/weather-fx.js`의 `setWeatherEffect()`만 쓴다. 맑음 · 구름 조금 · 흐림은 효과 없음.
 - 검색창은 처음에 숨기고 **마우스 누적 이동 거리 40px 이상**일 때 `.show` 클래스로 나타낸다. **키보드 트리거는 넣지 않는다.** 등장 효과는 CSS만: 입력칸 · 돋보기가 `--reveal`(0.5초) 동안 투명도 · 위치 · 흐림이 풀리고, 같은 시간 안에 `.search-smoke`의 연기 조각(`--smoke` = `--accent`)이 위 줄부터 피었다 사라진다 (`--puff` = `--reveal` − `--sweep`). 흐림 · 투명은 `.search`가 아니라 입력칸 · 돋보기에만 건다 (`.search`에 걸면 연기까지 흐려짐).
@@ -58,7 +58,7 @@
 - 우산 말풍선 기준은 `UMBRELLA_THRESHOLD`(60%). X로 닫은 날짜(KST)는 `KEYS.UMBRELLA_HIDDEN_DAY`.
 
 ## 별궤도 서고 (바로가기 · 즐겨찾기 갤러리, prd.md F10)
-- 카드 목록은 `lib/bookmarks.js`의 `getGalleryItems()`로만 읽는다 = 바로가기(앞, 폴더 "바로가기") + 즐겨찾기, 같은 주소는 한 번만. `chrome.bookmarks`는 **읽기만** 한다 (추가·수정·삭제 금지).
+- 카드 목록은 `lib/bookmarks.js`의 `getGalleryItems()`로만 읽는다 = 바로가기(앞, 폴더 "바로가기") + 즐겨찾기, 같은 주소는 한 번만. `chrome.bookmarks`는 읽기 + **즐겨찾기 카드 삭제만** 한다 (추가 · 수정 금지). 삭제는 `lib/bookmarks.js`의 `removeBookmark(id)`만 — 즐겨찾기 카드(`item.bookmark`)의 왼쪽 위 `.oc-delete` → `#bookmark-confirm` 확인 창(메모 확인 창 `.memo-confirm` 모양) → 확인이면 지우고 `#bookmark-toast` "즐겨찾기가 삭제 되었습니다." (사용자 결정, 2026-12-08). 샘플 · 바로가기 카드에는 없음.
 - 바로가기는 검색창 아래에 타일로 두지 않는다. 추가는 서고 위쪽 "+ 바로가기"(`#orbit-add`), 수정·삭제는 바로가기 카드의 ⋯ → `newtab/shortcuts-view.js`의 `openShortcutDialog()` (사용자 결정, 2026-12-05).
 - 장면은 `newtab/gallery.js`: 처음 만든 Moment 방식(garcy.studio/#/moment 효과, 사용자 결정 2026-12-05). CSS 3D(`preserve-3d`)로 카드마다 `rotateY · rotateX · translateZ(-R)`를 주어 구체 안쪽 면에 붙이고, 구체(`#orbit-cards`)만 매 프레임 돌린다. 뒤쪽 · 가장자리 카드는 `frontness()`로 숨기거나 흐리게.
 - "+ 카테고리" 버튼과 카테고리 만들기 창은 없앴다 (사용자 결정, 2026-12-05). 전에 만든 카테고리(`KEYS.SHORTCUT_CATEGORIES`)는 바로가기 창에서 고르고 폴더 버튼의 × 로 지울 수만 있다. 폴더 버튼은 "전체" 고정 + 나머지는 끌어서 순서 변경(`KEYS.GALLERY_FOLDER_ORDER`). 장면에 제목 · 개수 표기는 두지 않는다 (사용자 결정, 2026-12-05). 서고를 여는 버튼 이름은 "즐겨찾기 • 북마크".

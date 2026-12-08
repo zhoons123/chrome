@@ -21,11 +21,14 @@
     const scenes = JSON.parse(localStorage.getItem('loa-newtab-scenes') || 'null');
     const root = document.documentElement;
     const url = (file) => `url("../images/${encodeURIComponent(file)}")`;
-    if (scenes?.light?.file) {
+    // 사진 이름을 영문으로 바꾸기 전(예: 베른맑은낮.png)에 저장된 값은 없는 파일이라 건너뛴다
+    // — 기본 장면으로 그리고, background.js가 곧 새 이름으로 다시 저장한다
+    const ok = (file) => typeof file === 'string' && /^[a-z0-9-]+\.png$/.test(file);
+    if (ok(scenes?.light?.file)) {
       root.style.setProperty('--bg-light-image', url(scenes.light.file));
       root.dataset.lightTone = scenes.light.tone === 'dark' ? 'dark' : 'light';
     }
-    if (scenes?.dark?.file) root.style.setProperty('--bg-dark-image', url(scenes.dark.file));
+    if (ok(scenes?.dark?.file)) root.style.setProperty('--bg-dark-image', url(scenes.dark.file));
   } catch {
     // 저장값이 깨져도 첫 화면은 기본 장면으로 그린다
   }
