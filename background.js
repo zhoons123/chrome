@@ -125,13 +125,21 @@ async function notifyMarketTargets() {
   for (const item of reached) {
     const dir = item.target.dir === 'above' ? '이상' : '이하';
     const gold = (n) => n.toLocaleString('ko-KR');
-    await chrome.notifications.create(`market|${item.id}|${item.target.dir}|${item.target.price}`, {
+    const key = `market|${item.id}|${item.target.dir}|${item.target.price}`;
+    const title = `💰 ${item.name} 목표가 도달`;
+    const message = `지금 최저가 ${gold(item.price)}골드 · 목표 ${gold(item.target.price)}골드 ${dir}`;
+    await chrome.notifications.create(key, {
       type: 'basic',
       iconUrl: chrome.runtime.getURL('icons/icon128.png'),
-      title: `💰 ${item.name} 목표가 도달`,
-      message: `지금 최저가 ${gold(item.price)}골드 · 목표 ${gold(item.target.price)}골드 ${dir}`,
+      title,
+      message,
       priority: 1,
     });
+    // 보고 있는 웹페이지에도 배너 카드 (사용자 결정, 2026-12-08) — 일정 배너와 같은 "웹페이지 배너" 설정을 따른다.
+    // 시작 시각이 없으니 남은 시간 대신 현재 최저가를 보여 주고, 일정 카드 밑에 놓인다
+    if (settings.pageBanner) {
+      await showPageBanner({ kind: 'market', key, title, message, side: `${gold(item.price)}G` });
+    }
   }
 }
 

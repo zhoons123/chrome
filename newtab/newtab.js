@@ -446,7 +446,8 @@ async function drawSchedule() {
     const done = Boolean(entered[g.type]);
     list.append(el('li', { class: done ? 'event-row entered' : 'event-row' },
       el('div', { class: 'event-title' },
-        el('span', { class: 'event-name' }, `${g.emoji} ${g.label}`),
+        // 종류 아이콘 없이 이름만 (사용자 결정, 2026-12-08)
+        el('span', { class: 'event-name' }, g.label),
         // 오늘 일정이 아예 없는 종류(예: 카오스게이트가 없는 날)는 체크할 일이 없으니 숨긴다
         g.hasToday && entryCheck(g, done),
         next
@@ -484,7 +485,7 @@ function nextEventCard(groups, entered, now) {
   return el('div', { class: 'next-card', dataset: { types: together.map((c) => c.group.type).join(' ') } },
     el('span', { class: 'next-kind' }, '다음 일정'),
     el('div', { class: 'next-kinds' },
-      together.map(({ group }) => el('span', { class: 'next-kind-chip' }, `${group.emoji} ${group.label}`))),
+      together.map(({ group }) => el('span', { class: 'next-kind-chip' }, group.label))),
     el('div', { class: 'next-main' },
       el('strong', { class: 'next-time' }, formatHM(time)),
       // "41분 남음" (사용자 결정, 2026-12-06 — 예전엔 "뒤"). 1분 이하면 "곧 시작"

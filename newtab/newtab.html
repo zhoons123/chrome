@@ -32,7 +32,7 @@
 
   <!-- 왼쪽 위 날씨 위젯 (prd.md F9, newtab/weather-view.js) -->
   <!-- 잡고 끌어 옮기고, 압핀으로 그 자리에 고정. 톱니바퀴로 지역 설정 -->
-  <aside class="weather" id="weather" role="group" aria-label="날씨" hidden>
+  <aside class="weather pre-reveal" id="weather" role="group" aria-label="날씨" hidden inert>
     <div class="wx-main" id="weather-main"></div>
     <div class="wx-tools">
       <button class="wx-tool" id="weather-place-btn" type="button" aria-label="날씨 위치 설정" title="날씨 위치 설정"
@@ -159,8 +159,9 @@
       <!-- 날짜·시계는 넣지 않는다 (사용자 결정, 2026-12-05) -->
       <h1 class="visually-hidden">새 탭</h1>
 
-      <!-- 위젯 버튼 4개: 예전 날짜·시계 자리. 누르면 오른쪽 위에 패널이 열린다 (prd.md 4장, newtab/panels.js) -->
-      <nav class="quick" aria-label="위젯">
+      <!-- 위젯 버튼 4개: 예전 날짜·시계 자리. 누르면 오른쪽 위에 패널이 열린다 (prd.md 4장, newtab/panels.js)
+           처음엔 숨기고 마우스를 움직이면 검색창과 함께 나타난다 (사용자 결정, 2026-12-08) -->
+      <nav class="quick" id="quick" aria-label="위젯" aria-hidden="true" inert>
         <!-- 원정대 숙제: 사람 -->
         <button class="quick-btn" type="button" data-panel="panel-roster" aria-controls="panel-roster" aria-expanded="false">
           <span class="quick-icon">
@@ -220,10 +221,9 @@
         <!-- 등장할 때 위에서 아래로 덮었다가 걷히는 포인트 색 연기 (prd.md F2) — 조각 위치 · 크기 · 늦춤은 CSS nth-child -->
         <span class="search-smoke" aria-hidden="true"><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i></span>
       </form>
-      <p class="search-hint" id="search-hint">마우스를 움직여 검색창 열기</p>
 
-      <!-- 별궤도 서고 열기 (prd.md F10): 검색창과 함께 나타난다. 휠을 아래로 내려도 열린다.
-           바로가기는 여기 타일로 두지 않고 별궤도 서고 안에서 즐겨찾기와 함께 카드로 보여 준다 (prd.md F7) -->
+      <!-- 즐겨찾기 • 북마크 열기 (prd.md F10): 검색창과 함께 나타난다. 휠을 아래로 내려도 열린다.
+           바로가기는 여기 타일로 두지 않고 즐겨찾기 • 북마크 안에서 즐겨찾기와 함께 카드로 보여 준다 (prd.md F7) -->
       <section class="shortcuts" id="shortcuts" aria-label="메모 · 즐겨찾기 • 북마크" aria-hidden="true" inert>
         <!-- 메모 카드 열기 (prd.md F12, newtab/memo.js) — 검색창 바로 밑, 즐겨찾기 • 북마크는 그 밑 -->
         <!-- 메모 버튼 + 마우스를 올리면 오른쪽에 나오는 + (메모 한 장 더, prd.md F12) -->
@@ -291,19 +291,33 @@
   </dialog>
   <div class="memo-toast" id="memo-toast" role="status" hidden>메모가 삭제 되었습니다.</div>
 
-  <!-- 별궤도 서고 (prd.md F10, newtab/gallery.js): 바로가기 + 즐겨찾기 카드가 구체 안쪽 면에 붙어 돈다 -->
-  <section class="orbit" id="orbit" aria-label="별궤도 서고 — 바로가기와 즐겨찾기. 끌어서 둘러보고 Esc로 닫기" hidden>
+  <!-- 즐겨찾기 • 북마크 화면의 즐겨찾기 카드 삭제 확인 창 · 알림 (prd.md F10, 메모 확인 창과 같은 모양) -->
+  <dialog class="memo-confirm" id="bookmark-confirm" aria-labelledby="bookmark-confirm-msg">
+    <form method="dialog">
+      <p class="memo-confirm-msg" id="bookmark-confirm-msg">이 즐겨찾기를 삭제하시겠습니까?</p>
+      <p class="bookmark-confirm-title" id="bookmark-confirm-title"></p>
+      <p class="bookmark-confirm-note">크롬 북마크에서도 지워지며 복구할 수 없습니다.</p>
+      <div class="memo-confirm-actions">
+        <button class="memo-confirm-btn" type="submit" value="cancel">취소</button>
+        <button class="memo-confirm-btn primary" type="submit" value="ok">확인</button>
+      </div>
+    </form>
+  </dialog>
+  <div class="memo-toast" id="bookmark-toast" role="status" hidden>즐겨찾기가 삭제 되었습니다.</div>
+
+  <!-- 즐겨찾기 • 북마크 (prd.md F10, newtab/gallery.js): 바로가기 + 즐겨찾기 카드가 구체 안쪽 면에 붙어 돈다 -->
+  <section class="orbit" id="orbit" aria-label="즐겨찾기 • 북마크 — 바로가기와 즐겨찾기. 끌어서 둘러보고 Esc로 닫기" hidden>
     <div class="orbit-stage" id="orbit-stage">
       <div class="orbit-world" id="orbit-cards"></div>
     </div>
 
     <header class="orbit-top">
-      <h2 class="visually-hidden">별궤도 서고</h2>
+      <h2 class="visually-hidden">즐겨찾기 • 북마크</h2>
       <!-- "전체"는 맨 왼쪽 고정, 나머지 폴더는 이름을 잡고 끌어 순서를 바꾼다 -->
       <nav class="orbit-folders" id="orbit-folders" aria-label="폴더"></nav>
       <!-- 바로가기 추가 (prd.md F7 · F10) — 바로가기 수정 · 삭제는 카드의 ⋯ -->
       <button class="orbit-add" id="orbit-add" type="button">+ 바로가기</button>
-      <button class="orbit-close" id="orbit-close" type="button" aria-label="별궤도 서고 닫기">닫기 <kbd>Esc</kbd></button>
+      <button class="orbit-close" id="orbit-close" type="button" aria-label="즐겨찾기 • 북마크 닫기">닫기 <kbd>Esc</kbd></button>
     </header>
 
     <p class="orbit-sample" id="orbit-sample" hidden>즐겨찾기가 없어서 바로가기와 샘플 사이트를 보여 드려요. 사이트를 즐겨찾기(★)에 추가하면 여기에 카드로 생겨요.</p>

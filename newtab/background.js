@@ -22,15 +22,15 @@ const RECHECK_MS = 60 * 1000; // 시간대가 바뀌었는지 1분마다 확인
  */
 export const SCENES = {
   light: {
-    'clear-day': { file: '베른맑은낮.png', label: '맑은 낮', tone: 'light' },
-    'cloudy-day': { file: '베른흐린낮.png', label: '흐린 낮', tone: 'light' },
-    sunset: { file: '베른노을.png', label: '노을', tone: 'dark' },
-    'clear-evening': { file: '베른맑은저녁.png', label: '맑은 저녁', tone: 'dark' },
-    'cloudy-night': { file: '베른흐린밤.png', label: '흐린 밤', tone: 'dark' },
+    'clear-day': { file: 'bern-clear-day.png', label: '맑은 낮', tone: 'light' },
+    'cloudy-day': { file: 'bern-cloudy-day.png', label: '흐린 낮', tone: 'light' },
+    sunset: { file: 'bern-sunset.png', label: '노을', tone: 'dark' },
+    'clear-evening': { file: 'bern-clear-evening.png', label: '맑은 저녁', tone: 'dark' },
+    'cloudy-night': { file: 'bern-cloudy-night.png', label: '흐린 밤', tone: 'dark' },
   },
   dark: {
-    day: { file: '페트라니아낮.png', label: '낮', tone: 'dark' },
-    night: { file: '페트라니아밤.png', label: '밤', tone: 'dark' },
+    day: { file: 'petrania-day.png', label: '낮', tone: 'dark' },
+    night: { file: 'petrania-night.png', label: '밤', tone: 'dark' },
   },
 };
 

@@ -5,8 +5,8 @@
 :root {
   --stack-gap: 34px; /* 위젯 버튼 → 검색창 → 메모 → 즐겨찾기 • 북마크 세로 간격 (사용자 결정, 2026-12-07) */
   /* 배경 이미지 — 기본 장면 (라이트 = 베른 맑은 낮, 다크 = 페트라니아 밤). 장면 목록은 newtab/background.js (skills.md S6) */
-  --bg-light-image: url('../images/베른맑은낮.png');
-  --bg-dark-image: url('../images/페트라니아밤.png');
+  --bg-light-image: url('../images/bern-clear-day.png');
+  --bg-dark-image: url('../images/petrania-night.png');
 
   --bg-fallback-light: radial-gradient(120% 90% at 20% 0%, #fdf6e8 0%, #eadfcb 45%, #d9cbb2 100%);
   --bg-fallback-dark: radial-gradient(120% 90% at 20% 0%, #2b2a4a 0%, #171a2e 50%, #0c0e1a 100%);
@@ -43,7 +43,7 @@
   --gold-1: #8c99ab;      /* 테두리 그라데이션의 밝은 쪽 */
   --gold-2: #4b6283;      /* 그라데이션의 그늘 쪽, 체크박스 테두리 */
   --gold-line: rgba(112, 128, 144, 0.45); /* 안쪽 가는 선 · 구분선 */
-  --inner-line: #2a4b7c; /* 카드 안쪽 테두리선 (패널 이중 테두리 · 서고 카드) — 바깥 테두리와 같은 로열 네이비 (사용자 결정, 2026-12-06) */
+  --inner-line: #2a4b7c; /* 카드 안쪽 테두리선 (패널 이중 테두리 · 즐겨찾기 화면 카드) — 바깥 테두리와 같은 로열 네이비 (사용자 결정, 2026-12-06) */
   --gold-glow: rgba(42, 75, 124, 0.22);   /* 은은한 빛 = 로열 네이비 */
   --gold-ink: #2a4b7c;    /* 중요한 정보(진행률 · 아이템 레벨) = 로열 네이비 */
   --edge-1: #2a4b7c;      /* 카드 바깥 테두리 = 포인트 색 로열 네이비 (사용자 결정, 2026-12-06) */
@@ -150,7 +150,6 @@ html, body {
 :root:not([data-theme="dark"])[data-light-tone="dark"] {
   --hero-shadow: rgba(6, 10, 30, 0.85);
 }
-:root:not([data-theme="dark"])[data-light-tone="dark"] .search-hint { color: #d9dcef; }
 .bg::after {
   /* 배경 위 덮개 — 글자가 안 보이면 --overlay 투명도만 조절 */
   content: "";
@@ -220,9 +219,6 @@ button { font: inherit; color: inherit; }
 }
 
 .hero { text-align: center; width: 100%; }
-/* 배경 사진 위에서도 글자가 읽히도록 은은한 그림자 */
-.search-hint { text-shadow: 0 1px 12px var(--hero-shadow), 0 0 2px var(--hero-shadow); }
-.search-hint { color: var(--text-sub); font-weight: 500; }
 /* 화면에는 안 보이지만 화면 읽기 프로그램에는 페이지 제목으로 읽힌다 */
 .visually-hidden {
   position: absolute;
@@ -241,7 +237,15 @@ button { font: inherit; color: inherit; }
   justify-content: center;
   gap: clamp(12px, 1.6vw, 20px);
   margin-bottom: var(--stack-gap);
+  /* 검색창과 함께 나타난다 (사용자 결정, 2026-12-08) — 처음엔 숨김 */
+  opacity: 0;
+  transform: translateY(-18px);
+  pointer-events: none;
+  transition:
+    opacity 0.5s cubic-bezier(0.2, 0.8, 0.2, 1),
+    transform 0.5s cubic-bezier(0.2, 0.8, 0.2, 1);
 }
+.quick.show { opacity: 1; transform: none; pointer-events: auto; }
 .quick-btn {
   display: flex;
   align-items: center;
@@ -409,17 +413,6 @@ button { font: inherit; color: inherit; }
 .search-input:focus { border-color: var(--gold-1); box-shadow: var(--shadow), 0 0 0 3px var(--gold-glow), 0 0 26px var(--gold-glow); }
 .search-input::placeholder { color: var(--text-faint); }
 
-.search-hint {
-  margin: -40px 0 0;
-  height: 40px;
-  line-height: 40px;
-  font-size: 13px;
-  color: var(--text-faint);
-  transition: opacity 0.15s;
-  /* 안내 문구는 검색창 아래쪽에 겹쳐 있어서, 투명해진 뒤에도 클릭을 가로채지 않게 한다 */
-  pointer-events: none;
-}
-.search.show + .search-hint { opacity: 0; }
 
 /* ───────── 검색 기록 · 자동 완성 목록 (prd.md F7) ───────── */
 .search-suggest {
@@ -453,7 +446,7 @@ button { font: inherit; color: inherit; }
 .suggest-icon { width: 20px; text-align: center; color: var(--text-faint); font-size: 16px; flex: none; }
 .suggest-text { flex: 1; min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; font-size: 15px; }
 
-/* ───────── 검색창 아래: 별궤도 서고 여는 버튼 자리 (바로가기 타일은 서고 안 카드로 옮김, prd.md F7) ───────── */
+/* ───────── 검색창 아래: 즐겨찾기 • 북마크 여는 버튼 자리 (바로가기 타일은 즐겨찾기 화면 안 카드로 옮김, prd.md F7) ───────── */
 .shortcuts {
   max-width: 620px;
   /* 검색창 → 메모 버튼 → 즐겨찾기 • 북마크 버튼 사이도 위젯 버튼 → 검색창과 같은 간격 (사용자 결정, 2026-12-07) */
@@ -597,7 +590,7 @@ button { font: inherit; color: inherit; }
 .btn[hidden] { display: none; }
 
 @media (prefers-reduced-motion: reduce) {
-  .search, .search-hint, .bg, .shortcuts { transition: none; }
+  .search, .bg, .shortcuts, .quick { transition: none; }
 }
 
 /* ───────── 오른쪽 아래: 설정 · 날씨 켜기/끄기 버튼을 테마 전환 버튼(52px, right 22px) 왼쪽에 나란히 (prd.md 4장) ───────── */
@@ -720,6 +713,21 @@ body.panel-open .dock-btn::after { display: none; }
   scrollbar-width: none;
 }
 .panel.widget-roster::-webkit-scrollbar { display: none; }
+/* 패널 전체가 스크롤되면 카드가 안쪽 테두리선(outline-offset -6px) 위로 지나가서,
+   제목 · 진행률은 제자리에 두고 캐릭터 목록만 테두리선 안에서 스크롤한다 (사용자 결정, 2026-12-08) */
+.panel.widget-roster { display: flex; flex-direction: column; overflow: hidden; }
+.panel.widget-roster > :is(.widget-head, .roster-summary) { flex: none; }
+.panel.widget-roster > #roster-body {
+  flex: 1 1 auto;
+  min-height: 0;
+  overflow-y: auto;
+  overscroll-behavior: contain;
+  scrollbar-width: none;
+  /* 완료 카드의 ✓ 표식(-5px) · 금빛이 잘리지 않게 안쪽 여유를 두고 그만큼 바깥으로 */
+  margin: -6px -8px;
+  padding: 6px 8px;
+}
+.panel.widget-roster > #roster-body::-webkit-scrollbar { display: none; }
 
 @media (prefers-reduced-motion: reduce) {
   .dock-btn, .dock-btn::after, .panel, .panel.open { transition: none; }
@@ -1832,6 +1840,14 @@ label.cm-daily:hover:not(.done) { box-shadow: inset 0 0 0 2px var(--accent); }
 .mk-btn.primary { border-color: transparent; background: var(--btn-on); color: var(--panel-solid); }
 :root[data-theme="dark"] .mk-btn.primary { background: var(--accent); color: var(--panel-solid); }
 .mk-btn:hover { border-color: var(--accent); }
+/* 다크 모드의 보조 버튼(예: 거래소 모달 "알림 끄기") — --btn-idle은 라이트용 밝은 회색이라 아이보리 글자가 묻힌다.
+   흑요석 바탕 + 샴페인 골드 테두리로 다크 테마에 맞춘다 */
+:root[data-theme="dark"] .mk-btn:not(.primary) {
+  border-color: rgba(215, 192, 143, 0.55);
+  background: var(--panel-solid);
+  color: var(--text);
+}
+:root[data-theme="dark"] .mk-btn:not(.primary):hover { border-color: var(--accent); background: var(--accent-soft); color: var(--accent); }
 .mk-empty { contain: inline-size; }
 /* "+ 품목" 검색 */
 .mk-search { margin-top: 12px; padding-top: 12px; border-top: 1px solid var(--gold-line); }
@@ -1893,7 +1909,7 @@ label.cm-daily:hover:not(.done) { box-shadow: inset 0 0 0 2px var(--accent); }
   background:
     linear-gradient(var(--btn-bg), var(--btn-bg)) padding-box,
     linear-gradient(150deg, var(--edge-1), var(--edge-2) 55%, var(--edge-1)) border-box;
-  /* 안쪽 가는 선 — 패널 · 서고 카드와 같은 이중 테두리 (prd.md F9 · 4.1) */
+  /* 안쪽 가는 선 — 패널 · 즐겨찾기 화면 카드와 같은 이중 테두리 (prd.md F9 · 4.1) */
   outline: 1.5px solid var(--inner-line);
   outline-offset: -6px;
   box-shadow: var(--shadow);
@@ -1904,6 +1920,9 @@ label.cm-daily:hover:not(.done) { box-shadow: inset 0 0 0 2px var(--accent); }
 /* 온도계 버튼으로 끈 상태: 부드럽게 사라진다 (prd.md F9) */
 .weather { transition: opacity 0.3s ease, scale 0.3s ease, visibility 0s; }
 .weather.off { opacity: 0; scale: 0.96; visibility: hidden; pointer-events: none; transition: opacity 0.3s ease, scale 0.3s ease, visibility 0s 0.3s; }
+/* 처음엔 숨기고 마우스를 움직이면 검색창 · 위젯 버튼과 함께 나타난다 (사용자 결정, 2026-12-08) */
+.weather.pre-reveal { opacity: 0; scale: 0.96; visibility: hidden; pointer-events: none; }
+@media (prefers-reduced-motion: reduce) { .weather { transition: none !important; } }
 
 /* ① 아이콘 */
 .wx-icon { display: grid; width: 48px; height: 48px; flex: none; }
@@ -2164,7 +2183,7 @@ label.cm-daily:hover:not(.done) { box-shadow: inset 0 0 0 2px var(--accent); }
 .wx-place-msg:empty { display: none; }
 @media (prefers-reduced-motion: reduce) { .wx-tool svg, .weather, .weather.off, .wx-toggle-slash { transition: none; } }
 
-/* ───────── 별궤도 서고 (prd.md F10, newtab/gallery.js) ─────────
+/* ───────── 즐겨찾기 • 북마크 (prd.md F10, newtab/gallery.js) ─────────
  * 바로가기 + 즐겨찾기 카드가 보는 사람을 둘러싼 구체 안쪽 면에 붙어 있다 (처음 만든 Moment 방식).
  * 구체(.orbit-world)의 회전 · 다가가기와 카드마다 흐림 정도는 gallery.js가 매 프레임 정하고,
  * 여기서는 3D 무대와 카드 모양 · 등장 효과만 정한다.
@@ -2424,6 +2443,18 @@ html.orbit-mode { overflow: hidden; }
 }
 .oc:hover .oc-edit, .oc-edit:focus-visible { opacity: 1; }
 .oc-edit:hover, .oc-edit:focus-visible { box-shadow: 0 0 0.8em var(--gold-glow); outline: none; }
+/* 즐겨찾기 카드의 삭제 버튼 — ⋯와 같은 동그란 모양, 왼쪽 위 (prd.md F10 "즐겨찾기 삭제") */
+.oc-delete { left: 0.7em; right: auto; }
+.oc-delete svg { width: 1.05em; height: 1.05em; }
+.bookmark-confirm-title {
+  margin: -12px 0 6px;
+  text-align: center;
+  font-size: 15px;
+  font-weight: 800;
+  color: var(--gold-ink);
+  overflow-wrap: anywhere;
+}
+.bookmark-confirm-note { margin: 0 0 20px; text-align: center; font-size: 13px; color: var(--text-sub); }
 /* 마우스를 올린 카드 · 키보드로 고른 카드는 금빛 */
 .orbit:not(.dragging) .oc:hover .oc-inner,
 .oc-inner:focus-visible {
@@ -2593,7 +2624,7 @@ html.orbit-mode { overflow: hidden; }
 }
 
 /* ───────── 라이트 모드 버튼 색 (prd.md 4.1, 사용자 결정 2026-12-05) ─────────
- * 아이콘은 남색, 고르지 않은 버튼은 옅은 베이지, 고른 버튼(열린 위젯 · 고른 서고 폴더)은 남색 바탕에 아이보리 글자.
+ * 아이콘은 남색, 고르지 않은 버튼은 옅은 베이지, 고른 버튼(열린 위젯 · 고른 즐겨찾기 화면 폴더)은 남색 바탕에 아이보리 글자.
  * 다크 모드는 검정 바탕에 남색이 안 보여 예전처럼 금빛 테두리로만 표시한다. */
 :root[data-theme="light"] :is(.quick-icon, .dock-btn) { color: var(--gold-text); }
 :root[data-theme="light"] :is(.quick-btn:not([aria-expanded="true"]):not([aria-pressed="true"]), .dock-btn:not([aria-expanded="true"])) { --btn-bg: var(--btn-idle); }
@@ -2601,7 +2632,7 @@ html.orbit-mode { overflow: hidden; }
 :root[data-theme="light"] :is(.quick-btn[aria-pressed="true"], :is(.quick-btn, .dock-btn)[aria-expanded="true"]) { --btn-bg: var(--btn-on); color: var(--panel-solid); }
 :root[data-theme="light"] .quick-btn:is([aria-expanded="true"], [aria-pressed="true"]) .quick-icon { color: var(--panel-solid); border-color: rgba(244, 245, 247, 0.5); }
 :root[data-theme="light"] .orbit-folders .orbit-folder-name[aria-pressed="true"] { background: var(--btn-on); color: var(--panel-solid); }
-:root[data-theme="light"] .orbit-open-gem { background: var(--btn-on); } /* 서고 여는 버튼의 ◆ = 고른 위젯 버튼 바탕색 (사용자 결정, 2026-12-06) */
+:root[data-theme="light"] .orbit-open-gem { background: var(--btn-on); } /* 즐겨찾기 화면 여는 버튼의 ◆ = 고른 위젯 버튼 바탕색 (사용자 결정, 2026-12-06) */
 
 /* ───────── 이번 주 밸패 — 직업 상세 모달 (prd.md F5, 초안) ─────────
    액자 · 닫기 · 두 칸 틀은 캐릭터 상세 모달(.char-modal)을 그대로 쓰고, 안쪽 카드는 같은 2px 금테 카드 */
