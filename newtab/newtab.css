@@ -1920,6 +1920,9 @@ label.cm-daily:hover:not(.done) { box-shadow: inset 0 0 0 2px var(--accent); }
 /* 온도계 버튼으로 끈 상태: 부드럽게 사라진다 (prd.md F9) */
 .weather { transition: opacity 0.3s ease, scale 0.3s ease, visibility 0s; }
 .weather.off { opacity: 0; scale: 0.96; visibility: hidden; pointer-events: none; transition: opacity 0.3s ease, scale 0.3s ease, visibility 0s 0.3s; }
+/* 처음엔 숨기고 마우스를 움직이면 검색창 · 위젯 버튼과 함께 나타난다 (사용자 결정, 2026-12-08) */
+.weather.pre-reveal { opacity: 0; scale: 0.96; visibility: hidden; pointer-events: none; }
+@media (prefers-reduced-motion: reduce) { .weather { transition: none !important; } }
 
 /* ① 아이콘 */
 .wx-icon { display: grid; width: 48px; height: 48px; flex: none; }
