@@ -77,7 +77,7 @@ chrome/
 │  └─ dailies.js          일일/주간 숙제 목록 · 기준 레벨(1730) · 초기화 주기(reset)
 ├─ images/                배경 원본 (라이트 = bern-*.png 5장, 다크 = petrania-*.png 2장 — 1457×720)
 ├─ fonts/                글꼴: Manrope(영어·숫자) · Wanted Sans(한글) + fonts.css + 라이선스(OFL)
-├─ icons/                 확장 프로그램 아이콘
+├─ icons/                 확장 프로그램 아이콘 — 원본 icon.svg(128 · 48px, 문장 + "로아") · icon-small.svg(32px, "로아" 글자) · icon-tiny.svg(16px, 고리 · 수정만)를 PNG로 뽑아 씀. 어두운 바탕 + 금속 금 문장(로스트아크 아이콘 느낌, 공식 로고 · "Lost Ark" 글자는 쓰지 않음)
 ├─ prd.md · agents.md · skills.md
 ├─ copilot-instructions.md
 └─ CLAUDE.md               Claude Code가 자동으로 읽는 진입 파일

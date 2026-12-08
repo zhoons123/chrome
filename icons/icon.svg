@@ -1,0 +1,66 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 128 128" width="128" height="128">
+  <!-- 로아 새 탭 아이콘 (128 · 48px용 원본) — 로스트아크 아이콘처럼 어두운 바탕 + 금속 금빛 문장, 밑에 "로아" 이름.
+       공식 로고 · "Lost Ark" 글자는 쓰지 않는다 (공식 제품으로 오해되지 않게, 사용자 결정 2026-12-08).
+       글자는 fonts/의 Wanted Sans — PNG로 뽑을 때 글꼴이 들어간다 -->
+  <defs>
+    <style>
+      @font-face { font-family: "Wanted Sans Variable"; font-weight: 400 1000; src: url("../fonts/WantedSansVariable.woff2") format("woff2"); }
+      .name { font-family: "Wanted Sans Variable", "Malgun Gothic", sans-serif; font-weight: 900; letter-spacing: 1px; }
+    </style>
+    <radialGradient id="bg" cx="0.5" cy="0.38" r="0.8">
+      <stop offset="0" stop-color="#2A2418"/>
+      <stop offset="0.55" stop-color="#121214"/>
+      <stop offset="1" stop-color="#060607"/>
+    </radialGradient>
+    <linearGradient id="gold" x1="0" y1="0" x2="0" y2="1">
+      <stop offset="0" stop-color="#FFF1C9"/>
+      <stop offset="0.35" stop-color="#E2C47F"/>
+      <stop offset="0.6" stop-color="#B08A45"/>
+      <stop offset="1" stop-color="#6E5326"/>
+    </linearGradient>
+    <linearGradient id="goldText" x1="0" y1="0" x2="0" y2="1">
+      <stop offset="0" stop-color="#FFF4D2"/>
+      <stop offset="0.5" stop-color="#E2C47F"/>
+      <stop offset="1" stop-color="#9A7436"/>
+    </linearGradient>
+    <linearGradient id="goldSide" x1="0" y1="0" x2="1" y2="0">
+      <stop offset="0" stop-color="#7A5C2B"/>
+      <stop offset="0.5" stop-color="#F3DCA0"/>
+      <stop offset="1" stop-color="#7A5C2B"/>
+    </linearGradient>
+    <radialGradient id="glow" cx="0.5" cy="0.5" r="0.5">
+      <stop offset="0" stop-color="#FFD98A" stop-opacity="0.5"/>
+      <stop offset="1" stop-color="#FFD98A" stop-opacity="0"/>
+    </radialGradient>
+  </defs>
+
+  <!-- 바탕 + 가는 금테 -->
+  <rect x="2" y="2" width="124" height="124" rx="26" fill="url(#bg)"/>
+  <rect x="3" y="3" width="122" height="122" rx="25" fill="none" stroke="#8E7750" stroke-opacity="0.8" stroke-width="2"/>
+
+  <!-- 문장: 예전 128 크기 문장을 줄여 위쪽에 -->
+  <g transform="translate(64 50) scale(0.66) translate(-64 -64)">
+    <circle cx="64" cy="64" r="40" fill="url(#glow)"/>
+    <circle cx="64" cy="64" r="41" fill="none" stroke="url(#gold)" stroke-width="5.5"/>
+    <circle cx="64" cy="64" r="34" fill="none" stroke="#B08A45" stroke-opacity="0.75" stroke-width="1.8"/>
+    <g fill="url(#gold)" stroke="#5A4320" stroke-width="1">
+      <path d="M64 13 l6 10 -6 10 -6 -10 z"/>
+      <path d="M13 64 l10 -6 10 6 -10 6 z"/>
+      <path d="M95 64 l10 -6 10 6 -10 6 z"/>
+    </g>
+    <path d="M30 64 C44 56 52 55 64 58 C76 55 84 56 98 64 C84 62 76 64 64 69 C52 64 44 62 30 64 Z"
+          fill="url(#goldSide)" stroke="#5A4320" stroke-width="1"/>
+    <path d="M64 26 L76 60 L64 102 L52 60 Z" fill="url(#gold)" stroke="#5A4320" stroke-width="1.2"/>
+    <path d="M64 26 L64 102 L52 60 Z" fill="#FFF4D6" fill-opacity="0.35"/>
+    <path d="M64 40 L70 60 L64 84 L58 60 Z" fill="#2A2418" fill-opacity="0.55"/>
+    <path d="M64 48 L67 60 L64 72 L61 60 Z" fill="#FFE7A8"/>
+  </g>
+
+  <!-- 이름 사이 가는 금선 + ◆ -->
+  <path d="M30 88 H58 M70 88 H98" stroke="#B08A45" stroke-width="1.5" stroke-linecap="round"/>
+  <path d="M64 84.5 l3.5 3.5 -3.5 3.5 -3.5 -3.5 z" fill="#E2C47F"/>
+
+  <!-- 이름 "로아" — 어두운 테두리로 새긴 느낌 -->
+  <text class="name" x="64" y="116" text-anchor="middle" font-size="27"
+        fill="url(#goldText)" stroke="#2A1F0E" stroke-width="1.2" paint-order="stroke">로아</text>
+</svg>
