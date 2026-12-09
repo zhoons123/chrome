@@ -70,8 +70,10 @@ function setupShortcutDialog() {
   dialog.addEventListener('keydown', (e) => { if (e.key === 'Escape') e.stopPropagation(); });
 }
 
-/** 검색창과 함께 날씨 위젯 · 위쪽 위젯 버튼 · 아래쪽 날씨 · 메모 · 즐겨찾기 • 북마크 버튼을 나타나게 한다 */
+/** 검색창과 함께 날씨 위젯 · 위쪽 위젯 버튼 · 아래쪽 날씨 · 메모 · 즐겨찾기 • 북마크 버튼을 나타나게 한다
+ *  고정해 둔 패널 · 메모 카드도 이때 함께 (<html class="pre-reveal">를 뗀다, 사용자 결정 2026-12-09) */
 export function revealShortcuts() {
+  document.documentElement.classList.remove('pre-reveal');
   const weather = $('weather');
   weather.classList.remove('pre-reveal');
   weather.inert = false;

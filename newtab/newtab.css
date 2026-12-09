@@ -682,6 +682,8 @@ body.panel-open .dock-btn::after { display: none; }
   transition: opacity 0.3s cubic-bezier(0.2, 0.8, 0.2, 1), transform 0.3s cubic-bezier(0.2, 0.8, 0.2, 1), visibility 0s;
 }
 .panel:focus { outline: none; }
+/* 고정해 둔 패널 · 메모 카드도 처음엔 숨기고, 마우스를 움직이면 검색창과 함께 나타난다 (사용자 결정, 2026-12-09) */
+:root.pre-reveal .panel.open { opacity: 0; visibility: hidden; pointer-events: none; }
 /*
  * 패널 = 금테 액자 (prd.md 4.1)
  * 배경 층(위에서부터): 네 모서리 마름모 → 패널 바탕 → 테두리 자리에만 보이는 금색 그라데이션.
