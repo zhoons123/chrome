@@ -118,14 +118,14 @@
   <!-- 오른쪽 아래: 설정 · 테마 고르기 · 모드 전환 순서 (prd.md 4장 · F14) -->
   <!-- 구글 바로가기 (prd.md F16): 오른쪽 위 공유 · Google 앱 · 계정 — 크롬 새 탭과 같은 자리 (newtab/google-bar.js) -->
   <nav class="gbar" id="gbar" aria-label="Google">
-    <button class="dock-btn gbar-btn" id="gbar-share" type="button" aria-label="Google 공유" title="공유">
+    <button class="dock-btn gbar-btn" id="gbar-share" type="button" aria-label="Google 공유" data-label="공유">
       <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
         <circle cx="17.5" cy="5.5" r="2.5"/><circle cx="6.5" cy="12" r="2.5"/><circle cx="17.5" cy="18.5" r="2.5"/>
         <path d="M8.7 10.8l6.6-4M8.7 13.2l6.6 4"/>
       </svg>
     </button>
     <div class="gbar-wrap">
-      <button class="dock-btn gbar-btn" id="gbar-apps" type="button" aria-label="Google 앱" title="Google 앱" aria-expanded="false" aria-haspopup="true" aria-controls="gbar-pop">
+      <button class="dock-btn gbar-btn" id="gbar-apps" type="button" aria-label="Google 앱" data-label="Google 앱" aria-expanded="false" aria-haspopup="true" aria-controls="gbar-pop">
         <svg viewBox="0 0 24 24" fill="currentColor" aria-hidden="true">
           <circle cx="5.5" cy="5.5" r="2"/><circle cx="12" cy="5.5" r="2"/><circle cx="18.5" cy="5.5" r="2"/>
           <circle cx="5.5" cy="12" r="2"/><circle cx="12" cy="12" r="2"/><circle cx="18.5" cy="12" r="2"/>
@@ -134,7 +134,7 @@
       </button>
       <div class="gbar-pop" id="gbar-pop" role="dialog" aria-label="Google 앱" hidden></div>
     </div>
-    <button class="dock-btn gbar-btn gbar-account" id="gbar-account" type="button" aria-label="Google 계정" title="Google 계정">
+    <button class="dock-btn gbar-btn gbar-account" id="gbar-account" type="button" aria-label="Google 계정" data-label="Google 계정">
       <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
         <circle cx="12" cy="8.5" r="3.8"/><path d="M4.8 20c1.3-3.6 4-5.4 7.2-5.4s5.9 1.8 7.2 5.4"/>
       </svg>
