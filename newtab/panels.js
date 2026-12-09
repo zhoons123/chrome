@@ -173,6 +173,15 @@ export async function setupPanels() {
     if (changed) savePins();
   });
 
+  // 다시 열기 (close-all.js): 닫기 전 패널을 같은 자리에 — 고정 패널은 show()가 닫힌 표시를 풀고 고정 자리에 연다
+  document.addEventListener('loa-reopen-all', (e) => {
+    for (const { id, left, top } of e.detail?.panels || []) {
+      if (!ids.includes(id)) continue;
+      show(id, { focus: false });
+      if (!isPinned(id)) place($(id), left, top); // 고정 안 한 패널도 옮겨 두었던 자리 그대로
+    }
+  });
+
   // 창 크기가 바뀌면 고정 패널이 화면 밖으로 나가지 않게
   window.addEventListener('resize', () => {
     for (const id of open) if (isPinned(id)) place($(id), pins[id].left, pins[id].top);

@@ -54,6 +54,7 @@ export async function setupMemo() {
   });
   chrome.storage.onChanged.addListener(onStorageChange);
   document.addEventListener('loa-close-all', closeAll);
+  document.addEventListener('loa-reopen-all', (e) => reopen(e.detail?.memos || []));
 
   // 새 탭을 열면 고정한 메모는 그 자리에 열어 둔다 (끌어서 끈 것은 닫힌 채로)
   for (const memo of memos) if (memo.pin && !memo.pin.closed) show(memo, { focus: false });
@@ -237,6 +238,16 @@ function closeAll() {
     hide(memo);
   }
   if (changed) saveNow();
+}
+
+/** 다시 열기 (close-all.js): 닫기 전 열려 있던 메모를 같은 자리에 (앞뒤 순서도 그대로) */
+function reopen(list) {
+  for (const { id, left, top } of list) {
+    const memo = memos.find((m) => m.id === id);
+    if (!memo) continue; // 그사이 다른 탭에서 지운 메모
+    show(memo, { focus: false });
+    if (!memo.pin) clampPosition(cards.get(id).card, left, top);
+  }
 }
 
 /** + 버튼: 메모 한 장 더 (제한 없음) */

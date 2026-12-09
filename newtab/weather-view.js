@@ -43,6 +43,10 @@ async function setupToggle() {
   document.addEventListener('loa-close-all', () => {
     if (!document.getElementById('weather').classList.contains('off')) setWeatherHidden(true);
   });
+  // 다시 열기: 닫기 전에 켜져 있었으면 다시 켠다
+  document.addEventListener('loa-reopen-all', (e) => {
+    if (e.detail?.weather) setWeatherHidden(false);
+  });
 }
 
 /** 위젯 보이기/숨기기와 온도계 버튼 모양만 바꾼다 */

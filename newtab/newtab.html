@@ -117,12 +117,18 @@
 
   <!-- 오른쪽 아래: 설정 · 테마 고르기 · 모드 전환 순서 (prd.md 4장 · F14) -->
   <nav class="dock" aria-label="메뉴">
-    <!-- 모두 닫기: 떠 있는 패널 · 메모 · 날씨 위젯을 한 번에 (newtab/close-all.js) — 겹친 카드 두 장 + 앞 카드의 X -->
-    <button class="dock-btn" id="close-all" type="button" aria-label="떠 있는 카드 모두 닫기" data-label="모두 닫기">
-      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+    <!-- 모두 닫기 ↔ 다시 열기 (newtab/close-all.js): 닫기 = 겹친 카드 두 장 + 앞 카드의 X, 다시 열기 = 카드 두 장 + 되돌리는 화살표 -->
+    <button class="dock-btn" id="close-all" type="button" aria-label="떠 있는 카드 모두 닫기" data-label="모두 닫기" data-mode="close">
+      <svg class="ca-icon-close" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
         <path d="M8 8.5V6a2 2 0 0 1 2-2h8.5a2 2 0 0 1 2 2v7.5a2 2 0 0 1-2 2H16"/>
         <rect x="3.5" y="8.5" width="12.5" height="11.5" rx="2"/>
         <path d="M7.6 12.1l4.3 4.3M11.9 12.1l-4.3 4.3"/>
+      </svg>
+      <svg class="ca-icon-reopen" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" hidden>
+        <path d="M8 8.5V6a2 2 0 0 1 2-2h8.5a2 2 0 0 1 2 2v7.5a2 2 0 0 1-2 2H16"/>
+        <rect x="3.5" y="8.5" width="12.5" height="11.5" rx="2"/>
+        <path d="M12.6 16.2a3.1 3.1 0 1 1-.9-3.4"/>
+        <path d="M12.2 10.6v2.4H9.8"/>
       </svg>
     </button>
     <button class="dock-btn" id="open-options" type="button" aria-label="로아 새 탭 설정" data-label="설정">

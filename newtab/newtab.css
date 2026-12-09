@@ -3400,6 +3400,9 @@ html.orbit-mode { overflow: hidden; }
 /* 모두 닫기 (newtab/close-all.js): 떠 있는 카드가 없으면 흐리게 — 눌러도 되지만 할 일이 없다는 표시 */
 #close-all[aria-disabled="true"] { opacity: 0.45; box-shadow: none; }
 #close-all[aria-disabled="true"]:hover { transform: none; }
+/* 다시 열기 상태는 켜진 버튼처럼 — "되돌릴 수 있어요"가 눈에 띄게 (다른 동그란 버튼의 켜짐 효과와 같은 색) */
+#close-all[data-mode="reopen"] { color: var(--gold-ink); box-shadow: 0 0 0 2px var(--edge-line), 0 0 14px var(--gold-glow); }
+#close-all svg[hidden] { display: none; }
 
 /* ───────── 쿠르잔 · 페이튼 · 레퀴엠 · 카단&카멘 테마 (prd.md F14) ─────────
  * 기본 테마의 다크 디자인 그대로 — 배경 사진 한 장과 색 변수만 바꾼다 (사용자 결정, 2026-12-09).
