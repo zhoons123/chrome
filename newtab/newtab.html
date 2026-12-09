@@ -50,6 +50,23 @@
     </form>
   </div>
 
+  <!-- 스티커 (prd.md F15, newtab/sticker-view.js): 붙인 스티커가 놓이는 층 + 오른쪽 아래 버튼 줄 위의 스티커 버튼 · 창 -->
+  <div class="sticker-layer" id="sticker-layer"></div>
+  <div class="sticker-dock">
+    <button class="dock-btn" id="sticker-open" type="button" aria-label="스티커 붙이기" data-label="스티커"
+            aria-haspopup="dialog" aria-expanded="false" aria-controls="sticker-tray">
+      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+        <path d="M4 6.5A2.5 2.5 0 0 1 6.5 4h11A2.5 2.5 0 0 1 20 6.5V14l-6 6H6.5A2.5 2.5 0 0 1 4 17.5z"/>
+        <path d="M14 20v-3.5a2.5 2.5 0 0 1 2.5-2.5H20"/>
+        <path d="M11 7.6l1.1 2.2 2.4.3-1.75 1.7.42 2.4L11 13l-2.17 1.2.42-2.4L7.5 10.1l2.4-.3z" fill="currentColor" stroke-width="1"/>
+      </svg>
+    </button>
+    <div class="sticker-tray" id="sticker-tray" role="dialog" aria-label="스티커" hidden>
+      <p class="sticker-tray-title">스티커 <span>누르면 붙이고, 끌어다 놓아도 돼요</span></p>
+      <div class="sticker-tray-grid" id="sticker-tray-grid"></div>
+    </div>
+  </div>
+
   <!-- 모드 전환(기본 테마의 라이트/다크): 라이트 모드면 태양, 다크 모드면 초승달이 보인다 -->
   <button class="theme-toggle" id="theme-toggle" type="button" aria-label="모드 전환">
     <svg class="icon-sun" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true">

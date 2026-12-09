@@ -74,6 +74,11 @@
 - 영지방명록 틀은 `.bg` 안의 `.gb-frame`(명판 `.gb-plate` "로아보드" · 띠 `.gb-band` "오셨군요, 모험가님." · 걸쇠 `.gb-clasp` · 양피지 `.gb-paper`)을 CSS로만 그린다 — 게임 그림 파일 금지. 카드 색은 `:root[data-skin="guestbook"][data-theme]`에서 변수만 바꾸고, SVG 마름모 색은 청동(`%23a07040` · `%238a5424`). 날씨 효과 · 모드 전환 버튼은 숨기고, 패널 기본 자리 · `.dock`은 액자 안쪽으로.
 - 액자 문구는 `newtab/guestbook-view.js`의 `setupGuestbookText()`: 액자가 `.bg` 안이라 누를 수 없어서 연필 버튼(`#gb-edit-open`, 띠 오른쪽 끝)과 창(`#gb-edit-form` — `#gb-edit-title` 12자 · `#gb-edit-greeting` 40자 · 취소 · 저장)은 따로 `.gb-edit`로 띄운다. 저장은 `KEYS.GUESTBOOK_TEXT` `{ title, greeting }`, 비면 처음 문구, 글자는 textContent. 저장값을 넣기 전에는 `.gb-frame:not(.ready)`로 글자를 숨겨 깜빡임을 막는다.
 
+## 스티커 (prd.md F15)
+- `newtab/sticker-view.js`의 `setupStickers()`. 버튼 `#sticker-open`(`.dock-btn`, `.sticker-dock` — 모든 테마에서 오른쪽 아래 버튼 줄 바로 위) → 창 `#sticker-tray`(`.sticker-pick` 4개, 누르면 가운데쯤 · 끌면 놓은 자리에 붙임). 붙인 스티커는 `#sticker-layer`(z-index 6 — 패널 · 메모 · 모달 밑) 안의 `.sticker`.
+- 저장은 `KEYS.STICKERS` `[{ id, kind: 1~4, left, top }]` — 압핀 없이 끌어 놓을 때마다 저장되고 새 탭마다 그 자리(창이 작으면 화면 안으로만 옮겨 그림, 저장값은 그대로). 배열 순서 = 겹치는 순서(잡은 스티커가 맨 뒤 = 맨 앞).
+- 호버 · 포커스 때 오른쪽 위 `.sticker-del`(22px) — 확인 없이 바로 삭제. 키보드는 방향키(Shift = 4배)로 옮기고 Delete로 지움. 스티커 버튼과 겹치지 않게 패널 `max-height`는 `100vh - 160px`(영지방명록 `- 300px`).
+
 ## 탭 복원 (prd.md F13)
 - `newtab/restore-view.js`의 `setupRestore()`. 버튼 `#restore-open`(`.quick-btn.restore-open`, `.restore-wrap` 안 — 날씨와 메모 사이, 사용자 결정 2026-12-08)은 `aria-expanded`로 위젯 버튼과 같은 켜짐 효과, 팝오버 `#restore-pop` · 목록 `#restore-list`. `chrome.sessions.getRecentlyClosed()`에서 이 새 탭 자신(`chrome.runtime.getURL('')` · chrome://newtab)을 빼고 최근 5개(`MAX_ITEMS`), 누르면 `chrome.sessions.restore(sessionId)`. 바깥 클릭 · Esc로 닫힘, 키보드로 열 때만 첫 항목에 포커스. 저장하는 값 없음. 아이콘은 `faviconUrl()`(lib/shortcuts.js), 제목 · 주소는 textContent.
 

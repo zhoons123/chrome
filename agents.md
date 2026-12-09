@@ -45,6 +45,7 @@ chrome/
 │  ├─ memo.js             메모 카드: 제목 · 내용 저절로 저장 · 끌기/압핀 · 크기 조절 (F12)
 │  ├─ restore-view.js     탭 복원: 최근 닫은 탭 5개 팝오버 · 누르면 chrome.sessions.restore (F13)
 │  ├─ skin-view.js        테마 고르기: 오른쪽 아래 팔레트 버튼 → 기본 테마 · 영지방명록 고르는 작은 창 (F14)
+│  ├─ sticker-view.js     스티커: 오른쪽 아래 스티커 버튼 → 창에서 누르거나 끌어 붙이기 · 끌어 옮기기(자리 늘 저장) · 호버 X로 삭제 (F15)
 │  ├─ guestbook-view.js   영지방명록 액자 문구(명판 · 인사말) 고치기: 연필 버튼 → 입력칸 + 취소 · 저장 (F14)
 │  ├─ gallery.js          즐겨찾기 • 북마크: 바로가기 + 즐겨찾기 카드가 구체 안쪽 면에 붙어 도는 장면 (F10)
 │  ├─ market-view.js      거래소 시세 패널: 관심 품목 · 작은 그래프 · 목표가 · "+ 품목" 검색 (F11)
@@ -78,6 +79,7 @@ chrome/
 │  ├─ raids.js            레벨별 주간 레이드 (사용자 제공 예정)
 │  └─ dailies.js          일일/주간 숙제 목록 · 기준 레벨(1730) · 초기화 주기(reset)
 ├─ images/                배경 원본 (라이트 = bern-*.png 5장, 다크 = petrania-*.png 2장 — 1457×720)
+│  └─ stickers/          캐릭터 스티커 4장(sticker-1~4.png) — 사용자가 준 그림의 윤곽을 따라 흰 테두리(25px), 그 밖은 투명 (F15)
 ├─ fonts/                글꼴: Manrope(영어·숫자) · Wanted Sans(한글) + fonts.css + 라이선스(OFL)
 ├─ icons/                 확장 프로그램 아이콘 — 원본 icon.svg(128 · 48px, 문장 + "로아") · icon-small.svg(32px, "로아" 글자) · icon-tiny.svg(16px, 고리 · 수정만)를 PNG로 뽑아 씀. 어두운 바탕 + 금속 금 문장(로스트아크 아이콘 느낌, 공식 로고 · "Lost Ark" 글자는 쓰지 않음)
 ├─ prd.md · agents.md · skills.md
