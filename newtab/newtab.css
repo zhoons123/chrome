@@ -3335,6 +3335,9 @@ html.orbit-mode { overflow: hidden; }
   animation: skin-pop-in 0.18s ease-out;
 }
 .skin-pop[hidden] { display: none; }
+/* 테마 창은 모든 카드(패널 19~ · 메모 40~) · 스티커(6)보다 위 (사용자 결정, 2026-12-10)
+ * 창이 버튼 줄(.dock, z-index 20) 안에 있어 창만 올려도 소용없으므로 열려 있는 동안 버튼 줄째로 올린다 — 6시 X 버튼(1000)보다는 아래 */
+.dock:has(.skin-pop:not([hidden])) { z-index: 999; }
 @keyframes skin-pop-in { from { opacity: 0; transform: translateY(6px); } }
 .skin-pop-title { margin: 4px 8px 8px; font-size: 13px; font-weight: 800; letter-spacing: 0.04em; color: var(--text-sub); }
 .skin-list { list-style: none; margin: 0; padding: 0; display: grid; gap: 6px; }
