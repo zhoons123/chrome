@@ -85,7 +85,7 @@
 - 기울이기는 네 모서리 바로 바깥의 보이지 않는 칸 `.sticker-rot-*`(24px, 돌리는 커서) → `rotate()`: 가운데를 축으로 잡은 점이 돈 각도, Shift = `ROT_SNAP` 15°, 0° ± `ROT_ZERO` 4°는 0, 두 번 누르면 0, 키보드 `[` `]` 5°. 각도는 CSS 변수 `--rot`(`.sticker`의 `transform: rotate(var(--rot))`). 기울어진 채 크기 조절은 `turn()`으로 스티커 좌표계에서 계산해 맞은편 모서리를 고정 (사용자 결정, 2026-12-09).
 - 겹치는 순서는 `restack()`의 z-index로만 바꾼다 — 노드를 다시 `append`하면 등장 효과가 다시 돌고 호버가 풀려 깜빡인다. `.just-added`는 `animationend`에서 뗀다.
 - 저장은 `KEYS.STICKERS` `[{ id, kind: 1~4, left, top, width?, rot? }]`(width가 없으면 150, rot은 -180~180°) — 압핀 없이 끌어 놓을 때마다 저장되고 새 탭마다 그 자리(창이 작으면 화면 안으로만 옮겨 그림, 저장값은 그대로). 배열 순서 = 겹치는 순서(잡은 스티커가 맨 뒤 = 맨 앞).
-- 호버 · 포커스 때 오른쪽 위 `.sticker-del`(22px) — 확인 없이 바로 삭제. 키보드는 방향키(Shift = 4배)로 옮기고 Delete로 지움. 스티커 버튼과 겹치지 않게 패널 `max-height`는 `100vh - 160px`(영지방명록 `- 300px`).
+- 호버 · 포커스 때 오른쪽 위 `.sticker-del`(22px) — 확인 없이 바로 삭제. 키보드는 방향키(Shift = 4배)로 옮기고 Delete로 지움. 스티커 버튼과 겹치지 않게 패널 `max-height`는 `100vh - 208px`(영지방명록 `- 300px`) — 원정대 숙제 패널만 상위 6명이 다 보이게 `100vh - 82px`(영지방명록 `- 180px`)이고 열린 동안 z-index 21로 버튼 줄 위 (사용자 결정, 2026-12-10).
 
 ## 모두 닫기 (prd.md 4장)
 - `newtab/close-all.js`의 `setupCloseAll()`. 버튼 `#close-all`(`.dock-btn`, 설정 왼쪽, 이름표 "모두 닫기")을 누르면 `document`에 `loa-close-all` 이벤트만 보낸다 — 닫기는 각 모듈이 듣고 자기 규칙대로: `panels.js`(열린 패널 모두 `hide()`, 고정이면 `pins[id].closed = true`) · `memo.js`(열린 메모 모두 `hide()`, 고정이면 `pin.closed`) · `weather-view.js`(`setWeatherHidden(true)`). 끌어서 끄기(6시 X)와 같은 규칙. 떠 있는 카드가 없으면 버튼에 `aria-disabled` — `.panel.open`(메모 카드 포함) · `#weather:not(.off)`를 `MutationObserver`로 지켜봄 (사용자 결정, 2026-12-10).
