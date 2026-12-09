@@ -27,6 +27,29 @@
     </div>
   </div>
 
+  <!-- 영지방명록 액자 문구 고치기 (prd.md F14, newtab/guestbook-view.js) — 액자는 .bg 안(누를 수 없음)이라 버튼 · 창은 따로 위에 띄운다 -->
+  <div class="gb-edit">
+    <button class="gb-edit-btn" id="gb-edit-open" type="button" aria-label="액자 문구 고치기" title="문구 고치기"
+            aria-expanded="false" aria-controls="gb-edit-form">
+      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+        <path d="M4 20h4L19 9l-4-4L4 16v4z"/>
+        <path d="M13.5 6.5l4 4"/>
+      </svg>
+    </button>
+    <form class="gb-edit-form" id="gb-edit-form" autocomplete="off" hidden>
+      <label class="gb-edit-field">명판
+        <input id="gb-edit-title" type="text" maxlength="12" spellcheck="false" placeholder="로아보드">
+      </label>
+      <label class="gb-edit-field">인사말
+        <input id="gb-edit-greeting" type="text" maxlength="40" spellcheck="false" placeholder="오셨군요, 모험가님.">
+      </label>
+      <div class="gb-edit-actions">
+        <button class="gb-edit-cancel" id="gb-edit-cancel" type="button">취소</button>
+        <button class="gb-edit-save" type="submit">저장</button>
+      </div>
+    </form>
+  </div>
+
   <!-- 모드 전환(기본 테마의 라이트/다크): 라이트 모드면 태양, 다크 모드면 초승달이 보인다 -->
   <button class="theme-toggle" id="theme-toggle" type="button" aria-label="모드 전환">
     <svg class="icon-sun" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true">

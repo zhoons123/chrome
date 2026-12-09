@@ -3560,3 +3560,76 @@ html.orbit-mode { overflow: hidden; }
 :root[data-skin="guestbook"] .panel { top: 148px; right: 40px; max-height: calc(100vh - 250px); }
 :root[data-skin="guestbook"] .dock { right: 40px; bottom: 26px; }
 :root[data-skin="guestbook"] .skin-pop { right: 0; }
+
+/* ───────── 영지방명록 문구 고치기 (prd.md F14, newtab/guestbook-view.js) ───────── */
+/* 저장된 문구를 넣기 전에는 액자 글자를 숨긴다 (처음 문구가 잠깐 보였다 바뀌는 깜빡임 방지) */
+.gb-frame:not(.ready) :is(.gb-plate, .gb-band) span { visibility: hidden; }
+.gb-edit { display: none; }
+:root[data-skin="guestbook"] .gb-edit { display: block; }
+/* 연필 버튼: 인사말 띠(top 74 · 높이 46 · 오른쪽 40px) 안 오른쪽 끝, 게임의 인사말 고치기 자리 */
+.gb-edit-btn {
+  position: fixed;
+  top: 81px;
+  right: 50px;
+  z-index: 18;
+  width: 34px;
+  height: 32px;
+  display: grid;
+  place-items: center;
+  padding: 0;
+  border: 1.5px solid #5a5f66;
+  border-radius: 6px;
+  background: linear-gradient(180deg, #3a3f46, #23262b);
+  color: #e9e2cf;
+  box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.16), 0 1px 2px rgba(0, 0, 0, 0.6);
+  cursor: pointer;
+  transition: color 0.15s, border-color 0.15s, box-shadow 0.2s;
+}
+.gb-edit-btn svg { width: 18px; height: 18px; }
+.gb-edit-btn:hover, .gb-edit-btn[aria-expanded="true"] { color: #f2d33a; border-color: #b08650; box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.16), 0 0 10px rgba(242, 211, 58, 0.35); }
+.gb-edit-btn:focus-visible { outline: 2px solid #f2d33a; outline-offset: 2px; }
+/* 고치기 창: 띠 바로 밑 오른쪽, 패널(19~22)보다 위 · 메모(40~)보다 아래 */
+.gb-edit-form {
+  position: fixed;
+  top: 128px;
+  right: 40px;
+  z-index: 30;
+  width: 360px;
+  display: grid;
+  gap: 10px;
+  padding: 16px;
+  border: 2px solid var(--edge-line);
+  border-radius: 14px;
+  background: var(--panel-solid);
+  outline: 1.5px solid var(--inner-line);
+  outline-offset: -7px;
+  box-shadow: var(--shadow);
+  animation: skin-pop-in 0.18s ease-out;
+}
+.gb-edit-form[hidden] { display: none; }
+.gb-edit-field { display: grid; gap: 5px; font-size: 13px; font-weight: 800; color: var(--text-sub); }
+.gb-edit-field input {
+  height: 38px;
+  padding: 0 12px;
+  border: 1.5px solid var(--gold-line);
+  border-radius: 9px;
+  background: var(--card-hover);
+  color: var(--text);
+  font-size: 15px;
+}
+.gb-edit-field input:focus { outline: none; border-color: var(--accent); box-shadow: 0 0 0 3px var(--accent-soft); }
+.gb-edit-actions { display: flex; justify-content: flex-end; gap: 8px; margin-top: 2px; }
+.gb-edit-actions button {
+  min-width: 72px;
+  height: 36px;
+  padding: 0 14px;
+  border-radius: 9px;
+  font-size: 14px;
+  font-weight: 800;
+  cursor: pointer;
+}
+.gb-edit-cancel { border: 1.5px solid var(--gold-line); background: var(--btn-idle); color: var(--text); }
+.gb-edit-save { border: 1.5px solid var(--btn-on); background: var(--btn-on); color: var(--panel-solid); }
+.gb-edit-actions button:hover { filter: brightness(1.06); }
+.gb-edit-actions button:focus-visible { outline: 2px solid var(--accent); outline-offset: 2px; }
+@media (prefers-reduced-motion: reduce) { .gb-edit-form { animation: none; } .gb-edit-btn { transition: none; } }

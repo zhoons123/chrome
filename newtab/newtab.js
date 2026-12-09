@@ -24,6 +24,7 @@ import { setupWeather } from './weather-view.js';
 import { setupMemo } from './memo.js';
 import { setupRestore } from './restore-view.js';
 import { setupSkinPicker } from './skin-view.js';
+import { setupGuestbookText } from './guestbook-view.js';
 import { setupGallery } from './gallery.js';
 import { setupMarket } from './market-view.js';
 import { setupCharacterModal, openCharacterModal, openRosterModal, refreshCharacterModal } from './character-modal.js';
@@ -602,6 +603,7 @@ function init() {
   setupMemo();
   setupRestore();
   setupSkinPicker();
+  setupGuestbookText();
   setupGallery();
   setupMarket();
   setupCharacterModal();
