@@ -17,10 +17,18 @@
     <canvas class="weather-fx" id="weather-fx"></canvas>
     <div class="fx-fog"></div>
     <div class="fx-flash" id="fx-flash"></div>
+    <!-- 영지방명록 테마의 나무 액자 (prd.md F14) — CSS로만 그린다. 기본 테마에서는 숨김 -->
+    <div class="gb-frame">
+      <div class="gb-plate"><span>로아보드</span></div>
+      <div class="gb-band"><span>오셨군요, 모험가님.</span></div>
+      <i class="gb-clasp gb-clasp-l"></i>
+      <i class="gb-clasp gb-clasp-r"></i>
+      <div class="gb-paper"></div>
+    </div>
   </div>
 
-  <!-- 테마 전환: 라이트 모드면 태양, 다크 모드면 초승달이 보인다 -->
-  <button class="theme-toggle" id="theme-toggle" type="button" aria-label="테마 전환">
+  <!-- 모드 전환(기본 테마의 라이트/다크): 라이트 모드면 태양, 다크 모드면 초승달이 보인다 -->
+  <button class="theme-toggle" id="theme-toggle" type="button" aria-label="모드 전환">
     <svg class="icon-sun" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true">
       <circle cx="12" cy="12" r="4.5" fill="currentColor"/>
       <path d="M12 1.5v2.5M12 20v2.5M1.5 12H4M20 12h2.5M4.6 4.6l1.8 1.8M17.6 17.6l1.8 1.8M4.6 19.4l1.8-1.8M17.6 6.4l1.8-1.8"/>
@@ -61,7 +69,7 @@
     </div>
   </aside>
 
-  <!-- 오른쪽 아래: 설정 · 날씨 켜기/끄기(온도계) · 테마 전환 순서 (위젯 버튼 3개는 가운데, prd.md 4장) -->
+  <!-- 오른쪽 아래: 설정 · 테마 고르기 · 모드 전환 순서 (prd.md 4장 · F14) -->
   <nav class="dock" aria-label="메뉴">
     <button class="dock-btn" id="open-options" type="button" aria-label="로아 새 탭 설정" data-label="설정">
       <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
@@ -69,6 +77,22 @@
         <path d="M19.4 15a1.7 1.7 0 0 0 .3 1.8l.1.1a2 2 0 1 1-2.8 2.8l-.1-.1a1.7 1.7 0 0 0-1.8-.3 1.7 1.7 0 0 0-1 1.5V21a2 2 0 1 1-4 0v-.1a1.7 1.7 0 0 0-1.1-1.5 1.7 1.7 0 0 0-1.8.3l-.1.1a2 2 0 1 1-2.8-2.8l.1-.1a1.7 1.7 0 0 0 .3-1.8 1.7 1.7 0 0 0-1.5-1H3a2 2 0 1 1 0-4h.1a1.7 1.7 0 0 0 1.5-1.1 1.7 1.7 0 0 0-.3-1.8l-.1-.1a2 2 0 1 1 2.8-2.8l.1.1a1.7 1.7 0 0 0 1.8.3H9a1.7 1.7 0 0 0 1-1.5V3a2 2 0 1 1 4 0v.1a1.7 1.7 0 0 0 1 1.5 1.7 1.7 0 0 0 1.8-.3l.1-.1a2 2 0 1 1 2.8 2.8l-.1.1a1.7 1.7 0 0 0-.3 1.8V9a1.7 1.7 0 0 0 1.5 1H21a2 2 0 1 1 0 4h-.1a1.7 1.7 0 0 0-1.5 1z"/>
       </svg>
     </button>
+    <!-- 테마 고르기 (prd.md F14, newtab/skin-view.js): 팔레트 아이콘, 누르면 위로 작은 창 -->
+    <div class="skin-wrap">
+      <button class="dock-btn" id="skin-open" type="button" aria-label="테마 고르기" data-label="테마"
+              aria-haspopup="dialog" aria-expanded="false" aria-controls="skin-pop">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+          <path d="M12 3a9 9 0 1 0 0 18c1.2 0 1.9-.8 1.9-1.8 0-.5-.2-.9-.5-1.2-.3-.4-.5-.8-.5-1.3 0-1 .8-1.8 1.8-1.8H17a4 4 0 0 0 4-4C21 6.6 17 3 12 3z"/>
+          <circle cx="7.6" cy="11.4" r="1.3" fill="currentColor" stroke="none"/>
+          <circle cx="10.2" cy="7.4" r="1.3" fill="currentColor" stroke="none"/>
+          <circle cx="15" cy="7.6" r="1.3" fill="currentColor" stroke="none"/>
+        </svg>
+      </button>
+      <div class="skin-pop" id="skin-pop" role="dialog" aria-label="테마 고르기" hidden>
+        <p class="skin-pop-title">테마</p>
+        <ul class="skin-list" id="skin-list"></ul>
+      </div>
+    </div>
   </nav>
 
   <!-- 버튼을 누르면 열리는 패널. 제목 줄을 끌어 옮기고, 오른쪽 위 압핀으로 위치를 고정한다 (newtab/panels.js) -->

@@ -3,17 +3,30 @@
 // 그래서 비동기인 chrome.storage 대신 동기로 읽히는 localStorage를 쓴다 (테마 선택 하나만 저장).
 //
 // 저장값: 'light' | 'dark' | 없음(= 기본값 라이트 모드)
+// 테마(prd.md F14)도 같은 이유로 여기서 정한다: 'default'(기본 테마) | 'guestbook'(영지방명록)
+// 영지방명록은 밝은 화면 하나뿐이라 그동안 data-theme은 light로 두고, 기본 테마의 라이트/다크 선택은 따로 남겨 둔다
 
 (() => {
   const THEME_KEY = 'loa-newtab-theme';
   const DEFAULT_THEME = 'light'; // OS 설정과 상관없이 처음에는 라이트 모드
+  const SKIN_KEY = 'loa-newtab-skin';
+  const SKINS = ['default', 'guestbook'];
 
   const saved = () => {
     const v = localStorage.getItem(THEME_KEY);
     return v === 'light' || v === 'dark' ? v : null;
   };
 
-  document.documentElement.dataset.theme = saved() || DEFAULT_THEME;
+  const savedSkin = () => {
+    const v = localStorage.getItem(SKIN_KEY);
+    return SKINS.includes(v) ? v : 'default';
+  };
+  const apply = () => {
+    const skin = savedSkin();
+    document.documentElement.dataset.skin = skin;
+    document.documentElement.dataset.theme = skin === 'guestbook' ? 'light' : (saved() || DEFAULT_THEME);
+  };
+  apply();
 
   // 지난번에 시간대·날씨로 고른 배경 장면을 첫 화면 전에 넣는다 (newtab/background.js가 저장)
   // 없거나 깨졌으면 newtab.css의 기본 장면이 그대로 쓰인다
@@ -38,7 +51,14 @@
     current: () => document.documentElement.dataset.theme,
     set(theme) {
       localStorage.setItem(THEME_KEY, theme);
-      document.documentElement.dataset.theme = theme;
+      apply();
+    },
+    skins: SKINS,
+    skin: () => document.documentElement.dataset.skin,
+    setSkin(skin) {
+      if (!SKINS.includes(skin)) return;
+      localStorage.setItem(SKIN_KEY, skin);
+      apply();
     },
   };
 })();

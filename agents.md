@@ -44,6 +44,7 @@ chrome/
 │  ├─ drag.js             끌어 옮기기 공통 (패널 · 날씨 위젯 · 메모) · 6시 방향 X 버튼으로 끄기
 │  ├─ memo.js             메모 카드: 제목 · 내용 저절로 저장 · 끌기/압핀 · 크기 조절 (F12)
 │  ├─ restore-view.js     탭 복원: 최근 닫은 탭 5개 팝오버 · 누르면 chrome.sessions.restore (F13)
+│  ├─ skin-view.js        테마 고르기: 오른쪽 아래 팔레트 버튼 → 기본 테마 · 영지방명록 고르는 작은 창 (F14)
 │  ├─ gallery.js          즐겨찾기 • 북마크: 바로가기 + 즐겨찾기 카드가 구체 안쪽 면에 붙어 도는 장면 (F10)
 │  ├─ market-view.js      거래소 시세 패널: 관심 품목 · 작은 그래프 · 목표가 · "+ 품목" 검색 (F11)
 │  ├─ market-modal.js     품목 카드를 누르면 뜨는 시세 상세 모달 (F11, 최대 1320×800 — 왼쪽 큰 그래프(x 날짜 · y 골드, 커서 말풍선 날짜 → 평균가), 오른쪽 위 품목 검색(등록하지 않은 품목은 미리 보기) · 밑 관심 품목 목록(누르면 왼쪽이 그 품목으로))
@@ -94,7 +95,7 @@ chrome/
 - **DOM**: 사용자·API에서 온 문자열은 `textContent`로 넣는다. `innerHTML`에 외부 데이터를 넣지 않는다 (XSS 방지)
 - **판타지 UI**: 테두리 · 장식 색은 `--gold-*` 변수만 쓴다 (라이트 = 슬레이트 · 네이비, 다크 = 샴페인 골드). 중요한 정보는 `--gold-ink`, 글자는 딥 네이비(`--text` · `--title`), 패널·버튼은 금테(그라데이션 테두리) 규칙을 따른다 (prd.md 4.1). 새 패널도 `.panel.widget`을 쓰면 장식이 자동으로 붙는다
 - **CSS**: 색은 CSS 변수로 정의하고 다크/라이트는 새 탭에서 `:root[data-theme="dark"]`, 팝업·옵션에서 `@media (prefers-color-scheme: dark)`로 변수만 바꾼다
-- **localStorage 예외**: 첫 화면 전에 동기로 읽어야 깜빡임이 없는 값만 `localStorage`에 둔다 — 새 탭 테마(`loa-newtab-theme`), 마지막으로 고른 배경 장면(`loa-newtab-scenes`). 둘 다 `newtab/theme-init.js`가 읽는다
+- **localStorage 예외**: 첫 화면 전에 동기로 읽어야 깜빡임이 없는 값만 `localStorage`에 둔다 — 새 탭 테마(`loa-newtab-theme`), 마지막으로 고른 배경 장면(`loa-newtab-scenes`), 고른 테마(`loa-newtab-skin`, prd.md F14). 모두 `newtab/theme-init.js`가 읽는다
 - **content script CSS**: 페이지 스타일과 섞이지 않도록 모든 클래스에 `loa-` 접두사를 붙이고, 가능하면 Shadow DOM 안에 넣는다
 - **애니메이션**: `prefers-reduced-motion: reduce`를 항상 함께 처리한다
 - **시간**: 모든 시간 계산은 **KST(Asia/Seoul)** 기준. `lib/time.js`의 함수만 사용한다
