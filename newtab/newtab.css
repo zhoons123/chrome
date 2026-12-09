@@ -3384,7 +3384,8 @@ html.orbit-mode { overflow: hidden; }
 .skin-thumb-kurzan { background: url('../images/kurzan.png') 62% 30% / cover no-repeat; }
 .skin-thumb-requiem { background: url('../images/requiem.png') 50% 45% / cover no-repeat; }
 .skin-thumb-kadan { background: url('../images/kadan-kamen.png') 68% 30% / cover no-repeat; }
-:is(.skin-thumb-kurzan, .skin-thumb-requiem, .skin-thumb-kadan) i {
+.skin-thumb-belionar { background: url('../images/belionar.png') 70% 35% / cover no-repeat; }
+:is(.skin-thumb-kurzan, .skin-thumb-requiem, .skin-thumb-kadan, .skin-thumb-belionar) i {
   left: 13px; right: 13px; top: 12px; bottom: 9px;
   border-radius: 4px;
   background: var(--thumb-card);
@@ -3393,6 +3394,7 @@ html.orbit-mode { overflow: hidden; }
 .skin-thumb-kurzan { --thumb-card: #120d0b; --thumb-edge: #e07a48; }
 .skin-thumb-requiem { --thumb-card: #0b1412; --thumb-edge: #5fd3a8; }
 .skin-thumb-kadan { --thumb-card: #0d0f18; --thumb-edge: #8f9cff; }
+.skin-thumb-belionar { --thumb-card: #f8f6fb; --thumb-edge: #6a4fa3; }
 @media (prefers-reduced-motion: reduce) { .skin-pop { animation: none; } }
 
 /* 모두 닫기 (newtab/close-all.js): 떠 있는 카드가 없으면 흐리게 — 눌러도 되지만 할 일이 없다는 표시 */
@@ -3409,7 +3411,9 @@ html.orbit-mode { overflow: hidden; }
 :root[data-skin="kurzan"] { --bg-dark-image: url('../images/kurzan.png') !important; --bg-fallback-dark: #1a0d09; }
 :root[data-skin="requiem"] { --bg-dark-image: url('../images/requiem.png') !important; --bg-fallback-dark: #0a1a15; }
 :root[data-skin="kadan"] { --bg-dark-image: url('../images/kadan-kamen.png') !important; --bg-fallback-dark: #10141c; }
-:root:is([data-skin="kurzan"], [data-skin="requiem"], [data-skin="kadan"]) .theme-toggle { display: none; }
+/* 벨리오나르는 밝은 낮 풍경이라 라이트 디자인 — 사진은 라이트 층(--bg-light-image)에 */
+:root[data-skin="belionar"] { --bg-light-image: url('../images/belionar.png') !important; --bg-fallback-light: #d9d4e8; }
+:root:is([data-skin="kurzan"], [data-skin="requiem"], [data-skin="kadan"], [data-skin="belionar"]) .theme-toggle { display: none; }
 /* 쿠르잔: 숯빛 바탕 + 용암 주황 */
 :root[data-skin="kurzan"][data-theme] {
   --overlay: rgba(20, 8, 4, 0.16);
@@ -3463,6 +3467,46 @@ html.orbit-mode { overflow: hidden; }
   --oc-face-2: #0b1412;
   --oc-gem-bg: #0b1412;
   --orbit-ui-bg: #0b1412;
+}
+/* 벨리오나르: 라이트 디자인 그대로 — 진주빛 흰 바탕 + 하늘빛에 맞춘 자수정 보라 (라이트의 네이비 자리를 보라로) */
+:root[data-skin="belionar"][data-theme] {
+  --overlay: rgba(250, 248, 255, 0.06);
+  --hero-shadow: rgba(255, 255, 255, 0.85); /* 기본 테마의 어두운 사진용 그림자 규칙보다 앞서게 */
+  --panel-solid: #f8f6fb;
+  --btn-bg: #f8f6fb;
+  --card: #f8f6fb;
+  --card-hover: #fdfcff;
+  --text: #2b2440;
+  --title: #261f3b;
+  --text-sub: #6b6383;
+  --text-faint: #a39cb6;
+  --card-border: rgba(106, 79, 163, 0.45);
+  --accent: #6a4fa3;
+  --accent-soft: rgba(106, 79, 163, 0.1);
+  --shadow: 0 10px 30px rgba(43, 36, 64, 0.16);
+  --gold-1: #a596c8;
+  --gold-2: #5d4a8c;
+  --gold-line: rgba(106, 79, 163, 0.35);
+  --inner-line: #6a4fa3;
+  --gold-glow: rgba(106, 79, 163, 0.24);
+  --gold-ink: #5b3f96;
+  --edge-1: #6a4fa3;
+  --edge-2: #4f3a80;
+  --edge-line: #6a4fa3;
+  --btn-idle: #e9e5f1;
+  --btn-on: #2b2440;
+  --oc-face-1: #f8f6fb;
+  --oc-face-2: #f8f6fb;
+  --oc-gem-bg: #f8f6fb;
+  --orbit-ui-bg: #f8f6fb;
+}
+:root[data-skin="belionar"] .panel.widget {
+  --corner: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 10 10'%3E%3Cpath d='M5 0L10 5L5 10L0 5Z' fill='%23a596c8'/%3E%3Cpath d='M5 2.6L7.4 5L5 7.4L2.6 5Z' fill='%23ffffff' fill-opacity='.7'/%3E%3C/svg%3E");
+}
+:root[data-skin="belionar"] .widget-head::after {
+  background:
+    url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 10 10'%3E%3Cpath d='M5 0L10 5L5 10L0 5Z' fill='%236a4fa3'/%3E%3C/svg%3E") center / 7px 7px no-repeat,
+    linear-gradient(90deg, transparent, var(--gold-line) 15%, var(--gold-1) 46%, transparent 48%, transparent 52%, var(--gold-1) 54%, var(--gold-line) 85%, transparent) center / 100% 1px no-repeat;
 }
 /* 카단&카멘: 폭풍빛 남흑 바탕 + 번개 · 카멘의 눈빛 같은 청보라 */
 :root[data-skin="kadan"][data-theme] {
