@@ -3305,3 +3305,451 @@ html.orbit-mode { overflow: hidden; }
 
 /* 카드 테두리 위에서는 잡는 손 — 테두리를 잡고도 끈다 (newtab/drag.js onGrabEdge, 사용자 결정 2026-12-07) */
 .edge-grab { cursor: grab; }
+
+/* ───────── 테마 고르기 (prd.md F14, newtab/skin-view.js) ───────── */
+/* 설정과 모드 전환 사이 동그란 버튼 → 위로 뜨는 작은 창. 창의 오른쪽 끝은 모드 전환 버튼 오른쪽 끝(22px)에 맞춘다 */
+.skin-wrap { position: relative; display: grid; }
+.skin-wrap:has(.skin-pop:not([hidden])) .dock-btn::after { display: none; }
+.skin-pop {
+  position: absolute;
+  right: -64px;
+  bottom: calc(100% + 14px);
+  z-index: 30;
+  width: 290px;
+  padding: 12px;
+  border: 2px solid var(--edge-line);
+  border-radius: 14px;
+  background: var(--panel-solid);
+  outline: 1.5px solid var(--inner-line);
+  outline-offset: -7px;
+  box-shadow: var(--shadow);
+  animation: skin-pop-in 0.18s ease-out;
+}
+.skin-pop[hidden] { display: none; }
+@keyframes skin-pop-in { from { opacity: 0; transform: translateY(6px); } }
+.skin-pop-title { margin: 4px 8px 8px; font-size: 13px; font-weight: 800; letter-spacing: 0.04em; color: var(--text-sub); }
+.skin-list { list-style: none; margin: 0; padding: 0; display: grid; gap: 6px; }
+.skin-item {
+  width: 100%;
+  display: grid;
+  grid-template-columns: 64px 1fr 16px;
+  align-items: center;
+  gap: 12px;
+  padding: 8px;
+  border: 1.5px solid transparent;
+  border-radius: 10px;
+  background: transparent;
+  color: var(--text);
+  text-align: left;
+  cursor: pointer;
+}
+.skin-item:hover, .skin-item:focus-visible { background: var(--accent-soft); border-color: var(--gold-line); outline: none; }
+.skin-item[aria-pressed="true"] { border-color: var(--edge-line); }
+.skin-name { display: block; font-size: 14px; font-weight: 800; color: var(--title); }
+.skin-desc { display: block; margin-top: 2px; font-size: 12px; color: var(--text-sub); }
+.skin-check { font-weight: 800; color: var(--gold-ink); }
+/* 미리 보기: 기본 = 라이트 · 다크 반반 카드, 영지방명록 = 나무 액자 + 명판 + 양피지 */
+.skin-thumb { position: relative; width: 64px; height: 42px; overflow: hidden; border-radius: 7px; border: 1px solid rgba(0, 0, 0, 0.25); }
+.skin-thumb i { position: absolute; }
+.skin-thumb-default { background: linear-gradient(120deg, #a9cdea 0 50%, #1b2036 50% 100%); }
+.skin-thumb-default i {
+  left: 13px; right: 13px; top: 11px; bottom: 9px;
+  border-radius: 4px;
+  background: linear-gradient(120deg, #f4f5f7 0 50%, #0f1014 50% 100%);
+  box-shadow: inset 0 0 0 1.5px #2a4b7c, inset -19px 0 0 -17.5px #d7c08f;
+}
+.skin-thumb-guestbook { background: repeating-linear-gradient(90deg, rgba(0, 0, 0, 0.12) 0 1px, transparent 1px 4px), linear-gradient(#7a4b27, #4f2e15); }
+.skin-thumb-guestbook::before {
+  content: ""; position: absolute; left: 50%; top: 2px; width: 24px; height: 7px;
+  transform: translateX(-50%); border-radius: 2px; background: #a26d41; box-shadow: 0 0 0 1px #2c170a;
+}
+.skin-thumb-guestbook::after {
+  content: ""; position: absolute; left: 8px; right: 8px; top: 11px; height: 5px;
+  border-radius: 3px; background: #121212; box-shadow: 0 0 0 1px #a06a3a;
+}
+.skin-thumb-guestbook i {
+  left: 4px; right: 4px; top: 19px; bottom: 3px;
+  background: linear-gradient(#ecdcb4 55%, #dcae6c);
+  box-shadow: 0 0 0 1px #120c07;
+}
+@media (prefers-reduced-motion: reduce) { .skin-pop { animation: none; } }
+
+/* ───────── 영지방명록 테마 (prd.md F14) ─────────
+ * 게임의 영지 방명록 창 틀을 따라 CSS로만 그린다 (게임 그림 파일은 쓰지 않음).
+ * 화면에 꽉 차는 나무 액자 (사용자 결정, 2026-12-09 — 처음엔 가장자리 14px 여백) → 위 가운데 명판 "로아보드"
+ * → 어두운 띠 "오셨군요, 모험가님." → 양옆 쇠 걸쇠 → 양피지. 위젯 · 검색창 · 패널은 그대로 양피지 위에 놓인다.
+ */
+.gb-frame { display: none; }
+:root[data-skin="guestbook"] .gb-frame { display: block; }
+:root[data-skin="guestbook"] :is(.weather-fx, .fx-fog, .fx-flash),
+:root[data-skin="guestbook"] .bg::after { display: none; }
+:root[data-skin="guestbook"] .theme-toggle { display: none; }
+
+.gb-frame {
+  --gb-paper-top: 134px;   /* 액자 위쪽(명판 + 띠) 높이 */
+  --gb-side: 26px;         /* 좌우 기둥 두께 */
+  --gb-bottom: 12px;
+  --gb-grain-v: repeating-linear-gradient(90deg, rgba(30, 14, 4, 0.13) 0 1px, transparent 1px 6px, rgba(255, 214, 160, 0.06) 6px 7px, transparent 7px 11px);
+  --gb-grain-h: repeating-linear-gradient(180deg, rgba(30, 14, 4, 0.13) 0 1px, transparent 1px 5px, rgba(255, 214, 160, 0.07) 5px 6px, transparent 6px 10px);
+  --gb-iron: linear-gradient(160deg, #6a7078, #3d4249 45%, #24272b);
+  position: absolute;
+  inset: 0;
+  background: var(--gb-grain-v), linear-gradient(90deg, #4c2b13, #6e4423 8%, #6a4122 92%, #4c2b13);
+  box-shadow:
+    0 0 0 1.5px #1c0e05,
+    inset 0 0 0 1px rgba(255, 210, 150, 0.16),
+    inset 0 0 22px rgba(0, 0, 0, 0.45),
+    0 12px 40px rgba(0, 0, 0, 0.55);
+}
+/* 위쪽 가로 들보 (결이 가로) */
+.gb-frame::before {
+  content: "";
+  position: absolute;
+  left: 0;
+  right: 0;
+  top: 0;
+  height: 58px;
+  background: var(--gb-grain-h), linear-gradient(180deg, #84522b, #6a4020 55%, #57331a);
+  box-shadow: inset 0 1px 0 rgba(255, 220, 170, 0.28), inset 0 -2px 0 #2a1608, 0 2px 4px rgba(0, 0, 0, 0.35);
+}
+/* 명판: 위 가운데, 들보 위로 살짝 솟음 + 양끝 쇠 장식 */
+.gb-plate {
+  position: absolute;
+  left: 50%;
+  top: 4px;
+  z-index: 1;
+  width: 320px;
+  height: 64px;
+  display: grid;
+  place-items: center;
+  transform: translateX(-50%);
+  border-radius: 6px;
+  background: var(--gb-grain-h), linear-gradient(180deg, #ad7a4c, #8d5d34 50%, #77492a);
+  box-shadow:
+    0 0 0 2px #2c170a,
+    inset 0 2px 0 rgba(255, 232, 196, 0.35),
+    inset 0 -3px 0 rgba(0, 0, 0, 0.25),
+    0 6px 12px rgba(0, 0, 0, 0.5);
+}
+.gb-plate::before, .gb-plate::after {
+  content: "";
+  position: absolute;
+  top: 8px;
+  width: 50px;
+  height: 46px;
+  background:
+    radial-gradient(circle at 70% 30%, #c9ced4 0 2px, #2a2d31 2.6px, transparent 3.4px),
+    radial-gradient(circle at 70% 72%, #c9ced4 0 2px, #2a2d31 2.6px, transparent 3.4px),
+    var(--gb-iron);
+  filter: drop-shadow(0 2px 2px rgba(0, 0, 0, 0.6));
+}
+.gb-plate::before { left: -26px; clip-path: polygon(0 50%, 46% 0, 100% 0, 100% 100%, 46% 100%); }
+.gb-plate::after { right: -26px; transform: scaleX(-1); clip-path: polygon(0 50%, 46% 0, 100% 0, 100% 100%, 46% 100%); }
+.gb-plate span {
+  position: relative;
+  z-index: 1;
+  font-family: var(--font-title);
+  font-size: 27px;
+  font-weight: 800;
+  letter-spacing: 0.08em;
+  color: #f7ecd6;
+  text-shadow: 0 2px 0 #3b200d, 0 0 8px rgba(0, 0, 0, 0.55);
+}
+/* 인사말 띠: 나무 테 안의 어두운 홈 + 노란 글자 */
+.gb-band {
+  position: absolute;
+  left: 40px;
+  right: 40px;
+  top: 74px;
+  height: 46px;
+  display: grid;
+  place-items: center;
+  border-radius: 12px;
+  background: linear-gradient(180deg, #0a0a0a, #191714 60%, #0e0d0b);
+  border: 3px solid #9b6738;
+  box-shadow:
+    0 0 0 1.5px #2a1608,
+    inset 0 0 0 1.5px #2a1608,
+    inset 0 3px 8px rgba(0, 0, 0, 0.85),
+    0 1px 0 rgba(255, 220, 170, 0.2);
+}
+.gb-band span {
+  font-size: 19px;
+  font-weight: 700;
+  letter-spacing: 0.03em;
+  color: #f2d33a;
+  text-shadow: 0 1px 2px #000;
+}
+/* 쇠 걸쇠: 띠 아래 양옆, 기둥 바깥으로 살짝 걸침 */
+.gb-clasp {
+  position: absolute;
+  top: 122px;
+  width: 30px;
+  height: 40px;
+  border-radius: 3px;
+  background:
+    radial-gradient(circle at 50% 24%, #c9ced4 0 2px, #2a2d31 2.6px, transparent 3.4px),
+    radial-gradient(circle at 50% 76%, #c9ced4 0 2px, #2a2d31 2.6px, transparent 3.4px),
+    var(--gb-iron);
+  box-shadow: 0 0 0 1px #15171a, inset 0 1px 0 rgba(255, 255, 255, 0.22), 0 3px 5px rgba(0, 0, 0, 0.5);
+  z-index: 1;
+}
+.gb-clasp-l { left: 0; }
+.gb-clasp-r { right: 0; }
+/* 양피지: 옅은 베이지, 아래로 갈수록 주황빛 + 고운 결 */
+.gb-paper {
+  position: absolute;
+  top: var(--gb-paper-top);
+  left: var(--gb-side);
+  right: var(--gb-side);
+  bottom: var(--gb-bottom);
+  border: 3px solid #120c07;
+  border-radius: 3px;
+  background:
+    url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='260' height='260'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='.75' numOctaves='3' stitchTiles='stitch'/%3E%3CfeColorMatrix values='0 0 0 0 .42 0 0 0 0 .28 0 0 0 0 .12 0 0 0 .16 0'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23n)'/%3E%3C/svg%3E"),
+    linear-gradient(180deg, transparent 60%, rgba(216, 140, 54, 0.25) 86%, rgba(206, 122, 40, 0.5)),
+    radial-gradient(120% 85% at 50% 30%, #f0e3c2 0%, #e9d7ae 55%, #dfc58f 100%);
+  box-shadow: inset 0 0 50px rgba(120, 76, 28, 0.22), 0 0 0 1px rgba(255, 220, 170, 0.14);
+}
+
+/* 카드 색: 양피지에 맞춘 종이색 바탕 + 짙은 갈색 글자 + 나무색 테두리 · 청동 강조 (변수만 바꾼다)
+   [data-theme]까지 붙여 라이트 모드의 어두운 사진용 그림자 규칙보다 앞서게 */
+:root[data-skin="guestbook"][data-theme] {
+  color-scheme: light;
+  --overlay: transparent;
+  --hero-shadow: rgba(255, 246, 225, 0.85);
+  --panel-solid: #f7eedb;
+  --btn-bg: #f7eedb;
+  --card: #f7eedb;
+  --card-hover: #fcf5e6;
+  --text: #3a2614;
+  --title: #2c1b0c;
+  --text-sub: #7a5f43;
+  --text-faint: #a8916f;
+  --card-border: rgba(107, 69, 38, 0.5);
+  --accent: #8a5424;
+  --accent-soft: rgba(138, 84, 36, 0.12);
+  --shadow: 0 10px 26px rgba(60, 35, 12, 0.22);
+  --gold-1: #b08650;
+  --gold-2: #6b4526;
+  --gold-line: rgba(122, 84, 48, 0.42);
+  --inner-line: #8a5a2b;
+  --gold-glow: rgba(176, 120, 50, 0.28);
+  --gold-ink: #8a4a14;
+  --edge-1: #6b4526;
+  --edge-2: #4a2c14;
+  --edge-line: #6b4526;
+  --btn-idle: #ecdcbc;
+  --btn-on: #4a2c14;
+  --check-done: #2f8a4f;
+  --oc-face-1: #f7eedb;
+  --oc-face-2: #f7eedb;
+  --oc-gem-bg: #f7eedb;
+  --orbit-ui-bg: #f7eedb;
+}
+/* SVG 마름모(패널 모서리 · 제목 구분선)는 변수를 못 써서 청동색을 직접 */
+:root[data-skin="guestbook"] .panel.widget {
+  --corner: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 10 10'%3E%3Cpath d='M5 0L10 5L5 10L0 5Z' fill='%23a07040'/%3E%3Cpath d='M5 2.6L7.4 5L5 7.4L2.6 5Z' fill='%23fff3d6' fill-opacity='.7'/%3E%3C/svg%3E");
+}
+:root[data-skin="guestbook"] .widget-head::after {
+  background:
+    url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 10 10'%3E%3Cpath d='M5 0L10 5L5 10L0 5Z' fill='%238a5424'/%3E%3C/svg%3E") center / 7px 7px no-repeat,
+    linear-gradient(90deg, transparent, var(--gold-line) 15%, var(--gold-1) 46%, transparent 48%, transparent 52%, var(--gold-1) 54%, var(--gold-line) 85%, transparent) center / 100% 1px no-repeat;
+}
+/* 패널 기본 자리 · 오른쪽 아래 버튼은 액자 안쪽(양피지 위)으로. 모드 전환 버튼이 빠진 자리만큼 버튼 줄도 오른쪽으로 */
+:root[data-skin="guestbook"] .panel { top: 148px; right: 40px; max-height: calc(100vh - 250px); }
+:root[data-skin="guestbook"] .dock { right: 40px; bottom: 26px; }
+:root[data-skin="guestbook"] .skin-pop { right: 0; }
+
+/* ───────── 영지방명록 문구 고치기 (prd.md F14, newtab/guestbook-view.js) ───────── */
+/* 저장된 문구를 넣기 전에는 액자 글자를 숨긴다 (처음 문구가 잠깐 보였다 바뀌는 깜빡임 방지) */
+.gb-frame:not(.ready) :is(.gb-plate, .gb-band) span { visibility: hidden; }
+.gb-edit { display: none; }
+:root[data-skin="guestbook"] .gb-edit { display: block; }
+/* 연필 버튼: 인사말 띠(top 74 · 높이 46 · 오른쪽 40px) 안 오른쪽 끝, 게임의 인사말 고치기 자리 */
+.gb-edit-btn {
+  position: fixed;
+  top: 81px;
+  right: 50px;
+  z-index: 18;
+  width: 34px;
+  height: 32px;
+  display: grid;
+  place-items: center;
+  padding: 0;
+  border: 1.5px solid #5a5f66;
+  border-radius: 6px;
+  background: linear-gradient(180deg, #3a3f46, #23262b);
+  color: #e9e2cf;
+  box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.16), 0 1px 2px rgba(0, 0, 0, 0.6);
+  cursor: pointer;
+  transition: color 0.15s, border-color 0.15s, box-shadow 0.2s;
+}
+.gb-edit-btn svg { width: 18px; height: 18px; }
+.gb-edit-btn:hover, .gb-edit-btn[aria-expanded="true"] { color: #f2d33a; border-color: #b08650; box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.16), 0 0 10px rgba(242, 211, 58, 0.35); }
+.gb-edit-btn:focus-visible { outline: 2px solid #f2d33a; outline-offset: 2px; }
+/* 고치기 창: 띠 바로 밑 오른쪽, 패널(19~22)보다 위 · 메모(40~)보다 아래 */
+.gb-edit-form {
+  position: fixed;
+  top: 128px;
+  right: 40px;
+  z-index: 30;
+  width: 360px;
+  display: grid;
+  gap: 10px;
+  padding: 16px;
+  border: 2px solid var(--edge-line);
+  border-radius: 14px;
+  background: var(--panel-solid);
+  outline: 1.5px solid var(--inner-line);
+  outline-offset: -7px;
+  box-shadow: var(--shadow);
+  animation: skin-pop-in 0.18s ease-out;
+}
+.gb-edit-form[hidden] { display: none; }
+.gb-edit-field { display: grid; gap: 5px; font-size: 13px; font-weight: 800; color: var(--text-sub); }
+.gb-edit-field input {
+  height: 38px;
+  padding: 0 12px;
+  border: 1.5px solid var(--gold-line);
+  border-radius: 9px;
+  background: var(--card-hover);
+  color: var(--text);
+  font-size: 15px;
+}
+.gb-edit-field input:focus { outline: none; border-color: var(--accent); box-shadow: 0 0 0 3px var(--accent-soft); }
+.gb-edit-actions { display: flex; justify-content: flex-end; gap: 8px; margin-top: 2px; }
+.gb-edit-actions button {
+  min-width: 72px;
+  height: 36px;
+  padding: 0 14px;
+  border-radius: 9px;
+  font-size: 14px;
+  font-weight: 800;
+  cursor: pointer;
+}
+.gb-edit-cancel { border: 1.5px solid var(--gold-line); background: var(--btn-idle); color: var(--text); }
+.gb-edit-save { border: 1.5px solid var(--btn-on); background: var(--btn-on); color: var(--panel-solid); }
+.gb-edit-actions button:hover { filter: brightness(1.06); }
+.gb-edit-actions button:focus-visible { outline: 2px solid var(--accent); outline-offset: 2px; }
+@media (prefers-reduced-motion: reduce) { .gb-edit-form { animation: none; } .gb-edit-btn { transition: none; } }
+
+/* ───────── 스티커 (prd.md F15, newtab/sticker-view.js) ───────── */
+/* 스티커 버튼: 오른쪽 아래 버튼 줄 바로 위 — 기본 테마는 모드 전환 버튼(52px, right 22 · bottom 22) 위 가운데 */
+.sticker-dock { position: fixed; right: 25px; bottom: 86px; z-index: 20; display: grid; }
+:root[data-skin="guestbook"] .sticker-dock { right: 40px; bottom: 84px; } /* 영지방명록: 버튼 줄 맨 오른쪽(테마) 위 */
+.sticker-dock:has(.sticker-tray:not([hidden])) .dock-btn::after { display: none; }
+/* 스티커 버튼과 겹치지 않게 패널 높이를 조금 줄인다 */
+.panel { max-height: calc(100vh - 160px); }
+:root[data-skin="guestbook"] .panel { max-height: calc(100vh - 300px); }
+/* 스티커 창: 버튼 왼쪽 */
+.sticker-tray {
+  position: absolute;
+  right: calc(100% + 14px);
+  bottom: 0;
+  width: 300px;
+  padding: 12px;
+  border: 2px solid var(--edge-line);
+  border-radius: 14px;
+  background: var(--panel-solid);
+  outline: 1.5px solid var(--inner-line);
+  outline-offset: -7px;
+  box-shadow: var(--shadow);
+  animation: skin-pop-in 0.18s ease-out;
+}
+.sticker-tray[hidden] { display: none; }
+.sticker-tray-title { margin: 4px 8px 10px; font-size: 13px; font-weight: 800; letter-spacing: 0.04em; color: var(--text-sub); }
+.sticker-tray-title span { display: block; margin-top: 2px; font-size: 12px; font-weight: 500; letter-spacing: 0; color: var(--text-faint); }
+.sticker-tray-grid { display: grid; grid-template-columns: repeat(2, 1fr); gap: 8px; }
+.sticker-pick {
+  height: 124px;
+  display: grid;
+  place-items: center;
+  padding: 8px;
+  border: 1.5px solid var(--gold-line);
+  border-radius: 10px;
+  background: var(--accent-soft);
+  cursor: grab;
+  touch-action: none;
+  transition: border-color 0.15s, box-shadow 0.2s, transform 0.15s;
+}
+/* 미리보기는 모두 같은 크기의 칸(정사각형에 가까운 4번 그림 크기) 안에 비율대로 — 세로로 긴 그림이 카드를 넘지 않게 */
+.sticker-pick { grid-template: minmax(0, 1fr) / minmax(0, 1fr); }
+.sticker-pick img { width: 100%; height: 100%; object-fit: contain; pointer-events: none; }
+.sticker-pick:hover { border-color: var(--edge-line); box-shadow: 0 0 0 3px var(--gold-glow); transform: translateY(-2px); }
+.sticker-pick:focus-visible { outline: 2px solid var(--accent); outline-offset: 2px; }
+/* 붙인 스티커: 배경 · 검색창 위, 패널(19~) · 메모 · 모달 밑 */
+.sticker-layer { position: fixed; inset: 0; z-index: 6; pointer-events: none; }
+.sticker {
+  position: absolute;
+  width: 150px;
+  pointer-events: auto;
+  cursor: grab;
+  touch-action: none;
+  user-select: none;
+  filter: drop-shadow(0 6px 10px rgba(0, 0, 0, 0.28));
+  transition: filter 0.2s, transform 0.15s;
+}
+.sticker img { display: block; width: 100%; height: auto; pointer-events: none; }
+.sticker.just-added { animation: sticker-in 0.3s cubic-bezier(0.2, 1.4, 0.4, 1); }
+@keyframes sticker-in { from { opacity: 0; transform: scale(0.6) rotate(-8deg); } }
+.sticker.dragging { cursor: grabbing; transform: scale(1.04); filter: drop-shadow(0 14px 18px rgba(0, 0, 0, 0.35)); }
+.sticker:focus-visible { outline: 2px dashed var(--accent); outline-offset: 2px; border-radius: 12px; }
+/* 지우기 X: 오른쪽 위, 작게. 마우스를 올리거나 키보드로 고르면 나타남 */
+.sticker-del {
+  position: absolute;
+  top: 0;
+  right: 0;
+  width: 22px;
+  height: 22px;
+  display: grid;
+  place-items: center;
+  padding: 0;
+  border: 1.5px solid #fff;
+  border-radius: 50%;
+  background: #c94a4a;
+  color: #fff;
+  box-shadow: 0 2px 5px rgba(0, 0, 0, 0.35);
+  cursor: pointer;
+  opacity: 0;
+  transform: scale(0.7);
+  pointer-events: none;
+  transition: opacity 0.15s, transform 0.15s;
+}
+.sticker-del svg { width: 11px; height: 11px; }
+.sticker:is(:hover, :focus-within) .sticker-del { opacity: 1; transform: none; pointer-events: auto; }
+.sticker.dragging .sticker-del { opacity: 0; pointer-events: none; }
+.sticker-del:hover { background: #b23a3a; }
+.sticker-del:focus-visible { outline: 2px solid var(--accent); outline-offset: 2px; }
+/* 크기 조절 모서리 (왼쪽 위 · 왼쪽 아래 · 오른쪽 아래 — 오른쪽 위는 X): 잡는 칸은 넓게, 보이는 점은 작게 */
+.sticker-size {
+  position: absolute;
+  width: 20px;
+  height: 20px;
+  display: grid;
+  place-items: center;
+  opacity: 0;
+  transition: opacity 0.15s;
+}
+.sticker-size::after {
+  content: '';
+  width: 10px;
+  height: 10px;
+  border: 1.5px solid #fff;
+  border-radius: 3px;
+  background: var(--accent);
+  box-shadow: 0 1px 4px rgba(0, 0, 0, 0.4);
+}
+.sticker-size-tl { top: -4px; left: -4px; cursor: nwse-resize; }
+.sticker-size-br { bottom: -4px; right: -4px; cursor: nwse-resize; }
+.sticker-size-bl { bottom: -4px; left: -4px; cursor: nesw-resize; }
+/* 점은 마우스를 올려야 보이지만, 잡는 칸은 늘 살아 있다 (올리자마자 눌러도 크기 조절) */
+.sticker:is(:hover, :focus-within) .sticker-size { opacity: 1; }
+.sticker.dragging .sticker-size { opacity: 0; pointer-events: none; }
+.sticker.resizing { filter: drop-shadow(0 10px 14px rgba(0, 0, 0, 0.32)); }
+.sticker.resizing .sticker-del { opacity: 0; pointer-events: none; }
+.sticker.resizing .sticker-size { opacity: 1; }
+@media (prefers-reduced-motion: reduce) {
+  .sticker-tray, .sticker.just-added { animation: none; }
+  .sticker, .sticker-del, .sticker-pick, .sticker-size { transition: none; }
+}
