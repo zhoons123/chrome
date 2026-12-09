@@ -76,7 +76,8 @@
 
 ## 스티커 (prd.md F15)
 - `newtab/sticker-view.js`의 `setupStickers()`. 버튼 `#sticker-open`(`.dock-btn`, `.sticker-dock` — 모든 테마에서 오른쪽 아래 버튼 줄 바로 위) → 창 `#sticker-tray`(`.sticker-pick` 4개, 누르면 가운데쯤 · 끌면 놓은 자리에 붙임). 붙인 스티커는 `#sticker-layer`(z-index 6 — 패널 · 메모 · 모달 밑) 안의 `.sticker`.
-- 저장은 `KEYS.STICKERS` `[{ id, kind: 1~4, left, top }]` — 압핀 없이 끌어 놓을 때마다 저장되고 새 탭마다 그 자리(창이 작으면 화면 안으로만 옮겨 그림, 저장값은 그대로). 배열 순서 = 겹치는 순서(잡은 스티커가 맨 뒤 = 맨 앞).
+- 크기 조절은 X가 없는 세 모서리 `.sticker-size-tl` · `-bl` · `-br`(점은 호버 때만 보이고 잡는 칸은 늘 살아 있음) → `resize()`: 맞은편 모서리를 고정하고 높이 = 너비 × 그림 비율(`aspectOf()`), 가로 · 세로 중 더 끈 쪽을 따름, 너비 `MIN_WIDTH` 60 ~ `MAX_WIDTH` 480 · 화면 밖으로는 안 커짐. 키보드는 + / − (사용자 결정, 2026-12-09).
+- 저장은 `KEYS.STICKERS` `[{ id, kind: 1~4, left, top, width? }]`(width가 없으면 150) — 압핀 없이 끌어 놓을 때마다 저장되고 새 탭마다 그 자리(창이 작으면 화면 안으로만 옮겨 그림, 저장값은 그대로). 배열 순서 = 겹치는 순서(잡은 스티커가 맨 뒤 = 맨 앞).
 - 호버 · 포커스 때 오른쪽 위 `.sticker-del`(22px) — 확인 없이 바로 삭제. 키보드는 방향키(Shift = 4배)로 옮기고 Delete로 지움. 스티커 버튼과 겹치지 않게 패널 `max-height`는 `100vh - 160px`(영지방명록 `- 300px`).
 
 ## 탭 복원 (prd.md F13)
