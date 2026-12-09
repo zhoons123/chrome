@@ -70,7 +70,7 @@
 - 즐겨찾기가 없으면 바로가기 + 샘플 사이트(`SAMPLE_SITES`)와 "샘플" 띠.
 
 ## 테마 고르기 · 영지방명록 (prd.md F14)
-- 쿠르잔 · 페이튼(`data-skin="kurzan|payton"`)은 기본 테마의 다크 디자인 그대로 — `theme-init.js`의 `SKIN_THEME`이 `data-theme`을 dark로 두고, CSS는 `--bg-dark-image`(background.js의 인라인 값보다 앞서게 `!important`) · 색 변수 · SVG 마름모 색만 바꾼다(쿠르잔 용암 주황 `%23e07a48` · 페이튼 장미 `%23d86a7e`). 모드 전환 버튼은 숨김. 사진은 CC BY-NC-SA(Smilegate) — 출처는 `images/CREDITS.md` (사용자 결정, 2026-12-09).
+- 쿠르잔 · 페이튼 · 레퀴엠 · 카단&카멘(`data-skin="kurzan|payton|requiem|kadan"`, 레퀴엠 에메랄드 `%235fd3a8` · 카단&카멘 청보라 `%238f9cff`, 사진 `images/kadan-kamen.png`)은 기본 테마의 다크 디자인 그대로 — `theme-init.js`의 `SKIN_THEME`이 `data-theme`을 dark로 두고, CSS는 `--bg-dark-image`(background.js의 인라인 값보다 앞서게 `!important`) · 색 변수 · SVG 마름모 색만 바꾼다(쿠르잔 용암 주황 `%23e07a48` · 페이튼 장미 `%23d86a7e`). 모드 전환 버튼은 숨김. 사진은 CC BY-NC-SA(Smilegate) — 출처는 `images/CREDITS.md` (사용자 결정, 2026-12-09).
 - 테마는 `<html data-skin="default|guestbook">`. `theme-init.js`가 `localStorage`(`loa-newtab-skin`)에서 첫 화면 전에 넣고, 영지방명록이면 `data-theme`을 light로 둔다(기본 테마의 라이트/다크 선택 `loa-newtab-theme`은 따로 남음). 바꾸기는 `window.loaTheme.setSkin(id)`만.
 - 버튼 `#skin-open`(`.dock-btn`, 설정 오른쪽 · 모드 전환 왼쪽 `.skin-wrap` 안, 팔레트 아이콘, 이름표 "테마") → `#skin-pop`(`newtab/skin-view.js`의 `setupSkinPicker()`), 항목 `.skin-item[aria-pressed]` · 미리 보기 `.skin-thumb-*`. 바깥 클릭 · Esc로 닫힘.
 - 영지방명록 틀은 `.bg` 안의 `.gb-frame`(명판 `.gb-plate` "로아보드" · 띠 `.gb-band` "오셨군요, 모험가님." · 걸쇠 `.gb-clasp` · 양피지 `.gb-paper`)을 CSS로만 그린다 — 게임 그림 파일 금지. 카드 색은 `:root[data-skin="guestbook"][data-theme]`에서 변수만 바꾸고, SVG 마름모 색은 청동(`%23a07040` · `%238a5424`). 날씨 효과 · 모드 전환 버튼은 숨기고, 패널 기본 자리 · `.dock`은 액자 안쪽으로.

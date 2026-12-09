@@ -3383,7 +3383,9 @@ html.orbit-mode { overflow: hidden; }
 }
 .skin-thumb-kurzan { background: url('../images/kurzan.png') 62% 30% / cover no-repeat; }
 .skin-thumb-payton { background: url('../images/payton.png') 70% 20% / cover no-repeat; }
-:is(.skin-thumb-kurzan, .skin-thumb-payton) i {
+.skin-thumb-requiem { background: url('../images/requiem.png') 50% 45% / cover no-repeat; }
+.skin-thumb-kadan { background: url('../images/kadan-kamen.png') 68% 30% / cover no-repeat; }
+:is(.skin-thumb-kurzan, .skin-thumb-payton, .skin-thumb-requiem, .skin-thumb-kadan) i {
   left: 13px; right: 13px; top: 12px; bottom: 9px;
   border-radius: 4px;
   background: var(--thumb-card);
@@ -3391,15 +3393,19 @@ html.orbit-mode { overflow: hidden; }
 }
 .skin-thumb-kurzan { --thumb-card: #120d0b; --thumb-edge: #e07a48; }
 .skin-thumb-payton { --thumb-card: #140c12; --thumb-edge: #d86a7e; }
+.skin-thumb-requiem { --thumb-card: #0b1412; --thumb-edge: #5fd3a8; }
+.skin-thumb-kadan { --thumb-card: #0d0f18; --thumb-edge: #8f9cff; }
 @media (prefers-reduced-motion: reduce) { .skin-pop { animation: none; } }
 
-/* ───────── 쿠르잔 · 페이튼 테마 (prd.md F14) ─────────
+/* ───────── 쿠르잔 · 페이튼 · 레퀴엠 · 카단&카멘 테마 (prd.md F14) ─────────
  * 기본 테마의 다크 디자인 그대로 — 배경 사진 한 장과 색 변수만 바꾼다 (사용자 결정, 2026-12-09).
  * 사진은 background.js가 넣는 인라인 --bg-dark-image보다 앞서야 해서 !important.
  */
 :root[data-skin="kurzan"] { --bg-dark-image: url('../images/kurzan.png') !important; --bg-fallback-dark: #1a0d09; }
 :root[data-skin="payton"] { --bg-dark-image: url('../images/payton.png') !important; --bg-fallback-dark: #170c14; }
-:root:is([data-skin="kurzan"], [data-skin="payton"]) .theme-toggle { display: none; }
+:root[data-skin="requiem"] { --bg-dark-image: url('../images/requiem.png') !important; --bg-fallback-dark: #0a1a15; }
+:root[data-skin="kadan"] { --bg-dark-image: url('../images/kadan-kamen.png') !important; --bg-fallback-dark: #10141c; }
+:root:is([data-skin="kurzan"], [data-skin="payton"], [data-skin="requiem"], [data-skin="kadan"]) .theme-toggle { display: none; }
 /* 쿠르잔: 숯빛 바탕 + 용암 주황 */
 :root[data-skin="kurzan"][data-theme] {
   --overlay: rgba(20, 8, 4, 0.16);
@@ -3452,7 +3458,75 @@ html.orbit-mode { overflow: hidden; }
   --oc-gem-bg: #140c12;
   --orbit-ui-bg: #140c12;
 }
+/* 레퀴엠: 깊은 숲빛 바탕 + 에메랄드 (사진이 밝은 초록이라 바탕은 어둡게, 강조만 빛나게) */
+:root[data-skin="requiem"][data-theme] {
+  --overlay: rgba(4, 14, 10, 0.2);
+  --panel-solid: #0b1412;
+  --btn-bg: #0b1412;
+  --card: #0b1412;
+  --card-hover: #12201c;
+  --text: #e3f1ea;
+  --title: #ecf7f1;
+  --text-sub: #93ada2;
+  --text-faint: #5f766c;
+  --card-border: rgba(95, 211, 168, 0.34);
+  --accent: #6fe0b6;
+  --accent-soft: rgba(95, 211, 168, 0.14);
+  --gold-1: #5fd3a8;
+  --gold-2: #23735a;
+  --gold-line: rgba(95, 211, 168, 0.34);
+  --inner-line: rgba(95, 211, 168, 0.58);
+  --gold-glow: rgba(90, 230, 180, 0.32);
+  --gold-ink: #7ce8c0;
+  --btn-on: #5fd3a8;
+  --oc-face-1: #0b1412;
+  --oc-face-2: #0b1412;
+  --oc-gem-bg: #0b1412;
+  --orbit-ui-bg: #0b1412;
+}
+/* 카단&카멘: 폭풍빛 남흑 바탕 + 번개 · 카멘의 눈빛 같은 청보라 */
+:root[data-skin="kadan"][data-theme] {
+  --overlay: rgba(6, 8, 16, 0.16);
+  --panel-solid: #0d0f18;
+  --btn-bg: #0d0f18;
+  --card: #0d0f18;
+  --card-hover: #151825;
+  --text: #e6e9f4;
+  --title: #eef0fa;
+  --text-sub: #9aa1b8;
+  --text-faint: #646a80;
+  --card-border: rgba(143, 156, 255, 0.34);
+  --accent: #a4afff;
+  --accent-soft: rgba(143, 156, 255, 0.14);
+  --gold-1: #8f9cff;
+  --gold-2: #3d4699;
+  --gold-line: rgba(143, 156, 255, 0.34);
+  --inner-line: rgba(143, 156, 255, 0.58);
+  --gold-glow: rgba(130, 150, 255, 0.34);
+  --gold-ink: #b3bcff;
+  --btn-on: #8f9cff;
+  --oc-face-1: #0d0f18;
+  --oc-face-2: #0d0f18;
+  --oc-gem-bg: #0d0f18;
+  --orbit-ui-bg: #0d0f18;
+}
+:root[data-skin="kadan"] .panel.widget {
+  --corner: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 10 10'%3E%3Cpath d='M5 0L10 5L5 10L0 5Z' fill='%238f9cff'/%3E%3Cpath d='M5 2.6L7.4 5L5 7.4L2.6 5Z' fill='%23e4e8ff' fill-opacity='.7'/%3E%3C/svg%3E");
+}
+:root[data-skin="kadan"] .widget-head::after {
+  background:
+    url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 10 10'%3E%3Cpath d='M5 0L10 5L5 10L0 5Z' fill='%238f9cff'/%3E%3C/svg%3E") center / 7px 7px no-repeat,
+    linear-gradient(90deg, transparent, var(--gold-line) 15%, var(--gold-1) 46%, transparent 48%, transparent 52%, var(--gold-1) 54%, var(--gold-line) 85%, transparent) center / 100% 1px no-repeat;
+}
 /* SVG 마름모(패널 모서리 · 제목 구분선)는 변수를 못 써서 테마 색을 직접 */
+:root[data-skin="requiem"] .panel.widget {
+  --corner: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 10 10'%3E%3Cpath d='M5 0L10 5L5 10L0 5Z' fill='%235fd3a8'/%3E%3Cpath d='M5 2.6L7.4 5L5 7.4L2.6 5Z' fill='%23d8fff0' fill-opacity='.7'/%3E%3C/svg%3E");
+}
+:root[data-skin="requiem"] .widget-head::after {
+  background:
+    url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 10 10'%3E%3Cpath d='M5 0L10 5L5 10L0 5Z' fill='%235fd3a8'/%3E%3C/svg%3E") center / 7px 7px no-repeat,
+    linear-gradient(90deg, transparent, var(--gold-line) 15%, var(--gold-1) 46%, transparent 48%, transparent 52%, var(--gold-1) 54%, var(--gold-line) 85%, transparent) center / 100% 1px no-repeat;
+}
 :root[data-skin="kurzan"] .panel.widget {
   --corner: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 10 10'%3E%3Cpath d='M5 0L10 5L5 10L0 5Z' fill='%23e07a48'/%3E%3Cpath d='M5 2.6L7.4 5L5 7.4L2.6 5Z' fill='%23ffe2cc' fill-opacity='.7'/%3E%3C/svg%3E");
 }
