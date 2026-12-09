@@ -3376,7 +3376,7 @@ html.orbit-mode { overflow: hidden; }
 
 /* ───────── 영지방명록 테마 (prd.md F14) ─────────
  * 게임의 영지 방명록 창 틀을 따라 CSS로만 그린다 (게임 그림 파일은 쓰지 않음).
- * 화면 가장자리 14px 여백(배경 사진이 비침) → 나무 액자 → 위 가운데 명판 "로아보드"
+ * 화면에 꽉 차는 나무 액자 (사용자 결정, 2026-12-09 — 처음엔 가장자리 14px 여백) → 위 가운데 명판 "로아보드"
  * → 어두운 띠 "오셨군요, 모험가님." → 양옆 쇠 걸쇠 → 양피지. 위젯 · 검색창 · 패널은 그대로 양피지 위에 놓인다.
  */
 .gb-frame { display: none; }
@@ -3386,16 +3386,14 @@ html.orbit-mode { overflow: hidden; }
 :root[data-skin="guestbook"] .theme-toggle { display: none; }
 
 .gb-frame {
-  --gb-gap: 14px;          /* 화면 가장자리 여백 */
-  --gb-paper-top: 124px;   /* 액자 위쪽(명판 + 띠) 높이 */
+  --gb-paper-top: 134px;   /* 액자 위쪽(명판 + 띠) 높이 */
   --gb-side: 26px;         /* 좌우 기둥 두께 */
   --gb-bottom: 12px;
   --gb-grain-v: repeating-linear-gradient(90deg, rgba(30, 14, 4, 0.13) 0 1px, transparent 1px 6px, rgba(255, 214, 160, 0.06) 6px 7px, transparent 7px 11px);
   --gb-grain-h: repeating-linear-gradient(180deg, rgba(30, 14, 4, 0.13) 0 1px, transparent 1px 5px, rgba(255, 214, 160, 0.07) 5px 6px, transparent 6px 10px);
   --gb-iron: linear-gradient(160deg, #6a7078, #3d4249 45%, #24272b);
   position: absolute;
-  inset: var(--gb-gap);
-  border-radius: 9px;
+  inset: 0;
   background: var(--gb-grain-v), linear-gradient(90deg, #4c2b13, #6e4423 8%, #6a4122 92%, #4c2b13);
   box-shadow:
     0 0 0 1.5px #1c0e05,
@@ -3411,7 +3409,6 @@ html.orbit-mode { overflow: hidden; }
   right: 0;
   top: 0;
   height: 58px;
-  border-radius: 9px 9px 0 0;
   background: var(--gb-grain-h), linear-gradient(180deg, #84522b, #6a4020 55%, #57331a);
   box-shadow: inset 0 1px 0 rgba(255, 220, 170, 0.28), inset 0 -2px 0 #2a1608, 0 2px 4px rgba(0, 0, 0, 0.35);
 }
@@ -3419,7 +3416,7 @@ html.orbit-mode { overflow: hidden; }
 .gb-plate {
   position: absolute;
   left: 50%;
-  top: -10px;
+  top: 4px;
   z-index: 1;
   width: 320px;
   height: 64px;
@@ -3463,7 +3460,7 @@ html.orbit-mode { overflow: hidden; }
   position: absolute;
   left: 40px;
   right: 40px;
-  top: 64px;
+  top: 74px;
   height: 46px;
   display: grid;
   place-items: center;
@@ -3486,7 +3483,7 @@ html.orbit-mode { overflow: hidden; }
 /* 쇠 걸쇠: 띠 아래 양옆, 기둥 바깥으로 살짝 걸침 */
 .gb-clasp {
   position: absolute;
-  top: 112px;
+  top: 122px;
   width: 30px;
   height: 40px;
   border-radius: 3px;
@@ -3497,8 +3494,8 @@ html.orbit-mode { overflow: hidden; }
   box-shadow: 0 0 0 1px #15171a, inset 0 1px 0 rgba(255, 255, 255, 0.22), 0 3px 5px rgba(0, 0, 0, 0.5);
   z-index: 1;
 }
-.gb-clasp-l { left: -9px; }
-.gb-clasp-r { right: -9px; }
+.gb-clasp-l { left: 0; }
+.gb-clasp-r { right: 0; }
 /* 양피지: 옅은 베이지, 아래로 갈수록 주황빛 + 고운 결 */
 .gb-paper {
   position: absolute;
@@ -3560,6 +3557,6 @@ html.orbit-mode { overflow: hidden; }
     linear-gradient(90deg, transparent, var(--gold-line) 15%, var(--gold-1) 46%, transparent 48%, transparent 52%, var(--gold-1) 54%, var(--gold-line) 85%, transparent) center / 100% 1px no-repeat;
 }
 /* 패널 기본 자리 · 오른쪽 아래 버튼은 액자 안쪽(양피지 위)으로. 모드 전환 버튼이 빠진 자리만큼 버튼 줄도 오른쪽으로 */
-:root[data-skin="guestbook"] .panel { top: 150px; right: 52px; max-height: calc(100vh - 250px); }
-:root[data-skin="guestbook"] .dock { right: 52px; bottom: 40px; }
+:root[data-skin="guestbook"] .panel { top: 148px; right: 40px; max-height: calc(100vh - 250px); }
+:root[data-skin="guestbook"] .dock { right: 40px; bottom: 26px; }
 :root[data-skin="guestbook"] .skin-pop { right: 0; }
