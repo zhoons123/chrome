@@ -3688,12 +3688,14 @@ html.orbit-mode { overflow: hidden; }
   touch-action: none;
   user-select: none;
   filter: drop-shadow(0 6px 10px rgba(0, 0, 0, 0.28));
+  transform: rotate(var(--rot, 0deg)); /* 기울기 (sticker-view.js가 --rot을 스티커마다) */
   transition: filter 0.2s, transform 0.15s;
 }
 .sticker img { display: block; width: 100%; height: auto; pointer-events: none; }
 .sticker.just-added { animation: sticker-in 0.3s cubic-bezier(0.2, 1.4, 0.4, 1); }
-@keyframes sticker-in { from { opacity: 0; transform: scale(0.6) rotate(-8deg); } }
-.sticker.dragging { cursor: grabbing; transform: scale(1.04); filter: drop-shadow(0 14px 18px rgba(0, 0, 0, 0.35)); }
+@keyframes sticker-in { from { opacity: 0; transform: rotate(var(--rot, 0deg)) scale(0.6) rotate(-8deg); } }
+.sticker.dragging { cursor: grabbing; transform: rotate(var(--rot, 0deg)) scale(1.04); filter: drop-shadow(0 14px 18px rgba(0, 0, 0, 0.35)); }
+.sticker.rotating, .sticker.resizing { transition: filter 0.2s; } /* 돌리는 · 크기 바꾸는 동안은 커서를 바로 따라가게 */
 .sticker:focus-visible { outline: 2px dashed var(--accent); outline-offset: 2px; border-radius: 12px; }
 /* 지우기 X: 오른쪽 위, 작게. 마우스를 올리거나 키보드로 고르면 나타남 */
 .sticker-del {
@@ -3749,6 +3751,18 @@ html.orbit-mode { overflow: hidden; }
 .sticker.resizing { filter: drop-shadow(0 10px 14px rgba(0, 0, 0, 0.32)); }
 .sticker.resizing .sticker-del { opacity: 0; pointer-events: none; }
 .sticker.resizing .sticker-size { opacity: 1; }
+/* 기울이기: 네 모서리 바로 바깥의 보이지 않는 칸 — 올리면 돌리는 커서 */
+.sticker-rot {
+  position: absolute;
+  width: 24px;
+  height: 24px;
+  cursor: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='24' height='24' viewBox='0 0 24 24'%3E%3Cg fill='none' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M19 12a7 7 0 1 1-2.05-4.95' stroke='%23fff' stroke-width='5'/%3E%3Cpath d='M17.5 3.5v4.5H13' stroke='%23fff' stroke-width='5'/%3E%3Cpath d='M19 12a7 7 0 1 1-2.05-4.95' stroke='%23222' stroke-width='2'/%3E%3Cpath d='M17.5 3.5v4.5H13' stroke='%23222' stroke-width='2'/%3E%3C/g%3E%3C/svg%3E") 12 12, alias;
+}
+.sticker-rot-tl { top: -24px; left: -24px; }
+.sticker-rot-tr { top: -24px; right: -24px; }
+.sticker-rot-bl { bottom: -24px; left: -24px; }
+.sticker-rot-br { bottom: -24px; right: -24px; }
+.sticker.rotating .sticker-del, .sticker.rotating .sticker-size { opacity: 0; pointer-events: none; }
 @media (prefers-reduced-motion: reduce) {
   .sticker-tray, .sticker.just-added { animation: none; }
   .sticker, .sticker-del, .sticker-pick, .sticker-size { transition: none; }

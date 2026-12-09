@@ -2,6 +2,7 @@
 // 다른 카드와 달리 압핀 없이도 마지막 자리가 늘 저장되고 새 탭마다 그 자리에 보인다.
 // 마우스를 올리면 오른쪽 위 작은 X — 누르면 확인 없이 바로 지운다.
 // 나머지 세 모서리를 잡고 끌면 비율을 유지한 채 크기가 바뀐다 (맞은편 모서리는 제자리).
+// 네 모서리 바로 바깥을 잡고 끌면 가운데를 축으로 기울어진다 (Shift = 15°씩).
 import { el, svgEl } from '../lib/dom.js';
 import { KEYS, getValue, setValue } from '../lib/storage.js';
 
@@ -14,6 +15,10 @@ const SIZE_STEP = 10;      // + / − 키로 바꾸는 너비
 const CORNERS = { tl: [-1, -1], bl: [-1, 1], br: [1, 1] };
 const DRAG_START = 4;      // 이만큼 움직여야 끌기로 본다 (클릭과 구분)
 const KEY_STEP = 10;       // 방향키로 옮기는 거리 (Shift면 4배)
+const ROT_SNAP = 15;       // Shift를 누르고 돌리면 이 각도씩
+const ROT_ZERO = 4;        // 0°에서 이만큼 안이면 똑바로 (다시 바로 세우기 쉽게)
+const ROT_KEY_STEP = 5;    // [ ] 키로 돌리는 각도
+const ROT_CORNERS = ['tl', 'tr', 'bl', 'br'];
 const stickerSrc = (kind) => `../images/stickers/sticker-${kind}.png`;
 
 /** 저장값 정리: 모양이 맞는 것만 */
@@ -21,8 +26,26 @@ function sanitize(list) {
   if (!Array.isArray(list)) return [];
   return list.filter((s) => s && typeof s.id === 'string' && KINDS.includes(s.kind)
     && Number.isFinite(s.left) && Number.isFinite(s.top))
-    .map((s) => (Number.isFinite(s.width) ? { ...s, width: clampWidth(s.width) } : s));
+    .map((s) => ({
+      ...s,
+      ...(Number.isFinite(s.width) ? { width: clampWidth(s.width) } : {}),
+      ...(Number.isFinite(s.rot) ? { rot: normalizeDeg(s.rot) } : {}),
+    }));
 }
+
+/** 각도를 -180 ~ 180으로 */
+const normalizeDeg = (d) => {
+  const n = ((d % 360) + 540) % 360 - 180;
+  return Math.round(n * 10) / 10;
+};
+const setRot = (node, s) => node.style.setProperty('--rot', `${s.rot || 0}deg`);
+const RAD = Math.PI / 180;
+/** (x, y)를 각도만큼 돌린 값 */
+const turn = (x, y, deg) => {
+  const c = Math.cos(deg * RAD);
+  const n = Math.sin(deg * RAD);
+  return [x * c - y * n, x * n + y * c];
+};
 
 const clampWidth = (w) => Math.round(Math.min(MAX_WIDTH, Math.max(MIN_WIDTH, w)));
 /** 높이 ÷ 너비 — 그림을 아직 못 불러왔으면 정사각형으로 본다 */
@@ -67,38 +90,75 @@ export async function setupStickers() {
     save();
   };
 
-  /** 맨 앞으로: 배열 · DOM 모두 맨 뒤로 보낸다 (저장 순서 = 겹치는 순서) */
-  const toFront = (node, s) => {
+  /** 겹치는 순서 = 배열 순서. DOM을 옮기면(append) 등장 효과가 다시 돌고 호버가 풀려 깜빡이므로 z-index로만 */
+  const restack = () => stickers.forEach((x, i) => {
+    const node = layer.querySelector(`[data-id="${CSS.escape(x.id)}"]`);
+    if (node) node.style.zIndex = String(i + 1);
+  });
+  /** 맨 앞으로: 배열 맨 뒤로 보낸다 (저장 순서 = 겹치는 순서) */
+  const toFront = (s) => {
+    if (stickers.at(-1) === s) return;
     stickers = stickers.filter((x) => x !== s).concat(s);
-    layer.append(node);
+    restack();
+  };
+
+  /** 모서리 바깥을 끌어 기울이기 — 스티커 가운데를 축으로, 잡은 점이 돈 만큼 */
+  const rotate = (node, s, e) => {
+    const cx = node.offsetLeft + node.offsetWidth / 2;
+    const cy = node.offsetTop + node.offsetHeight / 2;
+    const angleAt = (ev) => Math.atan2(ev.clientY - cy, ev.clientX - cx) / RAD;
+    const start = angleAt(e);
+    const rot0 = s.rot || 0;
+    dragging = true;
+    node.classList.add('rotating');
+    const move = (ev) => {
+      let deg = normalizeDeg(rot0 + angleAt(ev) - start);
+      if (ev.shiftKey) deg = normalizeDeg(Math.round(deg / ROT_SNAP) * ROT_SNAP);
+      else if (Math.abs(deg) < ROT_ZERO) deg = 0;
+      s.rot = deg;
+      setRot(node, s);
+    };
+    const end = () => {
+      document.removeEventListener('pointermove', move);
+      document.removeEventListener('pointerup', end);
+      document.removeEventListener('pointercancel', end);
+      node.classList.remove('rotating');
+      dragging = false;
+      if (!s.rot) delete s.rot;
+      save();
+    };
+    document.addEventListener('pointermove', move);
+    document.addEventListener('pointerup', end);
+    document.addEventListener('pointercancel', end);
   };
 
   /** 모서리를 끌어 크기 조절 — 맞은편 모서리를 고정하고, 비율은 그림 그대로 */
   const resize = (node, s, corner, e) => {
     const [sx, sy] = CORNERS[corner];
     const ratio = aspectOf(node);
-    const left0 = node.offsetLeft;
-    const top0 = node.offsetTop;
+    const deg = s.rot || 0;
     const w0 = node.offsetWidth;
     const h0 = node.offsetHeight;
-    // 고정되는 맞은편 모서리
-    const ax = sx < 0 ? left0 + w0 : left0;
-    const ay = sy < 0 ? top0 + h0 : top0;
-    // 화면 밖으로 커지지 않게: 고정점에서 그 방향 화면 끝까지
-    const roomX = sx < 0 ? ax : innerWidth - ax;
-    const roomY = (sy < 0 ? ay : innerHeight - ay) / ratio;
-    const maxW = Math.max(MIN_WIDTH, Math.min(MAX_WIDTH, roomX, roomY));
+    const cx0 = node.offsetLeft + w0 / 2;
+    const cy0 = node.offsetTop + h0 / 2;
+    // 고정되는 맞은편 모서리 (화면 좌표 — 기울어져 있으면 돌린 자리)
+    const [ox, oy] = turn((-sx * w0) / 2, (-sy * h0) / 2, deg);
+    const ax = cx0 + ox;
+    const ay = cy0 + oy;
+    // 기울지 않았으면 화면 밖으로 커지지 않게: 고정점에서 그 방향 화면 끝까지
+    const maxW = deg ? MAX_WIDTH : Math.max(MIN_WIDTH, Math.min(MAX_WIDTH,
+      sx < 0 ? ax : innerWidth - ax, (sy < 0 ? ay : innerHeight - ay) / ratio));
     dragging = true;
     node.classList.add('resizing');
     const move = (ev) => {
-      // 가로 · 세로 중 더 많이 끈 쪽을 따른다 (세로는 비율로 너비로 바꿔 비교)
-      const byX = (ev.clientX - ax) * sx;
-      const byY = ((ev.clientY - ay) * sy) / ratio;
-      const w = Math.min(maxW, clampWidth(Math.max(byX, byY)));
+      // 스티커 좌표계로 돌려서, 가로 · 세로 중 더 많이 끈 쪽을 따른다 (세로는 비율로 너비로 바꿔 비교)
+      const [dx, dy] = turn(ev.clientX - ax, ev.clientY - ay, -deg);
+      const w = Math.min(maxW, clampWidth(Math.max(dx * sx, (dy * sy) / ratio)));
       const h = w * ratio;
+      const [mx, my] = turn((sx * w) / 2, (sy * h) / 2, deg); // 고정점 → 새 가운데
       node.style.width = `${w}px`;
-      node.style.left = `${Math.round(sx < 0 ? ax - w : ax)}px`;
-      node.style.top = `${Math.round(sy < 0 ? ay - h : ay)}px`;
+      node.style.left = `${Math.round(ax + mx - w / 2)}px`;
+      node.style.top = `${Math.round(ay + my - h / 2)}px`;
     };
     const end = () => {
       document.removeEventListener('pointermove', move);
@@ -143,23 +203,45 @@ export async function setupStickers() {
   };
 
   const makeNode = (s) => {
-    const node = el('div', { class: 'sticker', 'data-id': s.id, tabindex: '0', role: 'img', 'aria-label': '스티커 (방향키로 옮기기 · + − 로 크기 · Delete로 지우기)' },
+    const node = el('div', { class: 'sticker', 'data-id': s.id, tabindex: '0', role: 'img', 'aria-label': '스티커 (방향키로 옮기기 · + − 로 크기 · [ ] 로 기울이기 · Delete로 지우기)' },
       el('img', { src: stickerSrc(s.kind), alt: '', draggable: 'false' }),
       el('button', { class: 'sticker-del', type: 'button', 'aria-label': '스티커 지우기', title: '지우기', onclick: (e) => { e.stopPropagation(); remove(s.id); } }, xIcon()),
-      ...Object.keys(CORNERS).map((c) => el('span', { class: `sticker-size sticker-size-${c}`, 'data-corner': c, 'aria-hidden': 'true' })));
+      ...Object.keys(CORNERS).map((c) => el('span', { class: `sticker-size sticker-size-${c}`, 'data-corner': c, 'aria-hidden': 'true' })),
+      ...ROT_CORNERS.map((c) => el('span', { class: `sticker-rot sticker-rot-${c}`, 'aria-hidden': 'true', title: '끌어서 기울이기 · 두 번 누르면 똑바로' })));
     setWidth(node, s);
+    setRot(node, s);
+    // 처음 붙일 때 효과는 한 번만 — 클래스가 남아 있으면 다시 그릴 때 또 돈다
+    node.addEventListener('animationend', () => node.classList.remove('just-added'));
     node.querySelector('img').addEventListener('load', () => place(node, s), { once: true });
     node.addEventListener('pointerdown', (e) => {
       if (e.button !== 0 || e.target.closest('.sticker-del')) return;
       e.preventDefault();
       node.focus({ preventScroll: true });
-      toFront(node, s);
+      toFront(s);
       const corner = e.target.closest('.sticker-size')?.dataset.corner;
       if (corner) resize(node, s, corner, e);
+      else if (e.target.closest('.sticker-rot')) rotate(node, s, e);
       else drag(node, s, e, e.clientX - node.offsetLeft, e.clientY - node.offsetTop);
+    });
+    // 기울이는 칸을 두 번 누르면 똑바로
+    node.addEventListener('dblclick', (e) => {
+      if (!e.target.closest('.sticker-rot') || !s.rot) return;
+      delete s.rot;
+      setRot(node, s);
+      save();
     });
     node.addEventListener('keydown', (e) => {
       if (e.target !== node) return;
+      // [ ] = 기울이기
+      const tilt = { '[': -1, ']': 1 }[e.key];
+      if (tilt) {
+        e.preventDefault();
+        s.rot = normalizeDeg((s.rot || 0) + tilt * ROT_KEY_STEP);
+        if (!s.rot) delete s.rot;
+        setRot(node, s);
+        save();
+        return;
+      }
       if (e.key === 'Delete' || e.key === 'Backspace') { e.preventDefault(); remove(s.id); return; }
       // + / − = 크기 (가운데를 기준으로 커지고 작아짐)
       const grow = { '+': 1, '=': 1, '-': -1, '_': -1 }[e.key];
@@ -192,6 +274,7 @@ export async function setupStickers() {
   const render = () => {
     layer.replaceChildren(...stickers.map(makeNode));
     [...layer.children].forEach((node, i) => place(node, stickers[i]));
+    restack();
   };
 
   /** 새 스티커 하나를 붙인다 (자리는 왼쪽 위 기준) */
@@ -201,6 +284,7 @@ export async function setupStickers() {
     const node = makeNode(s);
     layer.append(node);
     place(node, s);
+    restack();
     return { s, node };
   };
 
