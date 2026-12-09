@@ -6,7 +6,6 @@ const SKINS = [
   { id: 'default', name: '기본 테마', desc: '배경 사진 · 라이트/다크 모드' },
   { id: 'guestbook', name: '영지방명록', desc: '나무 액자와 양피지' },
   { id: 'kurzan', name: '쿠르잔', desc: '붉은 수정 산 · 용암빛' },
-  { id: 'payton', name: '페이튼', desc: '핏빛 달 아래 성채' },
   { id: 'requiem', name: '레퀴엠', desc: '에메랄드빛 고목과 별빛' },
   { id: 'kadan', name: '카단&카멘', desc: '번개 치는 폐허와 어둠의 눈' },
 ];
