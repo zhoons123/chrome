@@ -3389,7 +3389,8 @@ html.orbit-mode { overflow: hidden; }
 .skin-thumb-kadan { background: url('../images/kadan-kamen.png') 68% 30% / cover no-repeat; }
 .skin-thumb-belionar { background: url('../images/belionar.png') 70% 35% / cover no-repeat; }
 .skin-thumb-kadarum { background: url('../images/kadarum.png') 75% 45% / cover no-repeat; }
-:is(.skin-thumb-kurzan, .skin-thumb-requiem, .skin-thumb-kadan, .skin-thumb-belionar, .skin-thumb-kadarum) i {
+.skin-thumb-rimlake { background: url('../images/rimlake.png') 40% 50% / cover no-repeat; }
+:is(.skin-thumb-kurzan, .skin-thumb-requiem, .skin-thumb-kadan, .skin-thumb-belionar, .skin-thumb-kadarum, .skin-thumb-rimlake) i {
   left: 13px; right: 13px; top: 12px; bottom: 9px;
   border-radius: 4px;
   background: var(--thumb-card);
@@ -3400,6 +3401,7 @@ html.orbit-mode { overflow: hidden; }
 .skin-thumb-kadan { --thumb-card: #0d0f18; --thumb-edge: #8f9cff; }
 .skin-thumb-belionar { --thumb-card: #f8f6fb; --thumb-edge: #6a4fa3; }
 .skin-thumb-kadarum { --thumb-card: #f5f9fb; --thumb-edge: #1b6f94; }
+.skin-thumb-rimlake { --thumb-card: #fbf6f9; --thumb-edge: #9e3f80; }
 @media (prefers-reduced-motion: reduce) { .skin-pop { animation: none; } }
 
 /* 모두 닫기 (newtab/close-all.js): 떠 있는 카드가 없으면 흐리게 — 눌러도 되지만 할 일이 없다는 표시 */
@@ -3419,7 +3421,8 @@ html.orbit-mode { overflow: hidden; }
 /* 벨리오나르는 밝은 낮 풍경이라 라이트 디자인 — 사진은 라이트 층(--bg-light-image)에 */
 :root[data-skin="belionar"] { --bg-light-image: url('../images/belionar.png') !important; --bg-fallback-light: #d9d4e8; }
 :root[data-skin="kadarum"] { --bg-light-image: url('../images/kadarum.png') !important; --bg-fallback-light: #bcdbe8; }
-:root:is([data-skin="kurzan"], [data-skin="requiem"], [data-skin="kadan"], [data-skin="belionar"], [data-skin="kadarum"]) .theme-toggle { display: none; }
+:root[data-skin="rimlake"] { --bg-light-image: url('../images/rimlake.png') !important; --bg-fallback-light: #d6e3f0; }
+:root:is([data-skin="kurzan"], [data-skin="requiem"], [data-skin="kadan"], [data-skin="belionar"], [data-skin="kadarum"], [data-skin="rimlake"]) .theme-toggle { display: none; }
 /* 쿠르잔: 숯빛 바탕 + 용암 주황 */
 :root[data-skin="kurzan"][data-theme] {
   --overlay: rgba(20, 8, 4, 0.16);
@@ -3512,6 +3515,46 @@ html.orbit-mode { overflow: hidden; }
 :root[data-skin="belionar"] .widget-head::after {
   background:
     url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 10 10'%3E%3Cpath d='M5 0L10 5L5 10L0 5Z' fill='%236a4fa3'/%3E%3C/svg%3E") center / 7px 7px no-repeat,
+    linear-gradient(90deg, transparent, var(--gold-line) 15%, var(--gold-1) 46%, transparent 48%, transparent 52%, var(--gold-1) 54%, var(--gold-line) 85%, transparent) center / 100% 1px no-repeat;
+}
+/* 림레이크: 라이트 디자인 그대로 — 꽃잎빛 흰 바탕 + 라벤더 꽃 언덕에 맞춘 난초 분홍 (라이트의 네이비 자리를 분홍으로, 사용자 결정 2026-12-10) */
+:root[data-skin="rimlake"][data-theme] {
+  --overlay: rgba(255, 248, 252, 0.06);
+  --hero-shadow: rgba(255, 255, 255, 0.85); /* 기본 테마의 어두운 사진용 그림자 규칙보다 앞서게 */
+  --panel-solid: #fbf6f9;
+  --btn-bg: #fbf6f9;
+  --card: #fbf6f9;
+  --card-hover: #fffcfe;
+  --text: #3a2234;
+  --title: #341d2f;
+  --text-sub: #7d6274;
+  --text-faint: #b9a1b1;
+  --card-border: rgba(158, 63, 128, 0.45);
+  --accent: #9e3f80;
+  --accent-soft: rgba(158, 63, 128, 0.1);
+  --shadow: 0 10px 30px rgba(43, 36, 64, 0.16);
+  --gold-1: #d3a2c4;
+  --gold-2: #7d3266;
+  --gold-line: rgba(158, 63, 128, 0.35);
+  --inner-line: #9e3f80;
+  --gold-glow: rgba(158, 63, 128, 0.24);
+  --gold-ink: #8a3270;
+  --edge-1: #9e3f80;
+  --edge-2: #7a2f63;
+  --edge-line: #9e3f80;
+  --btn-idle: #f1e5ed;
+  --btn-on: #3a2234;
+  --oc-face-1: #fbf6f9;
+  --oc-face-2: #fbf6f9;
+  --oc-gem-bg: #fbf6f9;
+  --orbit-ui-bg: #fbf6f9;
+}
+:root[data-skin="rimlake"] .panel.widget {
+  --corner: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 10 10'%3E%3Cpath d='M5 0L10 5L5 10L0 5Z' fill='%23d3a2c4'/%3E%3Cpath d='M5 2.6L7.4 5L5 7.4L2.6 5Z' fill='%23ffffff' fill-opacity='.7'/%3E%3C/svg%3E");
+}
+:root[data-skin="rimlake"] .widget-head::after {
+  background:
+    url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 10 10'%3E%3Cpath d='M5 0L10 5L5 10L0 5Z' fill='%239e3f80'/%3E%3C/svg%3E") center / 7px 7px no-repeat,
     linear-gradient(90deg, transparent, var(--gold-line) 15%, var(--gold-1) 46%, transparent 48%, transparent 52%, var(--gold-1) 54%, var(--gold-line) 85%, transparent) center / 100% 1px no-repeat;
 }
 /* 카다룸: 라이트 디자인 그대로 — 물빛 흰 바탕 + 바다에 맞춘 깊은 바다 파랑 (라이트의 네이비 자리를 바다 파랑으로, 사용자 결정 2026-12-10) */
