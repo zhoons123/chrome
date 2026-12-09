@@ -3388,7 +3388,8 @@ html.orbit-mode { overflow: hidden; }
 .skin-thumb-requiem { background: url('../images/requiem.png') 50% 45% / cover no-repeat; }
 .skin-thumb-kadan { background: url('../images/kadan-kamen.png') 68% 30% / cover no-repeat; }
 .skin-thumb-belionar { background: url('../images/belionar.png') 70% 35% / cover no-repeat; }
-:is(.skin-thumb-kurzan, .skin-thumb-requiem, .skin-thumb-kadan, .skin-thumb-belionar) i {
+.skin-thumb-kadarum { background: url('../images/kadarum.png') 75% 45% / cover no-repeat; }
+:is(.skin-thumb-kurzan, .skin-thumb-requiem, .skin-thumb-kadan, .skin-thumb-belionar, .skin-thumb-kadarum) i {
   left: 13px; right: 13px; top: 12px; bottom: 9px;
   border-radius: 4px;
   background: var(--thumb-card);
@@ -3398,6 +3399,7 @@ html.orbit-mode { overflow: hidden; }
 .skin-thumb-requiem { --thumb-card: #0b1412; --thumb-edge: #5fd3a8; }
 .skin-thumb-kadan { --thumb-card: #0d0f18; --thumb-edge: #8f9cff; }
 .skin-thumb-belionar { --thumb-card: #f8f6fb; --thumb-edge: #6a4fa3; }
+.skin-thumb-kadarum { --thumb-card: #f5f9fb; --thumb-edge: #1b6f94; }
 @media (prefers-reduced-motion: reduce) { .skin-pop { animation: none; } }
 
 /* 모두 닫기 (newtab/close-all.js): 떠 있는 카드가 없으면 흐리게 — 눌러도 되지만 할 일이 없다는 표시 */
@@ -3416,7 +3418,8 @@ html.orbit-mode { overflow: hidden; }
 :root[data-skin="kadan"] { --bg-dark-image: url('../images/kadan-kamen.png') !important; --bg-fallback-dark: #10141c; }
 /* 벨리오나르는 밝은 낮 풍경이라 라이트 디자인 — 사진은 라이트 층(--bg-light-image)에 */
 :root[data-skin="belionar"] { --bg-light-image: url('../images/belionar.png') !important; --bg-fallback-light: #d9d4e8; }
-:root:is([data-skin="kurzan"], [data-skin="requiem"], [data-skin="kadan"], [data-skin="belionar"]) .theme-toggle { display: none; }
+:root[data-skin="kadarum"] { --bg-light-image: url('../images/kadarum.png') !important; --bg-fallback-light: #bcdbe8; }
+:root:is([data-skin="kurzan"], [data-skin="requiem"], [data-skin="kadan"], [data-skin="belionar"], [data-skin="kadarum"]) .theme-toggle { display: none; }
 /* 쿠르잔: 숯빛 바탕 + 용암 주황 */
 :root[data-skin="kurzan"][data-theme] {
   --overlay: rgba(20, 8, 4, 0.16);
@@ -3509,6 +3512,46 @@ html.orbit-mode { overflow: hidden; }
 :root[data-skin="belionar"] .widget-head::after {
   background:
     url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 10 10'%3E%3Cpath d='M5 0L10 5L5 10L0 5Z' fill='%236a4fa3'/%3E%3C/svg%3E") center / 7px 7px no-repeat,
+    linear-gradient(90deg, transparent, var(--gold-line) 15%, var(--gold-1) 46%, transparent 48%, transparent 52%, var(--gold-1) 54%, var(--gold-line) 85%, transparent) center / 100% 1px no-repeat;
+}
+/* 카다룸: 라이트 디자인 그대로 — 물빛 흰 바탕 + 바다에 맞춘 깊은 바다 파랑 (라이트의 네이비 자리를 바다 파랑으로, 사용자 결정 2026-12-10) */
+:root[data-skin="kadarum"][data-theme] {
+  --overlay: rgba(246, 252, 255, 0.06);
+  --hero-shadow: rgba(255, 255, 255, 0.85); /* 기본 테마의 어두운 사진용 그림자 규칙보다 앞서게 */
+  --panel-solid: #f5f9fb;
+  --btn-bg: #f5f9fb;
+  --card: #f5f9fb;
+  --card-hover: #fbfdfe;
+  --text: #172d3a;
+  --title: #13283a;
+  --text-sub: #557080;
+  --text-faint: #9db1bc;
+  --card-border: rgba(27, 111, 148, 0.45);
+  --accent: #1b6f94;
+  --accent-soft: rgba(27, 111, 148, 0.1);
+  --shadow: 0 10px 30px rgba(43, 36, 64, 0.16);
+  --gold-1: #8fbccf;
+  --gold-2: #2f6f8c;
+  --gold-line: rgba(27, 111, 148, 0.35);
+  --inner-line: #1b6f94;
+  --gold-glow: rgba(27, 111, 148, 0.24);
+  --gold-ink: #155f82;
+  --edge-1: #1b6f94;
+  --edge-2: #145676;
+  --edge-line: #1b6f94;
+  --btn-idle: #e3edf2;
+  --btn-on: #172d3a;
+  --oc-face-1: #f5f9fb;
+  --oc-face-2: #f5f9fb;
+  --oc-gem-bg: #f5f9fb;
+  --orbit-ui-bg: #f5f9fb;
+}
+:root[data-skin="kadarum"] .panel.widget {
+  --corner: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 10 10'%3E%3Cpath d='M5 0L10 5L5 10L0 5Z' fill='%238fbccf'/%3E%3Cpath d='M5 2.6L7.4 5L5 7.4L2.6 5Z' fill='%23ffffff' fill-opacity='.7'/%3E%3C/svg%3E");
+}
+:root[data-skin="kadarum"] .widget-head::after {
+  background:
+    url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 10 10'%3E%3Cpath d='M5 0L10 5L5 10L0 5Z' fill='%231b6f94'/%3E%3C/svg%3E") center / 7px 7px no-repeat,
     linear-gradient(90deg, transparent, var(--gold-line) 15%, var(--gold-1) 46%, transparent 48%, transparent 52%, var(--gold-1) 54%, var(--gold-line) 85%, transparent) center / 100% 1px no-repeat;
 }
 /* 카단&카멘: 폭풍빛 남흑 바탕 + 번개 · 카멘의 눈빛 같은 청보라 */

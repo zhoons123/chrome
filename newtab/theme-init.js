@@ -10,9 +10,9 @@
   const THEME_KEY = 'loa-newtab-theme';
   const DEFAULT_THEME = 'light'; // OS 설정과 상관없이 처음에는 라이트 모드
   const SKIN_KEY = 'loa-newtab-skin';
-  const SKINS = ['default', 'guestbook', 'kurzan', 'requiem', 'kadan', 'belionar'];
-  // 테마가 정하는 라이트/다크 — 영지방명록은 밝은 양피지, 쿠르잔 · 레퀴엠 · 카단&카멘은 어두운 사진이라 다크, 벨리오나르는 밝은 낮 풍경이라 라이트 디자인 (기본 테마만 사용자가 고름)
-  const SKIN_THEME = { guestbook: 'light', kurzan: 'dark', requiem: 'dark', kadan: 'dark', belionar: 'light' };
+  const SKINS = ['default', 'guestbook', 'kurzan', 'requiem', 'kadan', 'belionar', 'kadarum'];
+  // 테마가 정하는 라이트/다크 — 영지방명록은 밝은 양피지, 쿠르잔 · 레퀴엠 · 카단&카멘은 어두운 사진이라 다크, 벨리오나르 · 카다룸은 밝은 낮 풍경이라 라이트 디자인 (기본 테마만 사용자가 고름)
+  const SKIN_THEME = { guestbook: 'light', kurzan: 'dark', requiem: 'dark', kadan: 'dark', belionar: 'light', kadarum: 'light' };
 
   const saved = () => {
     const v = localStorage.getItem(THEME_KEY);

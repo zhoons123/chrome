@@ -9,6 +9,7 @@ const SKINS = [
   { id: 'requiem', name: '레퀴엠', desc: '에메랄드빛 고목과 별빛' },
   { id: 'kadan', name: '카단&카멘', desc: '번개 치는 폐허와 어둠의 눈' },
   { id: 'belionar', name: '벨리오나르', desc: '설산 아래 무지개 도시' },
+  { id: 'kadarum', name: '카다룸', desc: '푸른 바다 위 빛의 성채' },
 ];
 
 export function setupSkinPicker() {
