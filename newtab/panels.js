@@ -162,6 +162,17 @@ export async function setupPanels() {
     sync();
   }
 
+  // 모두 닫기 (close-all.js): 6시 X 버튼으로 끈 것과 같은 규칙 — 고정 패널은 자리를 기억한 채 닫힌 상태로
+  document.addEventListener('loa-close-all', () => {
+    if (!open.size) return;
+    let changed = false;
+    for (const id of [...open]) {
+      if (isPinned(id)) { pins[id] = { ...pins[id], closed: true }; changed = true; }
+      hide(id);
+    }
+    if (changed) savePins();
+  });
+
   // 창 크기가 바뀌면 고정 패널이 화면 밖으로 나가지 않게
   window.addEventListener('resize', () => {
     for (const id of open) if (isPinned(id)) place($(id), pins[id].left, pins[id].top);

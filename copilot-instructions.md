@@ -84,6 +84,9 @@
 - 저장은 `KEYS.STICKERS` `[{ id, kind: 1~4, left, top, width?, rot? }]`(width가 없으면 150, rot은 -180~180°) — 압핀 없이 끌어 놓을 때마다 저장되고 새 탭마다 그 자리(창이 작으면 화면 안으로만 옮겨 그림, 저장값은 그대로). 배열 순서 = 겹치는 순서(잡은 스티커가 맨 뒤 = 맨 앞).
 - 호버 · 포커스 때 오른쪽 위 `.sticker-del`(22px) — 확인 없이 바로 삭제. 키보드는 방향키(Shift = 4배)로 옮기고 Delete로 지움. 스티커 버튼과 겹치지 않게 패널 `max-height`는 `100vh - 160px`(영지방명록 `- 300px`).
 
+## 모두 닫기 (prd.md 4장)
+- `newtab/close-all.js`의 `setupCloseAll()`. 버튼 `#close-all`(`.dock-btn`, 설정 왼쪽, 이름표 "모두 닫기")을 누르면 `document`에 `loa-close-all` 이벤트만 보낸다 — 닫기는 각 모듈이 듣고 자기 규칙대로: `panels.js`(열린 패널 모두 `hide()`, 고정이면 `pins[id].closed = true`) · `memo.js`(열린 메모 모두 `hide()`, 고정이면 `pin.closed`) · `weather-view.js`(`setWeatherHidden(true)`). 끌어서 끄기(6시 X)와 같은 규칙. 떠 있는 카드가 없으면 버튼에 `aria-disabled` — `.panel.open` · `.memo.open` · `#weather:not(.off)`를 `MutationObserver`로 지켜봄 (사용자 결정, 2026-12-10).
+
 ## 탭 복원 (prd.md F13)
 - `newtab/restore-view.js`의 `setupRestore()`. 버튼 `#restore-open`(`.quick-btn.restore-open`, `.restore-wrap` 안 — 날씨와 메모 사이, 사용자 결정 2026-12-08)은 `aria-expanded`로 위젯 버튼과 같은 켜짐 효과, 팝오버 `#restore-pop` · 목록 `#restore-list`. `chrome.sessions.getRecentlyClosed()`에서 이 새 탭 자신(`chrome.runtime.getURL('')` · chrome://newtab)을 빼고 최근 5개(`MAX_ITEMS`), 누르면 `chrome.sessions.restore(sessionId)`. 바깥 클릭 · Esc로 닫힘, 키보드로 열 때만 첫 항목에 포커스. 저장하는 값 없음. 아이콘은 `faviconUrl()`(lib/shortcuts.js), 제목 · 주소는 textContent.
 

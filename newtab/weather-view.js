@@ -39,6 +39,10 @@ async function setupToggle() {
     e.stopPropagation(); // 예전 오른쪽 아래 버튼처럼 눌러도 열린 패널은 닫지 않는다
     setWeatherHidden(!document.getElementById('weather').classList.contains('off'));
   });
+  // 모두 닫기 (close-all.js): 날씨 버튼으로 끈 것과 같다
+  document.addEventListener('loa-close-all', () => {
+    if (!document.getElementById('weather').classList.contains('off')) setWeatherHidden(true);
+  });
 }
 
 /** 위젯 보이기/숨기기와 온도계 버튼 모양만 바꾼다 */

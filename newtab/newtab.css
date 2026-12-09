@@ -3397,6 +3397,10 @@ html.orbit-mode { overflow: hidden; }
 .skin-thumb-kadan { --thumb-card: #0d0f18; --thumb-edge: #8f9cff; }
 @media (prefers-reduced-motion: reduce) { .skin-pop { animation: none; } }
 
+/* 모두 닫기 (newtab/close-all.js): 떠 있는 카드가 없으면 흐리게 — 눌러도 되지만 할 일이 없다는 표시 */
+#close-all[aria-disabled="true"] { opacity: 0.45; box-shadow: none; }
+#close-all[aria-disabled="true"]:hover { transform: none; }
+
 /* ───────── 쿠르잔 · 페이튼 · 레퀴엠 · 카단&카멘 테마 (prd.md F14) ─────────
  * 기본 테마의 다크 디자인 그대로 — 배경 사진 한 장과 색 변수만 바꾼다 (사용자 결정, 2026-12-09).
  * 사진은 background.js가 넣는 인라인 --bg-dark-image보다 앞서야 해서 !important.

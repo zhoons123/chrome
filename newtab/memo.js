@@ -53,6 +53,7 @@ export async function setupMemo() {
     }
   });
   chrome.storage.onChanged.addListener(onStorageChange);
+  document.addEventListener('loa-close-all', closeAll);
 
   // 새 탭을 열면 고정한 메모는 그 자리에 열어 둔다 (끌어서 끈 것은 닫힌 채로)
   for (const memo of memos) if (memo.pin && !memo.pin.closed) show(memo, { focus: false });
@@ -225,6 +226,17 @@ function toggleAll() {
     const last = memos[memos.length - 1];
     show(last); // 마지막 메모를 맨 앞에, 커서도 거기에
   }
+}
+
+/** 모두 닫기 (close-all.js): 열린 메모를 다 닫는다 — 고정 메모는 끌어서 끈 것처럼 자리를 기억한 채 닫힌 상태로 */
+function closeAll() {
+  let changed = false;
+  for (const memo of memos) {
+    if (!isOpen(cards.get(memo.id).card)) continue;
+    if (memo.pin) { memo.pin = { ...memo.pin, closed: true }; changed = true; }
+    hide(memo);
+  }
+  if (changed) saveNow();
 }
 
 /** + 버튼: 메모 한 장 더 (제한 없음) */
