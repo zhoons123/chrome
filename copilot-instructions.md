@@ -56,6 +56,7 @@
 - 고정하지 않은 날씨 위젯의 기본 자리는 `placeHome()`(weather-view.js): 위젯 버튼 줄 `#quick` 바로 위 가운데, 간격 `--stack-gap`(34px). `#quick`이 나타나기 전 `translateY`는 빼고 잰다. 이 탭에서 끌었으면(`movedHere`) 되돌리지 않음. 처음엔 `.pre-reveal`로 숨기고 `revealShortcuts()`가 검색창과 함께 뗀다 (사용자 결정, 2026-12-08). 고정한 패널 · 메모 카드도 같은 때 나타난다 — `<html class="pre-reveal">`이 붙어 있는 동안 `.panel.open`을 숨기고 `revealShortcuts()`가 뗀다 (스티커는 처음부터 보임, 사용자 결정 2026-12-09).
 - 위젯의 오늘 날짜는 `formatDateLabel()`(KST)로 그리고 1분마다 확인해 자정에 바뀐다. 그 오른쪽에 나침반 아이콘 + `shortPlaceName()`(lib/weather-api.js)으로 줄인 지역 이름 (특별시 · 광역시 · 시 · 군 · 구 · 읍 · 면 · 동 · 리를 뗌, 한 글자만 남으면 그대로).
 - 최저/최고 기온은 현재 기온 오른쪽에 굵게(`.wx-now-row`). 검색창 밑 탭 복원 버튼 왼쪽의 "날씨" 카드 버튼(날씨 → 탭 복원 → 메모 순)(`#weather-toggle`, `.quick-btn.wx-toggle` — 온도계 아이콘, 끄면 사선, 사용자 결정 2026-12-07; 켜짐 `aria-pressed="true"`는 위젯 버튼 열림 `aria-expanded="true"`와 같은 CSS 규칙, 사용자 결정 2026-12-08)으로 위젯을 켜고 끄며 상태는 `KEYS.WEATHER_HIDDEN`. 꺼도 날씨는 계속 받는다 (배경 장면 · 날씨 효과가 씀).
+- 압핀 왼쪽 새로고침 `#weather-refresh`(`.wx-tool.wx-refresh`, `.wx-tools`는 2칸 — 톱니바퀴 오른쪽 위, 밑 줄에 새로고침 · 압핀): `loadWeather({ force: true })`로 30분 캐시를 건너뛰고 다시 그림. 적어도 한 바퀴(`MIN_SPIN_MS`) 돌고 바퀴 끝에서 멈춤, 실패하면 저장된 날씨는 그대로 · 버튼만 잠깐 `.failed` (사용자 결정, 2026-12-09).
 - 우산 말풍선 기준은 `UMBRELLA_THRESHOLD`(60%). X로 닫은 날짜(KST)는 `KEYS.UMBRELLA_HIDDEN_DAY`.
 
 ## 즐겨찾기 • 북마크 (바로가기 · 즐겨찾기 갤러리, prd.md F10)

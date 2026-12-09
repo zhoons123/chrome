@@ -10,6 +10,7 @@ import { makeDraggable, clampPosition } from './drag.js';
 import { formatAgo, kstDateKey, formatDateLabel } from '../lib/time.js';
 
 const REFRESH_MS = 30 * 60 * 1000; // 캐시 유효 시간(30분)과 맞춘다
+const MIN_SPIN_MS = 800;           // 새로고침 아이콘은 빨리 받아도 한 바퀴는 돈다 (눌렀다는 게 보이게)
 const DATE_CHECK_MS = 60 * 1000;   // 날짜는 1분마다 확인 — 자정을 넘기면 날씨 갱신(30분)을 기다리지 않고 바꾼다
 let current = null; // 지금 그린 캐시 { savedAt, data, location }
 
@@ -19,6 +20,7 @@ export async function setupWeather() {
   setupPin();
   document.fonts.ready.then(placeHome); // 글꼴이 늦게 오면 위젯 버튼 · 날씨 크기가 바뀌므로 한 번 더 잰다
   setupPlacePicker();
+  setupRefresh();
   await renderWeather();
   setInterval(renderWeather, REFRESH_MS);
   setInterval(updateDate, DATE_CHECK_MS);
@@ -52,6 +54,38 @@ async function setWeatherHidden(hidden) {
   if (hidden) document.getElementById('weather-place').hidden = true; // 열린 지역 창도 함께 닫는다
   applyHidden(hidden);
   await setValue(KEYS.WEATHER_HIDDEN, hidden);
+}
+
+/* ───────── 새로고침 (압핀 왼쪽, 사용자 결정 2026-12-09) ───────── */
+
+/** 30분 캐시와 상관없이 지금 날씨를 다시 받아 그린다 */
+function setupRefresh() {
+  const btn = document.getElementById('weather-refresh');
+  if (!btn) return;
+  btn.addEventListener('click', async () => {
+    if (btn.classList.contains('spinning')) return;
+    btn.classList.remove('failed');
+    btn.classList.add('spinning');
+    btn.setAttribute('aria-busy', 'true');
+    const started = Date.now();
+    let ok = true;
+    try {
+      current = await loadWeather({ force: true });
+      await drawWeather(current);
+    } catch {
+      ok = false; // 저장된 날씨는 그대로 둔다
+    }
+    // 바퀴가 끝나는 자리에서 멈추게 — 걸린 시간을 한 바퀴 단위로 올림
+    const spent = Date.now() - started;
+    await new Promise((r) => setTimeout(r, Math.ceil(Math.max(spent, 1) / MIN_SPIN_MS) * MIN_SPIN_MS - spent));
+    btn.classList.remove('spinning');
+    btn.removeAttribute('aria-busy');
+    if (!ok) {
+      btn.classList.add('failed');
+      btn.title = '날씨를 불러오지 못했어요 — 다시 눌러 보세요';
+      setTimeout(() => { btn.classList.remove('failed'); btn.title = '날씨 새로고침'; }, 2500);
+    }
+  });
 }
 
 async function renderWeather() {
