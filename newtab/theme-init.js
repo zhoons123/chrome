@@ -10,7 +10,9 @@
   const THEME_KEY = 'loa-newtab-theme';
   const DEFAULT_THEME = 'light'; // OS 설정과 상관없이 처음에는 라이트 모드
   const SKIN_KEY = 'loa-newtab-skin';
-  const SKINS = ['default', 'guestbook'];
+  const SKINS = ['default', 'guestbook', 'kurzan', 'payton'];
+  // 테마가 정하는 라이트/다크 — 영지방명록은 밝은 양피지, 쿠르잔 · 페이튼은 어두운 사진이라 다크 디자인 (기본 테마만 사용자가 고름)
+  const SKIN_THEME = { guestbook: 'light', kurzan: 'dark', payton: 'dark' };
 
   const saved = () => {
     const v = localStorage.getItem(THEME_KEY);
@@ -24,7 +26,7 @@
   const apply = () => {
     const skin = savedSkin();
     document.documentElement.dataset.skin = skin;
-    document.documentElement.dataset.theme = skin === 'guestbook' ? 'light' : (saved() || DEFAULT_THEME);
+    document.documentElement.dataset.theme = SKIN_THEME[skin] || saved() || DEFAULT_THEME;
   };
   apply();
 
