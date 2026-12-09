@@ -47,6 +47,7 @@ chrome/
 │  ├─ skin-view.js        테마 고르기: 오른쪽 아래 팔레트 버튼 → 기본 테마 · 영지방명록 고르는 작은 창 (F14)
 │  ├─ close-all.js        모두 닫기 ↔ 다시 열기: 설정 왼쪽 버튼 → 'loa-close-all'로 패널 · 메모 · 날씨 위젯을 한 번에 닫고, 한 번 더 누르면 'loa-reopen-all'로 닫기 전 그대로 (prd.md 4장)
 │  ├─ sticker-view.js     스티커: 오른쪽 아래 스티커 버튼 → 창에서 누르거나 끌어 붙이기 · 끌어 옮기기(자리 늘 저장) · 모서리로 크기 조절(비율 유지) · 모서리 바깥으로 기울이기 · 호버 X로 삭제 (F15)
+│  ├─ google-bar.js       구글 바로가기: 오른쪽 위 공유 · Google 앱(내 즐겨찾기 고치기) · 계정 버튼 (F16)
 │  ├─ guestbook-view.js   영지방명록 액자 문구(명판 · 인사말) 고치기: 연필 버튼 → 입력칸 + 취소 · 저장 (F14)
 │  ├─ gallery.js          즐겨찾기 • 북마크: 바로가기 + 즐겨찾기 카드가 구체 안쪽 면에 붙어 도는 장면 (F10)
 │  ├─ market-view.js      거래소 시세 패널: 관심 품목 · 작은 그래프 · 목표가 · "+ 품목" 검색 (F11)
@@ -78,6 +79,7 @@ chrome/
 │  └─ dom.js              안전한 DOM 생성 도우미 (textContent만 사용)
 ├─ data/
 │  ├─ raids.js            레벨별 주간 레이드 (사용자 제공 예정)
+│  ├─ google-apps.js      Google 앱 창의 앱 목록(id · 이름 · 주소) · 처음 즐겨찾기 9개 (F16)
 │  └─ dailies.js          일일/주간 숙제 목록 · 기준 레벨(1730) · 초기화 주기(reset)
 ├─ images/                배경 원본 (라이트 = bern-*.png 5장, 다크 = petrania-*.png 2장 — 1457×720, 쿠르잔 · 레퀴엠 · 카단&카멘 · 벨리오나르 · 카다룸 · 림레이크 테마 = kurzan.png(AI 업스케일) · requiem.png · kadan-kamen.png · belionar.png · kadarum.png · rimlake.png(AI 업스케일, 라이트) — 2560×1265) · CREDITS.md(출처 · 라이선스)
 │  └─ stickers/          캐릭터 스티커 4장(sticker-1~4.png) — 사용자가 준 그림의 윤곽을 따라 흰 테두리(25px), 그 밖은 투명 (F15)

@@ -25,6 +25,7 @@ import { setupMemo } from './memo.js';
 import { setupRestore } from './restore-view.js';
 import { setupSkinPicker } from './skin-view.js';
 import { setupCloseAll } from './close-all.js';
+import { setupGoogleBar } from './google-bar.js';
 import { setupGuestbookText } from './guestbook-view.js';
 import { setupStickers } from './sticker-view.js';
 import { setupGallery } from './gallery.js';
@@ -606,6 +607,7 @@ function init() {
   setupRestore();
   setupSkinPicker();
   setupCloseAll();
+  setupGoogleBar();
   setupGuestbookText();
   setupStickers();
   setupGallery();

@@ -91,6 +91,11 @@
 - `newtab/close-all.js`의 `setupCloseAll()`. 버튼 `#close-all`(`.dock-btn`, 설정 왼쪽, 이름표 "모두 닫기")을 누르면 `document`에 `loa-close-all` 이벤트만 보낸다 — 닫기는 각 모듈이 듣고 자기 규칙대로: `panels.js`(열린 패널 모두 `hide()`, 고정이면 `pins[id].closed = true`) · `memo.js`(열린 메모 모두 `hide()`, 고정이면 `pin.closed`) · `weather-view.js`(`setWeatherHidden(true)`). 끌어서 끄기(6시 X)와 같은 규칙. 떠 있는 카드가 없으면 버튼에 `aria-disabled` — `.panel.open`(메모 카드 포함) · `#weather:not(.off)`를 `MutationObserver`로 지켜봄 (사용자 결정, 2026-12-10).
 - 다시 열기: 닫기 전 `snapshot()`(패널 · 메모의 id와 `offsetLeft/Top` — 등장 transform을 빼고 잼, z-index 순서 · 날씨 켜짐)을 이 탭 메모리에만 두고 버튼은 `data-mode="reopen"`(이름 "다시 열기", 아이콘 `.ca-icon-reopen` — 카드 + 되돌리는 화살표). 한 번 더 누르면 `loa-reopen-all`(detail = 그 기억) → 패널 `show()` + 고정 안 한 패널은 `place()` · 메모 `show()` + `clampPosition()` · 날씨 `setWeatherHidden(false)`. 그사이 카드를 직접 열면 기억을 지우고 "모두 닫기"로. SVG 아이콘은 `.hidden` 속성이 없어 `toggleAttribute('hidden')`로 바꾼다.
 
+## 구글 바로가기 (prd.md F16)
+- `newtab/google-bar.js`의 `setupGoogleBar()`. 오른쪽 위 `#gbar`(`.gbar`, top 14 · right 18, z-index 35 — 패널 위 · 메모 밑) 안에 `#gbar-share` · `#gbar-apps` · `#gbar-account`(`.dock-btn.gbar-btn`, 40px). `pre-reveal` 동안 숨김. 위젯 패널 기본 자리는 이 줄 밑(`.panel { top: 66px }`).
+- 앱 창 `#gbar-pop`: 앱 목록은 `data/google-apps.js`(`GOOGLE_APPS` · `DEFAULT_FAVORITE_APPS`)만, 아이콘은 `faviconUrl()`(Google 로고 파일 금지). "내 즐겨찾기" 순서는 `KEYS.GOOGLE_FAVORITE_APPS`, 연필(`.gbar-edit`)로 고치기 상태 — × 빼기 · + 넣기. 열린 동안 `<html class="gbar-open">`으로 z-index 999. 바깥 클릭 · Esc(capture + stopPropagation)로 닫힘. 앱은 새 탭으로(`target="_blank"`).
+- 공유는 `navigator.share` → 안 되면 클립보드 복사 + `#gbar-toast`. 계정은 `chrome.tabs.create(GOOGLE_ACCOUNT_URL)`. 진짜 계정 창 · 프로필 사진은 확장 프로그램에서 띄울 수 없어 넣지 않는다(identity 권한 없음, 사용자 결정 2026-12-10).
+
 ## 탭 복원 (prd.md F13)
 - `newtab/restore-view.js`의 `setupRestore()`. 버튼 `#restore-open`(`.quick-btn.restore-open`, `.restore-wrap` 안 — 날씨와 메모 사이, 사용자 결정 2026-12-08)은 `aria-expanded`로 위젯 버튼과 같은 켜짐 효과, 팝오버 `#restore-pop` · 목록 `#restore-list`. `chrome.sessions.getRecentlyClosed()`에서 이 새 탭 자신(`chrome.runtime.getURL('')` · chrome://newtab)을 빼고 최근 5개(`MAX_ITEMS`), 누르면 `chrome.sessions.restore(sessionId)`. 바깥 클릭 · Esc로 닫힘, 키보드로 열 때만 첫 항목에 포커스. 저장하는 값 없음. 아이콘은 `faviconUrl()`(lib/shortcuts.js), 제목 · 주소는 textContent.
 
