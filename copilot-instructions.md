@@ -34,7 +34,7 @@
 - 색은 CSS 변수로 두고, 새 탭의 다크 모드는 `:root[data-theme="dark"]`에서 변수만 바꾼다. 테마 값은 `newtab/theme-init.js`(`window.loaTheme`)만 다룬다.
 - 배경 이미지는 원본(라이트 = `images/bern-*.png`, 다크 = `images/petrania-*.png`)을 창 너비에 맞춰(`100% auto`) 보여 준다 — 위아래는 조금 잘릴 수 있고, 남는 위아래 가장자리는 같은 사진을 흐리게 (사용자 결정, 2026-12-07). 기본 테마는 라이트 모드.
 - 어떤 사진을 쓸지는 `lib/scene.js`의 `pickScene(날씨, 시각)`이 정하고(prd.md F1 "배경 장면 규칙"), `newtab/background.js`가 적용한다. 규칙을 바꿀 때는 PRD 표와 `scene.js`를 같이 고친다.
-- 날씨 효과는 `newtab/weather-fx.js`의 `setWeatherEffect()`만 쓴다. 맑음 · 구름 조금 · 흐림은 효과 없음.
+- 날씨 효과는 `newtab/weather-fx.js`의 `setWeatherEffect()`만 쓴다. 맑음 · 구름 조금 · 흐림은 효과 없음. 기본 테마(`data-skin="default"`)에서만 그린다 — 다른 테마면 `apply()`가 끄고, `data-skin`이 바뀌면 `MutationObserver`로 다시 판단 (사용자 결정, 2026-12-10).
 - 검색창은 처음에 숨기고 **마우스 누적 이동 거리 40px 이상**일 때 `.show` 클래스로 나타낸다. **키보드 트리거는 넣지 않는다.** 등장 효과는 CSS만: 입력칸 · 돋보기가 `--reveal`(0.5초) 동안 투명도 · 위치 · 흐림이 풀리고, 같은 시간 안에 `.search-smoke`의 연기 조각(`--smoke` = `--accent`)이 위 줄부터 피었다 사라진다 (`--puff` = `--reveal` − `--sweep`). 흐림 · 투명은 `.search`가 아니라 입력칸 · 돋보기에만 건다 (`.search`에 걸면 연기까지 흐려짐).
 - 애니메이션에는 항상 `@media (prefers-reduced-motion: reduce)` 처리를 함께 쓴다.
 - 검색 실행은 `chrome.search.query({ text, disposition: 'CURRENT_TAB' })`. 검색 기록은 저장하지 않는다.
@@ -77,7 +77,7 @@
 - 액자 문구는 `newtab/guestbook-view.js`의 `setupGuestbookText()`: 액자가 `.bg` 안이라 누를 수 없어서 연필 버튼(`#gb-edit-open`, 띠 오른쪽 끝)과 창(`#gb-edit-form` — `#gb-edit-title` 12자 · `#gb-edit-greeting` 40자 · 취소 · 저장)은 따로 `.gb-edit`로 띄운다. 저장은 `KEYS.GUESTBOOK_TEXT` `{ title, greeting }`, 비면 처음 문구, 글자는 textContent. 저장값을 넣기 전에는 `.gb-frame:not(.ready)`로 글자를 숨겨 깜빡임을 막는다.
 
 ## 스티커 (prd.md F15)
-- `newtab/sticker-view.js`의 `setupStickers()`. 버튼 `#sticker-open`(`.dock-btn`, `.sticker-dock` — 모든 테마에서 오른쪽 아래 버튼 줄 바로 위) → 창 `#sticker-tray`(`.sticker-pick` 4개, 누르면 가운데쯤 · 끌면 놓은 자리에 붙임). 붙인 스티커는 `#sticker-layer`(z-index 6 — 패널 · 메모 · 모달 밑) 안의 `.sticker`.
+- `newtab/sticker-view.js`의 `setupStickers()`. 버튼 `#sticker-open`(`.dock-btn`, `.sticker-dock` — 기본 테마는 오른쪽 아래 버튼 줄 바로 위, 모드 전환 버튼이 없는 테마(`data-skin`이 default가 아닌 것)는 그 자리 = 버튼 줄 맨 오른쪽에 같은 높이로, 사용자 결정 2026-12-10) → 창 `#sticker-tray`(`.sticker-pick` 4개, 누르면 가운데쯤 · 끌면 놓은 자리에 붙임). 붙인 스티커는 `#sticker-layer`(z-index 6 — 패널 · 메모 · 모달 밑) 안의 `.sticker`.
 - 크기 조절은 X가 없는 세 모서리 `.sticker-size-tl` · `-bl` · `-br`(점은 호버 때만 보이고 잡는 칸은 늘 살아 있음) → `resize()`: 맞은편 모서리를 고정하고 높이 = 너비 × 그림 비율(`aspectOf()`), 가로 · 세로 중 더 끈 쪽을 따름, 너비 `MIN_WIDTH` 60 ~ `MAX_WIDTH` 480 · 화면 밖으로는 안 커짐. 키보드는 + / − (사용자 결정, 2026-12-09).
 - 기울이기는 네 모서리 바로 바깥의 보이지 않는 칸 `.sticker-rot-*`(24px, 돌리는 커서) → `rotate()`: 가운데를 축으로 잡은 점이 돈 각도, Shift = `ROT_SNAP` 15°, 0° ± `ROT_ZERO` 4°는 0, 두 번 누르면 0, 키보드 `[` `]` 5°. 각도는 CSS 변수 `--rot`(`.sticker`의 `transform: rotate(var(--rot))`). 기울어진 채 크기 조절은 `turn()`으로 스티커 좌표계에서 계산해 맞은편 모서리를 고정 (사용자 결정, 2026-12-09).
 - 겹치는 순서는 `restack()`의 z-index로만 바꾼다 — 노드를 다시 `append`하면 등장 효과가 다시 돌고 호버가 풀려 깜빡인다. `.just-added`는 `animationend`에서 뗀다.

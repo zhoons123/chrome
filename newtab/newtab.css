@@ -3558,8 +3558,9 @@ html.orbit-mode { overflow: hidden; }
  */
 .gb-frame { display: none; }
 :root[data-skin="guestbook"] .gb-frame { display: block; }
-:root[data-skin="guestbook"] :is(.weather-fx, .fx-fog, .fx-flash),
 :root[data-skin="guestbook"] .bg::after { display: none; }
+/* 날씨 효과는 기본 테마에서만 (사용자 결정, 2026-12-10) — weather-fx.js가 그리지도 않고, 여기서도 한 번 더 숨김 */
+:root[data-skin]:not([data-skin="default"]) :is(.weather-fx, .fx-fog, .fx-flash) { display: none; }
 :root[data-skin="guestbook"] .theme-toggle { display: none; }
 
 .gb-frame {
@@ -3814,7 +3815,14 @@ html.orbit-mode { overflow: hidden; }
 /* ───────── 스티커 (prd.md F15, newtab/sticker-view.js) ───────── */
 /* 스티커 버튼: 오른쪽 아래 버튼 줄 바로 위 — 기본 테마는 모드 전환 버튼(52px, right 22 · bottom 22) 위 가운데 */
 .sticker-dock { position: fixed; right: 25px; bottom: 86px; z-index: 20; display: grid; }
-:root[data-skin="guestbook"] .sticker-dock { right: 40px; bottom: 84px; } /* 영지방명록: 버튼 줄 맨 오른쪽(테마) 위 */
+/* 모드 전환 버튼이 없는 테마는 스티커 버튼이 그 자리로 — 버튼 줄 맨 오른쪽, 같은 높이 (사용자 결정, 2026-12-10)
+ * 모드 전환 버튼(52px, right 22 · bottom 22)의 가운데에 46px 버튼을 맞추면 right 25 · bottom 25 = 버튼 줄과 같은 줄 */
+:root[data-skin]:not([data-skin="default"]) .sticker-dock { right: 25px; bottom: 25px; }
+/* 영지방명록은 버튼 줄이 액자 안쪽으로 들어와 있어서(right 40) 그 오른쪽 끝을 스티커에게 비켜 준다 */
+:root[data-skin="guestbook"]:not([data-skin="default"]) .sticker-dock { right: 40px; bottom: 26px; } /* 위 규칙보다 앞서게 같은 무게 */
+:root[data-skin="guestbook"] .dock { right: 101px; } /* 스티커(46px) + 다른 테마와 같은 15px 간격 */
+/* 버튼 줄에 같이 놓이면 스티커 창은 옆(버튼 줄 위를 덮음) 대신 위로 — 테마 창과 같은 방향 */
+:root[data-skin]:not([data-skin="default"]) .sticker-tray { right: 0; bottom: calc(100% + 14px); }
 .sticker-dock:has(.sticker-tray:not([hidden])) .dock-btn::after { display: none; }
 /* 스티커 버튼과 겹치지 않게 패널 높이를 조금 줄인다 */
 .panel { max-height: calc(100vh - 160px); }

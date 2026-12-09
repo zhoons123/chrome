@@ -1,6 +1,7 @@
 // 배경 사진 위에 얹는 날씨 효과 (prd.md F1 "배경 장면 규칙")
 // 이슬비 · 비 · 뇌우 · 눈은 canvas에 입자로 그리고, 안개는 CSS 층(.fx-fog)으로, 번개는 CSS 번쩍임(.fx-flash)으로 한다.
 // 맑음 · 구름 조금 · 흐림은 효과 없음. 움직임 줄이기 설정이면 아무것도 그리지 않는다.
+// 기본 테마에서만 그린다 — 다른 테마(영지방명록 · 지역 테마)는 날씨 효과 없음 (사용자 결정, 2026-12-10)
 
 const PRESETS = {
   // density: 화면 너비 몇 px마다 입자 하나 · speed: 초당 px · len: 빗줄기 길이 · slant: 바람에 기운 정도
@@ -13,6 +14,8 @@ const PRESETS = {
 const MAX_DPR = 2; // 고해상도 화면에서도 입자 그리는 비용을 묶어 둔다
 
 let current = null;
+let wanted = null; // 날씨가 정한 효과 — 테마가 기본으로 돌아오면 이걸 다시 켠다
+let watching = false;
 let raf = 0;
 let particles = [];
 let lastTime = 0;
@@ -24,13 +27,28 @@ const rand = ([a, b]) => a + Math.random() * (b - a);
 
 /** 'drizzle' | 'rain' | 'thunder' | 'snow' | 'fog' | null */
 export function setWeatherEffect(effect) {
+  wanted = effect || null;
+  watchSkin();
+  apply();
+}
+
+/** 기본 테마 + 움직임 줄이기가 아닐 때만 효과를 켠다 */
+function apply() {
   const reduced = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
-  const next = reduced ? null : effect || null;
+  const defaultSkin = (document.documentElement.dataset.skin || 'default') === 'default';
+  const next = reduced || !defaultSkin ? null : wanted;
   if (next === current) return;
   current = next;
   document.documentElement.dataset.weatherFx = current || 'none'; // 안개 층은 CSS가 이 값을 보고 켠다
   stop();
   if (PRESETS[current]) start(PRESETS[current]);
+}
+
+/** 테마를 바꾸면 효과를 끄거나 다시 켠다 (그리지 않는 동안은 애니메이션도 멈춤) */
+function watchSkin() {
+  if (watching) return;
+  watching = true;
+  new MutationObserver(apply).observe(document.documentElement, { attributes: true, attributeFilter: ['data-skin'] });
 }
 
 function start(preset) {
