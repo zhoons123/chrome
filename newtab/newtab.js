@@ -274,9 +274,35 @@ async function drawRoster(cache) {
   }
 
   replaceChildren($('roster-body'), list);
+  rosterFit.disconnect();
+  rosterFit.observe(list); // 패널이 처음 열릴 때 · 카드 높이가 바뀔 때마다 다시 맞춘다
   drawPatchFromCache(); // 내 직업이 바뀌었을 수 있으니 밸패 위젯도 다시 그린다
   refreshCharacterModal(characterModalContext); // 모달이 열려 있으면 새 값으로
 }
+
+/** 원정대 목록 칸을 상위 6명의 마지막 카드 아래 끝에 딱 맞춘다 (사용자 결정, 2026-12-10)
+ *  7번째부터는 스크롤 — 화면이 모자라면 패널 max-height(CSS)가 먼저 막는다 */
+function fitRosterHeight() {
+  const body = $('roster-body');
+  if (!body || !body.offsetHeight) return; // 아직 화면에 그려지지 않음 — 그려지면 ResizeObserver가 다시 부른다
+  const tops = body.querySelectorAll('li.char.top');
+  const last = tops[tops.length - 1];
+  if (!last) {
+    body.style.maxHeight = '';
+    return;
+  }
+  // 닫힌 패널은 scale(0.98)이 걸려 있어 화면 크기를 실제 크기로 되돌려 잰다
+  const scale = body.getBoundingClientRect().height / (body.offsetHeight || 1) || 1;
+  const pad = parseFloat(getComputedStyle(body).paddingBottom) || 0;
+  const end = (last.getBoundingClientRect().bottom - body.getBoundingClientRect().top) / scale + body.scrollTop + pad;
+  body.style.maxHeight = `${Math.ceil(end)}px`;
+}
+const rosterFit = new ResizeObserver(() => fitRosterHeight());
+// 패널을 열 때도 다시 잰다 — 닫힌 패널은 크기가 그대로라 ResizeObserver가 다시 불리지 않는다
+const rosterPanel = document.getElementById('panel-roster');
+if (rosterPanel) new MutationObserver(() => requestAnimationFrame(fitRosterHeight)).observe(rosterPanel, { attributes: true, attributeFilter: ['class'] });
+window.addEventListener('resize', () => requestAnimationFrame(fitRosterHeight));
+document.fonts?.ready.then(() => requestAnimationFrame(fitRosterHeight)); // 글꼴이 늦게 오면 카드 높이가 바뀜
 
 /** 캐릭터 상세 모달에 넘길 값 — 지금 그린 원정대 · 체크 상태 기준. 체크를 바꾸면 패널도 다시 그린다 */
 function characterModalContext(name) {

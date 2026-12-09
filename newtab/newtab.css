@@ -4167,9 +4167,9 @@ html.orbit-mode { overflow: hidden; }
   .gbar { transition: none; }
 }
 
-/* 원정대 숙제 패널은 상위 6명 카드가 스크롤 없이 다 보이게 화면 아래까지 늘인다 (사용자 결정, 2026-12-10)
- * 다른 패널(100vh - 208px)과 달리 아래 여백 16px만 — 그만큼 오른쪽 아래 버튼 줄 · 스티커 버튼에 닿으므로
- * 열려 있는 동안은 패널이 그 버튼들(z-index 20) 위에 온다. 내용이 짧으면 내용 길이까지만 */
+/* 원정대 숙제 패널은 상위 6명의 마지막 카드 끝까지 딱 보이는 길이 (사용자 결정, 2026-12-10)
+ * 목록 칸 길이는 newtab.js의 fitRosterHeight()가 6번째 카드에 맞추고, 여기는 화면이 모자랄 때의 한계만 —
+ * 다른 패널(100vh - 208px)과 달리 아래 여백 16px. 오른쪽 아래 버튼 줄 · 스티커 버튼에 닿을 수 있어 열린 동안은 그 위에 */
 #panel-roster { max-height: calc(100vh - 82px); }
 #panel-roster.open { z-index: 21; }
 :root[data-skin="guestbook"] #panel-roster { max-height: calc(100vh - 180px); }
