@@ -3933,7 +3933,7 @@ html.orbit-mode { overflow: hidden; }
   position: absolute;
   right: calc(100% + 14px);
   bottom: 0;
-  width: 390px;
+  width: 344px;
   padding: 12px;
   border: 2px solid var(--edge-line);
   border-radius: 14px;
@@ -3946,10 +3946,24 @@ html.orbit-mode { overflow: hidden; }
 .sticker-tray[hidden] { display: none; }
 .sticker-tray-title { margin: 4px 8px 10px; font-size: 13px; font-weight: 800; letter-spacing: 0.04em; color: var(--text-sub); }
 .sticker-tray-title span { display: block; margin-top: 2px; font-size: 12px; font-weight: 500; letter-spacing: 0; color: var(--text-faint); }
-/* 12장 — 3칸이면 4줄로 창이 길어져 4칸 3줄로 (사용자 결정, 2026-12-10) */
-.sticker-tray-grid { display: grid; grid-template-columns: repeat(4, 1fr); gap: 8px; }
+/* 한 줄 3장 · 3줄까지 보이고 넘치면 창 안에서 스크롤 (사용자 결정, 2026-12-10)
+ * 호버 때 떠오름 · 빛(3px)이 스크롤 칸에 잘리지 않게 안쪽 여백을 두고 그만큼 바깥 여백을 뺀다 */
+.sticker-tray-grid {
+  --pick-h: 104px;
+  display: grid;
+  grid-template-columns: repeat(3, 1fr);
+  gap: 8px;
+  max-height: calc(var(--pick-h) * 3 + 8px * 2 + 10px);
+  margin: -5px;
+  padding: 5px;
+  overflow-y: auto;
+  overscroll-behavior: contain;
+  scrollbar-width: thin;
+  scrollbar-color: var(--gold-line) transparent;
+  scrollbar-gutter: stable;
+}
 .sticker-pick {
-  height: 96px;
+  height: var(--pick-h);
   display: grid;
   place-items: center;
   padding: 8px;
