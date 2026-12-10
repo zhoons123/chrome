@@ -652,7 +652,8 @@ function setupWheelOpen() {
   let acc = 0;
   let timer = 0;
   document.addEventListener('wheel', (e) => {
-    if (state.open || e.target.closest('.panel, .weather, .search-suggest, dialog, .dock, .quick, #orbit')) return;
+    // 스티커 창 · Google 앱 창은 안에서 스크롤하므로 휠을 내려도 즐겨찾기를 열지 않는다 (사용자 결정, 2026-12-10)
+    if (state.open || e.target.closest('.panel, .weather, .search-suggest, dialog, .dock, .quick, #orbit, .sticker-dock, .gbar')) return;
     clearTimeout(timer);
     timer = setTimeout(() => { acc = 0; }, 400);
     acc = e.deltaY > 0 ? acc + e.deltaY : 0;
