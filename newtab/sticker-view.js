@@ -1,6 +1,7 @@
 // 스티커 (prd.md F15): 오른쪽 아래 스티커 버튼 → 창에서 스티커를 누르거나 끌어 붙이고, 붙인 스티커는 끌어 옮긴다
 // 다른 카드와 달리 압핀 없이도 마지막 자리가 늘 저장되고 새 탭마다 그 자리에 보인다.
-// 마우스를 올리면 오른쪽 위 작은 X — 누르면 확인 없이 바로 지운다.
+// 마우스를 올리면 오른쪽 위 작은 X — 누르면 확인 없이 바로 지운다. 끌어서 스티커 버튼 위에 놓아도 지운다.
+// 스티커 버튼 왼쪽 "스티커 모두 삭제" 버튼은 붙인 스티커를 한 번에 지운다 (되돌리기 없음).
 // 나머지 세 모서리를 잡고 끌면 비율을 유지한 채 크기가 바뀐다 (맞은편 모서리는 제자리).
 // 네 모서리 바로 바깥을 잡고 끌면 가운데를 축으로 기울어진다 (Shift = 15°씩).
 import { el, svgEl } from '../lib/dom.js';
@@ -14,6 +15,7 @@ const SIZE_STEP = 10;      // + / − 키로 바꾸는 너비
 // 크기 조절 모서리 (오른쪽 위는 지우기 X 자리라 뺀다). x · y = 끄는 방향 부호
 const CORNERS = { tl: [-1, -1], bl: [-1, 1], br: [1, 1] };
 const DRAG_START = 4;      // 이만큼 움직여야 끌기로 본다 (클릭과 구분)
+const TRASH_SLOP = 8;      // 스티커 버튼 둘레 이만큼까지 "버튼 위"로 본다 (끌어다 놓아 지우기)
 const KEY_STEP = 10;       // 방향키로 옮기는 거리 (Shift면 4배)
 const ROT_SNAP = 15;       // Shift를 누르고 돌리면 이 각도씩
 const ROT_ZERO = 4;        // 0°에서 이만큼 안이면 똑바로 (다시 바로 세우기 쉽게)
@@ -63,11 +65,17 @@ export async function setupStickers() {
   const btn = document.getElementById('sticker-open');
   const tray = document.getElementById('sticker-tray');
   const grid = document.getElementById('sticker-tray-grid');
+  const clearBtn = document.getElementById('sticker-clear');
   if (!layer || !btn || !tray || !grid) return;
 
   let stickers = [];
   let dragging = false;
-  const save = () => setValue(KEYS.STICKERS, stickers);
+  /** 붙인 스티커가 없으면 "모두 삭제"를 흐리게 (눌러도 할 일이 없다는 표시 — 모두 닫기와 같은 모양) */
+  const syncClear = () => clearBtn?.setAttribute('aria-disabled', String(stickers.length === 0));
+  const save = () => {
+    syncClear();
+    return setValue(KEYS.STICKERS, stickers);
+  };
 
   /** 화면 밖으로 나가지 않게 (창 크기가 바뀌어도 보이게 — 저장값은 그대로) */
   const clamp = (node, left, top) => {
@@ -177,21 +185,41 @@ export async function setupStickers() {
     move(e);
   };
 
-  /** 붙인 스티커를 끌어 옮긴다. startX/Y는 잡은 점 — 트레이에서 끌어 온 새 스티커도 같은 함수로 */
+  /** 커서가 스티커 버튼 위(둘레 TRASH_SLOP 포함)인지 — 끌어다 놓으면 지우는 자리 */
+  const overButton = (ev) => {
+    if (!btn.offsetParent) return false; // 버튼이 숨겨져 있으면(첫 화면 · 즐겨찾기 화면) 지우지 않음
+    const r = btn.getBoundingClientRect();
+    return ev.clientX >= r.left - TRASH_SLOP && ev.clientX <= r.right + TRASH_SLOP
+      && ev.clientY >= r.top - TRASH_SLOP && ev.clientY <= r.bottom + TRASH_SLOP;
+  };
+
+  /** 붙인 스티커를 끌어 옮긴다. startX/Y는 잡은 점 — 트레이에서 끌어 온 새 스티커도 같은 함수로
+   *  스티커 버튼 위에서 놓으면 그 스티커를 지운다 (사용자 결정, 2026-12-10) */
   const drag = (node, s, e, grabX, grabY) => {
     dragging = true;
+    let hot = false;
     node.classList.add('dragging');
+    const setHot = (v) => {
+      if (hot === v) return;
+      hot = v;
+      btn.classList.toggle('trash-hot', v);
+      node.classList.toggle('to-trash', v);
+    };
     const move = (ev) => {
       const p = clamp(node, ev.clientX - grabX, ev.clientY - grabY);
       node.style.left = `${p.left}px`;
       node.style.top = `${p.top}px`;
+      setHot(overButton(ev));
     };
-    const end = () => {
+    const end = (ev) => {
       document.removeEventListener('pointermove', move);
       document.removeEventListener('pointerup', end);
       document.removeEventListener('pointercancel', end);
       node.classList.remove('dragging');
       dragging = false;
+      const drop = hot && ev.type === 'pointerup';
+      setHot(false);
+      if (drop) { remove(s.id); return; }
       s.left = node.offsetLeft;
       s.top = node.offsetTop;
       save();
@@ -275,7 +303,16 @@ export async function setupStickers() {
     layer.replaceChildren(...stickers.map(makeNode));
     [...layer.children].forEach((node, i) => place(node, stickers[i]));
     restack();
+    syncClear();
   };
+
+  // 스티커 모두 삭제 — 확인 · 되돌리기 없이 바로 (사용자 결정, 2026-12-10)
+  clearBtn?.addEventListener('click', () => {
+    if (!stickers.length) return;
+    stickers = [];
+    layer.replaceChildren();
+    save();
+  });
 
   /** 새 스티커 하나를 붙인다 (자리는 왼쪽 위 기준) */
   const add = (kind, left, top) => {

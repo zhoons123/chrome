@@ -53,6 +53,14 @@
   <!-- 스티커 (prd.md F15, newtab/sticker-view.js): 붙인 스티커가 놓이는 층 + 오른쪽 아래 버튼 줄 위의 스티커 버튼 · 창 -->
   <div class="sticker-layer" id="sticker-layer"></div>
   <div class="sticker-dock">
+    <!-- 스티커 모두 삭제: 확인 · 되돌리기 없이 붙인 스티커를 모두 지운다 (prd.md F15) -->
+    <button class="dock-btn" id="sticker-clear" type="button" aria-label="붙인 스티커 모두 삭제" data-label="스티커 모두 삭제" aria-disabled="true">
+      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+        <path d="M4 7h16M9.5 7V4.8a.8.8 0 0 1 .8-.8h3.4a.8.8 0 0 1 .8.8V7"/>
+        <path d="M6 7l.9 12.2A2 2 0 0 0 8.9 21h6.2a2 2 0 0 0 2-1.8L18 7"/>
+        <path d="M10 11v6M14 11v6"/>
+      </svg>
+    </button>
     <button class="dock-btn" id="sticker-open" type="button" aria-label="스티커 붙이기" data-label="스티커"
             aria-haspopup="dialog" aria-expanded="false" aria-controls="sticker-tray">
       <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">

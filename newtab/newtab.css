@@ -3915,13 +3915,15 @@ html.orbit-mode { overflow: hidden; }
 
 /* ───────── 스티커 (prd.md F15, newtab/sticker-view.js) ───────── */
 /* 스티커 버튼: 오른쪽 아래 버튼 줄 바로 위 — 기본 테마는 모드 전환 버튼(52px, right 22 · bottom 22) 위 가운데 */
-.sticker-dock { position: fixed; right: 25px; bottom: 86px; z-index: 20; display: grid; }
+.sticker-dock { position: fixed; right: 25px; bottom: 86px; z-index: 20; display: flex; align-items: center; gap: 10px; } /* 스티커 모두 삭제 → 스티커 버튼 */
 /* 모드 전환 버튼이 없는 테마는 스티커 버튼이 그 자리로 — 버튼 줄 맨 오른쪽, 같은 높이 (사용자 결정, 2026-12-10)
  * 모드 전환 버튼(52px, right 22 · bottom 22)의 가운데에 46px 버튼을 맞추면 right 25 · bottom 25 = 버튼 줄과 같은 줄 */
 :root[data-skin]:not([data-skin="default"]) .sticker-dock { right: 25px; bottom: 25px; }
 /* 영지방명록은 버튼 줄이 액자 안쪽으로 들어와 있어서(right 40) 그 오른쪽 끝을 스티커에게 비켜 준다 */
 :root[data-skin="guestbook"]:not([data-skin="default"]) .sticker-dock { right: 40px; bottom: 26px; } /* 위 규칙보다 앞서게 같은 무게 */
-:root[data-skin="guestbook"] .dock { right: 101px; } /* 스티커(46px) + 다른 테마와 같은 15px 간격 */
+/* 버튼 줄 오른쪽 끝에 스티커 모두 삭제 · 스티커(46 + 10 + 46px)가 들어오므로 나머지 버튼을 그만큼 왼쪽으로 + 같은 15px 간격 (사용자 결정, 2026-12-10) */
+:root[data-skin]:not([data-skin="default"]) .dock { right: 142px; }
+:root[data-skin="guestbook"]:not([data-skin="default"]) .dock { right: 157px; }
 /* 버튼 줄에 같이 놓이면 스티커 창은 옆(버튼 줄 위를 덮음) 대신 위로 — 테마 창과 같은 방향 */
 :root[data-skin]:not([data-skin="default"]) .sticker-tray { right: 0; bottom: calc(100% + 14px); }
 .sticker-dock:has(.sticker-tray:not([hidden])) .dock-btn::after { display: none; }
@@ -3990,7 +3992,7 @@ html.orbit-mode { overflow: hidden; }
   user-select: none;
   filter: drop-shadow(0 6px 10px rgba(0, 0, 0, 0.28));
   transform: rotate(var(--rot, 0deg)); /* 기울기 (sticker-view.js가 --rot을 스티커마다) */
-  transition: filter 0.2s, transform 0.15s;
+  transition: filter 0.2s, transform 0.15s, opacity 0.15s;
 }
 .sticker img { display: block; width: 100%; height: auto; pointer-events: none; }
 .sticker.just-added { animation: sticker-in 0.3s cubic-bezier(0.2, 1.4, 0.4, 1); }
@@ -4023,6 +4025,12 @@ html.orbit-mode { overflow: hidden; }
 .sticker:is(:hover, :focus-within) .sticker-del { opacity: 1; transform: none; pointer-events: auto; }
 .sticker.dragging .sticker-del { opacity: 0; pointer-events: none; }
 .sticker-del:hover { background: #b23a3a; }
+/* 끌어서 스티커 버튼 위에 오면: 버튼은 붉게 빛나고 스티커는 작고 흐리게 — 놓으면 지워진다 (사용자 결정, 2026-12-10) */
+#sticker-open.trash-hot { color: #fff; background: linear-gradient(#c94a4a, #c94a4a) padding-box, linear-gradient(#ff8a8a, #b23a3a) border-box; box-shadow: var(--shadow), 0 0 0 4px rgba(201, 74, 74, 0.3), 0 0 22px rgba(201, 74, 74, 0.6); transform: scale(1.14); }
+#sticker-open.trash-hot::after { display: none; }
+.sticker.dragging.to-trash { opacity: 0.55; transform: rotate(var(--rot, 0deg)) scale(0.7); }
+#sticker-clear[aria-disabled="true"] { opacity: 0.45; box-shadow: none; }
+#sticker-clear:not([aria-disabled="true"]):hover { color: #c94a4a; }
 .sticker-del:focus-visible { outline: 2px solid var(--accent); outline-offset: 2px; }
 /* 크기 조절 모서리 (왼쪽 위 · 왼쪽 아래 · 오른쪽 아래 — 오른쪽 위는 X): 잡는 칸은 넓게, 보이는 점은 작게 */
 .sticker-size {
