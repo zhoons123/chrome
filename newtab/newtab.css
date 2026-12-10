@@ -3933,7 +3933,7 @@ html.orbit-mode { overflow: hidden; }
   position: absolute;
   right: calc(100% + 14px);
   bottom: 0;
-  width: 330px;
+  width: 390px;
   padding: 12px;
   border: 2px solid var(--edge-line);
   border-radius: 14px;
@@ -3946,10 +3946,10 @@ html.orbit-mode { overflow: hidden; }
 .sticker-tray[hidden] { display: none; }
 .sticker-tray-title { margin: 4px 8px 10px; font-size: 13px; font-weight: 800; letter-spacing: 0.04em; color: var(--text-sub); }
 .sticker-tray-title span { display: block; margin-top: 2px; font-size: 12px; font-weight: 500; letter-spacing: 0; color: var(--text-faint); }
-/* 8장 — 2칸이면 4줄로 창이 너무 길어져 3칸으로 (사용자 결정, 2026-12-10) */
-.sticker-tray-grid { display: grid; grid-template-columns: repeat(3, 1fr); gap: 8px; }
+/* 12장 — 3칸이면 4줄로 창이 길어져 4칸 3줄로 (사용자 결정, 2026-12-10) */
+.sticker-tray-grid { display: grid; grid-template-columns: repeat(4, 1fr); gap: 8px; }
 .sticker-pick {
-  height: 104px;
+  height: 96px;
   display: grid;
   place-items: center;
   padding: 8px;

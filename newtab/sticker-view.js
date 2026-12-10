@@ -6,7 +6,7 @@
 import { el, svgEl } from '../lib/dom.js';
 import { KEYS, getValue, setValue } from '../lib/storage.js';
 
-const KINDS = [1, 2, 3, 4, 5, 6, 7, 8];
+const KINDS = [1, 2, 3, 4, 5, 6, 7, 8, 9, 10, 11, 12];
 const STICKER_WIDTH = 150; // 붙인 스티커 한 장 처음 너비 (CSS .sticker와 같게)
 const MIN_WIDTH = 60;      // 크기 조절 한계 — 너무 작으면 X · 모서리를 잡기 어렵다
 const MAX_WIDTH = 480;
