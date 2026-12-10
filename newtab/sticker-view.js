@@ -199,6 +199,7 @@ export async function setupStickers() {
     dragging = true;
     let hot = false;
     node.classList.add('dragging');
+    btn.classList.add('trash-ready'); // 끄는 동안 스티커 버튼에 "여기에 놓으면 삭제" 안내
     const setHot = (v) => {
       if (hot === v) return;
       hot = v;
@@ -219,6 +220,7 @@ export async function setupStickers() {
       dragging = false;
       const drop = hot && ev.type === 'pointerup';
       setHot(false);
+      btn.classList.remove('trash-ready');
       if (drop) { remove(s.id); return; }
       s.left = node.offsetLeft;
       s.top = node.offsetTop;

@@ -3128,6 +3128,12 @@ html.orbit-mode { overflow: hidden; }
 .drop-zone.near { scale: 1.18; color: var(--accent); box-shadow: var(--shadow), 0 0 0 4px var(--gold-glow), 0 0 26px var(--gold-glow); }
 .drop-zone.near::before { opacity: 1; animation: drop-swirl 0.9s linear infinite; }
 @keyframes drop-swirl { to { rotate: 360deg; } }
+/* 끄는 동안 "여기에 놓을 수 있어요" 안내: 버튼 둘레에 옅은 고리가 천천히 퍼졌다 사라진다 — 6시 X 버튼 · 스티커 버튼 공통 (사용자 결정, 2026-12-10) */
+@keyframes drop-hint {
+  0% { box-shadow: var(--shadow), 0 0 0 0 var(--gold-glow); }
+  70%, 100% { box-shadow: var(--shadow), 0 0 0 10px transparent; }
+}
+.drop-zone.show:not(.near) { animation: drop-hint 1.6s ease-out infinite; }
 
 /* 카드가 X 버튼 쪽으로 작아지며 빨려 들어간다 (끄는 중이라도 이 움직임은 부드럽게) */
 :is(.panel, .weather).drop-near {
@@ -3149,6 +3155,7 @@ html.orbit-mode { overflow: hidden; }
 @media (prefers-reduced-motion: reduce) {
   .drop-zone, .drop-zone::before, :is(.panel, .weather).drop-near, :is(.panel, .weather).drop-near.drop-gone { transition: none; }
   .drop-zone.near::before { animation: none; }
+  .drop-zone.show:not(.near), #sticker-open.trash-ready:not(.trash-hot) { animation: none; box-shadow: var(--shadow), 0 0 0 3px var(--gold-glow); }
   :is(.panel, .weather).drop-near { rotate: 0deg; filter: none; }
 }
 
@@ -4027,7 +4034,9 @@ html.orbit-mode { overflow: hidden; }
 .sticker-del:hover { background: #b23a3a; }
 /* 끌어서 스티커 버튼 위에 오면: 버튼은 붉게 빛나고 스티커는 작고 흐리게 — 놓으면 지워진다 (사용자 결정, 2026-12-10) */
 #sticker-open.trash-hot { color: #fff; background: linear-gradient(#c94a4a, #c94a4a) padding-box, linear-gradient(#ff8a8a, #b23a3a) border-box; box-shadow: var(--shadow), 0 0 0 4px rgba(201, 74, 74, 0.3), 0 0 22px rgba(201, 74, 74, 0.6); transform: scale(1.14); }
-#sticker-open.trash-hot::after { display: none; }
+/* 스티커를 끄는 동안: 스티커 버튼도 6시 X 버튼처럼 옅은 고리 + 위쪽 이름표 "여기에 놓으면 삭제" (열린 패널 · 스티커 창이 있어도 보이게) */
+#sticker-open.trash-ready:not(.trash-hot) { animation: drop-hint 1.6s ease-out infinite; }
+:root body .sticker-dock #sticker-open.trash-ready::after { content: "여기에 놓으면 삭제"; display: block; opacity: 1; transform: translate(-50%, 0); font-weight: 700; }
 .sticker.dragging.to-trash { opacity: 0.55; transform: rotate(var(--rot, 0deg)) scale(0.7); }
 #sticker-clear[aria-disabled="true"] { opacity: 0.45; box-shadow: none; }
 #sticker-clear:not([aria-disabled="true"]):hover { color: #c94a4a; }
