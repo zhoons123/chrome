@@ -17,8 +17,8 @@ const KEEP_VISIBLE = 56;
  * 바깥 2px 테두리 + 안쪽 선(6px 안 · 1.5px)까지 덮도록 가장자리에서 이만큼(px).
  */
 const EDGE_GRAB = 10;
-/** 크기를 바꾸는 카드(메모)의 오른쪽 아래 모서리는 끌기 대신 크기 조절 손잡이로 남긴다 */
-const RESIZE_CORNER = 20;
+/** 크기를 바꾸는 카드(메모)의 네 모서리 손잡이(.card-resize)는 끌기 대신 크기 조절로 남긴다 (사용자 결정, 2026-12-11) */
+const RESIZE_HANDLE = '.card-resize';
 
 /** 이 점이 카드 테두리 위인지 — 스크롤바 · 크기 조절 모서리는 빼고 */
 function onGrabEdge(el, x, y) {
@@ -29,7 +29,6 @@ function onGrabEdge(el, x, y) {
   // 세로 스크롤바 위(테두리 안쪽 · 내용 오른쪽)는 스크롤에 양보
   const scrollbarLeft = el.clientLeft + el.clientWidth;
   if (dx > scrollbarLeft && dx < r.width - el.clientLeft) return false;
-  if (getComputedStyle(el).resize !== 'none' && r.width - dx < RESIZE_CORNER && r.height - dy < RESIZE_CORNER) return false;
   return dx < EDGE_GRAB || dy < EDGE_GRAB || r.width - dx < EDGE_GRAB || r.height - dy < EDGE_GRAB;
 }
 
@@ -122,7 +121,7 @@ export function makeDraggable(el, { canStart = () => true, onMove = () => {}, on
   let near = false;
 
   el.addEventListener('pointerdown', (e) => {
-    if (e.button !== 0 || e.target.closest(INTERACTIVE)) return;
+    if (e.button !== 0 || e.target.closest(INTERACTIVE) || e.target.closest(RESIZE_HANDLE)) return;
     if (!canStart(e) && !onGrabEdge(el, e.clientX, e.clientY)) return; // 제목 줄 등이 아니어도 테두리면 끈다
     const rect = el.getBoundingClientRect();
     start = { x: e.clientX, y: e.clientY, left: rect.left, top: rect.top, pointerId: e.pointerId };
@@ -134,7 +133,7 @@ export function makeDraggable(el, { canStart = () => true, onMove = () => {}, on
   el.addEventListener('pointermove', (e) => {
     // 끌기 전: 테두리 위면 잡는 손 커서로 알려 준다
     if (!start) {
-      el.classList.toggle('edge-grab', !e.target.closest(INTERACTIVE) && onGrabEdge(el, e.clientX, e.clientY));
+      el.classList.toggle('edge-grab', !e.target.closest(INTERACTIVE) && !e.target.closest(RESIZE_HANDLE) && onGrabEdge(el, e.clientX, e.clientY));
       return;
     }
     if (e.pointerId !== start.pointerId) return;

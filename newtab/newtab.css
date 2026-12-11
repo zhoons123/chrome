@@ -3167,7 +3167,7 @@ html.orbit-mode { overflow: hidden; }
   flex-direction: column;
   padding: 16px 18px 14px;
   overflow: hidden;
-  resize: both;
+  resize: none; /* 크기 조절은 네 모서리 손잡이(.card-resize, memo.js) — 사용자 결정 2026-12-11 */
   transform-origin: top left;
 }
 /* 제목은 가운데 (사용자 결정, 2026-12-07) — 압핀은 오른쪽 끝에 따로 띄워 제목이 한가운데에 오게 */
@@ -3200,6 +3200,22 @@ html.orbit-mode { overflow: hidden; }
  * 최소화: 제목 줄만 남고(높이는 제목 줄 그대로), 너비는 제목 4글자가 들어가는 만큼으로 줄인다 (사용자 결정, 2026-12-07).
  * 저장한 크기(인라인 width · height)보다 우선하고, 크기는 최대화한 뒤에만 바꾼다. 더 긴 제목은 … 로 줄인다.
  */
+/* 네 모서리 크기 조절 손잡이 (memo.js setupResize, 사용자 결정 2026-12-11): 잡는 칸 18px, 마우스를 올리면 모서리에 꺾쇠 */
+.card-resize { position: absolute; z-index: 5; width: 18px; height: 18px; touch-action: none; }
+.card-resize::after { content: ""; position: absolute; inset: 4px; border: 0 solid var(--accent); opacity: 0; transition: opacity 0.15s; }
+.card-resize-tl { top: 0; left: 0; cursor: nwse-resize; }
+.card-resize-br { right: 0; bottom: 0; cursor: nwse-resize; }
+.card-resize-tr { top: 0; right: 0; cursor: nesw-resize; }
+.card-resize-bl { bottom: 0; left: 0; cursor: nesw-resize; }
+.card-resize-tl::after { border-top-width: 2px; border-left-width: 2px; border-top-left-radius: 4px; }
+.card-resize-tr::after { border-top-width: 2px; border-right-width: 2px; border-top-right-radius: 4px; }
+.card-resize-bl::after { border-bottom-width: 2px; border-left-width: 2px; border-bottom-left-radius: 4px; }
+.card-resize-br::after { border-bottom-width: 2px; border-right-width: 2px; border-bottom-right-radius: 4px; }
+.memo:hover .card-resize::after { opacity: 0.45; }
+.card-resize:hover::after, .memo.resizing .card-resize::after { opacity: 1; }
+.memo.resizing { transition: none; user-select: none; }
+.memo.minimized .card-resize { display: none; }
+@media (prefers-reduced-motion: reduce) { .card-resize::after { transition: none; } }
 .panel.memo.minimized { width: auto !important; height: auto !important; min-width: 0; min-height: 0; padding: 12px 14px; resize: none; }
 .memo.minimized .widget-head { justify-content: flex-start; gap: 4px; margin-bottom: 0; padding-bottom: 0; }
 .memo.minimized .widget-head::after, .memo.minimized .memo-body-wrap, .memo.minimized .memo-foot { display: none; }

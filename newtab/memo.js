@@ -157,7 +157,9 @@ function makeCard(memo) {
     el('header', { class: 'widget-head' }, title, closeBtn, fmtBtn, minBtn, pinBtn),
     // 내용 칸 위에 스티커 자리를 겹쳐 둔다 — 글자와 상관없이 놓이고 스크롤해도 제자리 (prd.md F15 "메모 안에 넣기", newtab/sticker-view.js)
     el('div', { class: 'memo-body-wrap' }, body, el('div', { class: 'memo-sticker-box', dataset: { memoId: memo.id } })),
-    el('footer', { class: 'memo-foot' }, emojiBtn, del));
+    el('footer', { class: 'memo-foot' }, emojiBtn, del),
+    // 네 모서리 크기 조절 손잡이 (사용자 결정, 2026-12-11 — 예전엔 CSS resize로 오른쪽 아래만)
+    ...RESIZE_CORNERS.map((c) => el('span', { class: `card-resize card-resize-${c}`, dataset: { corner: c }, 'aria-hidden': 'true' })));
   card.inert = true;
   title.value = memo.title || '';
   body.value = memo.body || '';
@@ -191,6 +193,7 @@ function makeCard(memo) {
   setupPin(memo);
   setupMinimize(memo);
   setupDrag(memo);
+  setupResize(memo);
   resizeObserver.observe(card);
   bringToFront(memo.id);
   // 스티커가 이 메모의 자리를 찾아 들어오게 (sticker-view.js)
@@ -369,7 +372,63 @@ function setupDrag(memo) {
   });
 }
 
-/** CSS resize로 바뀐 크기를 메모마다 저장 */
+/**
+ * 네 모서리 손잡이로 크기 조절 — 잡은 모서리만 움직이고 맞은편 모서리는 제자리 (사용자 결정, 2026-12-11).
+ * 최소 크기는 CSS의 min-width · min-height(250), 화면 밖으로는 커지지 않는다. 크기 저장은 ResizeObserver(onResize)가.
+ */
+const RESIZE_CORNERS = ['tl', 'tr', 'bl', 'br'];
+function setupResize(memo) {
+  const { card } = cards.get(memo.id);
+  card.querySelectorAll('.card-resize').forEach((handle) => {
+    handle.addEventListener('pointerdown', (e) => {
+      if (e.button !== 0 || memo.min) return;
+      e.preventDefault();
+      e.stopPropagation();
+      bringToFront(memo.id);
+      const corner = handle.dataset.corner;
+      const cs = getComputedStyle(card);
+      const minW = parseFloat(cs.minWidth) || 0;
+      const minH = parseFloat(cs.minHeight) || 0;
+      const start = { x: e.clientX, y: e.clientY, left: card.offsetLeft, top: card.offsetTop, w: card.offsetWidth, h: card.offsetHeight };
+      const right = start.left + start.w;
+      const bottom = start.top + start.h;
+      handle.setPointerCapture(e.pointerId);
+      card.classList.add('resizing');
+      const move = (ev) => {
+        const dx = ev.clientX - start.x;
+        const dy = ev.clientY - start.y;
+        let { left, top } = start;
+        let w;
+        let h;
+        if (corner.includes('l')) { w = Math.min(Math.max(minW, start.w - dx), right); left = right - w; }
+        else w = Math.min(Math.max(minW, start.w + dx), window.innerWidth - start.left);
+        if (corner.includes('t')) { h = Math.min(Math.max(minH, start.h - dy), bottom); top = bottom - h; }
+        else h = Math.min(Math.max(minH, start.h + dy), window.innerHeight - start.top);
+        card.style.width = `${Math.round(w)}px`;
+        card.style.height = `${Math.round(h)}px`;
+        card.style.left = `${Math.round(left)}px`;
+        card.style.top = `${Math.round(top)}px`;
+        card.style.right = 'auto';
+      };
+      const end = () => {
+        handle.removeEventListener('pointermove', move);
+        handle.removeEventListener('pointerup', end);
+        handle.removeEventListener('pointercancel', end);
+        card.classList.remove('resizing');
+        // 왼쪽 · 위 모서리로 바꾸면 자리도 바뀐다 — 고정한 메모면 새 자리를 고정 위치로
+        if (memo.pin && (card.offsetLeft !== start.left || card.offsetTop !== start.top)) {
+          memo.pin = { left: card.offsetLeft, top: card.offsetTop };
+          saveNow();
+        }
+      };
+      handle.addEventListener('pointermove', move);
+      handle.addEventListener('pointerup', end);
+      handle.addEventListener('pointercancel', end);
+    });
+  });
+}
+
+/** 모서리 손잡이로 바뀐 크기를 메모마다 저장 */
 function onResize(entries) {
   for (const entry of entries) {
     const card = entry.target;
