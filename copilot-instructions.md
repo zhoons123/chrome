@@ -32,7 +32,7 @@
 
 ## 화면 (새 탭)
 - 색은 CSS 변수로 두고, 새 탭의 다크 모드는 `:root[data-theme="dark"]`에서 변수만 바꾼다. 테마 값은 `newtab/theme-init.js`(`window.loaTheme`)만 다룬다.
-- 배경 이미지는 원본(라이트 = `images/bern-*.png`, 다크 = `images/petrania-*.png`)을 창 너비에 맞춰(`100% auto`) 보여 준다 — 위아래는 조금 잘릴 수 있고, 남는 위아래 가장자리는 같은 사진을 흐리게 (사용자 결정, 2026-12-07). 기본 테마는 라이트 모드.
+- 배경 이미지는 원본(라이트 = `images/bern-*.webp`, 다크 = `images/petrania-*.webp`)을 창 너비에 맞춰(`100% auto`) 보여 준다 — 위아래는 조금 잘릴 수 있고, 남는 위아래 가장자리는 같은 사진을 흐리게 (사용자 결정, 2026-12-07). 기본 테마는 라이트 모드.
 - 어떤 사진을 쓸지는 `lib/scene.js`의 `pickScene(날씨, 시각)`이 정하고(prd.md F1 "배경 장면 규칙"), `newtab/background.js`가 적용한다. 규칙을 바꿀 때는 PRD 표와 `scene.js`를 같이 고친다.
 - 날씨 효과는 `newtab/weather-fx.js`의 `setWeatherEffect()`만 쓴다. 맑음 · 구름 조금 · 흐림은 효과 없음. 기본 테마(`data-skin="default"`)에서만 그린다 — 다른 테마면 `apply()`가 끄고, `data-skin`이 바뀌면 `MutationObserver`로 다시 판단 (사용자 결정, 2026-12-10).
 - 검색창은 처음에 숨기고 **마우스 누적 이동 거리 40px 이상**일 때 `.show` 클래스로 나타낸다. **키보드 트리거는 넣지 않는다.** 등장 효과는 CSS만: 입력칸 · 돋보기가 `--reveal`(0.5초) 동안 투명도 · 위치 · 흐림이 풀리고, 같은 시간 안에 `.search-smoke`의 연기 조각(`--smoke` = `--accent`)이 위 줄부터 피었다 사라진다 (`--puff` = `--reveal` − `--sweep`). 흐림 · 투명은 `.search`가 아니라 입력칸 · 돋보기에만 건다 (`.search`에 걸면 연기까지 흐려짐).
@@ -75,7 +75,7 @@
 - 림레이크(`data-skin="rimlake"`)도 같은 방식 — 라이트, 난초 분홍 `%239e3f80` · 모서리 `%23d3a2c4` (사용자 결정, 2026-12-10).
 - 카다룸(`data-skin="kadarum"`)도 벨리오나르와 같은 방식 — 라이트, 바다 파랑 `%231b6f94` · 모서리 `%238fbccf` (사용자 결정, 2026-12-10).
 - 벨리오나르(`data-skin="belionar"`)만 밝은 사진이라 `SKIN_THEME`이 light — `--bg-light-image`(!important)와 라이트 변수만 자수정 보라로(`%236a4fa3` · 모서리 `%23a596c8`), 모드 전환 버튼 숨김 (사용자 결정, 2026-12-10).
-- 쿠르잔 · 레퀴엠 · 카단&카멘(`data-skin="kurzan|requiem|kadan"`, 레퀴엠 에메랄드 `%235fd3a8` · 카단&카멘 청보라 `%238f9cff`, 사진 `images/kadan-kamen.png`)은 기본 테마의 다크 디자인 그대로 — `theme-init.js`의 `SKIN_THEME`이 `data-theme`을 dark로 두고, CSS는 `--bg-dark-image`(background.js의 인라인 값보다 앞서게 `!important`) · 색 변수 · SVG 마름모 색만 바꾼다(쿠르잔 용암 주황 `%23e07a48`). 모드 전환 버튼은 숨김. 사진은 CC BY-NC-SA(Smilegate) — 출처는 `images/CREDITS.md` (사용자 결정, 2026-12-09).
+- 쿠르잔 · 레퀴엠 · 카단&카멘(`data-skin="kurzan|requiem|kadan"`, 레퀴엠 에메랄드 `%235fd3a8` · 카단&카멘 청보라 `%238f9cff`, 사진 `images/kadan-kamen.webp`)은 기본 테마의 다크 디자인 그대로 — `theme-init.js`의 `SKIN_THEME`이 `data-theme`을 dark로 두고, CSS는 `--bg-dark-image`(background.js의 인라인 값보다 앞서게 `!important`) · 색 변수 · SVG 마름모 색만 바꾼다(쿠르잔 용암 주황 `%23e07a48`). 모드 전환 버튼은 숨김. 사진은 CC BY-NC-SA(Smilegate) — 출처는 `images/CREDITS.md` (사용자 결정, 2026-12-09).
 - 테마는 `<html data-skin="default|guestbook">`. `theme-init.js`가 `localStorage`(`loa-newtab-skin`)에서 첫 화면 전에 넣고, 영지방명록이면 `data-theme`을 light로 둔다(기본 테마의 라이트/다크 선택 `loa-newtab-theme`은 따로 남음). 바꾸기는 `window.loaTheme.setSkin(id)`만.
 - 버튼 `#skin-open`(`.dock-btn`, 설정 오른쪽 · 모드 전환 왼쪽 `.skin-wrap` 안, 팔레트 아이콘, 이름표 "테마") → `#skin-pop`(`newtab/skin-view.js`의 `setupSkinPicker()`), 항목 `.skin-item[aria-pressed]` · 미리 보기 `.skin-thumb-*`. 바깥 클릭 · Esc로 닫힘.
 - 랜덤 테마 (사용자 결정, 2026-12-11): `theme-init.js`가 `localStorage`의 `loa-newtab-random`(`{ on, picks }`)을 읽어 켜져 있으면 `picks` 중 하나를 같은 확률로 뽑고, `default`면 라이트 · 다크도 반반 — **이 탭에만**(`tabSkin` · `tabTheme`, 저장하지 않음). `setSkin()`(직접 고름)은 뽑힌 값을 지우고 저장, `set()`(모드 전환)은 `tabTheme`만 지운다. 바꾸기는 `window.loaTheme.setRandom({ on, picks })`만(끌 때도 picks는 남김). 화면은 `skin-view.js` — 테마 창 머리 오른쪽 `#skin-random`(켜져 있으면 `aria-pressed`) → 고르는 중(`.skin-pop.picking`, 항목은 `label.skin-item.picking` + 금테 체크박스 `.skin-random-check`, 눌러도 테마는 안 바뀜) + `#skin-random-ok`(하나도 없으면 disabled) · `#skin-random-cancel`(= 랜덤 끄기). Esc는 고르기부터 접고, 바깥 클릭은 저장 없이 닫음.

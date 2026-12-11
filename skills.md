@@ -100,11 +100,11 @@
    - 라이트 모드(베른): `clear-day` · `cloudy-day` · `sunset` · `clear-evening` · `cloudy-night`
    - 다크 모드(페트라니아): `day` · `night`
    - `tone`: 어두운 사진이면 `'dark'` (라이트 모드에서 글자 그림자가 어두워짐)
-2. 원본을 줄이거나 자르지 않고 그대로 쓴다 (사용자 결정)
+2. 원본을 줄이거나 자르지 않고, 크기 그대로 **WebP 품질 90**으로 바꿔 넣는다 (사용자 결정 — 2026-12-11부터 PNG 대신 WebP, 화질은 거의 같고 용량은 약 1/10)
 3. 기본 장면을 바꿨다면 `newtab/newtab.css` 맨 위 `:root`의 두 줄도 같은 파일로 맞춘다 (첫 화면 깜빡임 방지)
    ```css
-   --bg-light-image: url('../images/bern-clear-day.png');
-   --bg-dark-image: url('../images/petrania-night.png');
+   --bg-light-image: url('../images/bern-clear-day.webp');
+   --bg-dark-image: url('../images/petrania-night.webp');
    ```
    - 사진은 창 너비에 맞춰(`100% auto`) 넣고 (위아래는 조금 잘릴 수 있음), 창 비율이 달라 남는 위아래 가장자리는 같은 사진을 흐리게 깔아 채운다 (`.bg-layer::before` / `::after`)
 4. 글자가 잘 보이는지 확인. 안 보이면 `newtab.css`의 `--overlay`(배경 위 덮개) 투명도만 조절한다
