@@ -4470,6 +4470,8 @@ html.orbit-mode { overflow: hidden; }
 .wm-section-title { margin: 0 0 10px; font-size: 15px; font-weight: 800; color: var(--title); }
 .wm-week { display: grid; grid-template-columns: repeat(7, minmax(0, 1fr)); gap: 10px; margin: 0; padding: 0; list-style: none; }
 .wm-day {
+  width: 100%;
+  height: 100%;
   display: grid;
   justify-items: center;
   gap: 6px;
@@ -4477,9 +4479,15 @@ html.orbit-mode { overflow: hidden; }
   border: 2px solid var(--edge-line);
   border-radius: 14px;
   background: var(--card);
+  color: var(--text);
+  font: inherit;
   text-align: center;
+  cursor: pointer;
 }
-.wm-day.today { box-shadow: 0 0 0 2px var(--gold-glow); background: linear-gradient(var(--accent-soft), var(--accent-soft)), var(--card); }
+/* 카드를 누르면 위 상세창이 그 날짜로 — 지금 보고 있는 날짜 카드 강조 (사용자 결정, 2026-12-11) */
+.wm-day:hover { box-shadow: 0 0 12px var(--gold-glow); }
+.wm-day[aria-pressed="true"] { box-shadow: 0 0 0 2px var(--gold-glow); background: linear-gradient(var(--accent-soft), var(--accent-soft)), var(--card); border-color: var(--accent); }
+.wm-day:focus-visible { outline: 2px solid var(--accent); outline-offset: 2px; }
 .wm-day-head { display: grid; gap: 1px; }
 .wm-day-name { font-size: 15px; font-weight: 800; }
 .wm-day.sun .wm-day-name { color: #d23f3f; }

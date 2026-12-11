@@ -14,6 +14,7 @@ const WEEKDAYS = ['일', '월', '화', '수', '목', '금', '토'];
 const $ = (id) => document.getElementById(id);
 let ctx = null;   // { getCache, icon, refresh } — weather-view.js가 넘겨줌
 let refs = null;  // 한 번 만든 머리 · 지역 창 · 본문 칸
+let selected = null; // 상세창에 보이는 날짜("2026-12-13") — 없으면 오늘. 날짜 카드를 누르면 바뀐다 (사용자 결정, 2026-12-11)
 
 const degree = (n) => (n == null ? '-' : `${n}°`);
 const hm = (min) => (min == null ? '-' : `${String(Math.floor(min / 60)).padStart(2, '0')}:${String(min % 60).padStart(2, '0')}`);
@@ -140,21 +141,28 @@ async function refresh() {
   }
 }
 
-/** 오늘 크게 */
-function todayCard(w) {
-  const kind = weatherKind(w.code);
-  return el('section', { class: 'wm-today', 'aria-label': '오늘 날씨' },
-    el('span', { class: 'wm-today-icon', 'aria-hidden': 'true' }, ctx.icon(kind, w.isDay)),
+/**
+ * 위 상세창 — 고른 날짜의 예보. 날짜는 "12/13"처럼 월/일 숫자 (사용자 결정, 2026-12-11)
+ * 오늘은 지금 날씨(아이콘 · 기온), 다른 날은 그날 예보 아이콘 · 최고 기온을 크게
+ */
+function detailCard(w, d) {
+  const isToday = !d || d.date === kstDateKey();
+  const day = d || { min: w.min, max: w.max, rainChance: w.rainChance, sunriseMin: w.sunriseMin, sunsetMin: w.sunsetMin };
+  const kind = weatherKind(isToday ? w.code : d.code);
+  const [, m, dd] = String(d?.date || kstDateKey()).split('-').map(Number);
+  const date = `${m}/${dd}`;
+  return el('section', { class: 'wm-today', 'aria-label': `${date} 날씨`, 'aria-live': 'polite' },
+    el('span', { class: 'wm-today-icon', 'aria-hidden': 'true' }, ctx.icon(kind, isToday ? w.isDay : true)),
     el('div', { class: 'wm-today-main' },
-      el('span', { class: 'wm-today-label' }, '지금'),
-      el('strong', { class: 'wm-today-temp' }, degree(w.temp)),
-      el('span', { class: 'wm-today-kind' }, WEATHER_LABELS[kind])),
+      el('span', { class: 'wm-today-label' }, date),
+      el('strong', { class: 'wm-today-temp', title: isToday ? '지금 기온' : '예상 최고 기온' }, degree(isToday ? w.temp : day.max)),
+      el('span', { class: 'wm-today-kind' }, isToday ? WEATHER_LABELS[kind] : `${WEATHER_LABELS[kind]} · 예상 최고`)),
     el('dl', { class: 'wm-today-facts' },
-      fact('최저', degree(w.min), 'wm-min'),
-      fact('최고', degree(w.max), 'wm-max'),
-      fact('강수확률', w.rainChance == null ? '-' : `${w.rainChance}%`),
-      fact('일출', hm(w.sunriseMin)),
-      fact('일몰', hm(w.sunsetMin))));
+      fact('최저', degree(day.min), 'wm-min'),
+      fact('최고', degree(day.max), 'wm-max'),
+      fact('강수확률', day.rainChance == null ? '-' : `${day.rainChance}%`),
+      fact('일출', hm(day.sunriseMin ?? (isToday ? w.sunriseMin : null))),
+      fact('일몰', hm(day.sunsetMin ?? (isToday ? w.sunsetMin : null)))));
 }
 const fact = (name, value, cls = '') => el('div', { class: `wm-fact ${cls}` }, el('dt', {}, name), el('dd', {}, value));
 
@@ -175,7 +183,16 @@ function weekCards(days) {
     const name = d.date === today ? '오늘' : d.date === tomorrow ? '내일' : `${WEEKDAYS[weekday]}요일`;
     const left = d.min == null ? 0 : ((d.min - lo) / span) * 100;
     const width = d.min == null || d.max == null ? 0 : Math.max(4, ((d.max - d.min) / span) * 100);
-    list.append(el('li', { class: `wm-day${d.date === today ? ' today' : ''}${weekday === 0 ? ' sun' : ''}${weekday === 6 ? ' sat' : ''}` },
+    // 카드를 누르면 위 상세창이 그 날짜로 (어느 카드든 같게)
+    const isOn = d.date === (selected || today);
+    list.append(el('li', {}, el('button', {
+      class: `wm-day${d.date === today ? ' today' : ''}${weekday === 0 ? ' sun' : ''}${weekday === 6 ? ' sat' : ''}`,
+      type: 'button',
+      'aria-pressed': String(isOn),
+      'data-date': d.date,
+      title: `${label} 예보 보기`,
+      onclick: () => pickDay(d.date),
+    },
       el('div', { class: 'wm-day-head' },
         el('strong', { class: 'wm-day-name' }, name),
         el('span', { class: 'wm-day-date' }, label.split(' ')[0])),
@@ -186,7 +203,7 @@ function weekCards(days) {
         el('span', { class: 'wm-min' }, degree(d.min))),
       el('span', { class: 'wm-bar', 'aria-hidden': 'true' },
         el('span', { class: 'wm-bar-fill', style: `left:${left.toFixed(1)}%;width:${Math.min(100 - left, width).toFixed(1)}%` })),
-      el('span', { class: 'wm-day-rain', title: '강수확률' }, `☂ ${d.rainChance == null ? '-' : `${d.rainChance}%`}`)));
+      el('span', { class: 'wm-day-rain', title: '강수확률' }, `☂ ${d.rainChance == null ? '-' : `${d.rainChance}%`}`))));
   });
   return el('section', { class: 'wm-week-wrap', 'aria-label': '7일 날씨' },
     el('h3', { class: 'wm-section-title' }, '7일 예보'), list);
@@ -203,14 +220,25 @@ function draw() {
     return;
   }
   const days = Array.isArray(w.days) ? w.days.slice(0, 7) : [];
+  if (selected && !days.some((d) => d.date === selected)) selected = null; // 날짜가 넘어가 목록에서 빠졌으면 오늘로
+  const today = kstDateKey();
+  const pick = days.find((d) => d.date === (selected || today)) || null;
   replaceChildren(refs.content,
-    todayCard(w),
+    detailCard(w, pick),
     days.length ? weekCards(days) : el('p', { class: 'wm-empty' }, '7일 예보를 불러오는 중이에요 — 새로고침을 눌러 보세요'));
 }
 
-/** 위젯의 날짜 · 기온 줄을 누르면 */
+/** 날짜 카드를 눌렀을 때 — 상세창을 그 날짜로 다시 그리고, 포커스는 누른 카드에 그대로 */
+function pickDay(date) {
+  selected = date === kstDateKey() ? null : date;
+  draw();
+  refs.content.querySelector(`.wm-day[data-date="${CSS.escape(date)}"]`)?.focus({ preventScroll: true });
+}
+
+/** 위젯의 날짜 · 기온 줄을 누르면 — 상세창은 늘 오늘부터 */
 export function openWeatherModal(context) {
   ctx = context;
+  selected = null;
   if (!refs) build();
   draw();
   if (!refs.dialog.open) refs.dialog.showModal();
