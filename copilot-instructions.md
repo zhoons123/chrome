@@ -143,7 +143,7 @@
 
 ## 경매장 검색 (prd.md F17)
 - API는 `lib/loa-api.js`의 `getAuctionOptions()` · `searchAuctionItems(query, page)`(`toAuctionBody()`가 조건 → 본문). 지금 매물만 오고 날짜별 기록이 없어 그래프는 없다.
-- 관심 조건 · 가장 싼 즉시 구매가 캐시 · 목표가는 `lib/auction.js`만 (`KEYS.AUCTION_WATCH` · `KEYS.CACHE_AUCTION` · `KEYS.CACHE_AUCTION_OPTIONS`). 조건은 `cleanQuery()`로 빈 값을 빼 저장하고 같은 조건은 `queryKey()`로 비교, 이름은 `queryLabel()`. 최대 10개, 순서대로 하나씩(조건 하나에 1회).
+- 관심 조건 · 가장 싼 즉시 구매가 캐시 · 목표가는 `lib/auction.js`만 (`KEYS.AUCTION_WATCH` · `KEYS.CACHE_AUCTION` · `KEYS.CACHE_AUCTION_OPTIONS`). 전체 분류는 `searchAny()`가 분류 없이 한 번 → HTTP 400이면 큰 분류마다 같은 페이지를 받아 합쳐 정렬(`anyCategoryOk`로 기억, 사용자 결정 2026-12-11). 조건은 `cleanQuery()`로 빈 값을 빼 저장하고 같은 조건은 `queryKey()`로 비교, 이름은 `queryLabel()`. 최대 10개, 순서대로 하나씩(조건 하나에 1회).
 - 화면은 `newtab/auction-view.js`(패널, 거래소와 같은 `.mk-row` 줄) · `newtab/auction-modal.js`(`#auction-modal`, 거래소 모달의 `.mm-*` 액자 · 머리 · 별 · 새로고침을 그대로). 저장은 모달이 직접 하지 않고 패널의 `modalActions`로만. 체험 모드는 `lib/demo.js`의 `createDemoAuctionStore()`(샘플 옵션 · 매물 30개, 저장 · 알림 없음).
 - 목표가 알림은 서비스 워커만 — 거래소와 같은 30분 알람 `market-refresh`에서 `refreshAuction()` → `takeReachedAuctionTargets()`, 새 탭은 `loa-auction-targets` 메시지. 설정은 거래소와 같은 `settings.marketAlert` · `pageBanner`.
 - 위젯 버튼 순서 (사용자 결정, 2026-12-11): 위 `#quick` = 원정대 숙제 · 오늘의 일정 · 거래소 시세 · 경매장 검색, 이번 주 밸패 버튼은 검색창 밑 `.below-search-row` 맨 왼쪽(날씨 왼쪽). `panels.js`의 바깥 클릭은 `.quick` 밖 위젯 버튼(`.quick-btn[data-panel]`)도 안쪽으로 본다.
