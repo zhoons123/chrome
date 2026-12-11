@@ -92,6 +92,12 @@
 
 - 메모 안 스티커 (사용자 결정, 2026-12-11): 메모 카드는 내용 칸을 `.memo-body-wrap`으로 감싸고 그 위에 `.memo-sticker-box[data-memo-id]`(pointer-events: none — 글자 클릭은 내용 칸으로)를 겹친다. 메모 안 스티커는 `s.memo` = 메모 id, `left` · `top`은 그 칸 기준, `outWidth` = 들어가기 전 너비. 끄는 동안은 어느 스티커든 `.sticker-drag-layer`(z-index 900, 메모 카드가 overflow: hidden이라)로 옮기고, 커서 밑의 열린 메모 내용 칸(`boxUnder()` — 맨 앞 메모)에 `.sticker-target`, 끄는 스티커는 `setPreview()`가 `.to-memo` + 인라인 `scale`(= `fitWidth()` / 지금 너비) · `translate`(커서 자리가 그대로 남게 (1 − k) × (잡은 점 − 가운데))로 미리 작아지고 그림이 흔들리며(`sticker-pull`), 놓으면 `dropInto()`의 쏙 효과가 그 모양에서 이어 받는다(사용자 결정 2026-12-11), 놓으면 `dropInto()` — 다른 곳에서 왔으면 내용 칸 너비의 `FIT_RATIO`(40%)까지 작아지며 WAAPI로 쏙(+ 칸에 `.sticker-gulp`), 같은 메모 안 이동은 효과 없이. 메모 안 스티커가 내용 칸 밖으로 나가는 순간 `popOut()`이 `outWidth`로 툭. 메모 안 크기 한계는 `MIN_IN_MEMO` 28px ~ 칸 너비(`limitsOf()`), 좌표 계산은 `originOf()` · `hostSize()`로 칸 기준. 메모 카드는 만들 때 `loa-memo-card`, 지울 때 `loa-memo-removed` 이벤트를 보내고 sticker-view.js가 듣는다(지운 메모의 스티커는 함께 삭제). "스티커 모두 삭제"는 메모 밖 스티커만. 움직임 줄이기면 효과 없이.
 
+## 처음 설치 안내 · 단축키 도움말 (prd.md F18)
+- `newtab/help-view.js`의 `setupHelp({ openOptions })`. 두 창 모두 캐릭터 상세 모달 액자(`.char-modal`)를 그대로 쓰고 크기만 `.help-modal` · `.onboarding`으로 (사용자 결정, 2026-12-11).
+- 처음 안내 `#onboarding`: `KEYS.ONBOARDED`가 없을 때만 새 탭을 열면 한 번. 4장은 `STEPS` — 아이콘은 화면 버튼의 SVG를 `cloneNode`로 빌림(첫 장은 확장 프로그램 아이콘). 어떻게 닫든(끝 · 건너뛰기 · × · Esc · 바깥) `close` 이벤트에서 본 것으로 저장. ← / → 로 넘김.
+- 단축키 도움말 `#help-dialog`: 버튼 `#help-open`(`.dock` 맨 왼쪽, 이름표 "도움말") 또는 `?` 키(입력칸 · 다른 dialog가 열려 있으면 무시). 목록은 `SHORTCUTS` 한 곳만 — 조작을 바꾸면 여기도 고친다. 키는 `<kbd>`. "처음 안내 다시 보기" = `#help-onboarding`.
+- 두 창의 Esc는 `stopPropagation`으로 뒤 패널을 닫지 않는다. 움직임 줄이기면 넘김 효과 없음.
+
 ## 모두 닫기 (prd.md 4장)
 - `newtab/close-all.js`의 `setupCloseAll()`. 버튼 `#close-all`(`.dock-btn`, 설정 왼쪽, 이름표 "모두 닫기")을 누르면 `document`에 `loa-close-all` 이벤트만 보낸다 — 닫기는 각 모듈이 듣고 자기 규칙대로: `panels.js`(열린 패널 모두 `hide()`, 고정이면 `pins[id].closed = true`) · `memo.js`(열린 메모 모두 `hide()`, 고정이면 `pin.closed`) · `weather-view.js`(`setWeatherHidden(true)`). 끌어서 끄기(6시 X)와 같은 규칙. 떠 있는 카드가 없으면 버튼에 `aria-disabled` — `.panel.open`(메모 카드 포함) · `#weather:not(.off)`를 `MutationObserver`로 지켜봄 (사용자 결정, 2026-12-10).
 - 다시 열기: 닫기 전 `snapshot()`(패널 · 메모의 id와 `offsetLeft/Top` — 등장 transform을 빼고 잼, z-index 순서 · 날씨 켜짐)을 이 탭 메모리에만 두고 버튼은 `data-mode="reopen"`(이름 "다시 열기", 아이콘 `.ca-icon-reopen` — 카드 + 되돌리는 화살표). 한 번 더 누르면 `loa-reopen-all`(detail = 그 기억) → 패널 `show()` + 고정 안 한 패널은 `place()` · 메모 `show()` + `clampPosition()` · 날씨 `setWeatherHidden(false)`. 그사이 카드를 직접 열면 기억을 지우고 "모두 닫기"로. SVG 아이콘은 `.hidden` 속성이 없어 `toggleAttribute('hidden')`로 바꾼다.

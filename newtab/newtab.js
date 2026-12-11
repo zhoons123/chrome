@@ -33,6 +33,7 @@ import { setupMarket } from './market-view.js';
 import { setupAuction } from './auction-view.js';
 import { setupCharacterModal, openCharacterModal, openRosterModal, refreshCharacterModal } from './character-modal.js';
 import { setupPatchModal, openPatchModal } from './patch-modal.js';
+import { setupHelp } from './help-view.js';
 
 const $ = (id) => document.getElementById(id);
 
@@ -642,6 +643,7 @@ function init() {
   setupAuction();
   setupCharacterModal();
   setupPatchModal();
+  setupHelp({ openOptions }); // 처음 설치 안내 · 단축키 도움말 (prd.md F18)
 
   // 남은 시간 표시는 30초마다 갱신
   setInterval(drawSchedule, 30 * 1000);

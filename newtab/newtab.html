@@ -150,6 +150,14 @@
   </nav>
 
   <nav class="dock" aria-label="메뉴">
+    <!-- 단축키 도움말 (prd.md F18, newtab/help-view.js): 동그라미 속 ?, ? 키로도 열림 -->
+    <button class="dock-btn" id="help-open" type="button" aria-label="단축키 도움말 (?)" data-label="도움말" aria-haspopup="dialog">
+      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+        <circle cx="12" cy="12" r="9"/>
+        <path d="M9.4 9.3a2.7 2.7 0 0 1 5.2 1c0 1.8-2.6 2.3-2.6 4"/>
+        <circle cx="12" cy="17.4" r="0.6" fill="currentColor"/>
+      </svg>
+    </button>
     <!-- 모두 닫기 ↔ 다시 열기 (newtab/close-all.js): 닫기 = 겹친 카드 두 장 + 앞 카드의 X, 다시 열기 = 카드 두 장 + 되돌리는 화살표 -->
     <button class="dock-btn" id="close-all" type="button" aria-label="떠 있는 카드 모두 닫기" data-label="모두 닫기" data-mode="close">
       <svg class="ca-icon-close" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
@@ -519,6 +527,39 @@
     <div class="char-modal-inner" id="auction-modal-inner">
       <button class="char-modal-close" id="auction-modal-close" type="button" aria-label="닫기" title="닫기 (Esc)">×</button>
       <div class="mm-body" id="auction-modal-body"></div>
+    </div>
+  </dialog>
+
+  <!-- 단축키 도움말 (prd.md F18) — 캐릭터 상세 모달과 같은 액자 -->
+  <dialog class="char-modal help-modal" id="help-dialog" aria-labelledby="help-title">
+    <div class="char-modal-inner">
+      <button class="char-modal-close" id="help-close" type="button" aria-label="닫기" title="닫기 (Esc)">×</button>
+      <div class="hp-head">
+        <span class="hp-eyebrow">도움말</span>
+        <h2 class="hp-title" id="help-title">단축키 · 조작</h2>
+      </div>
+      <div class="hp-list" id="help-list"></div>
+      <div class="hp-foot">
+        <button class="hp-again" id="help-onboarding" type="button">처음 안내 다시 보기</button>
+      </div>
+    </div>
+  </dialog>
+
+  <!-- 처음 설치 안내 (prd.md F18) — 처음 새 탭을 열 때 한 번, 4장 -->
+  <dialog class="char-modal onboarding" id="onboarding" aria-labelledby="ob-title">
+    <div class="char-modal-inner">
+      <button class="char-modal-close" id="ob-close" type="button" aria-label="닫기" title="닫기 (Esc)">×</button>
+      <div class="ob-stage" id="ob-stage" aria-live="polite"></div>
+      <div class="ob-foot">
+        <div class="ob-dots" id="ob-dots"></div>
+        <span class="ob-count" id="ob-count"></span>
+        <div class="ob-btns">
+          <button class="ob-btn ghost" id="ob-skip" type="button">건너뛰기</button>
+          <button class="ob-btn ghost" id="ob-prev" type="button">이전</button>
+          <button class="ob-btn ghost" id="ob-settings" type="button" hidden>설정 열기</button>
+          <button class="ob-btn" id="ob-next" type="button">다음</button>
+        </div>
+      </div>
     </div>
   </dialog>
 
