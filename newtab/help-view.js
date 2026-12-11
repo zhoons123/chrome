@@ -157,8 +157,10 @@ function go(i) {
   const card = el('div', { class: `ob-slide ${dir}` },
     el('span', { class: `ob-icon${s.img ? ' ob-logo' : ''}`, 'aria-hidden': 'true' }, s.img ? el('img', { src: s.img, alt: '' }) : iconOf(s.icon)),
     s.badge ? el('span', { class: 'ob-badge' }, s.badge) : null, // 첫 장은 이름표 없이 아이콘만
-    el('h2', { class: 'ob-title', id: 'ob-title' }, s.title),
-    el('div', { class: 'ob-body' }, ...s.text.map((t) => el('p', { class: 'ob-text' }, t))));
+    // 제목과 설명은 아이콘 밑 남는 높이에 같은 간격으로 (아이콘↔제목 = 제목↔설명 = 설명↔아래 줄)
+    el('div', { class: 'ob-main' },
+      el('h2', { class: 'ob-title', id: 'ob-title' }, s.title),
+      el('div', { class: 'ob-body' }, ...s.text.map((t) => el('p', { class: 'ob-text' }, t)))));
   $('ob-stage').replaceChildren(card);
   $('ob-dots').querySelectorAll('.ob-dot').forEach((dot, n) => dot.setAttribute('aria-current', String(n === step)));
   $('ob-count').textContent = `${step + 1} / ${STEPS.length}`;

@@ -4733,8 +4733,11 @@ html.orbit-mode { overflow: hidden; }
 .onboarding .char-modal-inner { height: auto; padding: 44px 48px 30px; }
 .ob-stage { min-height: 310px; display: grid; } /* 장마다 글 길이가 달라도 액자 높이가 출렁이지 않게 */
 .ob-slide { display: flex; flex-direction: column; align-items: center; gap: 10px; text-align: center; }
-/* 설명 글은 제목과 아래 줄(점 · 버튼) 사이 남는 높이의 가운데에 */
-.ob-body { flex: 1; display: grid; align-content: center; justify-items: center; gap: 10px; padding-top: 8px; } /* 제목 밑 간격(14px)과 아래 줄 위 간격(22px)의 차이만큼 — 눈으로 보이는 위아래 여백을 같게 */
+/* 아이콘 밑 남는 높이를 아이콘↔제목 · 제목↔설명 · 설명↔아래 줄(점 · 버튼) 세 간격이 똑같이 나눠 갖는다 (사용자 결정, 2026-12-11)
+   — 아래 줄의 margin-top(22px)만큼 위 두 간격에 더해 눈으로 보이는 간격을 맞춘다 */
+.ob-main { flex: 1; align-self: stretch; display: grid; grid-template-rows: 1fr auto 1fr auto 1fr; justify-items: center; margin-top: -10px; margin-bottom: -22px; }
+.ob-main > .ob-title { grid-row: 2; margin: 0; }
+.ob-body { grid-row: 4; display: grid; justify-items: center; gap: 10px; }
 .ob-icon {
   display: grid;
   place-items: center;
@@ -4748,7 +4751,7 @@ html.orbit-mode { overflow: hidden; }
   box-shadow: 0 0 22px var(--gold-glow);
 }
 .ob-icon svg { width: 46px; height: 46px; }
-.ob-logo { border: 0; background: none; box-shadow: none; } /* 첫 장 로고는 둘레 원 없이 그림만 */
+.ob-logo { margin-bottom: 0; border: 0; background: none; box-shadow: none; } /* 첫 장 로고는 둘레 원 없이 그림만 */
 .ob-logo img { width: 92px; height: 92px; border-radius: 18px; }
 .ob-badge { font-size: 13px; font-weight: 800; color: var(--gold-ink); letter-spacing: 0.04em; }
 .ob-title { margin: 0 0 4px; font-family: var(--font-title); font-size: 26px; font-weight: 800; color: var(--title); }
