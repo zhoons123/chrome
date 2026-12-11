@@ -1,6 +1,6 @@
 {
   "manifest_version": 3,
-  "name": "ARKive",
+  "name": "ARKive - 로스트아크 대시보드",
   "version": "1.0.0",
   "description": "새 탭에서 원정대 숙제, 모험섬·필드보스 일정, 이번 주 밸런스 패치를 한눈에 보는 로스트아크 대시보드",
   "icons": {
@@ -18,7 +18,7 @@
   },
   "action": {
     "default_popup": "popup/popup.html",
-    "default_title": "ARKive"
+    "default_title": "ARKive - 로스트아크 대시보드"
   },
   "options_page": "options/options.html",
   "permissions": [
