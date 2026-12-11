@@ -251,8 +251,15 @@ export async function setupStickers() {
     ], { duration: POP_MS, easing: 'ease-out' });
   };
 
-  /** 메모 내용 칸에 넣는다. same = 같은 메모 안에서 옮긴 것(크기 그대로, 효과 없음) */
-  const dropInto = (node, s, box, ev, grab, same) => {
+  /** 메모 내용 칸에 들어갈 때의 너비 — 내용 칸 너비의 FIT_RATIO까지 (원래 더 작으면 그대로) */
+  const fitWidth = (node, box) => {
+    const fit = Math.max(MIN_IN_MEMO, Math.round(Math.min(box.clientWidth * FIT_RATIO, (box.clientHeight * 0.7) / aspectOf(node))));
+    return Math.min(node.offsetWidth, fit);
+  };
+
+  /** 메모 내용 칸에 넣는다. same = 같은 메모 안에서 옮긴 것(크기 그대로, 효과 없음)
+   *  preview = 끄는 동안 미리 작아져 있던 모양 { k, tx, ty } — 쏙 효과가 그 모양에서 이어지게 */
+  const dropInto = (node, s, box, ev, grab, same, preview = null) => {
     const r = box.getBoundingClientRect();
     const curW = node.offsetWidth;
     const ratio = aspectOf(node);
@@ -260,8 +267,7 @@ export async function setupStickers() {
     if (!same) {
       // 메모 크기에 맞게 작아진다 — 꺼낼 때 돌아갈 크기는 기억해 둔다
       s.outWidth = curW;
-      const fit = Math.max(MIN_IN_MEMO, Math.round(Math.min(box.clientWidth * FIT_RATIO, (box.clientHeight * 0.7) / ratio)));
-      w = Math.min(curW, fit);
+      w = fitWidth(node, box);
     }
     w = Math.max(MIN_IN_MEMO, Math.round(w));
     const k = w / curW;
@@ -291,11 +297,13 @@ export async function setupStickers() {
     box.classList.add('sticker-gulp');
     box.addEventListener('animationend', () => box.classList.remove('sticker-gulp'), { once: true });
     dragging = true;
+    // 끄는 동안 이미 작아져 있었으면 그 모양에서 시작한다 (크기가 튀지 않게)
+    const start = preview ? { scale: String(preview.k), translate: `${preview.tx}px ${preview.ty}px` } : { scale: '1', translate: '0px 0px' };
     node.animate([
-      { ...from, scale: '1', opacity: 1 },
-      { ...to, scale: '0.72', opacity: 0.85, offset: 0.6 },
-      { ...to, scale: '1.1', opacity: 1, offset: 0.82 },
-      { ...to, scale: '1', opacity: 1 },
+      { ...from, ...start, opacity: preview ? 0.9 : 1 },
+      { ...to, scale: '0.72', translate: '0px 0px', opacity: 0.85, offset: 0.6 },
+      { ...to, scale: '1.1', translate: '0px 0px', opacity: 1, offset: 0.82 },
+      { ...to, scale: '1', translate: '0px 0px', opacity: 1 },
     ], { duration: GULP_MS, easing: 'ease-in-out' }).finished.then(finish, finish);
   };
 
@@ -330,6 +338,28 @@ export async function setupStickers() {
       target = box;
       target?.classList.add('sticker-target');
     };
+    // 끄는 중 미리 보기: 다른 메모의 내용 칸 위면 메모에 맞는 크기까지 커서 쪽으로 작아지며 흔들린다 (사용자 결정, 2026-12-11)
+    // 커서 자리가 그대로 남도록 가운데 기준 scale에 (1 - k) × (잡은 점 − 가운데)만큼 translate를 더한다
+    let preview = null;
+    const setPreview = (box) => {
+      const want = box && !reducedMotion() && (popped || box !== fromBox);
+      if (!want) {
+        if (!preview) return;
+        preview = null;
+        node.classList.remove('to-memo');
+        node.style.scale = '';
+        node.style.translate = '';
+        return;
+      }
+      const k = Math.min(1, fitWidth(node, box) / node.offsetWidth);
+      const tx = Math.round((1 - k) * (grab.x - node.offsetWidth / 2));
+      const ty = Math.round((1 - k) * (grab.y - node.offsetHeight / 2));
+      if (preview && preview.k === k && preview.tx === tx && preview.ty === ty) return;
+      preview = { k, tx, ty };
+      node.classList.add('to-memo');
+      node.style.scale = String(k);
+      node.style.translate = `${tx}px ${ty}px`;
+    };
     const move = (ev) => {
       if (!popped && !inside(fromBox, ev)) {
         popped = true;
@@ -340,6 +370,7 @@ export async function setupStickers() {
       node.style.top = `${p.top}px`;
       setHot(overButton(ev));
       setTarget(hot ? null : boxUnder(ev));
+      setPreview(target);
     };
     const end = (ev) => {
       document.removeEventListener('pointermove', move);
@@ -349,11 +380,13 @@ export async function setupStickers() {
       dragging = false;
       const drop = hot && ev.type === 'pointerup';
       const box = target;
+      const shrunk = ev.type === 'pointerup' && box ? preview : null;
+      setPreview(null); // 미리 보기 모양을 지운다 — 메모에 넣을 때는 쏙 효과가 같은 모양(shrunk)에서 이어 받는다
       setHot(false);
       setTarget(null);
       btn.classList.remove('trash-ready');
       if (drop) { remove(s.id); return; }
-      if (box && ev.type === 'pointerup') { dropInto(node, s, box, ev, grab, !popped && box === fromBox); return; }
+      if (box && ev.type === 'pointerup') { dropInto(node, s, box, ev, grab, !popped && box === fromBox, shrunk); return; }
       if (fromBox && !popped && fromBox.isConnected) { dropInto(node, s, fromBox, ev, grab, true); return; } // 취소되면 제자리로
       // 화면에 붙인다 (화면 층은 창 왼쪽 위 기준이라 자리 그대로)
       delete s.memo;

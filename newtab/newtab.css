@@ -4049,8 +4049,13 @@ html.orbit-mode { overflow: hidden; }
   user-select: none;
   filter: drop-shadow(0 6px 10px rgba(0, 0, 0, 0.28));
   transform: rotate(var(--rot, 0deg)); /* 기울기 (sticker-view.js가 --rot을 스티커마다) */
-  transition: filter 0.2s, transform 0.15s, opacity 0.15s;
+  transition: filter 0.2s, transform 0.15s, opacity 0.15s, scale 0.3s cubic-bezier(0.3, 1.25, 0.5, 1), translate 0.3s cubic-bezier(0.3, 1.25, 0.5, 1);
 }
+/* 끄는 중 메모 내용 칸 위: 메모 크기까지 작아지며(scale · translate는 sticker-view.js가) 빨려 들듯 흔들림 (사용자 결정, 2026-12-11) */
+.sticker.dragging.to-memo { opacity: 0.92; filter: drop-shadow(0 4px 8px rgba(0, 0, 0, 0.3)); }
+.sticker.to-memo img { animation: sticker-pull 0.5s ease-in-out infinite alternate; }
+@keyframes sticker-pull { from { rotate: -6deg; } to { rotate: 6deg; } }
+@media (prefers-reduced-motion: reduce) { .sticker.to-memo img { animation: none; } }
 .sticker img { display: block; width: 100%; height: auto; pointer-events: none; }
 .sticker.just-added { animation: sticker-in 0.3s cubic-bezier(0.2, 1.4, 0.4, 1); }
 @keyframes sticker-in { from { opacity: 0; transform: rotate(var(--rot, 0deg)) scale(0.6) rotate(-8deg); } }
