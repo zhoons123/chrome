@@ -54,6 +54,11 @@ $('place-query').addEventListener('keydown', (e) => {
 });
 $('place-results').addEventListener('change', (e) => pickPlace(Number(e.target.value)));
 
+/** 마지막으로 저장된 입력 — 지금 입력과 다르면 저장하지 않은 것 (홈으로 버튼) */
+let savedSnapshot = '';
+const snapshot = () => JSON.stringify(readForm());
+const isDirty = () => snapshot() !== savedSnapshot;
+
 function setStatus(text, kind = '') {
   $('status').textContent = text;
   $('status').className = `status ${kind}`;
@@ -70,6 +75,7 @@ async function load() {
   $('market-alert').checked = settings.marketAlert;
   weatherPlace = settings.location;
   showPlace();
+  savedSnapshot = snapshot();
 }
 
 function readForm() {
@@ -116,7 +122,19 @@ $('form').addEventListener('submit', async (e) => {
   await setValue(KEYS.API_KEY, apiKey);
   await saveSettings(settings);
   $('logout-row').hidden = !apiKey;
+  savedSnapshot = snapshot();
   setStatus('저장했어요. 새 탭을 열면 바로 반영돼요.', 'ok');
+});
+
+// 홈으로: 저장하지 않은 변경이 있으면 이동하지 않고 안내, 아니면 이 탭을 새 탭 화면으로 (prd.md F6)
+$('go-home').addEventListener('click', async () => {
+  if (isDirty()) {
+    setStatus('저장 후 이동해주세요.', 'err');
+    return;
+  }
+  const tab = await chrome.tabs.getCurrent();
+  if (tab?.id != null) await chrome.tabs.update(tab.id, { url: 'chrome://newtab/' });
+  else location.href = chrome.runtime.getURL('newtab/newtab.html'); // 탭이 아닌 곳에서 열렸을 때
 });
 
 /* ───────── 로그아웃 (prd.md F6): 확인 창 → API 키와 계정 데이터 지우기 ───────── */
@@ -143,6 +161,7 @@ $('logout').addEventListener('click', async () => {
   $('api-key').value = '';
   $('main-character').value = '';
   $('logout-row').hidden = true;
+  savedSnapshot = snapshot(); // 로그아웃으로 저장된 값이 바뀌었으므로
   setStatus('로그아웃했어요. 새 탭은 체험 모드로 보여요.', 'ok');
 });
 

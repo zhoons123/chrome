@@ -1,4 +1,4 @@
-// 서비스 워커: 일정 알림 예약 · 바탕화면 알림 · 페이지 배너 · 주간 초기화 · 거래소 시세 30분 갱신 (prd.md F3, F4, F11)
+// 서비스 워커: 일정 알림 예약 · 바탕화면 알림 · 페이지 배너 · 주간 초기화 · 거래소 시세 · 경매장 관심 조건 30분 갱신 (prd.md F3, F4, F11, F17)
 
 import { KEYS, EVENT_TYPES, getSettings, getApiKey } from './lib/storage.js';
 import { loadCalendar, getCachedCalendar } from './lib/data.js';
@@ -6,11 +6,12 @@ import { namesAt } from './lib/schedule.js';
 import { ensureWeeklyReset } from './lib/checklist.js';
 import { isEntered } from './lib/daily-checks.js';
 import { refreshMarket, takeReachedTargets } from './lib/market.js';
+import { refreshAuction, takeReachedAuctionTargets } from './lib/auction.js';
 import { getNextDailyReset, getNextWeeklyReset, formatHM } from './lib/time.js';
 
 const ALARM_DAILY = 'daily-refresh';
 const ALARM_WEEKLY = 'weekly-reset';
-const ALARM_MARKET = 'market-refresh'; // 거래소 관심 품목 시세 · 목표가 확인 (30분마다)
+const ALARM_MARKET = 'market-refresh'; // 거래소 관심 품목 시세 · 경매장 관심 조건 · 목표가 확인 (30분마다)
 const EVENT_PREFIX = 'event|'; // event|<종류>|<시작 ISO>
 
 /* ───────── 고정 알람: 매일 06:00 일정 갱신 · 매주 수요일 06:00 초기화 ───────── */
@@ -32,7 +33,7 @@ async function scheduleEventAlarms({ forceFetch = false } = {}) {
     calendar = (await loadCalendar({ force: forceFetch })).data;
   } catch (err) {
     // API 키가 없거나 점검 중이면 조용히 넘어간다 — 다음 06:00이나 설정 변경 때 다시 시도
-    console.warn('[로아 새 탭] 일정 갱신 실패:', err.code || err.message);
+    console.warn('[ARKive] 일정 갱신 실패:', err.code || err.message);
     return;
   }
 
@@ -111,9 +112,38 @@ async function refreshMarketAndNotify() {
     // 알람 간격(30분)보다 조금 짧게 — 새 탭이 29분 전에 받았다고 한 번 건너뛰어 1시간이 되지 않게
     await refreshMarket({ maxAge: 25 * 60 * 1000 });
   } catch (err) {
-    console.warn('[로아 새 탭] 거래소 시세 갱신 실패:', err.code || err.message);
+    console.warn('[ARKive] 거래소 시세 갱신 실패:', err.code || err.message);
   }
   await notifyMarketTargets();
+  // 경매장 관심 조건도 같은 30분 알람에서 (prd.md F17) — 조건 하나에 API 1회
+  try {
+    await refreshAuction({ maxAge: 25 * 60 * 1000 });
+  } catch (err) {
+    console.warn('[ARKive] 경매장 갱신 실패:', err.code || err.message);
+  }
+  await notifyAuctionTargets();
+}
+
+/** 경매장 관심 조건의 가장 싼 즉시 구매가가 목표 이하로 새로 내려가면 알림 한 번 (거래소 목표가와 같은 설정 · 배너) */
+async function notifyAuctionTargets() {
+  if (!(await getApiKey())) return;
+  const settings = await getSettings();
+  if (!settings.marketAlert) return;
+  const reached = await takeReachedAuctionTargets();
+  const gold = (n) => n.toLocaleString('ko-KR');
+  for (const w of reached) {
+    const key = `auction|${w.id}|${w.target.price}`;
+    const title = `💎 경매장 목표가 도달`;
+    const message = `${w.label} · 즉시 구매가 ${gold(w.lowest)}골드 (목표 ${gold(w.target.price)}골드 이하)`;
+    await chrome.notifications.create(key, {
+      type: 'basic',
+      iconUrl: chrome.runtime.getURL('icons/icon128.png'),
+      title,
+      message,
+      priority: 1,
+    });
+    if (settings.pageBanner) await showPageBanner({ kind: 'market', key, title, message, side: `${gold(w.lowest)}G` });
+  }
 }
 
 /** 목표가에 새로 닿은 품목마다 바탕화면 알림 한 번 (같은 목표로는 다시 알리지 않음) */
@@ -182,6 +212,10 @@ chrome.runtime.onMessage.addListener((msg, _sender, sendResponse) => {
   // 새 탭에서 시세를 받았거나 목표가를 바꿨을 때 — 알림은 서비스 워커에서만 보낸다
   if (msg?.type === 'loa-market-targets') {
     notifyMarketTargets().then(() => sendResponse({ ok: true }));
+    return true;
+  }
+  if (msg?.type === 'loa-auction-targets') {
+    notifyAuctionTargets().then(() => sendResponse({ ok: true }));
     return true;
   }
   if (msg?.type === 'loa-reschedule') {

@@ -23,7 +23,7 @@ const AUTO_SPIN = -0.0011;         // 가만히 있을 때 저절로 도는 속�
 const IDLE_MS = 2500;              // 마지막 조작 뒤 이만큼 지나면 저절로 돈다
 const CLOSE_MS = 450;
 const DRAG_MOVE = 6;               // 이만큼 넘게 움직이면 끌기 (클릭으로 보지 않음)
-const SENS = 0.0032;               // 끌기 1px당 회전 (라디안)
+const SENS = 0.0016;               // 끌기 1px당 회전 (라디안) — 0.0032는 너무 휙휙 돌아 절반으로 (사용자 결정, 2026-12-11)
 const WHEEL_OPEN_DISTANCE = 80;    // 새 탭에서 휠을 이만큼 내리면 펼친다
 
 const reduced = matchMedia('(prefers-reduced-motion: reduce)').matches;
@@ -442,7 +442,7 @@ function frame(now) {
     view.pitch += (view.target.pitch - view.pitch) * Math.min(1, 0.09 * dt);
     if (Math.abs(view.target.yaw - view.yaw) < 1e-4 && Math.abs(view.target.pitch - view.pitch) < 1e-4) view.target = null;
   } else if (!dragging) {
-    const friction = 0.94 ** dt;
+    const friction = 0.92 ** dt; // 놓은 뒤 미끄러짐 — 0.94는 오래 돌아 조금 빨리 멈추게 (사용자 결정, 2026-12-11)
     view.vYaw *= friction;
     view.vPitch *= friction;
     // 가만히 두면 천천히 흐르듯 돌고, 위아래 시선은 가운데로 돌아온다
@@ -591,10 +591,9 @@ function setupPointer() {
     e.preventDefault();
     view.target = null;
     view.lastInput = performance.now();
+    if (e.shiftKey) return;   // Shift+휠은 열고 닫기 (setupWheelOpen) — 위아래 둘러보기는 끌기 · 방향키로
     if (e.ctrlKey) {
       view.zoomTarget = clamp(view.zoomTarget + e.deltaY * 0.8, -380, 360);   // Ctrl+휠 = 앞뒤로 다가가기
-    } else if (e.shiftKey) {
-      view.vPitch += e.deltaY * 0.0001;                                       // Shift+휠 = 위아래
     } else {
       view.vYaw += -(e.deltaX || 0) * 0.00012 - e.deltaY * 0.00009;
     }
@@ -647,20 +646,35 @@ function setupSearchBox() {
   });
 }
 
-/** 새 탭 빈 곳에서 휠을 아래로 내리면 펼친다 (패널 · 날씨 위젯 위의 휠은 제외) */
+/**
+ * Shift+휠 아래 = 새 탭 빈 곳에서 펼치기, 즐겨찾기 화면에서 Shift+휠 위 = 닫고 원래 화면으로 (사용자 결정, 2026-12-11 — 예전엔 그냥 휠 아래로 열었음)
+ * Windows 크롬은 Shift를 누르면 휠 값이 deltaX로 오므로 둘 중 0이 아닌 쪽을 쓴다.
+ */
 function setupWheelOpen() {
   let acc = 0;
   let timer = 0;
   document.addEventListener('wheel', (e) => {
-    if (state.open || e.target.closest('.panel, .weather, .search-suggest, dialog, .dock, .quick, #orbit')) return;
+    if (!e.shiftKey || e.ctrlKey) { acc = 0; return; }
+    const delta = e.deltaY || e.deltaX;
+    if (state.open) {
+      if (state.closing || document.querySelector('dialog[open]')) return;   // 바로가기 · 삭제 확인 창이 떠 있으면 그대로
+      e.preventDefault();
+      clearTimeout(timer);
+      timer = setTimeout(() => { acc = 0; }, 400);
+      acc = delta < 0 ? acc - delta : 0;
+      if (acc >= WHEEL_OPEN_DISTANCE) { acc = 0; closeGallery(); }
+      return;
+    }
+    // 패널 · 날씨 위젯 · 스티커 창 · Google 앱 창 위의 휠은 그 안의 스크롤로 둔다 (사용자 결정, 2026-12-10)
+    if (e.target.closest('.panel, .weather, .search-suggest, dialog, .dock, .quick, #orbit, .sticker-dock, .gbar, .memo-tool-pop')) return;
     clearTimeout(timer);
     timer = setTimeout(() => { acc = 0; }, 400);
-    acc = e.deltaY > 0 ? acc + e.deltaY : 0;
+    acc = delta > 0 ? acc + delta : 0;
     if (acc >= WHEEL_OPEN_DISTANCE) {
       acc = 0;
       openGallery();
     }
-  }, { passive: true });
+  }, { passive: false });
 }
 
 /** 카드 목록을 다시 읽는다 — 지금 보던 방향은 그대로 두고 카드만 새로 붙인다 */

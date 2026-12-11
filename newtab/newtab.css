@@ -62,6 +62,7 @@
   /* Obsidian Black — 완전한 검정보다 아주 살짝 푸른 흑요석 */
   --panel-solid: #0f1014;
   --btn-bg: #0f1014;
+  --btn-on: #d7c08f;      /* 고른 버튼 바탕 = 샴페인 골드 (글자는 흑요석) — 없으면 라이트의 딥 네이비가 남아 검은 글자가 안 보였음 */
 
   --text: #eee8db;
   --title: #f3eee3;
@@ -1062,7 +1063,7 @@ article.panel .widget-head h2 { padding-left: 12px; }
 }
 .raid:hover { border-color: var(--accent); }
 /* 금테 체크박스 (prd.md 4.1) — 원정대 레이드 · 오늘 입장 공통 */
-.raid-check, .entry-check {
+.raid-check, .entry-check, .skin-random-check {
   appearance: none;
   flex: none;
   width: 14px;
@@ -1074,7 +1075,7 @@ article.panel .widget-head h2 { padding-left: 12px; }
   cursor: pointer;
   transition: background-color 0.15s, border-color 0.15s;
 }
-.raid-check:checked, .entry-check:checked {
+.raid-check:checked, .entry-check:checked, .skin-random-check:checked {
   border-color: var(--check-done);
   background-color: var(--check-done);
   background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 12 12'%3E%3Cpath d='M2.5 6.3l2.3 2.3 4.7-5' fill='none' stroke='white' stroke-width='1.8' stroke-linecap='round' stroke-linejoin='round'/%3E%3C/svg%3E");
@@ -1088,7 +1089,7 @@ article.panel .widget-head h2 { padding-left: 12px; }
   100% { transform: none; }
 }
 @media (prefers-reduced-motion: reduce) {
-  .raid-check:checked, .entry-check:checked { animation: none; }
+  .raid-check:checked, .entry-check:checked, .skin-random-check:checked { animation: none; }
 }
 .raid.done { border-color: var(--check-done); color: var(--check-done); } /* 체크박스와 같은 색 — 다크는 --up과 같음 */
 .raid.done span { text-decoration: line-through; text-decoration-thickness: 1px; }
@@ -1919,12 +1920,10 @@ label.cm-daily:hover:not(.done) { box-shadow: inset 0 0 0 2px var(--accent); }
   color: var(--text);
 }
 .weather[hidden] { display: none; }
-/* 온도계 버튼으로 끈 상태: 부드럽게 사라진다 (prd.md F9) */
-.weather { transition: opacity 0.3s ease, scale 0.3s ease, visibility 0s; }
-.weather.off { opacity: 0; scale: 0.96; visibility: hidden; pointer-events: none; transition: opacity 0.3s ease, scale 0.3s ease, visibility 0s 0.3s; }
+/* 온도계 버튼으로 끈 상태 — 효과 없이 바로 사라진다 (위젯 애니메이션은 설정 · 새로고침 · 압핀 버튼만, 사용자 결정 2026-12-11) */
+.weather.off { visibility: hidden; pointer-events: none; }
 /* 처음엔 숨기고 마우스를 움직이면 검색창 · 위젯 버튼과 함께 나타난다 (사용자 결정, 2026-12-08) */
-.weather.pre-reveal { opacity: 0; scale: 0.96; visibility: hidden; pointer-events: none; }
-@media (prefers-reduced-motion: reduce) { .weather { transition: none !important; } }
+.weather.pre-reveal { visibility: hidden; pointer-events: none; }
 
 /* ① 아이콘 */
 .wx-icon { display: grid; width: 48px; height: 48px; flex: none; }
@@ -1939,9 +1938,6 @@ label.cm-daily:hover:not(.done) { box-shadow: inset 0 0 0 2px var(--accent); }
 .wx-flakes circle { fill: var(--wx-snow); }
 .wx-fog line { stroke: var(--wx-cloud-edge); stroke-width: 2.4; stroke-linecap: round; }
 .wx-bolt { fill: var(--wx-sun); stroke: #b07a18; stroke-width: 0.8; }
-/* 맑은 낮의 해는 아주 천천히 돈다 */
-.wx-svg.clear .wx-rays { transform-origin: 24px 24px; animation: wx-spin 24s linear infinite; }
-@keyframes wx-spin { to { transform: rotate(360deg); } }
 
 /* ② 현재 기온 + 오른쪽에 굵게 최저/최고 (prd.md F9) */
 .wx-temp { display: grid; line-height: 1.1; }
@@ -1953,6 +1949,10 @@ label.cm-daily:hover:not(.done) { box-shadow: inset 0 0 0 2px var(--accent); }
 .wx-compass { width: 12px; height: 12px; flex: none; color: var(--gold-ink); }
 .wx-now { font-family: var(--font-title); font-size: 30px; font-weight: 800; color: var(--title); font-variant-numeric: tabular-nums; }
 .wx-now-row { display: flex; align-items: center; gap: 9px; }
+/* 날짜 줄 · 기온 줄 = 7일 날씨 모달 열기 버튼 (사용자 결정, 2026-12-11) — 글자 모양은 그대로, 효과 없이 바탕만 */
+.wx-open { margin: 0 -4px; padding: 1px 4px; border: 0; border-radius: 6px; background: none; color: inherit; font: inherit; text-align: left; }
+.wx-open:hover { background: var(--accent-soft); }
+.wx-open:focus-visible { outline: 2px solid var(--accent); outline-offset: 1px; }
 .wx-range { display: grid; gap: 1px; font-size: 12px; font-weight: 700; line-height: 1.2; font-variant-numeric: tabular-nums; white-space: nowrap; }
 .wx-min { color: #4a86c9; }
 .wx-max { color: #d0613f; }
@@ -1989,7 +1989,6 @@ label.cm-daily:hover:not(.done) { box-shadow: inset 0 0 0 2px var(--accent); }
   font-weight: 600;
   white-space: nowrap;
   color: var(--text);
-  animation: wx-bubble-in 0.35s cubic-bezier(0.2, 0.8, 0.2, 1.3) both;
 }
 .wx-bubble::before {
   content: "";
@@ -2020,12 +2019,8 @@ label.cm-daily:hover:not(.done) { box-shadow: inset 0 0 0 2px var(--accent); }
 }
 .wx-bubble-close:hover { background: var(--accent-soft); color: var(--text); }
 .wx-bubble-close:focus-visible { outline: 2px solid var(--accent); }
-@keyframes wx-bubble-in {
-  from { opacity: 0; transform: translate(-50%, -6px) scale(0.9); }
-  to { opacity: 1; transform: translateX(-50%); }
-}
 /* 아래에 자리가 없으면 강수확률 위쪽에 (weather-view.js placeBubble) — 꼬리도 아래로 */
-.wx-bubble.above { top: auto; bottom: calc(100% + 16px); animation-name: wx-bubble-in-above; }
+.wx-bubble.above { top: auto; bottom: calc(100% + 16px); }
 .wx-bubble.above::before {
   top: auto;
   bottom: -6px;
@@ -2033,15 +2028,8 @@ label.cm-daily:hover:not(.done) { box-shadow: inset 0 0 0 2px var(--accent); }
   border-right: 1px solid var(--gold-line);
   border-bottom: 1px solid var(--gold-line);
 }
-@keyframes wx-bubble-in-above {
-  from { opacity: 0; transform: translate(-50%, 6px) scale(0.9); }
-  to { opacity: 1; transform: translateX(-50%); }
-}
 .wx-error { font-size: 13px; color: var(--text-sub); }
 
-@media (prefers-reduced-motion: reduce) {
-  .wx-svg.clear .wx-rays, .wx-bubble, .wx-bubble.above { animation: none; }
-}
 
 /* ───────── 날씨 효과 (prd.md F1 "배경 장면 규칙", newtab/weather-fx.js) ─────────
  * 사진(.bg-layer) 위, 배경 덮개(.bg::after) 아래에 깔린다. 클릭은 통과시킨다.
@@ -3128,6 +3116,12 @@ html.orbit-mode { overflow: hidden; }
 .drop-zone.near { scale: 1.18; color: var(--accent); box-shadow: var(--shadow), 0 0 0 4px var(--gold-glow), 0 0 26px var(--gold-glow); }
 .drop-zone.near::before { opacity: 1; animation: drop-swirl 0.9s linear infinite; }
 @keyframes drop-swirl { to { rotate: 360deg; } }
+/* 끄는 동안 "여기에 놓을 수 있어요" 안내: 버튼 둘레에 옅은 고리가 천천히 퍼졌다 사라진다 — 6시 X 버튼 · 스티커 버튼 공통 (사용자 결정, 2026-12-10) */
+@keyframes drop-hint {
+  0% { box-shadow: var(--shadow), 0 0 0 0 var(--gold-glow); }
+  70%, 100% { box-shadow: var(--shadow), 0 0 0 10px transparent; }
+}
+.drop-zone.show:not(.near) { animation: drop-hint 1.6s ease-out infinite; }
 
 /* 카드가 X 버튼 쪽으로 작아지며 빨려 들어간다 (끄는 중이라도 이 움직임은 부드럽게) */
 :is(.panel, .weather).drop-near {
@@ -3149,12 +3143,13 @@ html.orbit-mode { overflow: hidden; }
 @media (prefers-reduced-motion: reduce) {
   .drop-zone, .drop-zone::before, :is(.panel, .weather).drop-near, :is(.panel, .weather).drop-near.drop-gone { transition: none; }
   .drop-zone.near::before { animation: none; }
+  .drop-zone.show:not(.near), #sticker-open.trash-ready:not(.trash-hot) { animation: none; box-shadow: var(--shadow), 0 0 0 3px var(--gold-glow); }
   :is(.panel, .weather).drop-near { rotate: 0deg; filter: none; }
 }
 
 /* ───────── 메모 카드 (prd.md F12, newtab/memo.js) ─────────
  * 패널(.panel.widget)과 같은 액자 · 열고 닫는 효과 · 끌어서 끄기를 그대로 쓰고, 자리 · 크기만 다르다.
- * 다른 카드와 달리 오른쪽 아래 모서리로 크기를 바꾼다 (CSS resize, 최소 40×40 — 사용자 결정 2026-12-07).
+ * 다른 카드와 달리 오른쪽 아래 모서리로 크기를 바꾼다 (CSS resize, 최소 250×250 — 사용자 결정 2026-12-11).
  */
 .panel.memo {
   top: 170px;
@@ -3163,23 +3158,23 @@ html.orbit-mode { overflow: hidden; }
   z-index: 40; /* 늘 모든 패널(19~) 위 (사용자 결정, 2026-12-07) — 메모끼리는 memo.js가 40부터 앞뒤를 매긴다 */
   box-sizing: border-box; /* 저장한 크기 = 보이는 크기 */
   width: 300px;
-  height: 240px;
-  min-width: 40px;
-  min-height: 40px;
+  height: 250px;
+  min-width: 250px; /* 최소 250×250 — 제목 줄 버튼 · 내용 칸 · 이모지 · 메모 삭제가 다 보이는 크기 (사용자 결정, 2026-12-11, 예전엔 40×40) */
+  min-height: 250px;
   max-width: 100vw;
   max-height: none;
   display: flex;
   flex-direction: column;
   padding: 16px 18px 14px;
   overflow: hidden;
-  resize: both;
+  resize: none; /* 크기 조절은 네 모서리 손잡이(.card-resize, memo.js) — 사용자 결정 2026-12-11 */
   transform-origin: top left;
 }
 /* 제목은 가운데 (사용자 결정, 2026-12-07) — 압핀은 오른쪽 끝에 따로 띄워 제목이 한가운데에 오게 */
 .memo .widget-head { flex: none; justify-content: center; margin-bottom: 10px; padding-bottom: 9px; }
 .memo .widget-head .pin-btn { position: absolute; top: 50%; right: 0; translate: 0 calc(-50% - 4px); }
 /* 최소화 ↔ 최대화: 압핀 왼쪽 (사용자 결정, 2026-12-07) */
-.memo-min, .memo-close {
+.memo-min, .memo-close, .memo-fmt {
   position: absolute;
   top: 50%;
   right: 28px;
@@ -3195,16 +3190,35 @@ html.orbit-mode { overflow: hidden; }
   color: var(--text-faint);
   cursor: pointer;
 }
-.memo-min svg, .memo-close svg { width: 15px; height: 15px; }
-.memo-min:hover, .memo-close:hover { color: var(--accent); background: var(--accent-soft); }
-.memo-min:focus-visible, .memo-close:focus-visible { outline: 2px solid var(--accent); outline-offset: 1px; }
+.memo-min svg, .memo-close svg, .memo-fmt svg { width: 15px; height: 15px; }
+.memo-min:hover, .memo-close:hover, .memo-fmt:hover, .memo-fmt[aria-expanded="true"] { color: var(--accent); background: var(--accent-soft); }
+.memo-min:focus-visible, .memo-close:focus-visible, .memo-fmt:focus-visible { outline: 2px solid var(--accent); outline-offset: 1px; }
+/* 글자 서식 버튼: 최소화 버튼 왼쪽 (사용자 결정, 2026-12-11) — 최소화했을 때는 숨김 */
+.memo-fmt { right: 56px; }
+.memo.minimized .memo-fmt { display: none; }
 /*
  * 최소화: 제목 줄만 남고(높이는 제목 줄 그대로), 너비는 제목 4글자가 들어가는 만큼으로 줄인다 (사용자 결정, 2026-12-07).
  * 저장한 크기(인라인 width · height)보다 우선하고, 크기는 최대화한 뒤에만 바꾼다. 더 긴 제목은 … 로 줄인다.
  */
+/* 네 모서리 크기 조절 손잡이 (memo.js setupResize, 사용자 결정 2026-12-11): 잡는 칸 18px, 마우스를 올리면 모서리에 꺾쇠 */
+.card-resize { position: absolute; z-index: 5; width: 18px; height: 18px; touch-action: none; }
+.card-resize::after { content: ""; position: absolute; inset: 4px; border: 0 solid var(--accent); opacity: 0; transition: opacity 0.15s; }
+.card-resize-tl { top: 0; left: 0; cursor: nwse-resize; }
+.card-resize-br { right: 0; bottom: 0; cursor: nwse-resize; }
+.card-resize-tr { top: 0; right: 0; cursor: nesw-resize; }
+.card-resize-bl { bottom: 0; left: 0; cursor: nesw-resize; }
+.card-resize-tl::after { border-top-width: 2px; border-left-width: 2px; border-top-left-radius: 4px; }
+.card-resize-tr::after { border-top-width: 2px; border-right-width: 2px; border-top-right-radius: 4px; }
+.card-resize-bl::after { border-bottom-width: 2px; border-left-width: 2px; border-bottom-left-radius: 4px; }
+.card-resize-br::after { border-bottom-width: 2px; border-right-width: 2px; border-bottom-right-radius: 4px; }
+.memo:hover .card-resize::after { opacity: 0.45; }
+.card-resize:hover::after, .memo.resizing .card-resize::after { opacity: 1; }
+.memo.resizing { transition: none; user-select: none; }
+.memo.minimized .card-resize { display: none; }
+@media (prefers-reduced-motion: reduce) { .card-resize::after { transition: none; } }
 .panel.memo.minimized { width: auto !important; height: auto !important; min-width: 0; min-height: 0; padding: 12px 14px; resize: none; }
 .memo.minimized .widget-head { justify-content: flex-start; gap: 4px; margin-bottom: 0; padding-bottom: 0; }
-.memo.minimized .widget-head::after, .memo.minimized .memo-body, .memo.minimized .memo-foot { display: none; }
+.memo.minimized .widget-head::after, .memo.minimized .memo-body-wrap, .memo.minimized .memo-foot { display: none; }
 .memo.minimized .memo-title { field-sizing: fixed; flex: none; width: 4.6em; min-width: 0; max-width: none; margin-right: 4px; text-overflow: ellipsis; }
 /* X(삭제)는 최소화했을 때만 최대화 버튼 왼쪽에 (사용자 결정, 2026-12-08) */
 .memo-close { display: none; }
@@ -3214,7 +3228,7 @@ html.orbit-mode { overflow: hidden; }
 .memo-title {
   field-sizing: content;
   min-width: 3em;
-  max-width: calc(100% - 124px); /* 양쪽에 오른쪽 버튼 두 개(최소화 · 압핀) 자리만큼 비워 가운데를 지킨다 */
+  max-width: calc(100% - 180px); /* 양쪽에 오른쪽 버튼 세 개(서식 · 최소화 · 압핀) 자리만큼 비워 가운데를 지킨다 */
   padding: 2px 4px;
   text-align: center;
   border: 0;
@@ -3248,8 +3262,38 @@ html.orbit-mode { overflow: hidden; }
   scrollbar-width: thin;
 }
 
+/* 내용 칸 + 그 위 스티커 자리 (prd.md F15 "메모 안에 넣기") — 스티커 자리는 클릭을 내용 칸으로 흘리고 스티커만 받는다 */
+.memo-body-wrap { position: relative; flex: 1; min-height: 0; display: flex; }
+.memo-body-wrap .memo-body { height: 100%; }
+.memo-sticker-box { position: absolute; inset: 0; pointer-events: none; border-radius: 8px; }
+.memo-sticker-box .sticker { filter: drop-shadow(0 3px 5px rgba(0, 0, 0, 0.25)); }
+/* 스티커를 끌고 내용 칸 위에 오면 놓을 자리라고 빛난다 */
+.memo-sticker-box.sticker-target { outline: 2px dashed var(--accent); outline-offset: -2px; background: var(--accent-soft); box-shadow: inset 0 0 22px var(--gold-glow); }
+/* 쏙 들어갔을 때 내용 칸이 한 번 출렁 */
+.memo-sticker-box.sticker-gulp { animation: memo-gulp 0.45s ease-out; }
+@keyframes memo-gulp { 0% { box-shadow: inset 0 0 0 0 var(--gold-glow); } 40% { box-shadow: inset 0 0 30px 6px var(--gold-glow); } 100% { box-shadow: inset 0 0 0 0 transparent; } }
+/* 끄는 동안 스티커를 메모 · 패널 위로 올려 두는 층 */
+.sticker-drag-layer { position: fixed; inset: 0; z-index: 900; pointer-events: none; }
+@media (prefers-reduced-motion: reduce) { .memo-sticker-box.sticker-gulp { animation: none; } }
+
 /* 메모 삭제: 내용 칸 밑 (prd.md F12) */
-.memo-foot { flex: none; display: flex; justify-content: flex-end; padding-top: 8px; }
+.memo-foot { flex: none; display: flex; justify-content: flex-end; align-items: center; gap: 8px; padding-top: 8px; }
+/* 이모지 버튼: 메모 삭제 왼쪽 (사용자 결정, 2026-12-11) */
+.memo-emoji {
+  width: 30px;
+  height: 28px;
+  display: grid;
+  place-items: center;
+  padding: 0;
+  border: 1.5px solid var(--edge-line);
+  border-radius: 8px;
+  background: var(--card);
+  color: var(--text-sub);
+  cursor: pointer;
+}
+.memo-emoji svg { width: 17px; height: 17px; }
+.memo-emoji:hover, .memo-emoji[aria-expanded="true"] { color: var(--accent); box-shadow: 0 0 12px var(--gold-glow); }
+.memo-emoji:focus-visible { outline: 2px solid var(--accent); outline-offset: 2px; }
 .memo-delete {
   padding: 5px 12px;
   border: 1.5px solid var(--edge-line);
@@ -3324,7 +3368,7 @@ html.orbit-mode { overflow: hidden; }
   right: -64px;
   bottom: calc(100% + 14px);
   z-index: 30;
-  width: 290px;
+  width: 330px;
   padding: 12px;
   border: 2px solid var(--edge-line);
   border-radius: 14px;
@@ -3339,6 +3383,35 @@ html.orbit-mode { overflow: hidden; }
  * 창이 버튼 줄(.dock, z-index 20) 안에 있어 창만 올려도 소용없으므로 열려 있는 동안 버튼 줄째로 올린다 — 6시 X 버튼(1000)보다는 아래 */
 .dock:has(.skin-pop:not([hidden])) { z-index: 999; }
 @keyframes skin-pop-in { from { opacity: 0; transform: translateY(6px); } }
+/* 머리: 왼쪽 "테마", 오른쪽 위 랜덤테마설정 (+ 고르는 중이면 확인 · 취소) — 사용자 결정 2026-12-11 */
+.skin-pop-head { display: flex; align-items: center; justify-content: space-between; gap: 8px; margin: 2px 4px 8px 0; }
+.skin-pop-head .skin-pop-title { margin: 0 0 0 8px; }
+.skin-random-tools { display: flex; align-items: center; gap: 5px; }
+.skin-random, .skin-random-ok, .skin-random-cancel {
+  height: 28px;
+  padding: 0 10px;
+  border: 1.5px solid var(--edge-line);
+  border-radius: 8px;
+  background: var(--card);
+  color: var(--text);
+  font: inherit;
+  font-size: 12.5px;
+  font-weight: 700;
+  white-space: nowrap;
+  cursor: pointer;
+}
+.skin-random-ok[hidden], .skin-random-cancel[hidden] { display: none; }
+.skin-random:hover, .skin-random-cancel:hover { color: var(--accent); box-shadow: 0 0 10px var(--gold-glow); }
+/* 랜덤이 켜져 있으면 고른 버튼 색, 고르는 중이면 테두리만 강조 */
+.skin-random[aria-pressed="true"] { background: var(--btn-on); border-color: var(--btn-on); color: var(--panel-solid); }
+.skin-random[aria-expanded="true"] { box-shadow: 0 0 0 2px var(--gold-glow); }
+.skin-random-ok { background: var(--btn-on); border-color: var(--btn-on); color: var(--panel-solid); }
+.skin-random-ok:disabled { opacity: 0.4; cursor: not-allowed; }
+:is(.skin-random, .skin-random-ok, .skin-random-cancel):focus-visible { outline: 2px solid var(--accent); outline-offset: 2px; }
+/* 고르는 중: 체크 표시(✓) 자리에 체크박스 */
+.skin-item.picking { grid-template-columns: 64px 1fr 20px; }
+.skin-random-check { width: 18px; height: 18px; } /* 모양은 금테 체크박스(.raid-check)와 같고 크기만 */
+.skin-item.picking:has(.skin-random-check:focus-visible) { outline: 2px solid var(--accent); outline-offset: 1px; }
 .skin-pop-title { margin: 4px 8px 8px; font-size: 13px; font-weight: 800; letter-spacing: 0.04em; color: var(--text-sub); }
 .skin-list { list-style: none; margin: 0; padding: 0; display: grid; gap: 6px; }
 .skin-item {
@@ -3634,7 +3707,7 @@ html.orbit-mode { overflow: hidden; }
 /* SVG 마름모(패널 모서리 · 제목 구분선)는 변수를 못 써서 테마 색을 직접 */
 /* 캐릭터 모달의 체크한 숙제 · 레이드도 같은 빨강 (그쪽은 --up을 쓰므로 여기서만 바꿈 — 밸패 ▲ 버프 색은 그대로) */
 :root[data-skin="requiem"] :is(.cm-raid.done, .cm-daily.done) { box-shadow: inset 0 0 0 2px var(--check-done); }
-:root[data-skin="requiem"] :is(.cm-raid.done .cm-raid-name, .cm-daily.done .cm-daily-name, .cm-raid-tag) { color: var(--check-done); }
+:root[data-skin="requiem"] :is(.cm-raid.done .cm-raid-name, .cm-daily.done .cm-daily-name, .cm-raid-tag, .cm-daily-tag:not(.period)) { color: var(--check-done); }
 :root[data-skin="requiem"] .panel.widget {
   --corner: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 10 10'%3E%3Cpath d='M5 0L10 5L5 10L0 5Z' fill='%235fd3a8'/%3E%3Cpath d='M5 2.6L7.4 5L5 7.4L2.6 5Z' fill='%23d8fff0' fill-opacity='.7'/%3E%3C/svg%3E");
 }
@@ -3915,13 +3988,15 @@ html.orbit-mode { overflow: hidden; }
 
 /* ───────── 스티커 (prd.md F15, newtab/sticker-view.js) ───────── */
 /* 스티커 버튼: 오른쪽 아래 버튼 줄 바로 위 — 기본 테마는 모드 전환 버튼(52px, right 22 · bottom 22) 위 가운데 */
-.sticker-dock { position: fixed; right: 25px; bottom: 86px; z-index: 20; display: grid; }
+.sticker-dock { position: fixed; right: 25px; bottom: 86px; z-index: 20; display: flex; align-items: center; gap: 10px; } /* 스티커 모두 삭제 → 스티커 버튼 */
 /* 모드 전환 버튼이 없는 테마는 스티커 버튼이 그 자리로 — 버튼 줄 맨 오른쪽, 같은 높이 (사용자 결정, 2026-12-10)
  * 모드 전환 버튼(52px, right 22 · bottom 22)의 가운데에 46px 버튼을 맞추면 right 25 · bottom 25 = 버튼 줄과 같은 줄 */
 :root[data-skin]:not([data-skin="default"]) .sticker-dock { right: 25px; bottom: 25px; }
 /* 영지방명록은 버튼 줄이 액자 안쪽으로 들어와 있어서(right 40) 그 오른쪽 끝을 스티커에게 비켜 준다 */
 :root[data-skin="guestbook"]:not([data-skin="default"]) .sticker-dock { right: 40px; bottom: 26px; } /* 위 규칙보다 앞서게 같은 무게 */
-:root[data-skin="guestbook"] .dock { right: 101px; } /* 스티커(46px) + 다른 테마와 같은 15px 간격 */
+/* 버튼 줄 오른쪽 끝에 스티커 모두 삭제 · 스티커(46 + 10 + 46px)가 들어오므로 나머지 버튼을 그만큼 왼쪽으로 + 같은 15px 간격 (사용자 결정, 2026-12-10) */
+:root[data-skin]:not([data-skin="default"]) .dock { right: 142px; }
+:root[data-skin="guestbook"]:not([data-skin="default"]) .dock { right: 157px; }
 /* 버튼 줄에 같이 놓이면 스티커 창은 옆(버튼 줄 위를 덮음) 대신 위로 — 테마 창과 같은 방향 */
 :root[data-skin]:not([data-skin="default"]) .sticker-tray { right: 0; bottom: calc(100% + 14px); }
 .sticker-dock:has(.sticker-tray:not([hidden])) .dock-btn::after { display: none; }
@@ -3933,7 +4008,7 @@ html.orbit-mode { overflow: hidden; }
   position: absolute;
   right: calc(100% + 14px);
   bottom: 0;
-  width: 300px;
+  width: 344px;
   padding: 12px;
   border: 2px solid var(--edge-line);
   border-radius: 14px;
@@ -3946,9 +4021,24 @@ html.orbit-mode { overflow: hidden; }
 .sticker-tray[hidden] { display: none; }
 .sticker-tray-title { margin: 4px 8px 10px; font-size: 13px; font-weight: 800; letter-spacing: 0.04em; color: var(--text-sub); }
 .sticker-tray-title span { display: block; margin-top: 2px; font-size: 12px; font-weight: 500; letter-spacing: 0; color: var(--text-faint); }
-.sticker-tray-grid { display: grid; grid-template-columns: repeat(2, 1fr); gap: 8px; }
+/* 한 줄 3장 · 3줄까지 보이고 넘치면 창 안에서 스크롤 (사용자 결정, 2026-12-10)
+ * 호버 때 떠오름 · 빛(3px)이 스크롤 칸에 잘리지 않게 안쪽 여백을 두고 그만큼 바깥 여백을 뺀다 */
+.sticker-tray-grid {
+  --pick-h: 104px;
+  display: grid;
+  grid-template-columns: repeat(3, 1fr);
+  gap: 8px;
+  max-height: calc(var(--pick-h) * 3 + 8px * 2 + 10px);
+  margin: -5px;
+  padding: 5px;
+  overflow-y: auto;
+  overscroll-behavior: contain;
+  scrollbar-width: thin;
+  scrollbar-color: var(--gold-line) transparent;
+  scrollbar-gutter: stable;
+}
 .sticker-pick {
-  height: 124px;
+  height: var(--pick-h);
   display: grid;
   place-items: center;
   padding: 8px;
@@ -3975,8 +4065,13 @@ html.orbit-mode { overflow: hidden; }
   user-select: none;
   filter: drop-shadow(0 6px 10px rgba(0, 0, 0, 0.28));
   transform: rotate(var(--rot, 0deg)); /* 기울기 (sticker-view.js가 --rot을 스티커마다) */
-  transition: filter 0.2s, transform 0.15s;
+  transition: filter 0.2s, transform 0.15s, opacity 0.15s, scale 0.3s cubic-bezier(0.3, 1.25, 0.5, 1), translate 0.3s cubic-bezier(0.3, 1.25, 0.5, 1);
 }
+/* 끄는 중 메모 내용 칸 위: 메모 크기까지 작아지며(scale · translate는 sticker-view.js가) 빨려 들듯 흔들림 (사용자 결정, 2026-12-11) */
+.sticker.dragging.to-memo { opacity: 0.92; filter: drop-shadow(0 4px 8px rgba(0, 0, 0, 0.3)); }
+.sticker.to-memo img { animation: sticker-pull 0.5s ease-in-out infinite alternate; }
+@keyframes sticker-pull { from { rotate: -6deg; } to { rotate: 6deg; } }
+@media (prefers-reduced-motion: reduce) { .sticker.to-memo img { animation: none; } }
 .sticker img { display: block; width: 100%; height: auto; pointer-events: none; }
 .sticker.just-added { animation: sticker-in 0.3s cubic-bezier(0.2, 1.4, 0.4, 1); }
 @keyframes sticker-in { from { opacity: 0; transform: rotate(var(--rot, 0deg)) scale(0.6) rotate(-8deg); } }
@@ -4008,6 +4103,14 @@ html.orbit-mode { overflow: hidden; }
 .sticker:is(:hover, :focus-within) .sticker-del { opacity: 1; transform: none; pointer-events: auto; }
 .sticker.dragging .sticker-del { opacity: 0; pointer-events: none; }
 .sticker-del:hover { background: #b23a3a; }
+/* 끌어서 스티커 버튼 위에 오면: 버튼은 붉게 빛나고 스티커는 작고 흐리게 — 놓으면 지워진다 (사용자 결정, 2026-12-10) */
+#sticker-open.trash-hot { color: #fff; background: linear-gradient(#c94a4a, #c94a4a) padding-box, linear-gradient(#ff8a8a, #b23a3a) border-box; box-shadow: var(--shadow), 0 0 0 4px rgba(201, 74, 74, 0.3), 0 0 22px rgba(201, 74, 74, 0.6); transform: scale(1.14); }
+/* 스티커를 끄는 동안: 스티커 버튼도 6시 X 버튼처럼 옅은 고리 + 위쪽 이름표 "여기에 놓으면 삭제" (열린 패널 · 스티커 창이 있어도 보이게) */
+#sticker-open.trash-ready:not(.trash-hot) { animation: drop-hint 1.6s ease-out infinite; }
+:root body .sticker-dock #sticker-open.trash-ready::after { content: "여기에 놓으면 삭제"; display: block; opacity: 1; transform: translate(-50%, 0); font-weight: 700; }
+.sticker.dragging.to-trash { opacity: 0.55; transform: rotate(var(--rot, 0deg)) scale(0.7); }
+#sticker-clear[aria-disabled="true"] { opacity: 0.45; box-shadow: none; }
+#sticker-clear:not([aria-disabled="true"]):hover { color: #c94a4a; }
 .sticker-del:focus-visible { outline: 2px solid var(--accent); outline-offset: 2px; }
 /* 크기 조절 모서리 (왼쪽 위 · 왼쪽 아래 · 오른쪽 아래 — 오른쪽 위는 X): 잡는 칸은 넓게, 보이는 점은 작게 */
 .sticker-size {
@@ -4093,7 +4196,7 @@ html.orbit-mode { overflow: hidden; }
   max-height: min(560px, calc(100vh - 90px));
   overflow-y: auto;
   overscroll-behavior: contain;
-  scrollbar-width: thin;
+  scrollbar-width: none; /* 휠 · 터치패드로 스크롤은 되고 스크롤바만 숨김 (사용자 결정, 2026-12-11) */
   padding: 12px;
   border: 2px solid transparent;
   border-radius: 22px;
@@ -4106,6 +4209,7 @@ html.orbit-mode { overflow: hidden; }
   animation: restore-in-down 0.18s ease-out;
 }
 .gbar-pop[hidden] { display: none; }
+.gbar-pop::-webkit-scrollbar { display: none; }
 @keyframes restore-in-down { from { opacity: 0; translate: 0 -6px; } }
 .gbar-favs {
   padding: 10px 6px 6px;
@@ -4173,3 +4277,386 @@ html.orbit-mode { overflow: hidden; }
 #panel-roster { max-height: calc(100vh - 82px); }
 #panel-roster.open { z-index: 21; }
 :root[data-skin="guestbook"] #panel-roster { max-height: calc(100vh - 180px); }
+
+/* ───────── 메모 글자 서식 창 · 이모지 창 (prd.md F12, newtab/memo-tools.js — 사용자 결정 2026-12-11) ─────────
+ * 메모 카드는 overflow: hidden이라 창은 body에 하나씩 두고 누른 버튼 옆에 띄운다. 모든 메모(40~) · 패널보다 위.
+ */
+.memo-tool-pop {
+  position: fixed;
+  z-index: 1000;
+  box-sizing: border-box;
+  padding: 14px 16px;
+  border: 2px solid transparent;
+  border-radius: 18px;
+  background:
+    linear-gradient(var(--panel-solid), var(--panel-solid)) padding-box,
+    linear-gradient(150deg, var(--edge-1), var(--edge-2) 55%, var(--edge-1)) border-box;
+  outline: 1.5px solid var(--inner-line);
+  outline-offset: -7px;
+  box-shadow: var(--shadow);
+  color: var(--text);
+  font-size: 13px;
+  animation: restore-in-down 0.16s ease-out;
+}
+.memo-tool-pop[hidden] { display: none; }
+@media (prefers-reduced-motion: reduce) { .memo-tool-pop { animation: none; } }
+.memo-fmt-pop { width: 286px; }
+.mt-title { margin: 2px 0 10px; text-align: center; font-family: var(--font-title); font-size: 14px; font-weight: 800; color: var(--title); }
+.mt-row { display: grid; grid-template-columns: 46px 1fr; align-items: center; gap: 8px; margin: 8px 0; }
+.mt-row-top { align-items: start; }
+.mt-row-top .mt-label { padding-top: 5px; }
+.mt-label { font-size: 12.5px; font-weight: 700; color: var(--text-sub); }
+.mt-inline { display: flex; align-items: center; gap: 6px; }
+.mt-select {
+  min-width: 0;
+  width: 100%;
+  height: 30px;
+  padding: 0 8px;
+  border: 1.5px solid var(--edge-line);
+  border-radius: 8px;
+  background: var(--card);
+  color: var(--text);
+  font: inherit;
+  font-size: 13px;
+  font-weight: 600;
+  cursor: pointer;
+}
+.mt-size { width: auto; flex: 1; text-align: center; }
+.mt-step, .mt-style, .mt-reset, .mt-target, .mt-tab, .mt-emoji {
+  border: 1.5px solid var(--edge-line);
+  border-radius: 8px;
+  background: var(--card);
+  color: var(--text);
+  font: inherit;
+  cursor: pointer;
+}
+.mt-step { flex: none; width: 30px; height: 30px; padding: 0; font-size: 17px; font-weight: 800; line-height: 1; }
+.mt-style { flex: 1; height: 30px; padding: 0; font-size: 14px; font-weight: 600; }
+.mt-style-bold { font-weight: 900; }
+.mt-style-italic { font-style: italic; font-family: Georgia, serif; }
+.mt-style-underline { text-decoration: underline; }
+.mt-style-strike { text-decoration: line-through; }
+.mt-style[aria-pressed="true"], .mt-target[aria-pressed="true"] { background: var(--btn-on); border-color: var(--btn-on); color: var(--panel-solid); }
+.mt-swatches { display: flex; flex-wrap: wrap; gap: 6px; }
+.mt-swatch {
+  width: 24px;
+  height: 24px;
+  padding: 0;
+  border: 1.5px solid var(--edge-line);
+  border-radius: 50%;
+  background: var(--sw);
+  cursor: pointer;
+}
+/* 기본 색: 지금 테마의 글자색 반 + 바탕 반 */
+.mt-swatch-default { background: linear-gradient(135deg, var(--text) 50%, var(--panel-solid) 50%); }
+.mt-swatch[aria-pressed="true"] { outline: 2px solid var(--accent); outline-offset: 2px; }
+.mt-picker { width: 24px; height: 24px; padding: 0; border: 1.5px solid var(--edge-line); border-radius: 50%; background: conic-gradient(red, yellow, lime, aqua, blue, magenta, red); cursor: pointer; overflow: hidden; }
+.mt-picker::-webkit-color-swatch-wrapper { padding: 0; opacity: 0; }
+.mt-foot { display: flex; justify-content: flex-end; margin-top: 12px; }
+.mt-reset { padding: 5px 12px; font-size: 12.5px; font-weight: 700; color: var(--text-sub); }
+:is(.mt-step, .mt-style, .mt-reset, .mt-target, .mt-tab, .mt-emoji):hover { box-shadow: 0 0 10px var(--gold-glow); }
+:is(.mt-select, .mt-step, .mt-style, .mt-reset, .mt-swatch, .mt-picker, .mt-target, .mt-tab, .mt-emoji):focus-visible { outline: 2px solid var(--accent); outline-offset: 2px; }
+
+/* 이모지 창: Win + . 창처럼 — 넣을 곳 · 분류 탭 · 목록 */
+.memo-emoji-pop { width: 336px; display: flex; flex-direction: column; gap: 10px; }
+/* 넣을 곳 줄: 이름표 바로 옆에 제목 · 내용(같은 너비), 오른쪽 끝에 닫기 (사용자 결정, 2026-12-11) */
+.mt-target-row { display: flex; align-items: center; gap: 10px; }
+.mt-seg { flex: 1; display: grid; grid-template-columns: 1fr 1fr; gap: 6px; }
+.mt-target { padding: 5px 0; font-size: 13px; font-weight: 700; }
+.mt-close {
+  flex: none;
+  width: 28px;
+  height: 28px;
+  display: grid;
+  place-items: center;
+  padding: 0;
+  border: 1.5px solid var(--edge-line);
+  border-radius: 8px;
+  background: var(--card);
+  color: var(--text-sub);
+  font: inherit;
+  font-size: 13px;
+  font-weight: 800;
+  cursor: pointer;
+}
+.mt-close:hover { color: var(--accent); box-shadow: 0 0 10px var(--gold-glow); }
+.mt-close:focus-visible { outline: 2px solid var(--accent); outline-offset: 2px; }
+.mt-tabs { display: flex; gap: 3px; padding-bottom: 8px; border-bottom: 1.5px solid var(--gold-line); }
+.mt-tab { flex: 1; height: 30px; padding: 0; border-color: transparent; background: none; font-family: "Segoe UI Emoji", sans-serif; font-size: 16px; line-height: 1; }
+.mt-tab[aria-selected="true"] { border-color: var(--edge-line); background: var(--accent-soft); }
+.mt-grid {
+  display: grid;
+  grid-template-columns: repeat(8, 1fr);
+  gap: 3px;
+  height: 232px;
+  overflow-y: auto;
+  overscroll-behavior: contain;
+  scrollbar-width: thin;
+  align-content: start;
+}
+.mt-emoji { height: 34px; padding: 0; border-color: transparent; background: none; font-family: "Segoe UI Emoji", "Apple Color Emoji", "Noto Color Emoji", sans-serif; font-size: 21px; line-height: 1; }
+.mt-emoji:hover { border-color: var(--edge-line); background: var(--accent-soft); box-shadow: none; }
+.mt-note { min-height: 1em; margin: 0; text-align: center; font-size: 12px; font-weight: 700; color: var(--accent); }
+.mt-note:empty { display: none; }
+
+/* ───────── 날씨 모달: 오늘 + 7일 예보 (prd.md F9, newtab/weather-modal.js — 사용자 결정 2026-12-11) ─────────
+ * 액자 · 닫기는 캐릭터 상세 모달(.char-modal). 최대 1040×640, 내용 높이만큼.
+ */
+.weather-modal { --wm-lo: #2f6fd0; --wm-hi: #c94a4a; width: min(1040px, calc(100vw - 48px)); height: auto; max-height: min(640px, calc(100vh - 48px)); }
+:root[data-theme="dark"] .weather-modal { --wm-lo: #6aa6ff; --wm-hi: #ef6b6b; }
+.weather-modal .char-modal-inner { height: auto; max-height: min(640px, calc(100vh - 48px)); padding: 32px 40px 34px; }
+.weather-modal .char-modal-close { top: 16px; right: 18px; }
+.wm-body { display: grid; gap: 18px; }
+.wm-head { display: flex; align-items: flex-end; justify-content: space-between; gap: 16px; padding-right: 56px; }
+.wm-eyebrow {
+  display: inline-block;
+  margin-bottom: 8px;
+  padding: 3px 10px;
+  border: 1.5px solid var(--edge-line);
+  border-radius: 999px;
+  background: var(--accent);
+  color: var(--panel-solid);
+  font-size: 12.5px;
+  font-weight: 800;
+  letter-spacing: 0.05em;
+}
+/* 지역 이름 크게 — 밑의 갱신 시각 · API 이름 줄은 없앰 (사용자 결정, 2026-12-11), .wm-sub는 새로고침 실패 안내에만 */
+.wm-title { margin: 0; font-family: var(--font-title); font-size: 34px; font-weight: 800; line-height: 1.15; color: var(--title); }
+.wm-sub { margin: 4px 0 0; font-size: 13px; color: var(--text-sub); }
+.wm-sub:empty { display: none; }
+.wm-tools { display: flex; gap: 8px; flex: none; }
+.wm-tool {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  height: 36px;
+  padding: 0 14px;
+  border: 2px solid var(--edge-line);
+  border-radius: 10px;
+  background: var(--card);
+  color: var(--text);
+  font: inherit;
+  font-size: 14px;
+  font-weight: 700;
+  cursor: pointer;
+}
+.wm-tool svg { width: 17px; height: 17px; }
+.wm-tool:hover, .wm-tool[aria-expanded="true"] { color: var(--accent); box-shadow: 0 0 12px var(--gold-glow); }
+.wm-tool:focus-visible { outline: 2px solid var(--accent); outline-offset: 2px; }
+/* 설정 · 새로고침 버튼은 위젯과 같은 효과 (돌기) */
+.wm-tool:first-child svg { transition: transform 0.4s ease; }
+.wm-tool:first-child:hover svg, .wm-tool[aria-expanded="true"] svg { transform: rotate(60deg); }
+.wm-refresh.spinning svg { animation: wx-refresh-spin 0.8s linear infinite; }
+.wm-refresh.failed { color: #c94a4a; border-color: #c94a4a; }
+@media (prefers-reduced-motion: reduce) { .wm-tool svg { transition: none; } .wm-refresh.spinning svg { animation-duration: 2.4s; } }
+
+/* 지역 설정: 머리 밑에 펼쳐지는 검색칸 */
+.wm-place { padding: 14px 16px; border: 1.5px solid var(--gold-line); border-radius: 14px; background: var(--accent-soft); }
+.wm-place[hidden] { display: none; }
+.wm-place-title { margin: 0 0 10px; font-size: 14px; font-weight: 800; color: var(--title); }
+.wm-place-now { margin-left: 6px; font-weight: 600; color: var(--text-sub); }
+.wm-place-form { display: flex; gap: 8px; }
+.wm-place-input { flex: 1; height: 36px; padding: 0 12px; border: 1.5px solid var(--edge-line); border-radius: 9px; background: var(--card); color: var(--text); font: inherit; font-size: 14px; }
+.wm-place-input:focus { outline: 2px solid var(--accent); outline-offset: 1px; }
+.wm-place-go { padding: 0 18px; border: 0; border-radius: 9px; background: var(--btn-on); color: var(--panel-solid); font: inherit; font-size: 14px; font-weight: 800; cursor: pointer; }
+.wm-place-list { display: flex; flex-wrap: wrap; gap: 8px; margin: 10px 0 0; padding: 0; list-style: none; }
+.wm-place-list:empty { display: none; }
+.wm-place-item { padding: 7px 12px; border: 1.5px solid var(--edge-line); border-radius: 9px; background: var(--card); color: var(--text); font: inherit; font-size: 13.5px; font-weight: 600; cursor: pointer; }
+.wm-place-item:hover { color: var(--accent); box-shadow: 0 0 10px var(--gold-glow); }
+.wm-place-msg { margin: 8px 0 0; font-size: 13px; color: var(--text-sub); }
+.wm-place-msg:empty { display: none; }
+
+/* 오늘 크게 */
+.wm-today {
+  display: grid;
+  grid-template-columns: auto auto 1fr;
+  align-items: center;
+  gap: 22px;
+  padding: 18px 24px;
+  border: 2px solid var(--edge-line);
+  border-radius: 16px;
+  background: var(--card);
+}
+.wm-today-icon .wx-svg { width: 84px; height: 84px; }
+.wm-today-main { display: grid; gap: 2px; }
+.wm-today-label { font-size: 13px; font-weight: 700; color: var(--text-sub); }
+.wm-today-temp { font-size: 52px; font-weight: 800; line-height: 1; color: var(--gold-ink); font-variant-numeric: tabular-nums; }
+.wm-today-kind { font-size: 16px; font-weight: 700; }
+/* 오른쪽: 최저 · 최고 · 강수확률 · 일교차 · 미세먼지 — 칸마다 이름은 위 왼쪽, 숫자(40px)는 그 밑 칸 오른쪽 끝에 (사용자 결정, 2026-12-11 — 시험판 A) */
+.wm-today-facts { display: grid; grid-template-columns: repeat(5, minmax(0, 1fr)); gap: 10px; margin: 0; align-self: stretch; align-items: center; }
+.wm-fact { display: grid; grid-template-columns: 1fr; align-content: center; row-gap: 6px; min-width: 0; padding: 6px 12px 6px 14px; border-left: 1.5px solid var(--gold-line); }
+.wm-fact dt { justify-self: start; font-size: 13px; font-weight: 700; color: var(--text-sub); white-space: nowrap; }
+.wm-fact dd { justify-self: end; margin: 0; font-size: 40px; font-weight: 800; line-height: 1; white-space: nowrap; font-variant-numeric: tabular-nums; }
+.wm-fact dd small { margin-left: 2px; font-size: 15px; font-weight: 700; color: var(--text-sub); }
+.wm-fact .wm-fact-note { justify-self: end; font-size: 12px; font-weight: 700; line-height: 1.2; color: var(--text-sub); }
+/* 미세먼지 등급 색 — 좋음 파랑 · 보통 초록 · 나쁨 주황 · 매우나쁨 빨강 */
+.wm-dust.good { --dust: #2f6fd0; }
+.wm-dust.normal { --dust: #1f9d63; }
+.wm-dust.bad { --dust: #d9822b; }
+.wm-dust.worst { --dust: #c94a4a; }
+:root[data-theme="dark"] .wm-dust.good { --dust: #6aa6ff; }
+:root[data-theme="dark"] .wm-dust.normal { --dust: #4cc38a; }
+:root[data-theme="dark"] .wm-dust.bad { --dust: #f0a052; }
+:root[data-theme="dark"] .wm-dust.worst { --dust: #ef6b6b; }
+.wm-dust dd:not(.wm-fact-note) { color: var(--dust, var(--text)); }
+.wm-grade { padding: 1px 7px; border-radius: 99px; background: var(--dust, var(--text-sub)); color: var(--panel-solid); font-weight: 800; }
+.wm-min dd, .wm-day-temps .wm-min { color: var(--wm-lo); }
+.wm-max dd, .wm-day-temps .wm-max { color: var(--wm-hi); }
+
+/* 7일 카드 */
+.wm-section-title { margin: 0 0 10px; font-size: 15px; font-weight: 800; color: var(--title); }
+.wm-week { display: grid; grid-template-columns: repeat(7, minmax(0, 1fr)); gap: 10px; margin: 0; padding: 0; list-style: none; }
+.wm-day {
+  width: 100%;
+  height: 100%;
+  display: grid;
+  justify-items: center;
+  gap: 6px;
+  padding: 14px 8px 12px;
+  border: 2px solid var(--edge-line);
+  border-radius: 14px;
+  background: var(--card);
+  color: var(--text);
+  font: inherit;
+  text-align: center;
+  cursor: pointer;
+}
+/* 카드를 누르면 위 상세창이 그 날짜로 — 지금 보고 있는 날짜 카드 강조 (사용자 결정, 2026-12-11) */
+.wm-day:hover { box-shadow: 0 0 12px var(--gold-glow); }
+.wm-day[aria-pressed="true"] { box-shadow: 0 0 0 2px var(--gold-glow); background: linear-gradient(var(--accent-soft), var(--accent-soft)), var(--card); border-color: var(--accent); }
+.wm-day:focus-visible { outline: 2px solid var(--accent); outline-offset: 2px; }
+.wm-day-head { display: grid; gap: 1px; }
+.wm-day-name { font-size: 15px; font-weight: 800; }
+.wm-day.sun .wm-day-name { color: #d23f3f; }
+.wm-day.sat .wm-day-name { color: #2f6fe0; }
+:root[data-theme="dark"] .wm-day.sun .wm-day-name { color: #ef6b6b; }
+:root[data-theme="dark"] .wm-day.sat .wm-day-name { color: #6aa6ff; }
+.wm-day-date { font-size: 12.5px; color: var(--text-sub); font-variant-numeric: tabular-nums; }
+.wm-day-icon .wx-svg { width: 48px; height: 48px; }
+.wm-day-kind { font-size: 13px; font-weight: 700; color: var(--text-sub); }
+.wm-day-temps { display: flex; gap: 8px; align-items: baseline; font-variant-numeric: tabular-nums; }
+.wm-day-temps .wm-max { font-size: 18px; font-weight: 800; }
+.wm-day-temps .wm-min { font-size: 15px; font-weight: 700; }
+.wm-bar { position: relative; width: 100%; height: 6px; border-radius: 99px; background: var(--btn-idle); overflow: hidden; }
+.wm-bar-fill { position: absolute; top: 0; bottom: 0; border-radius: 99px; background: linear-gradient(90deg, #4f8fe8, #e0864a); }
+.wm-day-rain { font-size: 13px; font-weight: 700; color: var(--text-sub); font-variant-numeric: tabular-nums; }
+.wm-empty { margin: 0; font-size: 14px; color: var(--text-sub); }
+
+/* ───────── 경매장 검색 (prd.md F17) — 패널은 거래소 시세(.widget-market)와 같은 줄 모양, 모달은 거래소 모달 액자 ───────── */
+.ac-row { grid-template-columns: minmax(0, 1fr) auto auto; }
+.ac-name { white-space: normal; display: -webkit-box; -webkit-line-clamp: 2; -webkit-box-orient: vertical; }
+.ac-dir { align-self: center; font-size: 13px; font-weight: 700; color: var(--text-sub); }
+
+/* 왼쪽 매물 목록 · 오른쪽 검색 조건 */
+.am-main { gap: 12px; }
+.am-title { font-size: 22px; }
+.am-count { font-size: 14px; font-weight: 700; color: var(--text-sub); font-variant-numeric: tabular-nums; }
+.am-bar { display: flex; flex-wrap: wrap; align-items: stretch; gap: 12px; }
+.am-sort-box { display: flex; align-items: center; gap: 8px; font-size: 13px; font-weight: 700; color: var(--text-sub); }
+.am-sort-box .mk-select { height: 34px; }
+.am-alert { flex: 1 1 320px; }
+.am-alert-row { display: flex; flex-wrap: wrap; align-items: center; gap: 8px; }
+.am-alert-row .mk-input { width: 130px; height: 34px; }
+.am-alert-dir { font-size: 13px; font-weight: 700; color: var(--text-sub); }
+
+.am-results {
+  flex: 1 1 auto !important;
+  min-height: 0;
+  margin: 0;
+  padding: 2px 6px 2px 2px;
+  list-style: none;
+  overflow-y: auto;
+  scrollbar-width: thin;
+  display: grid;
+  align-content: start;
+  gap: 8px;
+}
+.am-results.loading { opacity: 0.55; transition: opacity 0.2s ease; }
+.am-empty { margin: 24px 0; text-align: center; font-size: 14px; color: var(--text-sub); }
+.am-empty.error, .am-note.error { color: var(--mk-rise); }
+.am-item {
+  display: grid;
+  grid-template-columns: 48px minmax(0, 1fr) auto;
+  align-items: center;
+  column-gap: 14px;
+  padding: 10px 14px;
+  border-radius: 12px;
+  background: var(--card);
+  box-shadow: inset 0 0 0 1px var(--gold-line);
+  --grade: var(--title);
+}
+.am-item[data-grade="고대"] { --grade: #b5803a; }
+.am-item[data-grade="유물"] { --grade: #d4602a; }
+.am-item[data-grade="전설"] { --grade: #c99a1c; }
+.am-item[data-grade="영웅"] { --grade: #8a4fc4; }
+.am-item[data-grade="희귀"] { --grade: #2f7fd0; }
+:root[data-theme="dark"] .am-item[data-grade="고대"] { --grade: #e2c28a; }
+:root[data-theme="dark"] .am-item[data-grade="유물"] { --grade: #f08a52; }
+:root[data-theme="dark"] .am-item[data-grade="전설"] { --grade: #f2c94c; }
+:root[data-theme="dark"] .am-item[data-grade="영웅"] { --grade: #b98af0; }
+:root[data-theme="dark"] .am-item[data-grade="희귀"] { --grade: #6aa6ff; }
+.am-icon {
+  display: grid; place-items: center;
+  width: 48px; height: 48px;
+  border-radius: 10px;
+  overflow: hidden;
+  background: var(--btn-idle);
+  box-shadow: inset 0 0 0 1.5px var(--grade);
+  font-weight: 800; color: var(--grade);
+}
+.am-icon img { width: 100%; height: 100%; object-fit: cover; }
+.am-item-main { display: grid; gap: 3px; min-width: 0; }
+.am-item-name { font-size: 15px; font-weight: 800; color: var(--grade); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.am-item-sub { display: flex; flex-wrap: wrap; align-items: center; gap: 8px; font-size: 12.5px; color: var(--text-sub); }
+.am-quality {
+  padding: 1px 8px;
+  border-radius: 999px;
+  background: linear-gradient(90deg, var(--accent-soft) calc(var(--q) * 1%), transparent 0);
+  box-shadow: inset 0 0 0 1px var(--gold-line);
+  font-weight: 700; color: var(--text);
+}
+.am-opts { display: flex; flex-wrap: wrap; gap: 4px 12px; margin: 2px 0 0; padding: 0; list-style: none; font-size: 13px; color: var(--text); }
+.am-opts li.penalty { color: var(--mk-rise); }
+.am-item-price { display: grid; justify-items: end; gap: 1px; font-variant-numeric: tabular-nums; white-space: nowrap; }
+.am-label { font-size: 11.5px; color: var(--text-sub); }
+.am-buy { font-family: var(--font-title); font-size: 18px; font-weight: 800; color: var(--gold-ink); }
+.am-buy small { font-size: 12px; font-weight: 700; opacity: 0.75; }
+.am-buy.none { font-size: 14px; color: var(--text-sub); }
+.am-bid, .am-left { font-size: 12px; color: var(--text-sub); }
+.am-pager { display: flex; justify-content: center; align-items: center; gap: 14px; flex: none; }
+.am-page { font-size: 14px; font-weight: 700; font-variant-numeric: tabular-nums; color: var(--text); }
+.am-page-btn {
+  width: 34px; height: 34px;
+  border: 0; border-radius: 50%;
+  background: var(--btn-idle);
+  box-shadow: inset 0 0 0 1.5px var(--edge-line);
+  color: var(--title); font-size: 20px; line-height: 1; cursor: pointer;
+}
+.am-page-btn:disabled { opacity: 0.4; cursor: default; }
+
+.am-side { overflow-y: auto; scrollbar-width: thin; }
+.am-side .mm-side-title small { font-size: 13px; color: var(--text-sub); }
+.am-form-box { flex: none; padding-bottom: 14px; border-bottom: 1px solid var(--gold-line); }
+.am-form { display: grid; gap: 8px; }
+.am-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 6px; }
+.am-grid > :first-child { grid-column: 1 / -1; }
+.am-form .mk-select, .am-form .mk-input { width: 100%; min-width: 0; height: 34px; box-sizing: border-box; }
+.am-etc-head { display: flex; justify-content: space-between; align-items: center; font-size: 16px; font-weight: 800; color: var(--title); } /* "검색 조건" 제목(.mm-side-title)과 같은 크기 (사용자 결정, 2026-12-11) */
+.am-etc { display: grid; gap: 8px; }
+.am-etc-row {
+  position: relative;
+  display: grid; gap: 6px;
+  padding: 8px 30px 8px 8px;
+  border-radius: 10px;
+  box-shadow: inset 0 0 0 1px var(--gold-line);
+}
+.am-etc-del { position: absolute; top: 6px; right: 4px; }
+.am-range { display: grid; grid-template-columns: minmax(0, 1fr) auto minmax(0, 1fr); align-items: center; gap: 4px; }
+.am-tilde { color: var(--text-sub); }
+.am-form-btns { display: flex; justify-content: flex-end; gap: 6px; }
+.am-side-head { display: flex; justify-content: space-between; align-items: center; gap: 8px; }
+.am-note { margin: 0; font-size: 13px; color: var(--text-sub); }
+.am-picks { flex: none; }
+.am-pick { grid-template-columns: minmax(0, 1fr) auto; }
+.am-pick .mm-pick-name { white-space: normal; display: -webkit-box; -webkit-line-clamp: 2; -webkit-box-orient: vertical; }
+@media (prefers-reduced-motion: reduce) { .am-results.loading { transition: none; } }

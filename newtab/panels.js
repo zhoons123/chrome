@@ -100,8 +100,9 @@ export async function setupPanels() {
   }, true);
   document.addEventListener('click', (e) => {
     if (downInside) return;
+    // 위젯 버튼은 .quick 밖(검색창 밑 밸패 버튼, 2026-12-11)에도 있어 버튼 자체도 안쪽으로 본다
     // composedPath: 누른 버튼이 클릭 처리 중에 다시 그려져 문서에서 빠져도(거래소 패널 등) 패널 안 클릭으로 본다
-    const inside = e.composedPath().some((n) => n instanceof Element && n.matches('.panel, .dock, .quick, dialog'));
+    const inside = e.composedPath().some((n) => n instanceof Element && n.matches('.panel, .dock, .quick, .quick-btn[data-panel], dialog'));
     if (inside) return;
     hideFloating();
   });

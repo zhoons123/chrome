@@ -81,12 +81,12 @@ async function draw() {
       try {
         return [el('li', null, entryButton(s))];
       } catch (err) {
-        console.warn('[로아 새 탭] 최근 닫은 탭 한 줄을 그리지 못함:', err);
+        console.warn('[ARKive] 최근 닫은 탭 한 줄을 그리지 못함:', err);
         return [];
       }
     });
   } catch (err) {
-    console.warn('[로아 새 탭] 최근 닫은 탭을 읽지 못함:', err);
+    console.warn('[ARKive] 최근 닫은 탭을 읽지 못함:', err);
     showNote('최근 닫은 탭을 불러오지 못했어요');
     return;
   }

@@ -2,13 +2,15 @@
 //
 // - 검색창 밑 "메모" 버튼 = 모든 메모 열기/닫기, 마우스를 올리면 나오는 + = 한 장 더 (제한 없음)
 // - 제목 · 내용은 저장 버튼 없이 쓰는 대로 chrome.storage.local에 저장 (KEYS.MEMOS 하나에 모두)
-// - 메모마다 제목 줄로 끌어 옮기고, 압핀으로 고정하고, 오른쪽 아래 모서리로 크기를 바꾼다 (최소 40×40)
+// - 메모마다 제목 줄로 끌어 옮기고, 압핀으로 고정하고, 오른쪽 아래 모서리로 크기를 바꾼다 (최소 250×250)
 // - "메모 삭제" → 확인 창 → 확인이면 지우고(복구 불가) "메모가 삭제 되었습니다." 알림
 // - 바깥 클릭 · Esc로는 닫지 않는다 (쓰는 중에 사라지지 않게)
+// - 최소화 왼쪽 "가" = 글자 서식 창, "메모 삭제" 왼쪽 웃는 얼굴 = 이모지 창 (newtab/memo-tools.js, 사용자 결정 2026-12-11)
 
 import { KEYS, getValue, setValue } from '../lib/storage.js';
 import { el, svgEl } from '../lib/dom.js';
 import { makeDraggable, clampPosition } from './drag.js';
+import { applyMemoFormat, toggleFormat, toggleEmoji, trackCaret, closeMemoTools } from './memo-tools.js';
 
 /** 이만큼(ms) 쓰기를 멈추면 저장 — 한 글자마다 저장하지 않게 */
 const SAVE_DELAY = 400;
@@ -106,6 +108,10 @@ function onStorageChange(changes, area) {
     const c = cards.get(fresh.id);
     if (document.activeElement !== c.title) mine.title = c.title.value = fresh.title || '';
     if (document.activeElement !== c.body) mine.body = c.body.value = fresh.body || '';
+    if (JSON.stringify(mine.format || null) !== JSON.stringify(fresh.format || null)) {
+      mine.format = fresh.format;
+      applyMemoFormat(c.body, mine.format);
+    }
   }
   syncButton();
 }
@@ -116,6 +122,21 @@ function pinIcon() {
   return svgEl('svg', { viewBox: '0 0 24 24', fill: 'none', stroke: 'currentColor', 'stroke-width': 1.8, 'stroke-linecap': 'round', 'stroke-linejoin': 'round', 'aria-hidden': 'true' },
     svgEl('path', { class: 'pin-head', d: 'M8.5 3.5h7M10 3.5v5.2L7 12.5h10l-3-3.8V3.5' }),
     svgEl('path', { d: 'M12 12.5v8' }));
+}
+
+/** 글자 서식 버튼 — "가" 글자 밑에 밑줄 */
+function fmtIcon() {
+  return svgEl('svg', { viewBox: '0 0 24 24', fill: 'none', stroke: 'currentColor', 'stroke-width': 1.9, 'stroke-linecap': 'round', 'stroke-linejoin': 'round', 'aria-hidden': 'true' },
+    svgEl('path', { d: 'M5 17L10 5l5 12M6.8 13h6.4' }),
+    svgEl('path', { d: 'M17 9v8M17 13h2.5' }),
+    svgEl('path', { d: 'M4 20.5h16', 'stroke-width': 2.2 }));
+}
+/** 이모지 버튼 — 웃는 얼굴 */
+function emojiIcon() {
+  return svgEl('svg', { viewBox: '0 0 24 24', fill: 'none', stroke: 'currentColor', 'stroke-width': 1.8, 'stroke-linecap': 'round', 'stroke-linejoin': 'round', 'aria-hidden': 'true' },
+    svgEl('circle', { cx: 12, cy: 12, r: 8.5 }),
+    svgEl('path', { d: 'M8.5 14.2c.9 1.3 2.1 2 3.5 2s2.6-.7 3.5-2' }),
+    svgEl('path', { d: 'M9.3 9.6h.01M14.7 9.6h.01', 'stroke-width': 2.6 }));
 }
 
 /** 메모 한 장의 카드를 만들어 붙인다 (처음엔 닫힌 채) */
@@ -129,13 +150,20 @@ function makeCard(memo) {
     svgEl('svg', { viewBox: '0 0 24 24', fill: 'none', stroke: 'currentColor', 'stroke-width': 2, 'stroke-linecap': 'round', 'aria-hidden': 'true' },
       svgEl('path', { d: 'M7 7l10 10M17 7L7 17' })));
   const del = el('button', { class: 'memo-delete', type: 'button' }, '메모 삭제');
+  // 글자 서식(최소화 왼쪽) · 이모지(메모 삭제 왼쪽) — 사용자 결정, 2026-12-11
+  const fmtBtn = el('button', { class: 'memo-fmt', type: 'button', 'aria-label': '글자 서식', title: '글자 서식 (글꼴 · 크기 · 색 · 스타일)', 'aria-haspopup': 'dialog', 'aria-expanded': 'false' }, fmtIcon());
+  const emojiBtn = el('button', { class: 'memo-emoji', type: 'button', 'aria-label': '이모지', title: '이모지', 'aria-haspopup': 'dialog', 'aria-expanded': 'false' }, emojiIcon());
   const card = el('article', { class: 'panel widget memo', 'aria-label': '메모', dataset: { memoId: memo.id } },
-    el('header', { class: 'widget-head' }, title, closeBtn, minBtn, pinBtn),
-    body,
-    el('footer', { class: 'memo-foot' }, del));
+    el('header', { class: 'widget-head' }, title, closeBtn, fmtBtn, minBtn, pinBtn),
+    // 내용 칸 위에 스티커 자리를 겹쳐 둔다 — 글자와 상관없이 놓이고 스크롤해도 제자리 (prd.md F15 "메모 안에 넣기", newtab/sticker-view.js)
+    el('div', { class: 'memo-body-wrap' }, body, el('div', { class: 'memo-sticker-box', dataset: { memoId: memo.id } })),
+    el('footer', { class: 'memo-foot' }, emojiBtn, del),
+    // 네 모서리 크기 조절 손잡이 (사용자 결정, 2026-12-11 — 예전엔 CSS resize로 오른쪽 아래만)
+    ...RESIZE_CORNERS.map((c) => el('span', { class: `card-resize card-resize-${c}`, dataset: { corner: c }, 'aria-hidden': 'true' })));
   card.inert = true;
   title.value = memo.title || '';
   body.value = memo.body || '';
+  applyMemoFormat(body, memo.format);
   if (memo.size) {
     card.style.width = `${memo.size.width}px`;
     card.style.height = `${memo.size.height}px`;
@@ -156,21 +184,30 @@ function makeCard(memo) {
     }
   });
   card.addEventListener('pointerdown', () => bringToFront(memo.id));
+  const parts = { card, title, body };
+  trackCaret(memo, parts);
+  fmtBtn.addEventListener('click', (e) => { e.stopPropagation(); toggleFormat(memo, parts, fmtBtn, saveNow); });
+  emojiBtn.addEventListener('click', (e) => { e.stopPropagation(); toggleEmoji(memo, parts, emojiBtn); });
   del.addEventListener('click', () => askDelete(memo));
   cards.get(memo.id).closeBtn.addEventListener('click', (e) => { e.stopPropagation(); askDelete(memo); });
   setupPin(memo);
   setupMinimize(memo);
   setupDrag(memo);
+  setupResize(memo);
   resizeObserver.observe(card);
   bringToFront(memo.id);
+  // 스티커가 이 메모의 자리를 찾아 들어오게 (sticker-view.js)
+  document.dispatchEvent(new CustomEvent('loa-memo-card', { detail: { id: memo.id } }));
 }
 
 function removeCard(id) {
   const c = cards.get(id);
   if (!c) return;
+  closeMemoTools(id);
   resizeObserver.unobserve(c.card);
   c.card.remove();
   cards.delete(id);
+  document.dispatchEvent(new CustomEvent('loa-memo-removed', { detail: { id } })); // 메모 안 스티커도 함께 지운다
   order = order.filter((x) => x !== id);
   memos = memos.filter((m) => m.id !== id);
 }
@@ -207,6 +244,7 @@ function show(memo, { focus = true } = {}) {
 function hide(memo) {
   const { card } = cards.get(memo.id);
   flush();
+  closeMemoTools(memo.id);
   card.classList.remove('open');
   card.inert = true;
   syncButton();
@@ -304,6 +342,7 @@ function setupMinimize(memo) {
   minBtn.addEventListener('click', (e) => {
     e.stopPropagation();
     memo.min = !memo.min || undefined; // 펼친 메모는 저장값에서 빼 둔다
+    if (memo.min) closeMemoTools(memo.id);
     sync();
     saveNow();
     if (!memo.min && isOpen(card)) body.focus({ preventScroll: true });
@@ -333,7 +372,63 @@ function setupDrag(memo) {
   });
 }
 
-/** CSS resize로 바뀐 크기를 메모마다 저장 */
+/**
+ * 네 모서리 손잡이로 크기 조절 — 잡은 모서리만 움직이고 맞은편 모서리는 제자리 (사용자 결정, 2026-12-11).
+ * 최소 크기는 CSS의 min-width · min-height(250), 화면 밖으로는 커지지 않는다. 크기 저장은 ResizeObserver(onResize)가.
+ */
+const RESIZE_CORNERS = ['tl', 'tr', 'bl', 'br'];
+function setupResize(memo) {
+  const { card } = cards.get(memo.id);
+  card.querySelectorAll('.card-resize').forEach((handle) => {
+    handle.addEventListener('pointerdown', (e) => {
+      if (e.button !== 0 || memo.min) return;
+      e.preventDefault();
+      e.stopPropagation();
+      bringToFront(memo.id);
+      const corner = handle.dataset.corner;
+      const cs = getComputedStyle(card);
+      const minW = parseFloat(cs.minWidth) || 0;
+      const minH = parseFloat(cs.minHeight) || 0;
+      const start = { x: e.clientX, y: e.clientY, left: card.offsetLeft, top: card.offsetTop, w: card.offsetWidth, h: card.offsetHeight };
+      const right = start.left + start.w;
+      const bottom = start.top + start.h;
+      handle.setPointerCapture(e.pointerId);
+      card.classList.add('resizing');
+      const move = (ev) => {
+        const dx = ev.clientX - start.x;
+        const dy = ev.clientY - start.y;
+        let { left, top } = start;
+        let w;
+        let h;
+        if (corner.includes('l')) { w = Math.min(Math.max(minW, start.w - dx), right); left = right - w; }
+        else w = Math.min(Math.max(minW, start.w + dx), window.innerWidth - start.left);
+        if (corner.includes('t')) { h = Math.min(Math.max(minH, start.h - dy), bottom); top = bottom - h; }
+        else h = Math.min(Math.max(minH, start.h + dy), window.innerHeight - start.top);
+        card.style.width = `${Math.round(w)}px`;
+        card.style.height = `${Math.round(h)}px`;
+        card.style.left = `${Math.round(left)}px`;
+        card.style.top = `${Math.round(top)}px`;
+        card.style.right = 'auto';
+      };
+      const end = () => {
+        handle.removeEventListener('pointermove', move);
+        handle.removeEventListener('pointerup', end);
+        handle.removeEventListener('pointercancel', end);
+        card.classList.remove('resizing');
+        // 왼쪽 · 위 모서리로 바꾸면 자리도 바뀐다 — 고정한 메모면 새 자리를 고정 위치로
+        if (memo.pin && (card.offsetLeft !== start.left || card.offsetTop !== start.top)) {
+          memo.pin = { left: card.offsetLeft, top: card.offsetTop };
+          saveNow();
+        }
+      };
+      handle.addEventListener('pointermove', move);
+      handle.addEventListener('pointerup', end);
+      handle.addEventListener('pointercancel', end);
+    });
+  });
+}
+
+/** 모서리 손잡이로 바뀐 크기를 메모마다 저장 */
 function onResize(entries) {
   for (const entry of entries) {
     const card = entry.target;

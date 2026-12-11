@@ -53,6 +53,14 @@
   <!-- 스티커 (prd.md F15, newtab/sticker-view.js): 붙인 스티커가 놓이는 층 + 오른쪽 아래 버튼 줄 위의 스티커 버튼 · 창 -->
   <div class="sticker-layer" id="sticker-layer"></div>
   <div class="sticker-dock">
+    <!-- 스티커 모두 삭제: 확인 · 되돌리기 없이 붙인 스티커를 모두 지운다 (prd.md F15) -->
+    <button class="dock-btn" id="sticker-clear" type="button" aria-label="붙인 스티커 모두 삭제" data-label="스티커 모두 삭제" aria-disabled="true">
+      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+        <path d="M4 7h16M9.5 7V4.8a.8.8 0 0 1 .8-.8h3.4a.8.8 0 0 1 .8.8V7"/>
+        <path d="M6 7l.9 12.2A2 2 0 0 0 8.9 21h6.2a2 2 0 0 0 2-1.8L18 7"/>
+        <path d="M10 11v6M14 11v6"/>
+      </svg>
+    </button>
     <button class="dock-btn" id="sticker-open" type="button" aria-label="스티커 붙이기" data-label="스티커"
             aria-haspopup="dialog" aria-expanded="false" aria-controls="sticker-tray">
       <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
@@ -156,7 +164,7 @@
         <path d="M12.2 10.6v2.4H9.8"/>
       </svg>
     </button>
-    <button class="dock-btn" id="open-options" type="button" aria-label="로아 새 탭 설정" data-label="설정">
+    <button class="dock-btn" id="open-options" type="button" aria-label="ARKive 설정" data-label="설정">
       <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
         <circle cx="12" cy="12" r="3.2"/>
         <path d="M19.4 15a1.7 1.7 0 0 0 .3 1.8l.1.1a2 2 0 1 1-2.8 2.8l-.1-.1a1.7 1.7 0 0 0-1.8-.3 1.7 1.7 0 0 0-1 1.5V21a2 2 0 1 1-4 0v-.1a1.7 1.7 0 0 0-1.1-1.5 1.7 1.7 0 0 0-1.8.3l-.1.1a2 2 0 1 1-2.8-2.8l.1-.1a1.7 1.7 0 0 0 .3-1.8 1.7 1.7 0 0 0-1.5-1H3a2 2 0 1 1 0-4h.1a1.7 1.7 0 0 0 1.5-1.1 1.7 1.7 0 0 0-.3-1.8l-.1-.1a2 2 0 1 1 2.8-2.8l.1.1a1.7 1.7 0 0 0 1.8.3H9a1.7 1.7 0 0 0 1-1.5V3a2 2 0 1 1 4 0v.1a1.7 1.7 0 0 0 1 1.5 1.7 1.7 0 0 0 1.8-.3l.1-.1a2 2 0 1 1 2.8 2.8l-.1.1a1.7 1.7 0 0 0-.3 1.8V9a1.7 1.7 0 0 0 1.5 1H21a2 2 0 1 1 0 4h-.1a1.7 1.7 0 0 0-1.5 1z"/>
@@ -174,7 +182,15 @@
         </svg>
       </button>
       <div class="skin-pop" id="skin-pop" role="dialog" aria-label="테마 고르기" hidden>
-        <p class="skin-pop-title">테마</p>
+        <div class="skin-pop-head">
+          <p class="skin-pop-title">테마</p>
+          <!-- 랜덤 테마 (prd.md F14, 사용자 결정 2026-12-11): 누르면 체크박스로 고르고 확인 · 취소 -->
+          <div class="skin-random-tools">
+            <button class="skin-random" id="skin-random" type="button" aria-pressed="false">랜덤테마설정</button>
+            <button class="skin-random-ok" id="skin-random-ok" type="button" hidden>확인</button>
+            <button class="skin-random-cancel" id="skin-random-cancel" type="button" hidden>취소</button>
+          </div>
+        </div>
         <ul class="skin-list" id="skin-list"></ul>
       </div>
     </div>
@@ -263,12 +279,33 @@
     </footer>
   </article>
 
+  <!-- 경매장 검색 (prd.md F17, newtab/auction-view.js) — 관심 조건 · 가장 싼 즉시 구매가 · 목표가 -->
+  <article class="panel widget widget-market widget-auction" id="panel-auction" aria-label="경매장 검색" tabindex="-1" inert>
+    <header class="widget-head">
+      <h2>경매장 검색</h2>
+      <div class="widget-tools">
+        <span class="widget-meta" id="auction-meta"></span>
+        <button class="icon-btn" id="auction-refresh" type="button" title="새로고침" aria-label="경매장 새로고침">↻</button>
+        <button class="pin-btn" type="button" aria-pressed="false" aria-label="패널 위치 고정">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+          <path class="pin-head" d="M8.5 3.5h7M10 3.5v5.2L7 12.5h10l-3-3.8V3.5"/>
+          <path d="M12 12.5v8"/>
+        </svg>
+      </button>
+      </div>
+    </header>
+    <div class="widget-body" id="auction-body"></div>
+    <footer class="widget-foot">
+      <button class="link-chip" id="auction-add" type="button">+ 검색</button>
+    </footer>
+  </article>
+
   <main class="page">
     <header class="hero">
       <!-- 날짜·시계는 넣지 않는다 (사용자 결정, 2026-12-05) -->
       <h1 class="visually-hidden">새 탭</h1>
 
-      <!-- 위젯 버튼 4개: 예전 날짜·시계 자리. 누르면 오른쪽 위에 패널이 열린다 (prd.md 4장, newtab/panels.js)
+      <!-- 위젯 버튼 4개(원정대 숙제 · 오늘의 일정 · 거래소 시세 · 경매장 검색, 밸패는 검색창 밑 날씨 왼쪽): 예전 날짜·시계 자리. 누르면 오른쪽 위에 패널이 열린다 (prd.md 4장, newtab/panels.js)
            처음엔 숨기고 마우스를 움직이면 검색창과 함께 나타난다 (사용자 결정, 2026-12-08) -->
       <nav class="quick" id="quick" aria-label="위젯" aria-hidden="true" inert>
         <!-- 원정대 숙제: 사람 -->
@@ -295,18 +332,6 @@
           </span>
           <span class="quick-label">오늘의 일정</span>
         </button>
-        <!-- 이번 주 밸패: 공책에 글자를 쓰는 연필 -->
-        <button class="quick-btn" type="button" data-panel="panel-patch" aria-controls="panel-patch" aria-expanded="false">
-          <span class="quick-icon">
-          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
-            <path d="M14 3.5H6A2.5 2.5 0 0 0 3.5 6v13A2.5 2.5 0 0 0 6 21.5h10a2.5 2.5 0 0 0 2.5-2.5v-5"/>
-            <path d="M7 8h5M7 11.5h3.5M7 15h2"/>
-            <path d="M19.6 3.4a1.9 1.9 0 0 1 2.7 2.7l-7.6 7.6-3.4.8.8-3.4z" fill="currentColor" fill-opacity=".18"/>
-            <path d="M17.8 5.2l2.7 2.7"/>
-          </svg>
-          </span>
-          <span class="quick-label">이번 주 밸패</span>
-        </button>
         <!-- 거래소 시세: 오르내리는 선 그래프 (prd.md F11) -->
         <button class="quick-btn" type="button" data-panel="panel-market" aria-controls="panel-market" aria-expanded="false">
           <span class="quick-icon">
@@ -317,6 +342,16 @@
           </svg>
           </span>
           <span class="quick-label">거래소 시세</span>
+        </button>
+        <!-- 경매장 검색: 보석 (prd.md F17) — 예전 거래소 시세 자리 (사용자 결정, 2026-12-11) -->
+        <button class="quick-btn" type="button" data-panel="panel-auction" aria-controls="panel-auction" aria-expanded="false">
+          <span class="quick-icon">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+            <path d="M6.5 4h11l3.5 5-9 11L3 9z" fill="currentColor" fill-opacity=".18"/>
+            <path d="M3 9h18M9.5 4 8 9l4 11 4-11-1.5-5"/>
+          </svg>
+          </span>
+          <span class="quick-label">경매장 검색</span>
         </button>
       </nav>
 
@@ -331,13 +366,25 @@
         <span class="search-smoke" aria-hidden="true"><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i></span>
       </form>
 
-      <!-- 즐겨찾기 • 북마크 열기 (prd.md F10): 검색창과 함께 나타난다. 휠을 아래로 내려도 열린다.
+      <!-- 즐겨찾기 • 북마크 열기 (prd.md F10): 검색창과 함께 나타난다. Shift + 휠을 아래로 내려도 열린다.
            바로가기는 여기 타일로 두지 않고 즐겨찾기 • 북마크 안에서 즐겨찾기와 함께 카드로 보여 준다 (prd.md F7) -->
       <section class="shortcuts" id="shortcuts" aria-label="메모 · 즐겨찾기 • 북마크" aria-hidden="true" inert>
         <!-- 메모 카드 열기 (prd.md F12, newtab/memo.js) — 검색창 바로 밑, 즐겨찾기 • 북마크는 그 밑 -->
         <!-- 메모 버튼 + 마우스를 올리면 오른쪽에 나오는 + (메모 한 장 더, prd.md F12) -->
         <!-- 날씨 위젯 켜기/끄기 (prd.md F9, newtab/weather-view.js) — 맨 왼쪽(날씨 → 탭 복원 → 메모), 같은 카드 모양 (사용자 결정, 2026-12-07 · 순서 2026-12-08 — 예전엔 오른쪽 아래 온도계 버튼). 끄면 사선 -->
         <div class="below-search-row">
+        <!-- 이번 주 밸패: 공책에 글자를 쓰는 연필 — 검색창 밑 날씨 버튼 왼쪽 (사용자 결정, 2026-12-11) -->
+        <button class="quick-btn" type="button" data-panel="panel-patch" aria-controls="panel-patch" aria-expanded="false">
+          <span class="quick-icon">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+            <path d="M14 3.5H6A2.5 2.5 0 0 0 3.5 6v13A2.5 2.5 0 0 0 6 21.5h10a2.5 2.5 0 0 0 2.5-2.5v-5"/>
+            <path d="M7 8h5M7 11.5h3.5M7 15h2"/>
+            <path d="M19.6 3.4a1.9 1.9 0 0 1 2.7 2.7l-7.6 7.6-3.4.8.8-3.4z" fill="currentColor" fill-opacity=".18"/>
+            <path d="M17.8 5.2l2.7 2.7"/>
+          </svg>
+          </span>
+          <span class="quick-label">이번 주 밸패</span>
+        </button>
         <button class="quick-btn wx-toggle" id="weather-toggle" type="button" aria-pressed="true" aria-label="날씨 위젯 보이기" title="날씨 끄기">
           <span class="quick-icon">
           <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
@@ -381,7 +428,7 @@
           </button>
         </div>
         </div>
-        <button class="orbit-open" id="orbit-open" type="button" title="휠을 아래로 내려도 열려요">
+        <button class="orbit-open" id="orbit-open" type="button" title="Shift + 휠을 아래로 내려도 열려요">
           <span class="orbit-open-gem" aria-hidden="true"></span>즐겨찾기 • 북마크
         </button>
       </section>
@@ -451,11 +498,27 @@
   </dialog>
 
   <!-- 이번 주 밸패 — 직업 이름을 누르면 그 직업의 변경 내용 (prd.md F5, 캐릭터 상세 모달과 같은 액자) -->
+  <!-- 날씨 — 위젯의 날짜 · 기온을 누르면 오늘 포함 7일 예보 (prd.md F9, newtab/weather-modal.js) -->
+  <dialog class="char-modal weather-modal" id="weather-modal" aria-labelledby="weather-modal-title">
+    <div class="char-modal-inner" id="weather-modal-inner">
+      <button class="char-modal-close" id="weather-modal-close" type="button" aria-label="닫기" title="닫기 (Esc)">×</button>
+      <div class="wm-body" id="weather-modal-body"></div>
+    </div>
+  </dialog>
+
   <!-- 거래소 시세 — 품목 카드를 누르면 시세 상세 그래프 (prd.md F11, newtab/market-modal.js) -->
   <dialog class="char-modal market-modal" id="market-modal" aria-labelledby="market-modal-title">
     <div class="char-modal-inner" id="market-modal-inner">
       <button class="char-modal-close" id="market-modal-close" type="button" aria-label="닫기" title="닫기 (Esc)">×</button>
       <div class="mm-body" id="market-modal-body"></div>
+    </div>
+  </dialog>
+
+  <!-- 경매장 검색 — 조건 검색 · 지금 매물 (prd.md F17, newtab/auction-modal.js) -->
+  <dialog class="char-modal market-modal auction-modal" id="auction-modal" aria-labelledby="auction-modal-title">
+    <div class="char-modal-inner" id="auction-modal-inner">
+      <button class="char-modal-close" id="auction-modal-close" type="button" aria-label="닫기" title="닫기 (Esc)">×</button>
+      <div class="mm-body" id="auction-modal-body"></div>
     </div>
   </dialog>
 
