@@ -23,7 +23,7 @@ const AUTO_SPIN = -0.0011;         // 가만히 있을 때 저절로 도는 속�
 const IDLE_MS = 2500;              // 마지막 조작 뒤 이만큼 지나면 저절로 돈다
 const CLOSE_MS = 450;
 const DRAG_MOVE = 6;               // 이만큼 넘게 움직이면 끌기 (클릭으로 보지 않음)
-const SENS = 0.0032;               // 끌기 1px당 회전 (라디안)
+const SENS = 0.0016;               // 끌기 1px당 회전 (라디안) — 0.0032는 너무 휙휙 돌아 절반으로 (사용자 결정, 2026-12-11)
 const WHEEL_OPEN_DISTANCE = 80;    // 새 탭에서 휠을 이만큼 내리면 펼친다
 
 const reduced = matchMedia('(prefers-reduced-motion: reduce)').matches;
@@ -442,7 +442,7 @@ function frame(now) {
     view.pitch += (view.target.pitch - view.pitch) * Math.min(1, 0.09 * dt);
     if (Math.abs(view.target.yaw - view.yaw) < 1e-4 && Math.abs(view.target.pitch - view.pitch) < 1e-4) view.target = null;
   } else if (!dragging) {
-    const friction = 0.94 ** dt;
+    const friction = 0.92 ** dt; // 놓은 뒤 미끄러짐 — 0.94는 오래 돌아 조금 빨리 멈추게 (사용자 결정, 2026-12-11)
     view.vYaw *= friction;
     view.vPitch *= friction;
     // 가만히 두면 천천히 흐르듯 돌고, 위아래 시선은 가운데로 돌아온다
