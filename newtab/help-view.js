@@ -2,6 +2,7 @@
 // 숨은 조작(마우스를 움직이면 나타남 · Shift + 휠 · 끌어서 끄기 · 압핀)이 많아서,
 // 처음 쓰는 사람(심사위원 포함)이 놓치지 않게 처음 한 번 안내하고, 언제든 ? 로 단축키를 다시 본다.
 import { el } from '../lib/dom.js';
+import { startTour, endTour, playStep } from './tour.js';
 import { KEYS, getValue, setValue } from '../lib/storage.js';
 
 const $ = (id) => document.getElementById(id);
@@ -51,17 +52,26 @@ const SHORTCUTS = [
   ]],
 ];
 
-/** 처음 설치 안내 4장 — icon은 화면에 있는 버튼의 그림을 그대로 빌려 쓴다(같은 그림이라 찾기 쉬움) */
+/** 처음 설치 안내 13장 (문구는 사용자가 정함, 2026-12-12)
+ *  1장은 가운데 카드, 2장부터는 화면 아래 대화창 — 그동안 위의 진짜 화면에서 play 이름의 시연을 한다 (newtab/tour.js) */
 const STEPS = [
-  { img: '../icons/icon128.png', title: 'ARKive에 오신 것을 환영합니다.',
-    text: ['로스트아크 모험가를 위한 맞춤형 새 탭 환경을 제공합니다.', '초기 화면에는 배경만 표시됩니다.', '마우스를 움직여 검색 기능과 다양한 위젯을 이용해 보세요.'] },
-  { icon: '.quick-btn[data-panel="panel-roster"] svg', badge: '위젯', title: '숙제와 일정을 한 화면에서 확인하세요.',
-    text: ['원정대 숙제 · 일정 · 거래소 · 경매장 · 밸패 정보를 위젯으로 제공합니다.', '위젯의 제목 줄을 끌어 원하는 위치로 옮기고, 압핀으로 고정할 수 있습니다.', '끌어서 화면 아래 가운데의 X 버튼에 놓으면 위젯이 닫힙니다.'] },
-  { icon: '#sticker-open svg', badge: '꾸미기', title: '나만의 새 탭으로 꾸며 보세요.',
-    text: ['메모 · 스티커 · 테마로 새 탭을 원하는 모습으로 꾸밀 수 있습니다.', 'Shift + 휠을 아래로 내리면 즐겨찾기 • 북마크가 펼쳐집니다.', '스티커는 메모 안에도 붙일 수 있습니다.'] },
-  { icon: '#open-options svg', badge: '시작하기', title: 'API 키를 등록하고 시작하세요.',
-    text: ['API 키가 없으면 샘플 데이터로 구성된 체험 모드로 표시됩니다.', '설정에서 API 키와 대표 캐릭터를 등록하면 내 원정대 정보가 표시됩니다.', '단축키는 오른쪽 아래 도움말(?) 버튼이나 ? 키로 언제든 확인할 수 있습니다.'] },
+  { img: '../icons/icon128.png', title: 'ARKive에 오신 것을 환영합니다.', text: '로스트아크 모험가를 위한 맞춤형 새 탭 환경을 제공합니다.' },
+  { play: 'search', title: '마우스를 움직여 검색 기능을 이용해 보세요.', text: '마우스를 움직이면 검색 기능이 나타납니다.' },
+  { play: 'widgets', title: '다양한 정보를 위젯으로 확인하세요.', text: '원정대 숙제 · 오늘의 일정 · 거래소 시세 · 경매장 검색 · 밸패 정보를 위젯으로 제공합니다.' },
+  { play: 'move', title: '위젯을 원하는 위치로 옮겨 보세요.', text: '위젯의 제목 줄을 끌어 원하는 위치에 배치할 수 있습니다.' },
+  { play: 'pin', title: '마음에 드는 위치에 위젯을 고정하세요.', text: '압핀 버튼을 누르면 위젯이 현재 위치에 고정됩니다.' },
+  { play: 'close', title: '사용하지 않는 위젯은 간편하게 닫으세요.', text: '위젯을 끌어 화면 아래 가운데의 X 버튼에 놓으면 닫을 수 있습니다.' },
+  { play: 'memo', title: '나만의 메모를 작성하세요.', text: '메모 기능으로 필요한 내용을 자유롭게 기록할 수 있습니다.' },
+  { play: 'sticker', title: '스티커로 화면을 자유롭게 꾸며 보세요.', text: '다양한 스티커를 원하는 위치에 배치할 수 있으며, 메모 안에도 붙일 수 있습니다.' },
+  { play: 'theme', title: '취향에 맞는 테마를 선택하세요.', text: '다양한 배경 테마로 나만의 새 탭을 꾸밀 수 있습니다.' },
+  { play: 'bookmarks', title: '자주 사용하는 사이트를 빠르게 이용하세요.', text: 'Shift 키를 누른 상태에서 마우스 휠을 아래로 내리면 즐겨찾기와 북마크가 펼쳐집니다.' },
+  { play: 'demo', title: 'API 키 없이도 ARKive를 체험할 수 있습니다.', text: 'API 키가 등록되지 않은 경우 샘플 데이터로 구성된 체험 모드가 표시됩니다.' },
+  { play: 'api', title: '나의 원정대 정보를 불러오세요.', text: '설정에서 API 키와 대표 캐릭터를 등록하면 나의 원정대 정보가 표시됩니다.' },
+  { play: 'help', title: '필요할 때 언제든 사용법을 확인하세요.', text: '오른쪽 아래 도움말(?) 버튼을 클릭하거나 키보드의 ? 키를 누르면 단축키와 사용법을 확인할 수 있습니다.' },
 ];
+
+const TYPE_MS = 28; // 대화창 글자가 한 글자씩 나오는 빠르기
+const reducedMotion = () => matchMedia('(prefers-reduced-motion: reduce)').matches;
 
 let step = 0;
 let ctx = { openOptions: () => {} };
@@ -74,7 +84,6 @@ export async function setupHelp({ openOptions } = {}) {
   $('help-onboarding').addEventListener('click', () => { $('help-dialog').close(); openOnboarding(); });
   setupOnboarding();
   closeOnBackdrop($('help-dialog'));
-  closeOnBackdrop($('onboarding'));
   document.addEventListener('keydown', onKey);
   // 처음 한 번만 — 저장 실패(예: 시험 화면)는 안내를 띄우지 않는 쪽으로
   const seen = await getValue(KEYS.ONBOARDED, false).catch(() => true);
@@ -131,20 +140,30 @@ function setupOnboarding() {
   $('ob-settings').addEventListener('click', () => { d.close(); ctx.openOptions(); });
   $('ob-close').addEventListener('click', () => d.close());
   // 어떻게 닫든(끝 · 건너뛰기 · × · Esc · 바깥) 본 것으로 기록 — 다시 띄우지 않는다
-  d.addEventListener('close', () => { setValue(KEYS.ONBOARDED, true).catch(() => {}); });
-  d.addEventListener('keydown', (e) => {
-    if (e.target.closest('input, textarea')) return;
-    if (e.key === 'ArrowRight') { e.preventDefault(); go(step + 1); }
-    if (e.key === 'ArrowLeft') { e.preventDefault(); go(step - 1); }
+  d.addEventListener('close', () => {
+    stopTyping();
+    endTour();
+    document.removeEventListener('keydown', onTourKey, true);
+    setValue(KEYS.ONBOARDED, true).catch(() => {});
   });
+}
+
+/** 안내가 열려 있는 동안의 키 — 모달이 아니라서 문서에서 먼저 받는다 (뒤 패널 · 즐겨찾기 화면으로 넘기지 않음) */
+function onTourKey(e) {
+  if (e.key === 'Escape') { e.preventDefault(); e.stopImmediatePropagation(); $('onboarding').close(); return; }
+  if (e.key === 'ArrowRight') { e.preventDefault(); e.stopPropagation(); advance(); }
+  if (e.key === 'ArrowLeft') { e.preventDefault(); e.stopPropagation(); go(step - 1); }
 }
 
 function openOnboarding() {
   const d = $('onboarding');
   if (d.open) return;
   step = -1;
+  // 바깥(뒤 화면) 클릭: 1장은 닫기, 2장부터는 다음 (게임 대화창처럼)
+  startTour({ onOutside: () => (step === 0 ? d.close() : advance()) });
   go(0);
-  d.showModal();
+  d.show();
+  document.addEventListener('keydown', onTourKey, true);
   $('ob-next').focus({ preventScroll: true });
 }
 
@@ -154,27 +173,61 @@ function go(i) {
   step = next;
   const s = STEPS[step];
   const last = step === STEPS.length - 1;
-  const card = el('div', { class: `ob-slide ${dir}` },
-    el('span', { class: `ob-icon${s.img ? ' ob-logo' : ''}`, 'aria-hidden': 'true' }, s.img ? el('img', { src: s.img, alt: '' }) : iconOf(s.icon)),
-    s.badge ? el('span', { class: 'ob-badge' }, s.badge) : null, // 첫 장은 이름표 없이 아이콘만
-    // 제목과 설명은 아이콘 밑 남는 높이에 같은 간격으로 (아이콘↔제목 = 제목↔설명 = 설명↔아래 줄)
-    el('div', { class: 'ob-main' },
-      el('h2', { class: 'ob-title', id: 'ob-title' }, s.title),
-      el('div', { class: 'ob-body' }, ...s.text.map((t) => el('p', { class: 'ob-text' }, t)))));
-  $('ob-stage').replaceChildren(card);
+  stopTyping();
+  // 2장부터는 액자가 화면 아래(6시 방향)로 내려가 대화창이 된다 — 위치 · 너비는 CSS transition
+  $('onboarding').classList.toggle('talk', step > 0);
+  $('ob-stage').replaceChildren(step === 0 ? introCard(s, dir) : talkCard(s, dir, last));
   $('ob-dots').querySelectorAll('.ob-dot').forEach((dot, n) => dot.setAttribute('aria-current', String(n === step)));
   $('ob-count').textContent = `${step + 1} / ${STEPS.length}`;
   $('ob-prev').hidden = step === 0;
   $('ob-skip').hidden = last;
   $('ob-settings').hidden = !last;
   $('ob-next').textContent = last ? '시작하기' : '다음';
+  playStep(s.play || null);
 }
 
-/** 화면 버튼의 그림을 복사 — 없으면 빈 자리 */
-function iconOf(selector) {
-  const src = document.querySelector(selector);
-  if (!src) return null;
-  const copy = src.cloneNode(true);
-  copy.removeAttribute('id');
-  return copy;
+/** 1장 — 가운데 카드: 아이콘 · 제목 · 설명 (세 간격이 같게) */
+function introCard(s, dir) {
+  return el('div', { class: `ob-slide ${dir}` },
+    el('span', { class: 'ob-icon ob-logo', 'aria-hidden': 'true' }, el('img', { src: s.img, alt: '' })),
+    el('div', { class: 'ob-main' },
+      el('h2', { class: 'ob-title', id: 'ob-title' }, s.title),
+      el('div', { class: 'ob-body' }, el('p', { class: 'ob-text' }, s.text))));
+}
+
+/** 2장부터 — 대화창: 제목 + 한 글자씩 나오는 설명 + ▼ */
+function talkCard(s, dir, last) {
+  const typed = el('span', { class: 'ob-typed', 'aria-hidden': 'true' });
+  const card = el('div', { class: `ob-talk ${dir}`, onclick: advance },
+    el('h2', { class: 'ob-title', id: 'ob-title' }, s.title),
+    // 읽기 프로그램에는 처음부터 문장 전체를, 화면에는 한 글자씩
+    el('p', { class: 'ob-say' }, el('span', { class: 'visually-hidden' }, s.text), typed),
+    last ? null : el('span', { class: 'ob-more', 'aria-hidden': 'true' }, '▼'));
+  startTyping(typed, s.text, card);
+  return card;
+}
+
+let typing = null; // { timer, finish }
+
+function startTyping(node, text, card) {
+  const finish = () => { stopTyping(); node.textContent = text; card.classList.add('done'); };
+  if (reducedMotion()) { finish(); return; }
+  let n = 0;
+  const timer = setInterval(() => {
+    n += 1;
+    node.textContent = text.slice(0, n);
+    if (n >= text.length) finish();
+  }, TYPE_MS);
+  typing = { timer, finish };
+}
+
+function stopTyping() {
+  if (typing) clearInterval(typing.timer);
+  typing = null;
+}
+
+/** 대화창을 누르거나 → — 글자가 나오는 중이면 끝까지 보여 주고, 다 나왔으면 다음 장 (게임 대화창처럼) */
+function advance() {
+  if (typing) { typing.finish(); return; }
+  if (step < STEPS.length - 1) go(step + 1);
 }
