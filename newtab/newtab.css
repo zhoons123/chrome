@@ -4402,11 +4402,11 @@ html.orbit-mode { overflow: hidden; }
 /* ───────── 날씨 모달: 오늘 + 7일 예보 (prd.md F9, newtab/weather-modal.js — 사용자 결정 2026-12-11) ─────────
  * 액자 · 닫기는 캐릭터 상세 모달(.char-modal). 최대 1040×640, 내용 높이만큼.
  */
-.weather-modal { --wm-lo: #2f6fd0; --wm-hi: #c94a4a; width: min(1040px, calc(100vw - 48px)); height: auto; max-height: min(640px, calc(100vh - 48px)); }
+.weather-modal { --wm-lo: #2f6fd0; --wm-hi: #c94a4a; width: min(1280px, calc(100vw - 48px)); height: fit-content; max-height: min(800px, calc(100vh - 48px)); }
 :root[data-theme="dark"] .weather-modal { --wm-lo: #6aa6ff; --wm-hi: #ef6b6b; }
-.weather-modal .char-modal-inner { height: auto; max-height: min(640px, calc(100vh - 48px)); padding: 32px 40px 34px; }
+.weather-modal .char-modal-inner { height: auto; max-height: min(800px, calc(100vh - 48px)); padding: 38px 48px 40px; }
 .weather-modal .char-modal-close { top: 16px; right: 18px; }
-.wm-body { display: grid; gap: 18px; }
+.wm-body { display: grid; gap: 24px; }
 .wm-head { display: flex; align-items: flex-end; justify-content: space-between; gap: 16px; padding-right: 56px; }
 .wm-eyebrow {
   display: inline-block;
@@ -4421,7 +4421,7 @@ html.orbit-mode { overflow: hidden; }
   letter-spacing: 0.05em;
 }
 /* 지역 이름 크게 — 밑의 갱신 시각 · API 이름 줄은 없앰 (사용자 결정, 2026-12-11), .wm-sub는 새로고침 실패 안내에만 */
-.wm-title { margin: 0; font-family: var(--font-title); font-size: 34px; font-weight: 800; line-height: 1.15; color: var(--title); }
+.wm-title { margin: 0; font-family: var(--font-title); font-size: 40px; font-weight: 800; line-height: 1.15; color: var(--title); }
 .wm-sub { margin: 4px 0 0; font-size: 13px; color: var(--text-sub); }
 .wm-sub:empty { display: none; }
 .wm-tools { display: flex; gap: 8px; flex: none; }
@@ -4471,24 +4471,24 @@ html.orbit-mode { overflow: hidden; }
   display: grid;
   grid-template-columns: auto auto 1fr;
   align-items: center;
-  gap: 22px;
-  padding: 18px 24px;
+  gap: 28px;
+  padding: 26px 32px;
   border: 2px solid var(--edge-line);
   border-radius: 16px;
   background: var(--card);
 }
-.wm-today-icon .wx-svg { width: 84px; height: 84px; }
+.wm-today-icon .wx-svg { width: 108px; height: 108px; }
 .wm-today-main { display: grid; gap: 2px; }
-.wm-today-label { font-size: 13px; font-weight: 700; color: var(--text-sub); }
-.wm-today-temp { font-size: 52px; font-weight: 800; line-height: 1; color: var(--gold-ink); font-variant-numeric: tabular-nums; }
-.wm-today-kind { font-size: 16px; font-weight: 700; }
+.wm-today-label { font-size: 15px; font-weight: 700; color: var(--text-sub); }
+.wm-today-temp { font-size: 64px; font-weight: 800; line-height: 1; color: var(--gold-ink); font-variant-numeric: tabular-nums; }
+.wm-today-kind { font-size: 19px; font-weight: 700; }
 /* 오른쪽: 최저 · 최고 · 강수확률 · 일교차 · 미세먼지 — 칸마다 이름은 위 왼쪽, 숫자(40px)는 그 밑 칸 오른쪽 끝에 (사용자 결정, 2026-12-11 — 시험판 A) */
 .wm-today-facts { display: grid; grid-template-columns: repeat(5, minmax(0, 1fr)); gap: 10px; margin: 0; align-self: stretch; align-items: center; }
 .wm-fact { display: grid; grid-template-columns: 1fr; align-content: center; row-gap: 6px; min-width: 0; padding: 6px 12px 6px 14px; border-left: 1.5px solid var(--gold-line); }
-.wm-fact dt { justify-self: start; font-size: 13px; font-weight: 700; color: var(--text-sub); white-space: nowrap; }
-.wm-fact dd { justify-self: end; margin: 0; font-size: 40px; font-weight: 800; line-height: 1; white-space: nowrap; font-variant-numeric: tabular-nums; }
-.wm-fact dd small { margin-left: 2px; font-size: 15px; font-weight: 700; color: var(--text-sub); }
-.wm-fact .wm-fact-note { justify-self: end; font-size: 12px; font-weight: 700; line-height: 1.2; color: var(--text-sub); }
+.wm-fact dt { justify-self: start; font-size: 15px; font-weight: 700; color: var(--text-sub); white-space: nowrap; }
+.wm-fact dd { justify-self: end; margin: 0; font-size: 48px; font-weight: 800; line-height: 1; white-space: nowrap; font-variant-numeric: tabular-nums; }
+.wm-fact dd small { margin-left: 2px; font-size: 17px; font-weight: 700; color: var(--text-sub); }
+.wm-fact .wm-fact-note { justify-self: end; font-size: 13.5px; font-weight: 700; line-height: 1.2; color: var(--text-sub); }
 /* 미세먼지 등급 색 — 좋음 파랑 · 보통 초록 · 나쁨 주황 · 매우나쁨 빨강 */
 .wm-dust.good { --dust: #2f6fd0; }
 .wm-dust.normal { --dust: #1f9d63; }
@@ -4504,15 +4504,15 @@ html.orbit-mode { overflow: hidden; }
 .wm-max dd, .wm-day-temps .wm-max { color: var(--wm-hi); }
 
 /* 7일 카드 */
-.wm-section-title { margin: 0 0 10px; font-size: 15px; font-weight: 800; color: var(--title); }
-.wm-week { display: grid; grid-template-columns: repeat(7, minmax(0, 1fr)); gap: 10px; margin: 0; padding: 0; list-style: none; }
+.wm-section-title { margin: 0 0 12px; font-size: 17px; font-weight: 800; color: var(--title); }
+.wm-week { display: grid; grid-template-columns: repeat(7, minmax(0, 1fr)); gap: 14px; margin: 0; padding: 0; list-style: none; }
 .wm-day {
   width: 100%;
   height: 100%;
   display: grid;
   justify-items: center;
-  gap: 6px;
-  padding: 14px 8px 12px;
+  gap: 9px;
+  padding: 20px 10px 18px;
   border: 2px solid var(--edge-line);
   border-radius: 14px;
   background: var(--card);
@@ -4526,20 +4526,20 @@ html.orbit-mode { overflow: hidden; }
 .wm-day[aria-pressed="true"] { box-shadow: 0 0 0 2px var(--gold-glow); background: linear-gradient(var(--accent-soft), var(--accent-soft)), var(--card); border-color: var(--accent); }
 .wm-day:focus-visible { outline: 2px solid var(--accent); outline-offset: 2px; }
 .wm-day-head { display: grid; gap: 1px; }
-.wm-day-name { font-size: 15px; font-weight: 800; }
+.wm-day-name { font-size: 17px; font-weight: 800; }
 .wm-day.sun .wm-day-name { color: #d23f3f; }
 .wm-day.sat .wm-day-name { color: #2f6fe0; }
 :root[data-theme="dark"] .wm-day.sun .wm-day-name { color: #ef6b6b; }
 :root[data-theme="dark"] .wm-day.sat .wm-day-name { color: #6aa6ff; }
-.wm-day-date { font-size: 12.5px; color: var(--text-sub); font-variant-numeric: tabular-nums; }
-.wm-day-icon .wx-svg { width: 48px; height: 48px; }
-.wm-day-kind { font-size: 13px; font-weight: 700; color: var(--text-sub); }
+.wm-day-date { font-size: 14px; color: var(--text-sub); font-variant-numeric: tabular-nums; }
+.wm-day-icon .wx-svg { width: 62px; height: 62px; }
+.wm-day-kind { font-size: 15px; font-weight: 700; color: var(--text-sub); }
 .wm-day-temps { display: flex; gap: 8px; align-items: baseline; font-variant-numeric: tabular-nums; }
-.wm-day-temps .wm-max { font-size: 18px; font-weight: 800; }
-.wm-day-temps .wm-min { font-size: 15px; font-weight: 700; }
+.wm-day-temps .wm-max { font-size: 21px; font-weight: 800; }
+.wm-day-temps .wm-min { font-size: 17px; font-weight: 700; }
 .wm-bar { position: relative; width: 100%; height: 6px; border-radius: 99px; background: var(--btn-idle); overflow: hidden; }
 .wm-bar-fill { position: absolute; top: 0; bottom: 0; border-radius: 99px; background: linear-gradient(90deg, #4f8fe8, #e0864a); }
-.wm-day-rain { font-size: 13px; font-weight: 700; color: var(--text-sub); font-variant-numeric: tabular-nums; }
+.wm-day-rain { font-size: 15px; font-weight: 700; color: var(--text-sub); font-variant-numeric: tabular-nums; }
 .wm-empty { margin: 0; font-size: 14px; color: var(--text-sub); }
 
 /* ───────── 경매장 검색 (prd.md F17) — 패널은 거래소 시세(.widget-market)와 같은 줄 모양, 모달은 거래소 모달 액자 ───────── */
