@@ -282,129 +282,132 @@ const PLAYS = {
     c.spot([btn, panel]);
   },
 
-  /** 위젯 이동: 제목 줄을 잡고 끌어 옮김 (모양만 — 저장 안 함) */
-  async move(c) {
+  /** 위젯 배치: 같은 패널을 끌어 옮기고 → 압핀으로 고정 → 다시 끌어 아래 X 버튼에 놓아 닫음 (모양만 — 저장 안 함) */
+  async arrange(c) {
     ensureRevealed();
     const panel = openPanel('panel-schedule');
     await c.wait(350);
     const head = q('.widget-head', panel);
+
+    // ① 옮기기
     c.spot(head);
-    const p = center(head);
+    let p = center(head);
     await c.move(p.x - 40, p.y, 800);
     await c.press(head);
     c.spot(panel);
     const dx = -Math.min(520, panel.getBoundingClientRect().left - 40);
-    const dy = 160;
+    const dy = 140;
     await Promise.all([
-      c.anim(panel, [{ translate: '0 0' }, { translate: `${dx}px ${dy}px` }], { duration: 1300 }),
-      c.move(p.x - 40 + dx, p.y + dy, 1300),
+      c.anim(panel, [{ translate: '0 0' }, { translate: `${dx}px ${dy}px` }], { duration: 1200 }),
+      c.move(p.x - 40 + dx, p.y + dy, 1200),
     ]);
-  },
-
-  /** 위젯 고정: 압핀 버튼을 누르면 고정 (모양만) */
-  async pin(c) {
-    ensureRevealed();
-    const panel = openPanel('panel-schedule');
     await c.wait(350);
+
+    // ② 압핀 고정
     const pinBtn = q('.pin-btn', panel);
     c.spot(pinBtn);
-    await c.moveTo(pinBtn, 800);
-    await c.wait(200);
+    await c.moveTo(pinBtn, 700);
+    await c.wait(150);
     await c.press(pinBtn);
     const wasPinned = panel.classList.contains('pinned');
     tempAttr(pinBtn, 'aria-pressed', 'true');
     panel.classList.add('pinned');
     undo.push(() => panel.classList.toggle('pinned', wasPinned));
-    await c.wait(700);
+    await c.wait(450);
     c.spot(panel);
-  },
+    await c.wait(450);
 
-  /** 위젯 닫기: 끌어서 아래 X 버튼에 놓으면 빨려 들어가며 닫힘 */
-  async close(c) {
-    ensureRevealed();
-    const panel = openPanel('panel-schedule');
-    await c.wait(350);
-    // 진짜 X 버튼 자리(아래 가운데)는 대화창이 덮고 있어 대화창 바로 위에 같은 모양으로 띄운다
+    // ③ 끌어서 닫기 — 진짜 X 버튼 자리(아래 가운데)는 대화창이 덮고 있어 대화창 바로 위에 같은 모양으로 띄운다
     const talk = $('onboarding').getBoundingClientRect();
     const zone = fake(el('div', { class: 'drop-zone tour-zone' },
       svgEl('svg', { viewBox: '0 0 24 24' }, svgEl('path', { d: 'M6 6l12 12M18 6L6 18' })),
       el('span', { class: 'drop-zone-label' }, '여기에 놓으면 끄기')));
     zone.style.bottom = `${innerHeight - talk.top + 30}px`;
-    const head = q('.widget-head', panel);
-    const p = center(head);
-    c.spot(panel);
-    await c.move(p.x - 40, p.y, 800);
+    p = center(head);
+    await c.move(p.x - 40, p.y, 700);
     await c.press(head);
     zone.classList.add('show');
     c.spot([panel, zone]);
     const z = center(zone);
     const pr = panel.getBoundingClientRect();
-    const dx = z.x - (pr.left + pr.width / 2);
-    const dy = z.y - (pr.top + 40);
+    const ex = dx + z.x - (pr.left + pr.width / 2);
+    const ey = dy + z.y - (pr.top + 40);
     await Promise.all([
-      c.anim(panel, [{ translate: '0 0' }, { translate: `${dx}px ${dy}px` }], { duration: 1200 }),
-      c.move(p.x - 40 + dx, p.y + dy, 1200),
+      c.anim(panel, [{ translate: `${dx}px ${dy}px` }, { translate: `${ex}px ${ey}px` }], { duration: 1100 }),
+      c.move(z.x, z.y, 1100),
     ]);
     zone.classList.add('near');
     c.spot(zone);
-    await c.anim(panel, [{ translate: `${dx}px ${dy}px`, scale: '1', rotate: '0deg', opacity: 1 },
-      { translate: `${dx}px ${dy + 40}px`, scale: '0.1', rotate: '160deg', opacity: 0 }], { duration: 600 });
+    await c.anim(panel, [{ translate: `${ex}px ${ey}px`, scale: '1', rotate: '0deg', opacity: 1 },
+      { translate: `${ex}px ${ey + 40}px`, scale: '0.1', rotate: '160deg', opacity: 0 }], { duration: 600 });
     widgetBtn('panel-schedule').click(); // 빨려 들어간 패널은 진짜로 닫는다 (위젯 버튼도 꺼진 모양)
     keepFocus();
     await c.wait(500);
     zone.classList.remove('show', 'near');
   },
 
-  /** 메모: 메모 버튼 → 메모 카드가 나오고 글이 써진다 (가짜 카드 — 저장 안 함) */
-  async memo(c) {
+  /** 꾸미기: 메모 버튼 → 가짜 메모에 글이 써지고 → 스티커 창에서 스티커를 끌어 그 메모 안에 쏙 (저장 안 함) */
+  async decorate(c) {
     ensureRevealed();
-    const btn = $('memo-open');
-    c.spot(btn);
+    // ① 메모
+    const memoBtn = $('memo-open');
+    c.spot(memoBtn);
     await c.wait(300);
-    await c.moveTo(btn, 800);
-    await c.press(btn);
+    await c.moveTo(memoBtn, 800);
+    await c.press(memoBtn);
     const body = el('textarea', { class: 'memo-body', readonly: true, tabindex: '-1' });
+    const target = el('div', { class: 'memo-sticker-box' }); // 놓을 자리를 빛내는 칸 (진짜 메모와 같은 모양)
+    const wrap = el('div', { class: 'memo-body-wrap' }, body, target);
     const card = fake(el('article', { class: 'panel widget memo open tour-memo', 'aria-hidden': 'true' },
       el('header', { class: 'widget-head' }, el('input', { class: 'memo-title', readonly: true, tabindex: '-1', value: '오늘 할 일' })),
-      el('div', { class: 'memo-body-wrap' }, body),
+      wrap,
       el('footer', { class: 'memo-foot' }, el('span', { class: 'memo-delete' }, '메모 삭제'))));
     card.inert = true;
-    c.spot([btn, card]);
+    c.spot([memoBtn, card]);
     await c.wait(500);
     c.spot(card);
     const text = '카오스 던전 2회\n가디언 토벌\n길드 출석 체크';
-    for (let i = 1; i <= text.length; i += 1) { body.value = text.slice(0, i); await c.wait(60); }
-  },
+    for (let i = 1; i <= text.length; i += 1) { body.value = text.slice(0, i); await c.wait(45); }
+    await c.wait(300);
 
-  /** 스티커: 스티커 버튼 → 창에서 스티커를 끌어 화면에 붙임 (가짜 스티커) */
-  async sticker(c) {
-    ensureRevealed();
+    // ② 스티커 창 열기
     const btn = $('sticker-open');
     const tray = $('sticker-tray');
     c.spot(btn);
-    await c.wait(300);
     await c.moveTo(btn, 900);
     await c.press(btn);
     if (tray.hidden) {
       btn.click();
+      keepFocus();
       undo.push(() => { if (!tray.hidden) btn.click(); });
     }
     await c.wait(300);
     const pick = q('.sticker-pick', tray);
-    c.spot(tray);
+    c.spot([tray, card]);
     if (!pick) return;
+
+    // ③ 스티커를 끌어 메모 내용 칸에 넣기 — 칸 너비의 40%로 작아지며 쏙
     await c.moveTo(pick, 700);
     await c.press(pick);
     const from = pick.getBoundingClientRect();
     const img = fake(el('img', { class: 'tour-sticker', src: q('img', pick).src, alt: '' }));
-    Object.assign(img.style, { left: `${from.left}px`, top: `${from.top}px`, width: `${from.width}px` });
-    c.spot(img);
-    const dx = innerWidth * 0.2 - from.left; // 화면 왼쪽 빈자리에 붙인다
-    const dy = innerHeight * 0.3 - from.top;
+    Object.assign(img.style, { left: `${from.left}px`, top: `${from.top}px`, width: `${from.width}px`, zIndex: 45 });
+    const box = wrap.getBoundingClientRect();
+    // 칸 너비의 40% — 세로로 긴 그림은 칸 높이 안에 들게
+    const src = q('img', pick);
+    const tall = src.naturalWidth ? from.width * (src.naturalHeight / src.naturalWidth) : from.height; // 창의 칸은 정사각형이라 그림 비율로 높이를 잰다
+    const k = Math.min((box.width * 0.4) / from.width, (box.height * 0.75) / tall);
+    target.classList.add('sticker-target'); // 끄는 동안 놓을 칸이 빛난다
+    const tx = box.right - box.width * 0.28 - (from.left + from.width / 2);
+    const ty = box.top + box.height * 0.5 - (from.top + from.height / 2);
     await Promise.all([
-      c.anim(img, [{ translate: '0 0', scale: '1' }, { translate: `${dx}px ${dy}px`, scale: '2.2' }], { duration: 1200 }),
-      c.move(from.left + from.width / 2 + dx, from.top + from.height / 2 + dy, 1200),
+      c.anim(img, [{ translate: '0 0', scale: '1' }, { translate: `${tx}px ${ty}px`, scale: `${k * 1.25}` }], { duration: 1200 }),
+      c.move(from.left + from.width / 2 + tx, from.top + from.height / 2 + ty, 1200),
     ]);
+    await c.anim(img, [{ translate: `${tx}px ${ty}px`, scale: `${k * 1.25}` }, { translate: `${tx}px ${ty}px`, scale: `${k * 0.85}` },
+      { translate: `${tx}px ${ty}px`, scale: `${k}` }], { duration: 450 });
+    target.classList.remove('sticker-target');
+    c.spot(card);
   },
 
   /** 테마: 팔레트 버튼 → 테마를 고르면 화면 전체가 바뀜 (모양만 — 저장 안 함) */
@@ -455,24 +458,22 @@ const PLAYS = {
     layer.keys.classList.remove('show');
   },
 
-  /** 체험 모드: 원정대 숙제 패널 맨 위 "체험 모드" 띠 */
-  async demo(c) {
+  /** 시작하기: 원정대 패널의 "체험 모드" 띠 → 띠의 "API 키 넣기"(설정)를 누르는 모양 (설정 화면은 새 탭이라 열지 않음) */
+  async start(c) {
     ensureRevealed();
     const panel = openPanel('panel-roster');
     await c.wait(500);
     const band = q('.demo-notice', panel);
     c.spot(band || panel);
     await c.moveTo(band || panel, 900);
-  },
-
-  /** API 키: 설정 버튼 (누르면 설정 화면이 새 탭으로 열리므로 누르는 모양만) */
-  async api(c) {
-    const btn = $('open-options');
-    c.spot(btn);
-    await c.wait(300);
-    await c.moveTo(btn, 900);
+    await c.wait(900);
+    const key = (band && q('button', band)) || $('open-options');
+    c.spot(key);
+    await c.moveTo(key, 700);
     await c.wait(200);
-    await c.press(btn);
+    await c.press(key);
+    await c.wait(500);
+    c.spot([key, $('open-options')]);
   },
 
   /** 도움말: ? 버튼 · ? 키 */
