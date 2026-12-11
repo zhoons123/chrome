@@ -84,7 +84,7 @@ chrome/
 ├─ images/                배경 원본 (라이트 = bern-*.png 5장, 다크 = petrania-*.png 2장 — 1457×720, 쿠르잔 · 레퀴엠 · 카단&카멘 · 벨리오나르 · 카다룸 · 림레이크 테마 = kurzan.png(AI 업스케일) · requiem.png · kadan-kamen.png · belionar.png · kadarum.png · rimlake.png(AI 업스케일, 라이트) — 2560×1265) · CREDITS.md(출처 · 라이선스)
 │  └─ stickers/          캐릭터 스티커 12장(sticker-1~12.png) — 사용자가 준 그림의 윤곽을 따라 흰 테두리(25px), 그 밖은 투명 (5~12는 흰 윤곽선 밖 검은 배경을 지움) (F15)
 ├─ fonts/                글꼴: Manrope(영어·숫자) · Wanted Sans(한글) + fonts.css + 라이선스(OFL)
-├─ icons/                 확장 프로그램 아이콘 — 원본 icon.svg(128 · 48px, 문장 + "로아") · icon-small.svg(32px, "로아" 글자) · icon-tiny.svg(16px, 고리 · 수정만)를 PNG로 뽑아 씀. 어두운 바탕 + 금속 금 문장(로스트아크 아이콘 느낌, 공식 로고 · "Lost Ark" 글자는 쓰지 않음)
+├─ icons/                 확장 프로그램 아이콘 — 사용자가 준 ARKive 그림(별빛 A 문장 + "ARKive" 글자, 2026-12-11)을 줄인 icon16 · 32 · 48 · 128.png, 웹 스토어용 icon128.jpg, 원본 icon-source.png(512px)
 ├─ prd.md · agents.md · skills.md
 ├─ copilot-instructions.md
 └─ CLAUDE.md               Claude Code가 자동으로 읽는 진입 파일
