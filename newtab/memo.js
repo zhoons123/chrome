@@ -155,7 +155,8 @@ function makeCard(memo) {
   const emojiBtn = el('button', { class: 'memo-emoji', type: 'button', 'aria-label': '이모지', title: '이모지', 'aria-haspopup': 'dialog', 'aria-expanded': 'false' }, emojiIcon());
   const card = el('article', { class: 'panel widget memo', 'aria-label': '메모', dataset: { memoId: memo.id } },
     el('header', { class: 'widget-head' }, title, closeBtn, fmtBtn, minBtn, pinBtn),
-    body,
+    // 내용 칸 위에 스티커 자리를 겹쳐 둔다 — 글자와 상관없이 놓이고 스크롤해도 제자리 (prd.md F15 "메모 안에 넣기", newtab/sticker-view.js)
+    el('div', { class: 'memo-body-wrap' }, body, el('div', { class: 'memo-sticker-box', dataset: { memoId: memo.id } })),
     el('footer', { class: 'memo-foot' }, emojiBtn, del));
   card.inert = true;
   title.value = memo.title || '';
@@ -192,6 +193,8 @@ function makeCard(memo) {
   setupDrag(memo);
   resizeObserver.observe(card);
   bringToFront(memo.id);
+  // 스티커가 이 메모의 자리를 찾아 들어오게 (sticker-view.js)
+  document.dispatchEvent(new CustomEvent('loa-memo-card', { detail: { id: memo.id } }));
 }
 
 function removeCard(id) {
@@ -201,6 +204,7 @@ function removeCard(id) {
   resizeObserver.unobserve(c.card);
   c.card.remove();
   cards.delete(id);
+  document.dispatchEvent(new CustomEvent('loa-memo-removed', { detail: { id } })); // 메모 안 스티커도 함께 지운다
   order = order.filter((x) => x !== id);
   memos = memos.filter((m) => m.id !== id);
 }

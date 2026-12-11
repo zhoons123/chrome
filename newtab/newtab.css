@@ -3214,7 +3214,7 @@ html.orbit-mode { overflow: hidden; }
  */
 .panel.memo.minimized { width: auto !important; height: auto !important; min-width: 0; min-height: 0; padding: 12px 14px; resize: none; }
 .memo.minimized .widget-head { justify-content: flex-start; gap: 4px; margin-bottom: 0; padding-bottom: 0; }
-.memo.minimized .widget-head::after, .memo.minimized .memo-body, .memo.minimized .memo-foot { display: none; }
+.memo.minimized .widget-head::after, .memo.minimized .memo-body-wrap, .memo.minimized .memo-foot { display: none; }
 .memo.minimized .memo-title { field-sizing: fixed; flex: none; width: 4.6em; min-width: 0; max-width: none; margin-right: 4px; text-overflow: ellipsis; }
 /* X(삭제)는 최소화했을 때만 최대화 버튼 왼쪽에 (사용자 결정, 2026-12-08) */
 .memo-close { display: none; }
@@ -3257,6 +3257,20 @@ html.orbit-mode { overflow: hidden; }
   overflow-y: auto;
   scrollbar-width: thin;
 }
+
+/* 내용 칸 + 그 위 스티커 자리 (prd.md F15 "메모 안에 넣기") — 스티커 자리는 클릭을 내용 칸으로 흘리고 스티커만 받는다 */
+.memo-body-wrap { position: relative; flex: 1; min-height: 0; display: flex; }
+.memo-body-wrap .memo-body { height: 100%; }
+.memo-sticker-box { position: absolute; inset: 0; pointer-events: none; border-radius: 8px; }
+.memo-sticker-box .sticker { filter: drop-shadow(0 3px 5px rgba(0, 0, 0, 0.25)); }
+/* 스티커를 끌고 내용 칸 위에 오면 놓을 자리라고 빛난다 */
+.memo-sticker-box.sticker-target { outline: 2px dashed var(--accent); outline-offset: -2px; background: var(--accent-soft); box-shadow: inset 0 0 22px var(--gold-glow); }
+/* 쏙 들어갔을 때 내용 칸이 한 번 출렁 */
+.memo-sticker-box.sticker-gulp { animation: memo-gulp 0.45s ease-out; }
+@keyframes memo-gulp { 0% { box-shadow: inset 0 0 0 0 var(--gold-glow); } 40% { box-shadow: inset 0 0 30px 6px var(--gold-glow); } 100% { box-shadow: inset 0 0 0 0 transparent; } }
+/* 끄는 동안 스티커를 메모 · 패널 위로 올려 두는 층 */
+.sticker-drag-layer { position: fixed; inset: 0; z-index: 900; pointer-events: none; }
+@media (prefers-reduced-motion: reduce) { .memo-sticker-box.sticker-gulp { animation: none; } }
 
 /* 메모 삭제: 내용 칸 밑 (prd.md F12) */
 .memo-foot { flex: none; display: flex; justify-content: flex-end; align-items: center; gap: 8px; padding-top: 8px; }
