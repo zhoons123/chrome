@@ -147,7 +147,7 @@ async function refresh() {
  */
 function detailCard(w, d) {
   const isToday = !d || d.date === kstDateKey();
-  const day = d || { min: w.min, max: w.max, rainChance: w.rainChance };
+  const day = d || w.days?.find((x) => x.date === kstDateKey()) || { min: w.min, max: w.max, rainChance: w.rainChance };
   const kind = weatherKind(isToday ? w.code : d.code);
   const dateKey = d?.date || kstDateKey();
   const [, m, dd] = dateKey.split('-').map(Number);
@@ -164,7 +164,9 @@ function detailCard(w, d) {
     el('dl', { class: 'wm-today-facts' },
       fact('최저기온', degree(day.min), 'wm-min'),
       fact('최고기온', degree(day.max), 'wm-max'),
-      fact('강수확률', day.rainChance == null ? '-' : el('span', {}, String(day.rainChance), el('small', {}, '%'))),
+      // 강수확률 밑에 그날 예상 강수량 (사용자 결정, 2026-12-11)
+      fact('강수확률', day.rainChance == null ? '-' : el('span', {}, String(day.rainChance), el('small', {}, '%')), 'wm-rain',
+        day.rainMm == null ? null : el('dd', { class: 'wm-fact-note' }, `예상 강수량 ${rainLabel(day.rainMm)}`)),
       fact('일교차', range == null ? '-' : `${range}°`),
       fact(isToday ? '미세먼지' : '미세먼지 (평균)',
         dust?.pm10 == null ? '-' : el('span', {}, String(dust.pm10), el('small', {}, '㎍/㎥')),
@@ -173,6 +175,8 @@ function detailCard(w, d) {
           grade && el('b', { class: 'wm-grade' }, grade.label),
           dust.pm25 != null && ` 초미세 ${dust.pm25}`))));
 }
+/** 강수량 글자 — 0.1mm보다 적으면 0mm */
+const rainLabel = (n) => `${n < 0.1 ? 0 : n}mm`;
 const fact = (name, value, cls = '', note = null) => el('div', { class: `wm-fact ${cls}` }, el('dt', {}, name), el('dd', {}, value), note);
 
 /** 오늘 포함 7일 — 막대는 7일 중 가장 낮은 · 높은 기온 사이에서 그날의 폭 */
@@ -212,7 +216,7 @@ function weekCards(days) {
         el('span', { class: 'wm-min' }, degree(d.min))),
       el('span', { class: 'wm-bar', 'aria-hidden': 'true' },
         el('span', { class: 'wm-bar-fill', style: `left:${left.toFixed(1)}%;width:${Math.min(100 - left, width).toFixed(1)}%` })),
-      el('span', { class: 'wm-day-rain', title: '강수확률' }, `☂ ${d.rainChance == null ? '-' : `${d.rainChance}%`}`))));
+      el('span', { class: 'wm-day-rain', title: '강수확률 · 예상 강수량' }, `☂ ${d.rainChance == null ? '-' : `${d.rainChance}%`}${d.rainMm >= 0.1 ? ` · ${d.rainMm}mm` : ''}`))));
   });
   return el('section', { class: 'wm-week-wrap', 'aria-label': '7일 날씨' },
     el('h3', { class: 'wm-section-title' }, '7일 예보'), list);
