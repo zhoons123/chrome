@@ -4125,7 +4125,7 @@ html.orbit-mode { overflow: hidden; }
   max-height: min(560px, calc(100vh - 90px));
   overflow-y: auto;
   overscroll-behavior: contain;
-  scrollbar-width: thin;
+  scrollbar-width: none; /* 휠 · 터치패드로 스크롤은 되고 스크롤바만 숨김 (사용자 결정, 2026-12-11) */
   padding: 12px;
   border: 2px solid transparent;
   border-radius: 22px;
@@ -4138,6 +4138,7 @@ html.orbit-mode { overflow: hidden; }
   animation: restore-in-down 0.18s ease-out;
 }
 .gbar-pop[hidden] { display: none; }
+.gbar-pop::-webkit-scrollbar { display: none; }
 @keyframes restore-in-down { from { opacity: 0; translate: 0 -6px; } }
 .gbar-favs {
   padding: 10px 6px 6px;
