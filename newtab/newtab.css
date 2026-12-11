@@ -4483,12 +4483,13 @@ html.orbit-mode { overflow: hidden; }
 .wm-today-temp { font-size: 64px; font-weight: 800; line-height: 1; color: var(--gold-ink); font-variant-numeric: tabular-nums; }
 .wm-today-kind { font-size: 19px; font-weight: 700; }
 /* 오른쪽: 최저 · 최고 · 강수확률 · 일교차 · 미세먼지 — 칸마다 이름은 위 왼쪽, 숫자(40px)는 그 밑 칸 오른쪽 끝에 (사용자 결정, 2026-12-11 — 시험판 A) */
-.wm-today-facts { display: grid; grid-template-columns: repeat(5, minmax(0, 1fr)); gap: 10px; margin: 0; align-self: stretch; align-items: center; }
-.wm-fact { display: grid; grid-template-columns: 1fr; align-content: center; row-gap: 6px; min-width: 0; padding: 6px 12px 6px 14px; border-left: 1.5px solid var(--gold-line); }
-.wm-fact dt { justify-self: start; font-size: 15px; font-weight: 700; color: var(--text-sub); white-space: nowrap; }
-.wm-fact dd { justify-self: end; margin: 0; font-size: 48px; font-weight: 800; line-height: 1; white-space: nowrap; font-variant-numeric: tabular-nums; }
+/* 이름 · 숫자 · 덧글을 모두 가운데로, 칸은 내용 폭만큼 — 남는 여백을 줄여 칸끼리 가깝게 (사용자 결정, 2026-12-11) */
+.wm-today-facts { display: grid; grid-template-columns: repeat(5, max-content); justify-content: center; gap: 0; margin: 0; align-self: stretch; align-items: center; }
+.wm-fact { display: grid; grid-template-columns: 1fr; justify-items: center; align-content: center; row-gap: 6px; min-width: 96px; padding: 6px 26px; border-left: 1.5px solid var(--gold-line); text-align: center; }
+.wm-fact dt { justify-self: center; font-size: 15px; font-weight: 700; color: var(--text-sub); white-space: nowrap; }
+.wm-fact dd { justify-self: center; margin: 0; font-size: 48px; font-weight: 800; line-height: 1; white-space: nowrap; font-variant-numeric: tabular-nums; }
 .wm-fact dd small { margin-left: 2px; font-size: 17px; font-weight: 700; color: var(--text-sub); }
-.wm-fact .wm-fact-note { justify-self: end; font-size: 13.5px; font-weight: 700; line-height: 1.2; color: var(--text-sub); }
+.wm-fact .wm-fact-note { justify-self: center; font-size: 13.5px; font-weight: 700; line-height: 1.2; color: var(--text-sub); }
 /* 미세먼지 등급 색 — 좋음 파랑 · 보통 초록 · 나쁨 주황 · 매우나쁨 빨강 */
 .wm-dust.good { --dust: #2f6fd0; }
 .wm-dust.normal { --dust: #1f9d63; }
