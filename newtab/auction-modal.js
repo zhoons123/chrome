@@ -103,7 +103,10 @@ function draw() {
   replaceChildren($('auction-modal-body'),
     el('section', { class: 'mm-main am-main' }, mainPart()),
     el('aside', { class: 'mm-side am-side' },
-      el('h3', { class: 'mm-side-title' }, '검색 조건'),
+      // 초기화는 "검색 조건" 제목 줄 오른쪽 (사용자 결정, 2026-12-11 — 예전엔 찾기 버튼 왼쪽)
+      el('div', { class: 'am-side-head' },
+        el('h3', { class: 'mm-side-title' }, '검색 조건'),
+        options && el('button', { class: 'link-chip am-reset', type: 'button', title: '검색 조건을 모두 비움', onclick: resetForm }, '초기화')),
       formBox,
       el('h3', { class: 'mm-side-title' }, '관심 조건', el('small', {}, `${state.watch.length}`)),
       savedList()));
@@ -336,7 +339,6 @@ function buildForm(query) {
     el('div', { class: 'am-etc-head' }, el('span', {}, '상세 옵션'), addBtn),
     etcBox,
     el('div', { class: 'am-form-btns' },
-      el('button', { class: 'mk-btn', type: 'button', onclick: () => { formBox = buildForm({}); state.query = {}; state.result = null; draw(); } }, '초기화'),
       el('button', { class: 'mk-btn primary', type: 'submit' }, '찾기')));
   form.addEventListener('submit', (e) => {
     e.preventDefault();
@@ -348,6 +350,16 @@ function buildForm(query) {
     search(1);
   });
   return el('div', { class: 'am-form-box' }, form);
+}
+
+/** 검색 조건을 모두 비우고 매물 목록도 처음 안내로 */
+function resetForm() {
+  runId += 1; // 찾는 중이던 결과가 늦게 와도 덮지 않게
+  formBox = buildForm({});
+  Object.assign(state, { query: {}, result: null, error: null, loading: false, page: 1 });
+  message = '';
+  draw();
+  formBox.querySelector('select')?.focus({ preventScroll: true });
 }
 
 /** 상세 옵션 한 줄: 옵션 종류 → 옵션 → 최소 ~ 최대 (값 목록이 있으면 고르고, 없으면 숫자) */

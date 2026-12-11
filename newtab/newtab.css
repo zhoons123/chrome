@@ -4654,6 +4654,7 @@ html.orbit-mode { overflow: hidden; }
 .am-range { display: grid; grid-template-columns: minmax(0, 1fr) auto minmax(0, 1fr); align-items: center; gap: 4px; }
 .am-tilde { color: var(--text-sub); }
 .am-form-btns { display: flex; justify-content: flex-end; gap: 6px; }
+.am-side-head { display: flex; justify-content: space-between; align-items: center; gap: 8px; }
 .am-note { margin: 0; font-size: 13px; color: var(--text-sub); }
 .am-picks { flex: none; }
 .am-pick { grid-template-columns: minmax(0, 1fr) auto; }
