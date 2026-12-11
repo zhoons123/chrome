@@ -4,7 +4,7 @@
 // 매물은 저장하지 않는다 — 열 때 · 찾을 때 받는다. 저장 · 검색은 패널(auction-view.js)이 넘겨준 actions로만.
 
 import { el, svgEl, replaceChildren } from '../lib/dom.js';
-import { AUCTION_SORTS, MAX_ETC_ROWS, cleanQuery, queryKey, queryLabel, isAuctionReached } from '../lib/auction.js';
+import { AUCTION_SORTS, MAX_ETC_ROWS, cleanQuery, queryKey, queryLabel, isAuctionReached, hasCategory } from '../lib/auction.js';
 import { formatGold } from '../lib/market.js';
 import { errorMessage } from '../lib/loa-api.js';
 
@@ -42,7 +42,7 @@ export async function openAuctionModal({ watch, data, demo, query = {}, actions:
   formBox = buildForm(state.query);
   draw();
   // 빈 조건으로 열면 바로 찾지 않는다 (전체 매물은 너무 넓어서) — 저장한 조건으로 열었을 때만
-  if (Object.keys(state.query).length) search(1);
+  if (hasCategory(state.query)) search(1);
 }
 
 /** 패널이 목록 · 가장 싼 값을 다시 받았을 때 — 열려 있으면 오른쪽 목록 · 별 상태만 바꾼다 */
@@ -131,7 +131,7 @@ function mainPart() {
 
 function tools(saved) {
   const busy = spinning;
-  const canSave = Object.keys(state.query).length > 0;
+  const canSave = hasCategory(state.query);
   return el('div', { class: 'mm-tools' },
     el('button', {
       class: `mm-tool mm-refresh${busy ? ' spinning' : ''}`, type: 'button', title: '매물 새로고침', 'aria-label': '매물 새로고침',
@@ -219,7 +219,7 @@ function resultsPart() {
   }
   if (!state.result) {
     return el('div', { class: 'am-results' },
-      el('p', { class: 'am-empty' }, state.loading ? '찾는 중…' : '오른쪽에서 조건을 정하고 찾기를 눌러 보세요.'));
+      el('p', { class: 'am-empty' }, state.loading ? '찾는 중…' : '오른쪽에서 분류를 고르고 찾기를 눌러 보세요.'));
   }
   const { items, total } = state.result;
   const pages = Math.max(1, Math.ceil(total / 10));
@@ -304,7 +304,8 @@ function selectOf(label, values, current, { blank = '전체', cls = '' } = {}) {
 function buildForm(query) {
   const q = cleanQuery(query);
   const cats = options.categories.flatMap((c) => [[c.code, c.name], ...c.subs.map((x) => [x.code, `· ${x.name}`])]);
-  const category = selectOf('분류', cats, q.categoryCode, { blank: '전체 분류' });
+  const category = selectOf('분류', cats, q.categoryCode, { blank: '분류를 골라 주세요' });
+  category.required = true; // 경매장은 분류 없이 찾을 수 없다 (HTTP 400)
   const grade = selectOf('등급', options.grades.map((g) => [g, g]), q.grade, { blank: '모든 등급' });
   const tier = selectOf('티어', options.tiers.map((t) => [t, `${t}티어`]), q.tier, { blank: '모든 티어' });
   const quality = selectOf('품질', options.qualities.filter((n) => n > 0).map((n) => [n, `품질 ${n} 이상`]), q.quality, { blank: '모든 품질' });
