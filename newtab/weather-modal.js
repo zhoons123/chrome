@@ -142,7 +142,7 @@ async function refresh() {
 
 /**
  * 위 상세창 — 왼쪽: 날짜("12/13", 월/일 숫자) · 아이콘 · 큰 기온 · 날씨 이름
- * 오른쪽: 최저 · 최고 · 강수확률 · 일교차 · 미세먼지를 큰 기온과 같은 크기로 (사용자 결정, 2026-12-11)
+ * 오른쪽: 최저 · 최고 · 일교차 · 강수확률 · 예상 강수량 · 미세먼지를 큰 기온과 같은 크기로 (사용자 결정, 2026-12-11)
  * 오늘은 지금 날씨(아이콘 · 기온 · 미세먼지), 다른 날은 그날 예보(아이콘 · 예상 최고 · 하루 평균 미세먼지)
  */
 function detailCard(w, d) {
@@ -165,9 +165,10 @@ function detailCard(w, d) {
       fact('최저기온', degree(day.min), 'wm-min'),
       fact('최고기온', degree(day.max), 'wm-max'),
       // 강수확률 밑에 그날 예상 강수량 (사용자 결정, 2026-12-11)
-      fact('강수확률', day.rainChance == null ? '-' : el('span', {}, String(day.rainChance), el('small', {}, '%')), 'wm-rain',
-        day.rainMm == null ? null : el('dd', { class: 'wm-fact-note' }, `예상 강수량 ${rainLabel(day.rainMm)}`)),
+      // 순서: 최저 · 최고 · 일교차 · 강수확률 · 예상 강수량 · 미세먼지 (사용자 결정, 2026-12-11)
       fact('일교차', range == null ? '-' : `${range}°`),
+      fact('강수확률', day.rainChance == null ? '-' : el('span', {}, String(day.rainChance), el('small', {}, '%'))),
+      fact('예상 강수량', day.rainMm == null ? '-' : el('span', {}, String(day.rainMm < 0.1 ? 0 : day.rainMm), el('small', {}, 'mm')), 'wm-rain'),
       fact(isToday ? '미세먼지' : '미세먼지 (평균)',
         dust?.pm10 == null ? '-' : el('span', {}, String(dust.pm10), el('small', {}, '㎍/㎥')),
         `wm-dust${grade ? ` ${grade.id}` : ''}`,
@@ -175,8 +176,6 @@ function detailCard(w, d) {
           grade && el('b', { class: 'wm-grade' }, grade.label),
           dust.pm25 != null && ` 초미세 ${dust.pm25}`))));
 }
-/** 강수량 글자 — 0.1mm보다 적으면 0mm */
-const rainLabel = (n) => `${n < 0.1 ? 0 : n}mm`;
 const fact = (name, value, cls = '', note = null) => el('div', { class: `wm-fact ${cls}` }, el('dt', {}, name), el('dd', {}, value), note);
 
 /** 오늘 포함 7일 — 막대는 7일 중 가장 낮은 · 높은 기온 사이에서 그날의 폭 */
