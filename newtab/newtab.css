@@ -4746,8 +4746,8 @@ html.orbit-mode { overflow: hidden; }
   box-shadow: 0 0 22px var(--gold-glow);
 }
 .ob-icon svg { width: 46px; height: 46px; }
-.ob-logo { background: var(--panel-solid); }
-.ob-logo img { width: 70px; height: 70px; border-radius: 16px; }
+.ob-logo { border: 0; background: none; box-shadow: none; } /* 첫 장 로고는 둘레 원 없이 그림만 */
+.ob-logo img { width: 92px; height: 92px; border-radius: 18px; }
 .ob-badge { font-size: 13px; font-weight: 800; color: var(--gold-ink); letter-spacing: 0.04em; }
 .ob-title { margin: 0 0 4px; font-family: var(--font-title); font-size: 26px; font-weight: 800; color: var(--title); }
 .ob-text { margin: 0; max-width: 470px; font-size: 15.5px; line-height: 1.6; color: var(--text); }

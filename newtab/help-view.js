@@ -53,7 +53,7 @@ const SHORTCUTS = [
 
 /** 처음 설치 안내 4장 — icon은 화면에 있는 버튼의 그림을 그대로 빌려 쓴다(같은 그림이라 찾기 쉬움) */
 const STEPS = [
-  { img: '../icons/icon128.png', badge: '환영해요', title: 'ARKive에 오신 것을 환영합니다.',
+  { img: '../icons/icon128.png', title: 'ARKive에 오신 것을 환영합니다.',
     text: ['로스트아크 모험가를 위한 맞춤형 새 탭 환경을 제공합니다.', '초기 화면에는 배경만 표시됩니다.', '마우스를 움직여 검색 기능과 다양한 위젯을 이용해 보세요.'] },
   { icon: '.quick-btn[data-panel="panel-roster"] svg', badge: '위젯', title: '숙제 · 일정 · 시세를 한 화면에',
     text: ['원정대 숙제 · 오늘의 일정 · 거래소 시세 · 경매장 검색 · 이번 주 밸패 버튼을 누르면 패널이 열려요.', '제목 줄을 끌어 옮기고, 압핀으로 그 자리에 고정해요. 끄는 동안 아래 가운데 X에 놓으면 닫혀요.'] },
@@ -156,7 +156,7 @@ function go(i) {
   const last = step === STEPS.length - 1;
   const card = el('div', { class: `ob-slide ${dir}` },
     el('span', { class: `ob-icon${s.img ? ' ob-logo' : ''}`, 'aria-hidden': 'true' }, s.img ? el('img', { src: s.img, alt: '' }) : iconOf(s.icon)),
-    el('span', { class: 'ob-badge' }, s.badge),
+    s.badge ? el('span', { class: 'ob-badge' }, s.badge) : null, // 첫 장은 이름표 없이 아이콘만
     el('h2', { class: 'ob-title', id: 'ob-title' }, s.title),
     ...s.text.map((t) => el('p', { class: 'ob-text' }, t)));
   $('ob-stage').replaceChildren(card);
