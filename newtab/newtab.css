@@ -4641,7 +4641,7 @@ html.orbit-mode { overflow: hidden; }
 .am-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 6px; }
 .am-grid > :first-child { grid-column: 1 / -1; }
 .am-form .mk-select, .am-form .mk-input { width: 100%; min-width: 0; height: 34px; box-sizing: border-box; }
-.am-etc-head { display: flex; justify-content: space-between; align-items: center; font-size: 13px; font-weight: 800; color: var(--title); }
+.am-etc-head { display: flex; justify-content: space-between; align-items: center; font-size: 16px; font-weight: 800; color: var(--title); } /* "검색 조건" 제목(.mm-side-title)과 같은 크기 (사용자 결정, 2026-12-11) */
 .am-etc { display: grid; gap: 8px; }
 .am-etc-row {
   position: relative;
