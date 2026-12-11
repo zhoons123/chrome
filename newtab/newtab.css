@@ -3186,7 +3186,7 @@ html.orbit-mode { overflow: hidden; }
 .memo .widget-head { flex: none; justify-content: center; margin-bottom: 10px; padding-bottom: 9px; }
 .memo .widget-head .pin-btn { position: absolute; top: 50%; right: 0; translate: 0 calc(-50% - 4px); }
 /* 최소화 ↔ 최대화: 압핀 왼쪽 (사용자 결정, 2026-12-07) */
-.memo-min, .memo-close {
+.memo-min, .memo-close, .memo-fmt {
   position: absolute;
   top: 50%;
   right: 28px;
@@ -3202,9 +3202,12 @@ html.orbit-mode { overflow: hidden; }
   color: var(--text-faint);
   cursor: pointer;
 }
-.memo-min svg, .memo-close svg { width: 15px; height: 15px; }
-.memo-min:hover, .memo-close:hover { color: var(--accent); background: var(--accent-soft); }
-.memo-min:focus-visible, .memo-close:focus-visible { outline: 2px solid var(--accent); outline-offset: 1px; }
+.memo-min svg, .memo-close svg, .memo-fmt svg { width: 15px; height: 15px; }
+.memo-min:hover, .memo-close:hover, .memo-fmt:hover, .memo-fmt[aria-expanded="true"] { color: var(--accent); background: var(--accent-soft); }
+.memo-min:focus-visible, .memo-close:focus-visible, .memo-fmt:focus-visible { outline: 2px solid var(--accent); outline-offset: 1px; }
+/* 글자 서식 버튼: 최소화 버튼 왼쪽 (사용자 결정, 2026-12-11) — 최소화했을 때는 숨김 */
+.memo-fmt { right: 56px; }
+.memo.minimized .memo-fmt { display: none; }
 /*
  * 최소화: 제목 줄만 남고(높이는 제목 줄 그대로), 너비는 제목 4글자가 들어가는 만큼으로 줄인다 (사용자 결정, 2026-12-07).
  * 저장한 크기(인라인 width · height)보다 우선하고, 크기는 최대화한 뒤에만 바꾼다. 더 긴 제목은 … 로 줄인다.
@@ -3221,7 +3224,7 @@ html.orbit-mode { overflow: hidden; }
 .memo-title {
   field-sizing: content;
   min-width: 3em;
-  max-width: calc(100% - 124px); /* 양쪽에 오른쪽 버튼 두 개(최소화 · 압핀) 자리만큼 비워 가운데를 지킨다 */
+  max-width: calc(100% - 180px); /* 양쪽에 오른쪽 버튼 세 개(서식 · 최소화 · 압핀) 자리만큼 비워 가운데를 지킨다 */
   padding: 2px 4px;
   text-align: center;
   border: 0;
@@ -3256,7 +3259,23 @@ html.orbit-mode { overflow: hidden; }
 }
 
 /* 메모 삭제: 내용 칸 밑 (prd.md F12) */
-.memo-foot { flex: none; display: flex; justify-content: flex-end; padding-top: 8px; }
+.memo-foot { flex: none; display: flex; justify-content: flex-end; align-items: center; gap: 8px; padding-top: 8px; }
+/* 이모지 버튼: 메모 삭제 왼쪽 (사용자 결정, 2026-12-11) */
+.memo-emoji {
+  width: 30px;
+  height: 28px;
+  display: grid;
+  place-items: center;
+  padding: 0;
+  border: 1.5px solid var(--edge-line);
+  border-radius: 8px;
+  background: var(--card);
+  color: var(--text-sub);
+  cursor: pointer;
+}
+.memo-emoji svg { width: 17px; height: 17px; }
+.memo-emoji:hover, .memo-emoji[aria-expanded="true"] { color: var(--accent); box-shadow: 0 0 12px var(--gold-glow); }
+.memo-emoji:focus-visible { outline: 2px solid var(--accent); outline-offset: 2px; }
 .memo-delete {
   padding: 5px 12px;
   border: 1.5px solid var(--edge-line);
@@ -4206,3 +4225,105 @@ html.orbit-mode { overflow: hidden; }
 #panel-roster { max-height: calc(100vh - 82px); }
 #panel-roster.open { z-index: 21; }
 :root[data-skin="guestbook"] #panel-roster { max-height: calc(100vh - 180px); }
+
+/* ───────── 메모 글자 서식 창 · 이모지 창 (prd.md F12, newtab/memo-tools.js — 사용자 결정 2026-12-11) ─────────
+ * 메모 카드는 overflow: hidden이라 창은 body에 하나씩 두고 누른 버튼 옆에 띄운다. 모든 메모(40~) · 패널보다 위.
+ */
+.memo-tool-pop {
+  position: fixed;
+  z-index: 1000;
+  box-sizing: border-box;
+  padding: 14px 16px;
+  border: 2px solid transparent;
+  border-radius: 18px;
+  background:
+    linear-gradient(var(--panel-solid), var(--panel-solid)) padding-box,
+    linear-gradient(150deg, var(--edge-1), var(--edge-2) 55%, var(--edge-1)) border-box;
+  outline: 1.5px solid var(--inner-line);
+  outline-offset: -7px;
+  box-shadow: var(--shadow);
+  color: var(--text);
+  font-size: 13px;
+  animation: restore-in-down 0.16s ease-out;
+}
+.memo-tool-pop[hidden] { display: none; }
+@media (prefers-reduced-motion: reduce) { .memo-tool-pop { animation: none; } }
+.memo-fmt-pop { width: 286px; }
+.mt-title { margin: 2px 0 10px; text-align: center; font-family: var(--font-title); font-size: 14px; font-weight: 800; color: var(--title); }
+.mt-row { display: grid; grid-template-columns: 46px 1fr; align-items: center; gap: 8px; margin: 8px 0; }
+.mt-row-top { align-items: start; }
+.mt-row-top .mt-label { padding-top: 5px; }
+.mt-label { font-size: 12.5px; font-weight: 700; color: var(--text-sub); }
+.mt-inline { display: flex; align-items: center; gap: 6px; }
+.mt-select {
+  min-width: 0;
+  width: 100%;
+  height: 30px;
+  padding: 0 8px;
+  border: 1.5px solid var(--edge-line);
+  border-radius: 8px;
+  background: var(--card);
+  color: var(--text);
+  font: inherit;
+  font-size: 13px;
+  font-weight: 600;
+  cursor: pointer;
+}
+.mt-size { width: auto; flex: 1; text-align: center; }
+.mt-step, .mt-style, .mt-reset, .mt-target, .mt-tab, .mt-emoji {
+  border: 1.5px solid var(--edge-line);
+  border-radius: 8px;
+  background: var(--card);
+  color: var(--text);
+  font: inherit;
+  cursor: pointer;
+}
+.mt-step { flex: none; width: 30px; height: 30px; padding: 0; font-size: 17px; font-weight: 800; line-height: 1; }
+.mt-style { flex: 1; height: 30px; padding: 0; font-size: 14px; font-weight: 600; }
+.mt-style-bold { font-weight: 900; }
+.mt-style-italic { font-style: italic; font-family: Georgia, serif; }
+.mt-style-underline { text-decoration: underline; }
+.mt-style-strike { text-decoration: line-through; }
+.mt-style[aria-pressed="true"], .mt-target[aria-pressed="true"] { background: var(--btn-on); border-color: var(--btn-on); color: var(--panel-solid); }
+.mt-swatches { display: flex; flex-wrap: wrap; gap: 6px; }
+.mt-swatch {
+  width: 24px;
+  height: 24px;
+  padding: 0;
+  border: 1.5px solid var(--edge-line);
+  border-radius: 50%;
+  background: var(--sw);
+  cursor: pointer;
+}
+/* 기본 색: 지금 테마의 글자색 반 + 바탕 반 */
+.mt-swatch-default { background: linear-gradient(135deg, var(--text) 50%, var(--panel-solid) 50%); }
+.mt-swatch[aria-pressed="true"] { outline: 2px solid var(--accent); outline-offset: 2px; }
+.mt-picker { width: 24px; height: 24px; padding: 0; border: 1.5px solid var(--edge-line); border-radius: 50%; background: conic-gradient(red, yellow, lime, aqua, blue, magenta, red); cursor: pointer; overflow: hidden; }
+.mt-picker::-webkit-color-swatch-wrapper { padding: 0; opacity: 0; }
+.mt-foot { display: flex; justify-content: flex-end; margin-top: 12px; }
+.mt-reset { padding: 5px 12px; font-size: 12.5px; font-weight: 700; color: var(--text-sub); }
+:is(.mt-step, .mt-style, .mt-reset, .mt-target, .mt-tab, .mt-emoji):hover { box-shadow: 0 0 10px var(--gold-glow); }
+:is(.mt-select, .mt-step, .mt-style, .mt-reset, .mt-swatch, .mt-picker, .mt-target, .mt-tab, .mt-emoji):focus-visible { outline: 2px solid var(--accent); outline-offset: 2px; }
+
+/* 이모지 창: Win + . 창처럼 — 넣을 곳 · 분류 탭 · 목록 */
+.memo-emoji-pop { width: 336px; display: flex; flex-direction: column; gap: 10px; }
+.mt-target-row { display: flex; align-items: center; justify-content: space-between; gap: 10px; }
+.mt-seg { display: flex; gap: 6px; }
+.mt-target { padding: 5px 14px; font-size: 13px; font-weight: 700; }
+.mt-tabs { display: flex; gap: 3px; padding-bottom: 8px; border-bottom: 1.5px solid var(--gold-line); }
+.mt-tab { flex: 1; height: 30px; padding: 0; border-color: transparent; background: none; font-family: "Segoe UI Emoji", sans-serif; font-size: 16px; line-height: 1; }
+.mt-tab[aria-selected="true"] { border-color: var(--edge-line); background: var(--accent-soft); }
+.mt-grid {
+  display: grid;
+  grid-template-columns: repeat(8, 1fr);
+  gap: 3px;
+  height: 232px;
+  overflow-y: auto;
+  overscroll-behavior: contain;
+  scrollbar-width: thin;
+  align-content: start;
+}
+.mt-emoji { height: 34px; padding: 0; border-color: transparent; background: none; font-family: "Segoe UI Emoji", "Apple Color Emoji", "Noto Color Emoji", sans-serif; font-size: 21px; line-height: 1; }
+.mt-emoji:hover { border-color: var(--edge-line); background: var(--accent-soft); box-shadow: none; }
+.mt-note { min-height: 1em; margin: 0; text-align: center; font-size: 12px; font-weight: 700; color: var(--accent); }
+.mt-note:empty { display: none; }

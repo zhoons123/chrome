@@ -43,6 +43,7 @@ chrome/
 │  ├─ panels.js           위젯 패널 열기/닫기 · 헤더(제목 줄)를 잡고 끌어 옮기기 · 압핀 고정
 │  ├─ drag.js             끌어 옮기기 공통 (패널 · 날씨 위젯 · 메모) · 6시 방향 X 버튼으로 끄기
 │  ├─ memo.js             메모 카드: 제목 · 내용 저절로 저장 · 끌기/압핀 · 크기 조절 (F12)
+│  ├─ memo-tools.js       메모 글자 서식 창(글꼴 · 크기 · 색 · 스타일) · 이모지 창(넣을 곳 제목/내용 · 커서 자리에 넣기) (F12)
 │  ├─ restore-view.js     탭 복원: 최근 닫은 탭 5개 팝오버 · 누르면 chrome.sessions.restore (F13)
 │  ├─ skin-view.js        테마 고르기: 오른쪽 아래 팔레트 버튼 → 기본 테마 · 영지방명록 고르는 작은 창 (F14)
 │  ├─ close-all.js        모두 닫기 ↔ 다시 열기: 설정 왼쪽 버튼 → 'loa-close-all'로 패널 · 메모 · 날씨 위젯을 한 번에 닫고, 한 번 더 누르면 'loa-reopen-all'로 닫기 전 그대로 (prd.md 4장)
@@ -79,6 +80,7 @@ chrome/
 │  └─ dom.js              안전한 DOM 생성 도우미 (textContent만 사용)
 ├─ data/
 │  ├─ raids.js            레벨별 주간 레이드 (사용자 제공 예정)
+│  ├─ emojis.js           메모 이모지 창의 분류별 이모지 목록 (F12)
 │  ├─ google-apps.js      Google 앱 창의 앱 목록(id · 이름 · 주소) · 처음 즐겨찾기 9개 (F16)
 │  └─ dailies.js          일일/주간 숙제 목록 · 기준 레벨(1730) · 초기화 주기(reset)
 ├─ images/                배경 원본 (라이트 = bern-*.png 5장, 다크 = petrania-*.png 2장 — 1457×720, 쿠르잔 · 레퀴엠 · 카단&카멘 · 벨리오나르 · 카다룸 · 림레이크 테마 = kurzan.png(AI 업스케일) · requiem.png · kadan-kamen.png · belionar.png · kadarum.png · rimlake.png(AI 업스케일, 라이트) — 2560×1265) · CREDITS.md(출처 · 라이선스)

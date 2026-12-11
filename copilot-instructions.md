@@ -105,6 +105,8 @@
 - 제목은 `input.memo-title`(placeholder "제목", 가운데, `field-sizing: content`라 남는 제목 줄을 잡고 끈다), 내용은 `textarea.memo-body`(placeholder "내용을 입력해주세요."), 그 밑 `.memo-delete` "메모 삭제" → `#memo-confirm` dialog(문구 · 취소 · 확인 그대로) → 확인이면 지우고 `#memo-toast` "메모가 삭제 되었습니다."(누르거나 2초 뒤 사라짐). 저장 버튼 없이 입력 0.4초 뒤 · blur · `pagehide`. 다른 탭 변경은 `storage.onChanged`로 받아 카드를 더하고 빼며, 포커스 중인 칸은 덮지 않는다.
 - 카드는 `z-index: 40`부터(메모끼리는 누른 것이 앞) 늘 패널 위, 6시 방향 X 버튼(`.drop-zone`)은 그보다 위. 크기는 CSS `resize: both`(`box-sizing: border-box`, 최소 40×40), `ResizeObserver`로 메모마다 저장. 압핀 · 끌어서 끄기는 패널과 같은 규칙(메모마다 `pin.closed`). 압핀 왼쪽 `.memo-min` = 최소화/최대화(메모의 `min`, 카드에 `.minimized` — 제목 줄만 남고 너비는 제목 4글자(`4.6em`, 넘치면 …) + 두 버튼, `resize: none`, 그동안 `ResizeObserver`는 크기를 저장하지 않는다). 최소화했을 때만 최대화 버튼 왼쪽에 `.memo-close`(X) — `askDelete()`로 "메모 삭제"와 같은 확인 창 (사용자 결정, 2026-12-08).
 
+- 글자 서식 · 이모지 (사용자 결정, 2026-12-11): `newtab/memo-tools.js`. 서식 버튼 `.memo-fmt`(최소화 왼쪽, 최소화하면 숨김) → `#memo-fmt-pop` — 글꼴(`MEMO_FONTS`, 이 PC 글꼴만) · 크기 12~36 · 색 · 굵게/기울임/밑줄/취소선. 메모의 `format`에 저장하고 `applyMemoFormat()`이 내용 칸 전체에 인라인 스타일로 (textarea라 부분 서식 없음). 이모지 버튼 `.memo-emoji`(메모 삭제 왼쪽) → `#memo-emoji-pop` — 맨 위 넣을 곳 `.mt-target`(제목 · 내용), 분류 탭(목록은 `data/emojis.js`만), 최근 24개 `KEYS.MEMO_RECENT_EMOJIS`. `trackCaret()`이 칸마다 커서 자리를 기억하고 칸을 누르면 넣을 곳이 그 칸으로, 이모지는 `setRangeText()`로 그 자리에 넣고 `input`을 보내 저장 (maxlength 넘으면 안내만). 두 창은 body에 하나씩, 바깥 클릭(같은 메모 카드 안은 바깥 아님) · Esc(capture + stopPropagation)로 닫힘.
+
 ## 숙제 체크리스트
 - 원정대 목록 → 캐릭터별 직업·아이템 레벨·전투력 → 아이템 레벨 내림차순.
 - 레이드 체크칸은 **아이템 레벨 상위 6명**에게만 표시한다.
