@@ -182,7 +182,15 @@
         </svg>
       </button>
       <div class="skin-pop" id="skin-pop" role="dialog" aria-label="테마 고르기" hidden>
-        <p class="skin-pop-title">테마</p>
+        <div class="skin-pop-head">
+          <p class="skin-pop-title">테마</p>
+          <!-- 랜덤 테마 (prd.md F14, 사용자 결정 2026-12-11): 누르면 체크박스로 고르고 확인 · 취소 -->
+          <div class="skin-random-tools">
+            <button class="skin-random" id="skin-random" type="button" aria-pressed="false">랜덤테마설정</button>
+            <button class="skin-random-ok" id="skin-random-ok" type="button" hidden>확인</button>
+            <button class="skin-random-cancel" id="skin-random-cancel" type="button" hidden>취소</button>
+          </div>
+        </div>
         <ul class="skin-list" id="skin-list"></ul>
       </div>
     </div>

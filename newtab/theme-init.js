@@ -5,6 +5,8 @@
 // 저장값: 'light' | 'dark' | 없음(= 기본값 라이트 모드)
 // 테마(prd.md F14)도 같은 이유로 여기서 정한다: 'default'(기본 테마) | 'guestbook'(영지방명록)
 // 영지방명록은 밝은 화면 하나뿐이라 그동안 data-theme은 light로 두고, 기본 테마의 라이트/다크 선택은 따로 남겨 둔다
+// 랜덤 테마(사용자 결정, 2026-12-11): 'loa-newtab-random' = { on, picks } — 켜져 있으면 고른 테마 중 하나를 같은 확률로 뽑아
+// 이 새 탭에만 적용한다(저장한 테마는 그대로). 기본 테마가 뽑히면 라이트 · 다크도 반반
 
 (() => {
   const THEME_KEY = 'loa-newtab-theme';
@@ -13,6 +15,28 @@
   const SKINS = ['default', 'guestbook', 'kurzan', 'requiem', 'kadan', 'belionar', 'kadarum', 'rimlake'];
   // 테마가 정하는 라이트/다크 — 영지방명록은 밝은 양피지, 쿠르잔 · 레퀴엠 · 카단&카멘은 어두운 사진이라 다크, 벨리오나르 · 카다룸 · 림레이크는 밝은 낮 풍경이라 라이트 디자인 (기본 테마만 사용자가 고름)
   const SKIN_THEME = { guestbook: 'light', kurzan: 'dark', requiem: 'dark', kadan: 'dark', belionar: 'light', kadarum: 'light', rimlake: 'light' };
+
+  const RANDOM_KEY = 'loa-newtab-random';
+
+  /** 랜덤 테마 설정 — 깨졌거나 없으면 꺼짐 · 고른 테마 없음 */
+  const readRandom = () => {
+    try {
+      const r = JSON.parse(localStorage.getItem(RANDOM_KEY) || 'null');
+      const picks = Array.isArray(r?.picks) ? SKINS.filter((id) => r.picks.includes(id)) : [];
+      return { on: Boolean(r?.on) && picks.length > 0, picks };
+    } catch {
+      return { on: false, picks: [] };
+    }
+  };
+
+  // 이 탭에서 뽑힌 테마 · 모드 (저장하지 않음). 사용자가 테마를 직접 고르면 지운다
+  let tabSkin = null;
+  let tabTheme = null;
+  const random = readRandom();
+  if (random.on) {
+    tabSkin = random.picks[Math.floor(Math.random() * random.picks.length)];
+    if (tabSkin === 'default') tabTheme = Math.random() < 0.5 ? 'light' : 'dark';
+  }
 
   const saved = () => {
     const v = localStorage.getItem(THEME_KEY);
@@ -24,9 +48,9 @@
     return SKINS.includes(v) ? v : 'default';
   };
   const apply = () => {
-    const skin = savedSkin();
+    const skin = tabSkin || savedSkin();
     document.documentElement.dataset.skin = skin;
-    document.documentElement.dataset.theme = SKIN_THEME[skin] || saved() || DEFAULT_THEME;
+    document.documentElement.dataset.theme = SKIN_THEME[skin] || tabTheme || saved() || DEFAULT_THEME;
   };
   apply();
 
@@ -53,6 +77,7 @@
     current: () => document.documentElement.dataset.theme,
     set(theme) {
       localStorage.setItem(THEME_KEY, theme);
+      tabTheme = null; // 모드 전환 버튼으로 고르면 그 값을 따른다
       apply();
     },
     skins: SKINS,
@@ -60,7 +85,15 @@
     setSkin(skin) {
       if (!SKINS.includes(skin)) return;
       localStorage.setItem(SKIN_KEY, skin);
+      tabSkin = null; // 직접 고른 테마가 이긴다 (랜덤은 다음 새 탭부터 다시)
+      tabTheme = null;
       apply();
+    },
+    random: readRandom,
+    /** 랜덤 테마 켜기 · 끄기 — 고른 테마 목록은 꺼도 기억한다 (다음에 설정을 열면 그대로 체크) */
+    setRandom({ on, picks }) {
+      const list = SKINS.filter((id) => picks.includes(id));
+      localStorage.setItem(RANDOM_KEY, JSON.stringify({ on: Boolean(on) && list.length > 0, picks: list }));
     },
   };
 })();

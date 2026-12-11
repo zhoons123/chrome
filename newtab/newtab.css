@@ -62,6 +62,7 @@
   /* Obsidian Black — 완전한 검정보다 아주 살짝 푸른 흑요석 */
   --panel-solid: #0f1014;
   --btn-bg: #0f1014;
+  --btn-on: #d7c08f;      /* 고른 버튼 바탕 = 샴페인 골드 (글자는 흑요석) — 없으면 라이트의 딥 네이비가 남아 검은 글자가 안 보였음 */
 
   --text: #eee8db;
   --title: #f3eee3;
@@ -1062,7 +1063,7 @@ article.panel .widget-head h2 { padding-left: 12px; }
 }
 .raid:hover { border-color: var(--accent); }
 /* 금테 체크박스 (prd.md 4.1) — 원정대 레이드 · 오늘 입장 공통 */
-.raid-check, .entry-check {
+.raid-check, .entry-check, .skin-random-check {
   appearance: none;
   flex: none;
   width: 14px;
@@ -1074,7 +1075,7 @@ article.panel .widget-head h2 { padding-left: 12px; }
   cursor: pointer;
   transition: background-color 0.15s, border-color 0.15s;
 }
-.raid-check:checked, .entry-check:checked {
+.raid-check:checked, .entry-check:checked, .skin-random-check:checked {
   border-color: var(--check-done);
   background-color: var(--check-done);
   background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 12 12'%3E%3Cpath d='M2.5 6.3l2.3 2.3 4.7-5' fill='none' stroke='white' stroke-width='1.8' stroke-linecap='round' stroke-linejoin='round'/%3E%3C/svg%3E");
@@ -1088,7 +1089,7 @@ article.panel .widget-head h2 { padding-left: 12px; }
   100% { transform: none; }
 }
 @media (prefers-reduced-motion: reduce) {
-  .raid-check:checked, .entry-check:checked { animation: none; }
+  .raid-check:checked, .entry-check:checked, .skin-random-check:checked { animation: none; }
 }
 .raid.done { border-color: var(--check-done); color: var(--check-done); } /* 체크박스와 같은 색 — 다크는 --up과 같음 */
 .raid.done span { text-decoration: line-through; text-decoration-thickness: 1px; }
@@ -3351,7 +3352,7 @@ html.orbit-mode { overflow: hidden; }
   right: -64px;
   bottom: calc(100% + 14px);
   z-index: 30;
-  width: 290px;
+  width: 330px;
   padding: 12px;
   border: 2px solid var(--edge-line);
   border-radius: 14px;
@@ -3366,6 +3367,35 @@ html.orbit-mode { overflow: hidden; }
  * 창이 버튼 줄(.dock, z-index 20) 안에 있어 창만 올려도 소용없으므로 열려 있는 동안 버튼 줄째로 올린다 — 6시 X 버튼(1000)보다는 아래 */
 .dock:has(.skin-pop:not([hidden])) { z-index: 999; }
 @keyframes skin-pop-in { from { opacity: 0; transform: translateY(6px); } }
+/* 머리: 왼쪽 "테마", 오른쪽 위 랜덤테마설정 (+ 고르는 중이면 확인 · 취소) — 사용자 결정 2026-12-11 */
+.skin-pop-head { display: flex; align-items: center; justify-content: space-between; gap: 8px; margin: 2px 4px 8px 0; }
+.skin-pop-head .skin-pop-title { margin: 0 0 0 8px; }
+.skin-random-tools { display: flex; align-items: center; gap: 5px; }
+.skin-random, .skin-random-ok, .skin-random-cancel {
+  height: 28px;
+  padding: 0 10px;
+  border: 1.5px solid var(--edge-line);
+  border-radius: 8px;
+  background: var(--card);
+  color: var(--text);
+  font: inherit;
+  font-size: 12.5px;
+  font-weight: 700;
+  white-space: nowrap;
+  cursor: pointer;
+}
+.skin-random-ok[hidden], .skin-random-cancel[hidden] { display: none; }
+.skin-random:hover, .skin-random-cancel:hover { color: var(--accent); box-shadow: 0 0 10px var(--gold-glow); }
+/* 랜덤이 켜져 있으면 고른 버튼 색, 고르는 중이면 테두리만 강조 */
+.skin-random[aria-pressed="true"] { background: var(--btn-on); border-color: var(--btn-on); color: var(--panel-solid); }
+.skin-random[aria-expanded="true"] { box-shadow: 0 0 0 2px var(--gold-glow); }
+.skin-random-ok { background: var(--btn-on); border-color: var(--btn-on); color: var(--panel-solid); }
+.skin-random-ok:disabled { opacity: 0.4; cursor: not-allowed; }
+:is(.skin-random, .skin-random-ok, .skin-random-cancel):focus-visible { outline: 2px solid var(--accent); outline-offset: 2px; }
+/* 고르는 중: 체크 표시(✓) 자리에 체크박스 */
+.skin-item.picking { grid-template-columns: 64px 1fr 20px; }
+.skin-random-check { width: 18px; height: 18px; } /* 모양은 금테 체크박스(.raid-check)와 같고 크기만 */
+.skin-item.picking:has(.skin-random-check:focus-visible) { outline: 2px solid var(--accent); outline-offset: 1px; }
 .skin-pop-title { margin: 4px 8px 8px; font-size: 13px; font-weight: 800; letter-spacing: 0.04em; color: var(--text-sub); }
 .skin-list { list-style: none; margin: 0; padding: 0; display: grid; gap: 6px; }
 .skin-item {

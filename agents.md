@@ -46,7 +46,7 @@ chrome/
 │  ├─ memo.js             메모 카드: 제목 · 내용 저절로 저장 · 끌기/압핀 · 크기 조절 (F12)
 │  ├─ memo-tools.js       메모 글자 서식 창(글꼴 · 크기 · 색 · 스타일) · 이모지 창(넣을 곳 제목/내용 · 커서 자리에 넣기) (F12)
 │  ├─ restore-view.js     탭 복원: 최근 닫은 탭 5개 팝오버 · 누르면 chrome.sessions.restore (F13)
-│  ├─ skin-view.js        테마 고르기: 오른쪽 아래 팔레트 버튼 → 기본 테마 · 영지방명록 고르는 작은 창 (F14)
+│  ├─ skin-view.js        테마 고르기: 오른쪽 아래 팔레트 버튼 → 테마 고르는 작은 창 · 오른쪽 위 랜덤테마설정(체크박스 · 확인 · 취소) (F14)
 │  ├─ close-all.js        모두 닫기 ↔ 다시 열기: 설정 왼쪽 버튼 → 'loa-close-all'로 패널 · 메모 · 날씨 위젯을 한 번에 닫고, 한 번 더 누르면 'loa-reopen-all'로 닫기 전 그대로 (prd.md 4장)
 │  ├─ sticker-view.js     스티커: 오른쪽 아래 스티커 버튼 → 창에서 누르거나 끌어 붙이기 · 메모 내용 칸에 놓으면 메모 안으로(쏙) · 끌어내면 툭 · 끌어 옮기기(자리 늘 저장) · 모서리로 크기 조절(비율 유지) · 모서리 바깥으로 기울이기 · 호버 X · 스티커 버튼에 끌어 놓아 삭제 · 스티커 모두 삭제 버튼 (F15)
 │  ├─ google-bar.js       구글 바로가기: 오른쪽 위 공유 · Google 앱(내 즐겨찾기 고치기) · 계정 버튼 (F16)
@@ -104,7 +104,7 @@ chrome/
 - **DOM**: 사용자·API에서 온 문자열은 `textContent`로 넣는다. `innerHTML`에 외부 데이터를 넣지 않는다 (XSS 방지)
 - **판타지 UI**: 테두리 · 장식 색은 `--gold-*` 변수만 쓴다 (라이트 = 슬레이트 · 네이비, 다크 = 샴페인 골드). 중요한 정보는 `--gold-ink`, 글자는 딥 네이비(`--text` · `--title`), 패널·버튼은 금테(그라데이션 테두리) 규칙을 따른다 (prd.md 4.1). 새 패널도 `.panel.widget`을 쓰면 장식이 자동으로 붙는다
 - **CSS**: 색은 CSS 변수로 정의하고 다크/라이트는 새 탭에서 `:root[data-theme="dark"]`, 팝업·옵션에서 `@media (prefers-color-scheme: dark)`로 변수만 바꾼다
-- **localStorage 예외**: 첫 화면 전에 동기로 읽어야 깜빡임이 없는 값만 `localStorage`에 둔다 — 새 탭 테마(`loa-newtab-theme`), 마지막으로 고른 배경 장면(`loa-newtab-scenes`), 고른 테마(`loa-newtab-skin`, prd.md F14). 모두 `newtab/theme-init.js`가 읽는다
+- **localStorage 예외**: 첫 화면 전에 동기로 읽어야 깜빡임이 없는 값만 `localStorage`에 둔다 — 새 탭 테마(`loa-newtab-theme`), 마지막으로 고른 배경 장면(`loa-newtab-scenes`), 고른 테마(`loa-newtab-skin`, prd.md F14), 랜덤 테마 설정(`loa-newtab-random` = `{ on, picks }`, prd.md F14). 모두 `newtab/theme-init.js`가 읽는다
 - **content script CSS**: 페이지 스타일과 섞이지 않도록 모든 클래스에 `loa-` 접두사를 붙이고, 가능하면 Shadow DOM 안에 넣는다
 - **애니메이션**: `prefers-reduced-motion: reduce`를 항상 함께 처리한다
 - **시간**: 모든 시간 계산은 **KST(Asia/Seoul)** 기준. `lib/time.js`의 함수만 사용한다
