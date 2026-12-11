@@ -223,8 +223,11 @@ function buildEmojiPop() {
   const tabs = el('div', { class: 'mt-tabs', role: 'tablist', 'aria-label': '이모지 분류' });
   const grid = el('div', { class: 'mt-grid', role: 'tabpanel' });
   const note = el('p', { class: 'mt-note', role: 'status' });
+  // 닫기: 내용 버튼 오른쪽 끝 (사용자 결정, 2026-12-11)
+  const closeBtn = el('button', { class: 'mt-close', type: 'button', 'aria-label': '이모지 창 닫기', title: '닫기' }, '✕');
+  closeBtn.addEventListener('click', () => close('emoji', { focus: true }));
   emojiPop = el('div', { class: 'memo-tool-pop memo-emoji-pop', id: 'memo-emoji-pop', role: 'dialog', 'aria-label': '이모지', hidden: '' },
-    el('div', { class: 'mt-target-row' }, el('span', { class: 'mt-label' }, '넣을 곳'), el('div', { class: 'mt-seg' }, ...targets)),
+    el('div', { class: 'mt-target-row' }, el('span', { class: 'mt-label' }, '넣을 곳'), el('div', { class: 'mt-seg' }, ...targets), closeBtn),
     tabs, grid, note);
   document.body.append(emojiPop);
   Object.assign(emojiRefs, { targets, tabs, grid, note });
