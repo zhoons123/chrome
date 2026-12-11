@@ -3149,7 +3149,7 @@ html.orbit-mode { overflow: hidden; }
 
 /* ───────── 메모 카드 (prd.md F12, newtab/memo.js) ─────────
  * 패널(.panel.widget)과 같은 액자 · 열고 닫는 효과 · 끌어서 끄기를 그대로 쓰고, 자리 · 크기만 다르다.
- * 다른 카드와 달리 오른쪽 아래 모서리로 크기를 바꾼다 (CSS resize, 최소 40×40 — 사용자 결정 2026-12-07).
+ * 다른 카드와 달리 오른쪽 아래 모서리로 크기를 바꾼다 (CSS resize, 최소 250×250 — 사용자 결정 2026-12-11).
  */
 .panel.memo {
   top: 170px;
@@ -3158,9 +3158,9 @@ html.orbit-mode { overflow: hidden; }
   z-index: 40; /* 늘 모든 패널(19~) 위 (사용자 결정, 2026-12-07) — 메모끼리는 memo.js가 40부터 앞뒤를 매긴다 */
   box-sizing: border-box; /* 저장한 크기 = 보이는 크기 */
   width: 300px;
-  height: 240px;
-  min-width: 40px;
-  min-height: 40px;
+  height: 250px;
+  min-width: 250px; /* 최소 250×250 — 제목 줄 버튼 · 내용 칸 · 이모지 · 메모 삭제가 다 보이는 크기 (사용자 결정, 2026-12-11, 예전엔 40×40) */
+  min-height: 250px;
   max-width: 100vw;
   max-height: none;
   display: flex;
