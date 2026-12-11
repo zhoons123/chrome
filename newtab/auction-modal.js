@@ -103,10 +103,10 @@ function draw() {
   replaceChildren($('auction-modal-body'),
     el('section', { class: 'mm-main am-main' }, mainPart()),
     el('aside', { class: 'mm-side am-side' },
-      // 초기화는 "검색 조건" 제목 줄 오른쪽 (사용자 결정, 2026-12-11 — 예전엔 찾기 버튼 왼쪽)
+      // 초기화는 "검색 조건" 제목 줄 오른쪽, 모양 · 색은 찾기 버튼과 같은 mk-btn primary (사용자 결정, 2026-12-11)
       el('div', { class: 'am-side-head' },
         el('h3', { class: 'mm-side-title' }, '검색 조건'),
-        options && el('button', { class: 'link-chip am-reset', type: 'button', title: '검색 조건을 모두 비움', onclick: resetForm }, '초기화')),
+        options && el('button', { class: 'mk-btn primary am-reset', type: 'button', title: '검색 조건을 모두 비움', onclick: resetForm }, '초기화')),
       formBox,
       el('h3', { class: 'mm-side-title' }, '관심 조건', el('small', {}, `${state.watch.length}`)),
       savedList()));
