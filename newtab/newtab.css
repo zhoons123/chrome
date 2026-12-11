@@ -4399,8 +4399,10 @@ html.orbit-mode { overflow: hidden; }
   font-weight: 800;
   letter-spacing: 0.05em;
 }
-.wm-title { margin: 0; font-family: var(--font-title); font-size: 26px; font-weight: 800; color: var(--title); }
+/* 지역 이름 크게 — 밑의 갱신 시각 · API 이름 줄은 없앰 (사용자 결정, 2026-12-11), .wm-sub는 새로고침 실패 안내에만 */
+.wm-title { margin: 0; font-family: var(--font-title); font-size: 34px; font-weight: 800; line-height: 1.15; color: var(--title); }
 .wm-sub { margin: 4px 0 0; font-size: 13px; color: var(--text-sub); }
+.wm-sub:empty { display: none; }
 .wm-tools { display: flex; gap: 8px; flex: none; }
 .wm-tool {
   display: inline-flex;
@@ -4459,10 +4461,24 @@ html.orbit-mode { overflow: hidden; }
 .wm-today-label { font-size: 13px; font-weight: 700; color: var(--text-sub); }
 .wm-today-temp { font-size: 52px; font-weight: 800; line-height: 1; color: var(--gold-ink); font-variant-numeric: tabular-nums; }
 .wm-today-kind { font-size: 16px; font-weight: 700; }
-.wm-today-facts { display: grid; grid-template-columns: repeat(5, minmax(0, 1fr)); gap: 10px; margin: 0; }
-.wm-fact { display: grid; gap: 4px; padding: 10px 12px; border-left: 1.5px solid var(--gold-line); }
-.wm-fact dt { font-size: 12.5px; font-weight: 700; color: var(--text-sub); }
-.wm-fact dd { margin: 0; font-size: 19px; font-weight: 800; font-variant-numeric: tabular-nums; }
+/* 오른쪽: 최저 · 최고 · 강수확률 · 일교차 · 미세먼지 — 큰 기온과 같은 크기 숫자 (사용자 결정, 2026-12-11) */
+.wm-today-facts { display: grid; grid-template-columns: repeat(5, minmax(0, 1fr)); gap: 8px; margin: 0; align-self: stretch; align-items: center; }
+.wm-fact { display: grid; align-content: center; gap: 6px; min-width: 0; padding: 4px 0 4px 14px; border-left: 1.5px solid var(--gold-line); }
+.wm-fact dt { font-size: 13px; font-weight: 700; color: var(--text-sub); white-space: nowrap; }
+.wm-fact dd { margin: 0; font-size: 52px; font-weight: 800; line-height: 1; white-space: nowrap; font-variant-numeric: tabular-nums; }
+.wm-fact dd small { margin-left: 2px; font-size: 18px; font-weight: 700; color: var(--text-sub); }
+.wm-fact .wm-fact-note { font-size: 12.5px; font-weight: 700; line-height: 1.2; color: var(--text-sub); }
+/* 미세먼지 등급 색 — 좋음 파랑 · 보통 초록 · 나쁨 주황 · 매우나쁨 빨강 */
+.wm-dust.good { --dust: #2f6fd0; }
+.wm-dust.normal { --dust: #1f9d63; }
+.wm-dust.bad { --dust: #d9822b; }
+.wm-dust.worst { --dust: #c94a4a; }
+:root[data-theme="dark"] .wm-dust.good { --dust: #6aa6ff; }
+:root[data-theme="dark"] .wm-dust.normal { --dust: #4cc38a; }
+:root[data-theme="dark"] .wm-dust.bad { --dust: #f0a052; }
+:root[data-theme="dark"] .wm-dust.worst { --dust: #ef6b6b; }
+.wm-dust dd:not(.wm-fact-note) { color: var(--dust, var(--text)); }
+.wm-grade { padding: 1px 7px; border-radius: 99px; background: var(--dust, var(--text-sub)); color: var(--panel-solid); font-weight: 800; }
 .wm-min dd, .wm-day-temps .wm-min { color: var(--wm-lo); }
 .wm-max dd, .wm-day-temps .wm-max { color: var(--wm-hi); }
 

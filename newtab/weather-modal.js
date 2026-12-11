@@ -5,8 +5,8 @@
 
 import { el, svgEl, replaceChildren } from '../lib/dom.js';
 import { getSettings, saveSettings } from '../lib/storage.js';
-import { weatherKind, WEATHER_LABELS, DEFAULT_LOCATION, searchPlaces } from '../lib/weather-api.js';
-import { formatAgo, kstDateKey } from '../lib/time.js';
+import { weatherKind, WEATHER_LABELS, DEFAULT_LOCATION, searchPlaces, dustGrade } from '../lib/weather-api.js';
+import { kstDateKey } from '../lib/time.js';
 
 const MIN_SPIN_MS = 800; // 새로고침 아이콘은 빨리 받아도 한 바퀴는 (위젯과 같게)
 const WEEKDAYS = ['일', '월', '화', '수', '목', '금', '토'];
@@ -17,7 +17,6 @@ let refs = null;  // 한 번 만든 머리 · 지역 창 · 본문 칸
 let selected = null; // 상세창에 보이는 날짜("2026-12-13") — 없으면 오늘. 날짜 카드를 누르면 바뀐다 (사용자 결정, 2026-12-11)
 
 const degree = (n) => (n == null ? '-' : `${n}°`);
-const hm = (min) => (min == null ? '-' : `${String(Math.floor(min / 60)).padStart(2, '0')}:${String(min % 60).padStart(2, '0')}`);
 
 /** "2026-12-13" → { label: "12/13 (일)", weekday: 0 } — 날짜만 있는 값이라 UTC로 요일을 센다 */
 function dayInfo(date) {
@@ -142,15 +141,20 @@ async function refresh() {
 }
 
 /**
- * 위 상세창 — 고른 날짜의 예보. 날짜는 "12/13"처럼 월/일 숫자 (사용자 결정, 2026-12-11)
- * 오늘은 지금 날씨(아이콘 · 기온), 다른 날은 그날 예보 아이콘 · 최고 기온을 크게
+ * 위 상세창 — 왼쪽: 날짜("12/13", 월/일 숫자) · 아이콘 · 큰 기온 · 날씨 이름
+ * 오른쪽: 최저 · 최고 · 강수확률 · 일교차 · 미세먼지를 큰 기온과 같은 크기로 (사용자 결정, 2026-12-11)
+ * 오늘은 지금 날씨(아이콘 · 기온 · 미세먼지), 다른 날은 그날 예보(아이콘 · 예상 최고 · 하루 평균 미세먼지)
  */
 function detailCard(w, d) {
   const isToday = !d || d.date === kstDateKey();
-  const day = d || { min: w.min, max: w.max, rainChance: w.rainChance, sunriseMin: w.sunriseMin, sunsetMin: w.sunsetMin };
+  const day = d || { min: w.min, max: w.max, rainChance: w.rainChance };
   const kind = weatherKind(isToday ? w.code : d.code);
-  const [, m, dd] = String(d?.date || kstDateKey()).split('-').map(Number);
+  const dateKey = d?.date || kstDateKey();
+  const [, m, dd] = dateKey.split('-').map(Number);
   const date = `${m}/${dd}`;
+  const range = day.min == null || day.max == null ? null : day.max - day.min;
+  const dust = isToday && w.air?.now?.pm10 != null ? w.air.now : w.air?.days?.find((x) => x.date === dateKey) || null;
+  const grade = dustGrade(dust?.pm10);
   return el('section', { class: 'wm-today', 'aria-label': `${date} 날씨`, 'aria-live': 'polite' },
     el('span', { class: 'wm-today-icon', 'aria-hidden': 'true' }, ctx.icon(kind, isToday ? w.isDay : true)),
     el('div', { class: 'wm-today-main' },
@@ -160,11 +164,16 @@ function detailCard(w, d) {
     el('dl', { class: 'wm-today-facts' },
       fact('최저', degree(day.min), 'wm-min'),
       fact('최고', degree(day.max), 'wm-max'),
-      fact('강수확률', day.rainChance == null ? '-' : `${day.rainChance}%`),
-      fact('일출', hm(day.sunriseMin ?? (isToday ? w.sunriseMin : null))),
-      fact('일몰', hm(day.sunsetMin ?? (isToday ? w.sunsetMin : null)))));
+      fact('강수확률', day.rainChance == null ? '-' : el('span', {}, String(day.rainChance), el('small', {}, '%'))),
+      fact('일교차', range == null ? '-' : `${range}°`),
+      fact(isToday ? '미세먼지' : '미세먼지 (평균)',
+        dust?.pm10 == null ? '-' : el('span', {}, String(dust.pm10), el('small', {}, '㎍/㎥')),
+        `wm-dust${grade ? ` ${grade.id}` : ''}`,
+        dust?.pm10 == null ? null : el('dd', { class: 'wm-fact-note' },
+          grade && el('b', { class: 'wm-grade' }, grade.label),
+          dust.pm25 != null && ` 초미세 ${dust.pm25}`))));
 }
-const fact = (name, value, cls = '') => el('div', { class: `wm-fact ${cls}` }, el('dt', {}, name), el('dd', {}, value));
+const fact = (name, value, cls = '', note = null) => el('div', { class: `wm-fact ${cls}` }, el('dt', {}, name), el('dd', {}, value), note);
 
 /** 오늘 포함 7일 — 막대는 7일 중 가장 낮은 · 높은 기온 사이에서 그날의 폭 */
 function weekCards(days) {
@@ -214,7 +223,7 @@ function draw() {
   const cache = ctx.getCache();
   const w = cache?.data;
   refs.title.textContent = cache?.location?.name || DEFAULT_LOCATION.name;
-  refs.sub.textContent = cache?.savedAt ? `${formatAgo(cache.savedAt)} 갱신 · Open-Meteo` : '';
+  refs.sub.textContent = ''; // 갱신 시각 · API 이름 줄은 없앰 (사용자 결정, 2026-12-11) — 새로고침 실패 안내에만 쓴다
   if (!w) {
     replaceChildren(refs.content, el('p', { class: 'wm-empty' }, '날씨를 불러오지 못했어요'));
     return;

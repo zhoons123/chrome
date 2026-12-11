@@ -24,7 +24,7 @@
 
 | 조건 | 이 프로젝트에서 쓰는 것 |
 |---|---|
-| ① 외부 API | 로스트아크 오픈 API (원정대·캐릭터·게임 일정 · 거래소 시세 F11) · 로아 밸패 사이트 (Google Apps Script 웹 앱, JSON) · Google 추천 검색어 (자동 완성) · Open-Meteo 날씨 (날씨 위젯) |
+| ① 외부 API | 로스트아크 오픈 API (원정대·캐릭터·게임 일정 · 거래소 시세 F11) · 로아 밸패 사이트 (Google Apps Script 웹 앱, JSON) · Google 추천 검색어 (자동 완성) · Open-Meteo 날씨 · 미세먼지 (날씨 위젯 · 날씨 모달) |
 | ② 크롬 내장 API | `chrome.storage` · `chrome.alarms` · `chrome.notifications` · `chrome.search` · `chrome.tabs` · `chrome.topSites` · `chrome.bookmarks` (F10) · `chrome.sessions` (F13) |
 | ③ 브라우저 조작 | 새 탭 교체(`chrome_url_overrides`) · 보고 있는 웹페이지 위에 일정 배너 삽입(content script) · 위젯 클릭 시 탭 열기(`chrome.tabs.create`) |
 
@@ -159,7 +159,7 @@
 | 캐시 | `chrome.storage.local`에 저장, **30분** 안이면 다시 받지 않음. 새 탭이 열려 있으면 30분마다 갱신. 지역을 바꾸면 바로 다시 받음 |
 | 새로고침 | 위젯 **압핀 왼쪽의 새로고침 버튼**(톱니바퀴 밑 줄) — 누르면 30분이 안 됐어도 지금 날씨를 다시 받아 그린다. 받는 동안 아이콘이 돌고(적어도 한 바퀴), 실패하면 저장된 날씨는 그대로 두고 버튼이 잠깐 붉어짐 (사용자 결정, 2026-12-09) |
 | 애니메이션 | 위젯에서 움직이는 효과는 **톱니바퀴(설정) · 새로고침 · 압핀 버튼만** 남긴다 — 맑은 날 해 빛살 돌기 · 우산 말풍선 나타나기 · 켜고 끌 때 흐려지며 줄기 · 처음 나타날 때 흐려지기는 없앰 (사용자 결정, 2026-12-11). 끌어서 끄기(6시 X 버튼으로 빨려 들어가기)는 모든 카드 공통이라 그대로 |
-| 주간 날씨 모달 | 위젯의 **오늘 날짜 줄이나 기온 줄을 누르면** 날씨 모달(다른 상세 모달과 같은 금테 액자, 최대 1040×640, × · Esc · 바깥 클릭으로 닫힘). 위: "날씨" 배지 · 지역 이름 · 갱신 시각, 오른쪽에 **지역 설정 · 새로고침 버튼**. 그 밑 **상세창** — 고른 날짜(처음엔 오늘)의 날짜(`12/13`처럼 월/일 숫자) · 날씨 아이콘 · 큰 기온(오늘은 지금 기온, 다른 날은 최고 기온) · 날씨 이름 · 최저/최고 · 강수확률 · 일출/일몰. **밑의 날짜 카드를 누르면 상세창이 그 날짜의 예보로 바뀌고** 그 카드가 강조된다 — 어느 카드를 눌러도 같게 (사용자 결정, 2026-12-11). 모달을 다시 열면 오늘부터. 그 밑 **오늘 포함 7일 카드** — 요일(오늘 · 내일 · `12/13 (일)`, 토요일 파랑 · 일요일 빨강) · 아이콘 · 날씨 이름 · 최고/최저 · 7일 중 기온 폭을 나타낸 막대 · 강수확률. 지역 설정 버튼 = 모달 안에 도시 검색칸(위젯 톱니바퀴와 같은 설정)이 펼쳐져 고르면 바로 그 지역으로 바뀜. 새로고침 = 위젯 새로고침과 같음(아이콘이 적어도 한 바퀴, 실패하면 버튼이 잠깐 붉게). 7일 예보는 같은 Open-Meteo 호출에 `forecast_days=7`로 함께 받아 호출 수는 그대로 (사용자 결정, 2026-12-11) |
+| 주간 날씨 모달 | 위젯의 **오늘 날짜 줄이나 기온 줄을 누르면** 날씨 모달(다른 상세 모달과 같은 금테 액자, 최대 1040×640, × · Esc · 바깥 클릭으로 닫힘). 위: "날씨" 배지 · **지역 이름(크게)**, 오른쪽에 **지역 설정 · 새로고침 버튼** — 지역 이름 밑의 갱신 시각 · API 이름 줄은 없앰 (사용자 결정, 2026-12-11). 그 밑 **상세창** — 왼쪽에 고른 날짜(처음엔 오늘)의 날짜(`12/13`처럼 월/일 숫자) · 날씨 아이콘 · 큰 기온(오늘은 지금 기온, 다른 날은 최고 기온) · 날씨 이름, 오른쪽에 **최저 · 최고 · 강수확률 · 일교차(최고 − 최저) · 미세먼지**를 큰 기온과 같은 크기 숫자로 나란히. 미세먼지는 PM10 농도(㎍/㎥)와 등급(좋음 ~30 · 보통 ~80 · 나쁨 ~150 · 매우나쁨, 등급마다 색), 밑에 초미세먼지(PM2.5) 작게 — 오늘은 지금 값, 다른 날은 그날 시간별 예보의 평균. 일출 · 일몰은 없앰 (사용자 결정, 2026-12-11). **밑의 날짜 카드를 누르면 상세창이 그 날짜의 예보로 바뀌고** 그 카드가 강조된다 — 어느 카드를 눌러도 같게 (사용자 결정, 2026-12-11). 모달을 다시 열면 오늘부터. 그 밑 **오늘 포함 7일 카드** — 요일(오늘 · 내일 · `12/13 (일)`, 토요일 파랑 · 일요일 빨강) · 아이콘 · 날씨 이름 · 최고/최저 · 7일 중 기온 폭을 나타낸 막대 · 강수확률. 지역 설정 버튼 = 모달 안에 도시 검색칸(위젯 톱니바퀴와 같은 설정)이 펼쳐져 고르면 바로 그 지역으로 바뀜. 새로고침 = 위젯 새로고침과 같음(아이콘이 적어도 한 바퀴, 실패하면 버튼이 잠깐 붉게). 7일 예보는 같은 Open-Meteo 호출에 `forecast_days=7`로 함께 받아 호출 수는 그대로 (사용자 결정, 2026-12-11) |
 , 없으면 카드에 "날씨를 불러오지 못했어요" |
 | 마우스 올리면 | 지역 · 날씨 이름 · 갱신 시각 |
 
@@ -377,6 +377,7 @@
 ### 5.4 Open-Meteo 날씨 (F9)
 - 예보: `https://api.open-meteo.com/v1/forecast?latitude={위도}&longitude={경도}&current=temperature_2m,weather_code,is_day&daily=weather_code,temperature_2m_max,temperature_2m_min,precipitation_probability_max,sunrise,sunset&timezone=Asia/Seoul&forecast_days=7`
 - 지역 검색: `https://geocoding-api.open-meteo.com/v1/search?name={도시}&count=5&language=ko`
+- 미세먼지 (날씨 모달, 2026-12-11): `https://air-quality-api.open-meteo.com/v1/air-quality?latitude={위도}&longitude={경도}&current=pm10,pm2_5&hourly=pm10,pm2_5&timezone=Asia/Seoul&forecast_days=7` — 날씨와 같은 때 받고 같은 캐시(30분)에 둔다. 실패해도 날씨는 그대로(미세먼지 칸만 `-`)
 - 키 없이 호출 (비상업 무료). 날씨 종류는 WMO `weather_code`를 아이콘 8종으로 묶는다
 
 ## 6. 권한 (manifest.json)
@@ -391,7 +392,7 @@
 | `host_permissions` | `https://developer-lostark.game.onstove.com/*` | 로스트아크 API (원정대 · 일정 · 거래소 시세 F11 — F11은 권한을 새로 늘리지 않음: 주소 · `alarms` · `notifications` 모두 이미 있음) |
 | | `https://script.google.com/*`, `https://script.googleusercontent.com/*` | 밸패 사이트 JSON (응답이 googleusercontent로 넘어감) |
 | | `https://suggestqueries.google.com/*` | 검색어 자동 완성 (F7) |
-| | `https://api.open-meteo.com/*`, `https://geocoding-api.open-meteo.com/*` | 날씨 · 지역 검색 (F9) |
+| | `https://api.open-meteo.com/*`, `https://geocoding-api.open-meteo.com/*`, `https://air-quality-api.open-meteo.com/*` | 날씨 · 지역 검색 · 미세먼지 (F9 — 미세먼지는 날씨 모달, 2026-12-11) |
 | `content_scripts` | `<all_urls>` | 페이지 일정 배너 (F4) |
 | `chrome_url_overrides` | `newtab: newtab.html` | 새 탭 교체 (F1) |
 

@@ -37,6 +37,7 @@
     "https://suggestqueries.google.com/*",
     "https://api.open-meteo.com/*",
     "https://geocoding-api.open-meteo.com/*",
+    "https://air-quality-api.open-meteo.com/*",
     "https://script.google.com/*",
     "https://script.googleusercontent.com/*"
   ],
