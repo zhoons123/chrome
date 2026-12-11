@@ -15,7 +15,7 @@ Apps Script 편집기에서 사이트 HTML 파일의 `init()` 끝, `render();` �
 `google.script.url.getLocation`은 웹 앱 페이지에서 주소의 `?job=` 값을 읽는 Apps Script 기본 기능이라 서버 코드를 고칠 필요가 없다.
 
 ```js
-  // ?job=직업 으로 열면 그 직업 화면을 바로 연다 (로아 새 탭의 밸패 직업 모달에서 연결)
+  // ?job=직업 으로 열면 그 직업 화면을 바로 연다 (ARKive의 밸패 직업 모달에서 연결)
   google.script.url.getLocation((loc) => {
     const job = loc.parameter && loc.parameter.job;
     if (!job) return;
@@ -29,4 +29,4 @@ Apps Script 편집기에서 사이트 HTML 파일의 `init()` 끝, `render();` �
 
 - `ROOTS` · `openRoot()` · `view` · `renderStage()` 는 사이트에 이미 있는 이름이다 (2026-12-06 사이트 코드 기준)
 - 고친 뒤 **배포 → 배포 관리 → 새 버전**으로 다시 배포해야 `/exec` 주소에 반영된다
-- 이 수정은 사이트 소유자가 직접 한다. 로아 새 탭은 `?view=json` 읽기만 한다 (agents.md 5장)
+- 이 수정은 사이트 소유자가 직접 한다. ARKive은 `?view=json` 읽기만 한다 (agents.md 5장)

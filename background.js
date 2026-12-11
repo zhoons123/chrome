@@ -32,7 +32,7 @@ async function scheduleEventAlarms({ forceFetch = false } = {}) {
     calendar = (await loadCalendar({ force: forceFetch })).data;
   } catch (err) {
     // API 키가 없거나 점검 중이면 조용히 넘어간다 — 다음 06:00이나 설정 변경 때 다시 시도
-    console.warn('[로아 새 탭] 일정 갱신 실패:', err.code || err.message);
+    console.warn('[ARKive] 일정 갱신 실패:', err.code || err.message);
     return;
   }
 
@@ -111,7 +111,7 @@ async function refreshMarketAndNotify() {
     // 알람 간격(30분)보다 조금 짧게 — 새 탭이 29분 전에 받았다고 한 번 건너뛰어 1시간이 되지 않게
     await refreshMarket({ maxAge: 25 * 60 * 1000 });
   } catch (err) {
-    console.warn('[로아 새 탭] 거래소 시세 갱신 실패:', err.code || err.message);
+    console.warn('[ARKive] 거래소 시세 갱신 실패:', err.code || err.message);
   }
   await notifyMarketTargets();
 }
