@@ -25,7 +25,7 @@
 | 조건 | 이 프로젝트에서 쓰는 것 |
 |---|---|
 | ① 외부 API | 로스트아크 오픈 API (원정대·캐릭터·게임 일정 · 거래소 시세 F11) · 로아 밸패 사이트 (Google Apps Script 웹 앱, JSON) · Google 추천 검색어 (자동 완성) · Open-Meteo 날씨 · 미세먼지 (날씨 위젯 · 날씨 모달) |
-| ② 크롬 내장 API | `chrome.storage` · `chrome.alarms` · `chrome.notifications` · `chrome.search` · `chrome.tabs` · `chrome.topSites` · `chrome.bookmarks` (F10) · `chrome.sessions` (F13) |
+| ② 크롬 내장 API | `chrome.storage` · `chrome.alarms` · `chrome.notifications` · `chrome.search` · `chrome.tabs` · `chrome.bookmarks` (F10) · `chrome.sessions` (F13) |
 | ③ 브라우저 조작 | 새 탭 교체(`chrome_url_overrides`) · 보고 있는 웹페이지 위에 일정 배너 삽입(content script) · 위젯 클릭 시 탭 열기(`chrome.tabs.create`) |
 
 ---
@@ -167,7 +167,7 @@
 | 항목 | 내용 |
 |---|---|
 | 바로가기 목록 | 최대 10개. **검색창 아래에는 보여 주지 않고, 즐겨찾기 • 북마크(F10) 안에서 즐겨찾기와 함께 카드로 돈다** (폴더 이름 "바로가기", 사용자 결정 2026-12-05) |
-| 처음 목록 | 크롬 기본 새 탭의 "내 바로가기"는 확장 프로그램이 읽을 수 없으므로, 처음 한 번만 `chrome.topSites`(자주 방문한 사이트) 8개로 채움 |
+| 처음 목록 | **비어 있음** — 사용자가 "+ 바로가기"로 직접 넣은 것만. 자주 방문한 사이트 · 방문 기록으로 채우지 않는다 (사용자 결정, 2026-12-11 — 예전엔 처음 한 번 `chrome.topSites` 8개로 채웠고, `topSites` 권한도 없앰). 즐겨찾기 • 북마크(F10)에는 **내가 넣은 바로가기 + 내가 만든 크롬 즐겨찾기만** 뜬다 |
 | 관리 | 즐겨찾기 • 북마크 위쪽의 **"+ 바로가기"** 버튼으로 추가, 바로가기 카드에 마우스를 올리면 나오는 `⋯` 버튼으로 이름·주소·**카테고리** 수정과 삭제. 카테고리를 고르지 않으면 "바로가기" 폴더. `http`/`https` 주소만 허용 (주소만 쓰면 `https://`를 붙임) |
 | 아이콘 | 크롬이 저장해 둔 사이트 아이콘(`_favicon`, `favicon` 권한). 없으면 이름 첫 글자 |
 | 검색 기록 | **표시·저장하지 않음** (사용자 결정, 2026-12-04). 이전 버전에서 저장된 기록은 새 탭을 열 때 지움 |
@@ -385,7 +385,6 @@
 | 항목 | 값 | 이유 |
 |---|---|---|
 | `permissions` | `storage`, `alarms`, `notifications`, `search`, `tabs` | F1~F6 |
-| | `topSites` | 바로가기 첫 목록을 자주 방문한 사이트로 채움 (F7) |
 | | `favicon` | 바로가기 · 즐겨찾기 • 북마크 카드의 사이트 아이콘 (F7 · F10) |
 | | `bookmarks` | 즐겨찾기를 읽어 즐겨찾기 • 북마크 카드로 보여 주고, 카드의 삭제 버튼으로 지움 (F10 — 확인 창을 거친 한 장씩 삭제만, 추가 · 수정은 하지 않음) |
 | | `sessions` | 최근 닫은 탭 목록을 읽고 되살림 (F13) |
