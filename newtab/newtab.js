@@ -30,6 +30,7 @@ import { setupGuestbookText } from './guestbook-view.js';
 import { setupStickers } from './sticker-view.js';
 import { setupGallery } from './gallery.js';
 import { setupMarket } from './market-view.js';
+import { setupAuction } from './auction-view.js';
 import { setupCharacterModal, openCharacterModal, openRosterModal, refreshCharacterModal } from './character-modal.js';
 import { setupPatchModal, openPatchModal } from './patch-modal.js';
 
@@ -638,6 +639,7 @@ function init() {
   setupStickers();
   setupGallery();
   setupMarket();
+  setupAuction();
   setupCharacterModal();
   setupPatchModal();
 

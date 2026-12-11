@@ -4541,3 +4541,121 @@ html.orbit-mode { overflow: hidden; }
 .wm-bar-fill { position: absolute; top: 0; bottom: 0; border-radius: 99px; background: linear-gradient(90deg, #4f8fe8, #e0864a); }
 .wm-day-rain { font-size: 13px; font-weight: 700; color: var(--text-sub); font-variant-numeric: tabular-nums; }
 .wm-empty { margin: 0; font-size: 14px; color: var(--text-sub); }
+
+/* ───────── 경매장 검색 (prd.md F17) — 패널은 거래소 시세(.widget-market)와 같은 줄 모양, 모달은 거래소 모달 액자 ───────── */
+.ac-row { grid-template-columns: minmax(0, 1fr) auto auto; }
+.ac-name { white-space: normal; display: -webkit-box; -webkit-line-clamp: 2; -webkit-box-orient: vertical; }
+.ac-dir { align-self: center; font-size: 13px; font-weight: 700; color: var(--text-sub); }
+
+/* 왼쪽 매물 목록 · 오른쪽 검색 조건 */
+.am-main { gap: 12px; }
+.am-title { font-size: 22px; }
+.am-count { font-size: 14px; font-weight: 700; color: var(--text-sub); font-variant-numeric: tabular-nums; }
+.am-bar { display: flex; flex-wrap: wrap; align-items: stretch; gap: 12px; }
+.am-sort-box { display: flex; align-items: center; gap: 8px; font-size: 13px; font-weight: 700; color: var(--text-sub); }
+.am-sort-box .mk-select { height: 34px; }
+.am-alert { flex: 1 1 320px; }
+.am-alert-row { display: flex; flex-wrap: wrap; align-items: center; gap: 8px; }
+.am-alert-row .mk-input { width: 130px; height: 34px; }
+.am-alert-dir { font-size: 13px; font-weight: 700; color: var(--text-sub); }
+
+.am-results {
+  flex: 1 1 auto !important;
+  min-height: 0;
+  margin: 0;
+  padding: 2px 6px 2px 2px;
+  list-style: none;
+  overflow-y: auto;
+  scrollbar-width: thin;
+  display: grid;
+  align-content: start;
+  gap: 8px;
+}
+.am-results.loading { opacity: 0.55; transition: opacity 0.2s ease; }
+.am-empty { margin: 24px 0; text-align: center; font-size: 14px; color: var(--text-sub); }
+.am-empty.error, .am-note.error { color: var(--mk-rise); }
+.am-item {
+  display: grid;
+  grid-template-columns: 48px minmax(0, 1fr) auto;
+  align-items: center;
+  column-gap: 14px;
+  padding: 10px 14px;
+  border-radius: 12px;
+  background: var(--card);
+  box-shadow: inset 0 0 0 1px var(--gold-line);
+  --grade: var(--title);
+}
+.am-item[data-grade="고대"] { --grade: #b5803a; }
+.am-item[data-grade="유물"] { --grade: #d4602a; }
+.am-item[data-grade="전설"] { --grade: #c99a1c; }
+.am-item[data-grade="영웅"] { --grade: #8a4fc4; }
+.am-item[data-grade="희귀"] { --grade: #2f7fd0; }
+:root[data-theme="dark"] .am-item[data-grade="고대"] { --grade: #e2c28a; }
+:root[data-theme="dark"] .am-item[data-grade="유물"] { --grade: #f08a52; }
+:root[data-theme="dark"] .am-item[data-grade="전설"] { --grade: #f2c94c; }
+:root[data-theme="dark"] .am-item[data-grade="영웅"] { --grade: #b98af0; }
+:root[data-theme="dark"] .am-item[data-grade="희귀"] { --grade: #6aa6ff; }
+.am-icon {
+  display: grid; place-items: center;
+  width: 48px; height: 48px;
+  border-radius: 10px;
+  overflow: hidden;
+  background: var(--btn-idle);
+  box-shadow: inset 0 0 0 1.5px var(--grade);
+  font-weight: 800; color: var(--grade);
+}
+.am-icon img { width: 100%; height: 100%; object-fit: cover; }
+.am-item-main { display: grid; gap: 3px; min-width: 0; }
+.am-item-name { font-size: 15px; font-weight: 800; color: var(--grade); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.am-item-sub { display: flex; flex-wrap: wrap; align-items: center; gap: 8px; font-size: 12.5px; color: var(--text-sub); }
+.am-quality {
+  padding: 1px 8px;
+  border-radius: 999px;
+  background: linear-gradient(90deg, var(--accent-soft) calc(var(--q) * 1%), transparent 0);
+  box-shadow: inset 0 0 0 1px var(--gold-line);
+  font-weight: 700; color: var(--text);
+}
+.am-opts { display: flex; flex-wrap: wrap; gap: 4px 12px; margin: 2px 0 0; padding: 0; list-style: none; font-size: 13px; color: var(--text); }
+.am-opts li.penalty { color: var(--mk-rise); }
+.am-item-price { display: grid; justify-items: end; gap: 1px; font-variant-numeric: tabular-nums; white-space: nowrap; }
+.am-label { font-size: 11.5px; color: var(--text-sub); }
+.am-buy { font-family: var(--font-title); font-size: 18px; font-weight: 800; color: var(--gold-ink); }
+.am-buy small { font-size: 12px; font-weight: 700; opacity: 0.75; }
+.am-buy.none { font-size: 14px; color: var(--text-sub); }
+.am-bid, .am-left { font-size: 12px; color: var(--text-sub); }
+.am-pager { display: flex; justify-content: center; align-items: center; gap: 14px; flex: none; }
+.am-page { font-size: 14px; font-weight: 700; font-variant-numeric: tabular-nums; color: var(--text); }
+.am-page-btn {
+  width: 34px; height: 34px;
+  border: 0; border-radius: 50%;
+  background: var(--btn-idle);
+  box-shadow: inset 0 0 0 1.5px var(--edge-line);
+  color: var(--title); font-size: 20px; line-height: 1; cursor: pointer;
+}
+.am-page-btn:disabled { opacity: 0.4; cursor: default; }
+
+.am-side { overflow-y: auto; scrollbar-width: thin; }
+.am-side .mm-side-title small { font-size: 13px; color: var(--text-sub); }
+.am-form-box { flex: none; padding-bottom: 14px; border-bottom: 1px solid var(--gold-line); }
+.am-form { display: grid; gap: 8px; }
+.am-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 6px; }
+.am-grid > :first-child { grid-column: 1 / -1; }
+.am-form .mk-select, .am-form .mk-input { width: 100%; min-width: 0; height: 34px; box-sizing: border-box; }
+.am-etc-head { display: flex; justify-content: space-between; align-items: center; font-size: 13px; font-weight: 800; color: var(--title); }
+.am-etc { display: grid; gap: 8px; }
+.am-etc-row {
+  position: relative;
+  display: grid; gap: 6px;
+  padding: 8px 30px 8px 8px;
+  border-radius: 10px;
+  box-shadow: inset 0 0 0 1px var(--gold-line);
+}
+.am-etc-del { position: absolute; top: 6px; right: 4px; }
+.am-range { display: grid; grid-template-columns: minmax(0, 1fr) auto minmax(0, 1fr); align-items: center; gap: 4px; }
+.am-tilde { color: var(--text-sub); }
+.am-form-btns { display: flex; justify-content: flex-end; gap: 6px; }
+.am-note { margin: 0; font-size: 13px; color: var(--text-sub); }
+.am-picks { flex: none; }
+.am-pick { grid-template-columns: minmax(0, 1fr) auto; }
+.am-pick .mm-pick-name { white-space: normal; display: -webkit-box; -webkit-line-clamp: 2; -webkit-box-orient: vertical; }
+@media (prefers-reduced-motion: reduce) { .am-results.loading { transition: none; } }
