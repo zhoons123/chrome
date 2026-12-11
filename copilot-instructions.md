@@ -84,7 +84,7 @@
 
 ## 스티커 (prd.md F15)
 - `newtab/sticker-view.js`의 `setupStickers()`. 버튼 `#sticker-open`(`.dock-btn`, `.sticker-dock` — 기본 테마는 오른쪽 아래 버튼 줄 바로 위, 모드 전환 버튼이 없는 테마(`data-skin`이 default가 아닌 것)는 그 자리 = 버튼 줄 맨 오른쪽에 같은 높이로, 사용자 결정 2026-12-10) → 창 `#sticker-tray`(`.sticker-pick` 4개, 누르면 가운데쯤 · 끌면 놓은 자리에 붙임). 붙인 스티커는 `#sticker-layer`(z-index 6 — 패널 · 메모 · 모달 밑) 안의 `.sticker`.
-- 크기 조절은 X가 없는 세 모서리 `.sticker-size-tl` · `-bl` · `-br`(점은 호버 때만 보이고 잡는 칸은 늘 살아 있음) → `resize()`: 맞은편 모서리를 고정하고 높이 = 너비 × 그림 비율(`aspectOf()`), 가로 · 세로 중 더 끈 쪽을 따름, 너비 `MIN_WIDTH` 60 ~ `MAX_WIDTH` 480 · 화면 밖으로는 안 커짐. 키보드는 + / − (사용자 결정, 2026-12-09).
+- 크기 조절은 X가 없는 세 모서리 `.sticker-size-tl` · `-bl` · `-br`(점은 호버 때만 보이고 잡는 칸은 늘 살아 있음) → `resize()`: 맞은편 모서리를 고정하고 높이 = 너비 × 그림 비율(`aspectOf()`), 가로 · 세로 중 더 끈 쪽을 따름, 너비 `MIN_WIDTH` 60 ~ `maxWidthOf()`(긴 변 `MAX_SIDE` 480 — 세로로 긴 그림은 높이 480에서 멈춤, 예전에 더 크게 저장된 스티커는 그림을 불러온 뒤 줄여 그림, 사용자 결정 2026-12-11) · 화면 밖으로는 안 커짐. 키보드는 + / − (사용자 결정, 2026-12-09).
 - 기울이기는 네 모서리 바로 바깥의 보이지 않는 칸 `.sticker-rot-*`(24px, 돌리는 커서) → `rotate()`: 가운데를 축으로 잡은 점이 돈 각도, Shift = `ROT_SNAP` 15°, 0° ± `ROT_ZERO` 4°는 0, 두 번 누르면 0, 키보드 `[` `]` 5°. 각도는 CSS 변수 `--rot`(`.sticker`의 `transform: rotate(var(--rot))`). 기울어진 채 크기 조절은 `turn()`으로 스티커 좌표계에서 계산해 맞은편 모서리를 고정 (사용자 결정, 2026-12-09).
 - 겹치는 순서는 `restack()`의 z-index로만 바꾼다 — 노드를 다시 `append`하면 등장 효과가 다시 돌고 호버가 풀려 깜빡인다. `.just-added`는 `animationend`에서 뗀다.
 - 저장은 `KEYS.STICKERS` `[{ id, kind: 1~18, left, top, width?, rot? }]`(width가 없으면 150, rot은 -180~180°) — 압핀 없이 끌어 놓을 때마다 저장되고 새 탭마다 그 자리(창이 작으면 화면 안으로만 옮겨 그림, 저장값은 그대로). 배열 순서 = 겹치는 순서(잡은 스티커가 맨 뒤 = 맨 앞).

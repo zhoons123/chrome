@@ -13,6 +13,7 @@ const KINDS = [1, 2, 3, 4, 5, 6, 7, 8, 9, 10, 11, 12, 13, 14, 15, 16, 17, 18];
 const STICKER_WIDTH = 150; // 붙인 스티커 한 장 처음 너비 (CSS .sticker와 같게)
 const MIN_WIDTH = 60;      // 크기 조절 한계 — 너무 작으면 X · 모서리를 잡기 어렵다
 const MAX_WIDTH = 480;
+const MAX_SIDE = 480; // 가장 크게 키웠을 때 긴 변 — 그림 비율이 달라도 모든 스티커의 최대 크기를 같게 (사용자 결정, 2026-12-11)
 const SIZE_STEP = 10;      // + / − 키로 바꾸는 너비
 // 크기 조절 모서리 (오른쪽 위는 지우기 X 자리라 뺀다). x · y = 끄는 방향 부호
 const CORNERS = { tl: [-1, -1], bl: [-1, 1], br: [1, 1] };
@@ -38,8 +39,10 @@ const originOf = (host) => (isMemoBox(host) ? host.getBoundingClientRect() : { l
 /** 크기 조절 한계 — 메모 안이면 28px ~ 내용 칸 너비 */
 const limitsOf = (node) => {
   const host = node.parentElement;
-  return isMemoBox(host) ? [MIN_IN_MEMO, Math.max(MIN_IN_MEMO, host.clientWidth)] : [MIN_WIDTH, MAX_WIDTH];
+  return isMemoBox(host) ? [MIN_IN_MEMO, Math.max(MIN_IN_MEMO, host.clientWidth)] : [MIN_WIDTH, maxWidthOf(node)];
 };
+/** 화면 스티커의 최대 너비 — 긴 변이 MAX_SIDE가 되는 너비 (세로로 긴 그림은 높이가 480에서 멈춤) */
+const maxWidthOf = (node) => Math.max(MIN_WIDTH, Math.round(MAX_SIDE / Math.max(1, aspectOf(node))));
 const inside = (box, ev) => {
   const r = box.getBoundingClientRect();
   return ev.clientX >= r.left && ev.clientX <= r.right && ev.clientY >= r.top && ev.clientY <= r.bottom;
@@ -414,7 +417,11 @@ export async function setupStickers() {
     setRot(node, s);
     // 처음 붙일 때 효과는 한 번만 — 클래스가 남아 있으면 다시 그릴 때 또 돈다
     node.addEventListener('animationend', () => node.classList.remove('just-added'));
-    node.querySelector('img').addEventListener('load', () => place(node, s), { once: true });
+    node.querySelector('img').addEventListener('load', () => {
+      // 예전에 더 크게 키워 둔 스티커는 그림 비율을 안 뒤 새 최대 크기로 줄여 그린다
+      if (!s.memo && s.width > maxWidthOf(node)) { s.width = maxWidthOf(node); setWidth(node, s); }
+      place(node, s);
+    }, { once: true });
     node.addEventListener('pointerdown', (e) => {
       if (e.button !== 0 || e.target.closest('.sticker-del')) return;
       e.preventDefault();
