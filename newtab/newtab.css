@@ -4732,7 +4732,9 @@ html.orbit-mode { overflow: hidden; }
 .onboarding { width: min(620px, calc(100vw - 48px)); height: fit-content; max-height: calc(100vh - 48px); }
 .onboarding .char-modal-inner { height: auto; padding: 44px 48px 30px; }
 .ob-stage { min-height: 310px; display: grid; } /* 장마다 글 길이가 달라도 액자 높이가 출렁이지 않게 */
-.ob-slide { display: grid; justify-items: center; align-content: start; gap: 10px; text-align: center; }
+.ob-slide { display: flex; flex-direction: column; align-items: center; gap: 10px; text-align: center; }
+/* 설명 글은 제목과 아래 줄(점 · 버튼) 사이 남는 높이의 가운데에 */
+.ob-body { flex: 1; display: grid; align-content: center; justify-items: center; gap: 10px; padding-top: 8px; } /* 제목 밑 간격(14px)과 아래 줄 위 간격(22px)의 차이만큼 — 눈으로 보이는 위아래 여백을 같게 */
 .ob-icon {
   display: grid;
   place-items: center;

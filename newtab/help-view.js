@@ -158,7 +158,7 @@ function go(i) {
     el('span', { class: `ob-icon${s.img ? ' ob-logo' : ''}`, 'aria-hidden': 'true' }, s.img ? el('img', { src: s.img, alt: '' }) : iconOf(s.icon)),
     s.badge ? el('span', { class: 'ob-badge' }, s.badge) : null, // 첫 장은 이름표 없이 아이콘만
     el('h2', { class: 'ob-title', id: 'ob-title' }, s.title),
-    ...s.text.map((t) => el('p', { class: 'ob-text' }, t)));
+    el('div', { class: 'ob-body' }, ...s.text.map((t) => el('p', { class: 'ob-text' }, t))));
   $('ob-stage').replaceChildren(card);
   $('ob-dots').querySelectorAll('.ob-dot').forEach((dot, n) => dot.setAttribute('aria-current', String(n === step)));
   $('ob-count').textContent = `${step + 1} / ${STEPS.length}`;
