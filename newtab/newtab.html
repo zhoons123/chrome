@@ -459,6 +459,14 @@
   </dialog>
 
   <!-- 이번 주 밸패 — 직업 이름을 누르면 그 직업의 변경 내용 (prd.md F5, 캐릭터 상세 모달과 같은 액자) -->
+  <!-- 날씨 — 위젯의 날짜 · 기온을 누르면 오늘 포함 7일 예보 (prd.md F9, newtab/weather-modal.js) -->
+  <dialog class="char-modal weather-modal" id="weather-modal" aria-labelledby="weather-modal-title">
+    <div class="char-modal-inner" id="weather-modal-inner">
+      <button class="char-modal-close" id="weather-modal-close" type="button" aria-label="닫기" title="닫기 (Esc)">×</button>
+      <div class="wm-body" id="weather-modal-body"></div>
+    </div>
+  </dialog>
+
   <!-- 거래소 시세 — 품목 카드를 누르면 시세 상세 그래프 (prd.md F11, newtab/market-modal.js) -->
   <dialog class="char-modal market-modal" id="market-modal" aria-labelledby="market-modal-title">
     <div class="char-modal-inner" id="market-modal-inner">

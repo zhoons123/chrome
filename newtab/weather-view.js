@@ -1,12 +1,14 @@
 // 새 탭 날씨 위젯 (prd.md F9) — 기본 자리는 위젯 버튼 줄 바로 위 가운데 (사용자 결정, 2026-12-08)
 // 왼쪽부터: 날씨 아이콘 · 오늘 날짜와 현재 기온(오른쪽에 굵게 최저/최고) · 강수확률(60% 이상이면 밑에 우산 말풍선)
 // 오른쪽 아래 온도계 버튼으로 위젯을 켜고 끈다 (KEYS.WEATHER_HIDDEN)
+// 날짜 줄 · 기온 줄을 누르면 오늘 포함 7일 날씨 모달 (newtab/weather-modal.js, 사용자 결정 2026-12-11)
 
 import { el, svgEl, replaceChildren } from '../lib/dom.js';
 import { KEYS, getValue, setValue, getSettings, saveSettings } from '../lib/storage.js';
 import { getCachedWeather, loadWeather } from '../lib/data.js';
 import { weatherKind, WEATHER_LABELS, UMBRELLA_THRESHOLD, DEFAULT_LOCATION, searchPlaces, shortPlaceName } from '../lib/weather-api.js';
 import { makeDraggable, clampPosition } from './drag.js';
+import { openWeatherModal, updateWeatherModal } from './weather-modal.js';
 import { formatAgo, kstDateKey, formatDateLabel } from '../lib/time.js';
 
 const REFRESH_MS = 30 * 60 * 1000; // 캐시 유효 시간(30분)과 맞춘다
@@ -66,7 +68,20 @@ async function setWeatherHidden(hidden) {
 
 /* ───────── 새로고침 (압핀 왼쪽, 사용자 결정 2026-12-09) ───────── */
 
-/** 30분 캐시와 상관없이 지금 날씨를 다시 받아 그린다 */
+/** 30분 캐시와 상관없이 지금 날씨를 다시 받아 그린다 — 위젯 · 날씨 모달의 새로고침 공통. 실패하면 false (저장된 날씨는 그대로) */
+async function refreshNow() {
+  try {
+    current = await loadWeather({ force: true });
+    await drawWeather(current);
+    return true;
+  } catch {
+    return false;
+  }
+}
+
+/** 날씨 모달에 넘기는 것 — 데이터는 위젯이 가진 캐시, 아이콘은 위젯과 같은 그림 */
+const modalContext = () => ({ getCache: () => current, icon: weatherIcon, refresh: refreshNow });
+
 function setupRefresh() {
   const btn = document.getElementById('weather-refresh');
   if (!btn) return;
@@ -76,13 +91,7 @@ function setupRefresh() {
     btn.classList.add('spinning');
     btn.setAttribute('aria-busy', 'true');
     const started = Date.now();
-    let ok = true;
-    try {
-      current = await loadWeather({ force: true });
-      await drawWeather(current);
-    } catch {
-      ok = false; // 저장된 날씨는 그대로 둔다
-    }
+    const ok = await refreshNow();
     // 바퀴가 끝나는 자리에서 멈추게 — 걸린 시간을 한 바퀴 단위로 올림
     const spent = Date.now() - started;
     await new Promise((r) => setTimeout(r, Math.ceil(Math.max(spent, 1) / MIN_SPIN_MS) * MIN_SPIN_MS - spent));
@@ -139,12 +148,13 @@ async function drawWeather(cache) {
   replaceChildren(document.getElementById('weather-main'),
     el('span', { class: 'wx-icon', 'aria-hidden': 'true' }, weatherIcon(kind, w.isDay)),
     el('div', { class: 'wx-temp' },
+      // 날짜 줄 · 기온 줄은 누르면 7일 날씨 모달 — 버튼이라 끌기(drag.js)도 이 위에서는 시작하지 않는다
       // 날짜 오른쪽에 나침반 + 짧은 지역 이름 (prd.md F9)
-      el('div', { class: 'wx-date-row' },
+      el('button', { class: 'wx-date-row wx-open', type: 'button', title: '7일 날씨 보기' },
         el('span', { class: 'wx-date', id: 'weather-date' }, formatDateLabel()),
         place && el('span', { class: 'wx-loc' }, compassIcon(), shortPlaceName(place))),
       // 현재 기온 오른쪽에 최저(위) · 최고(아래)
-      el('div', { class: 'wx-now-row' },
+      el('button', { class: 'wx-now-row wx-open', type: 'button', title: '7일 날씨 보기' },
         el('strong', { class: 'wx-now' }, degree(w.temp)),
         el('span', { class: 'wx-range' },
           el('span', { class: 'wx-min' }, `최저 ${degree(w.min)}`),
@@ -154,7 +164,9 @@ async function drawWeather(cache) {
       el('strong', { class: 'wx-rain-value' }, w.rainChance == null ? '-' : `${w.rainChance}%`),
       await umbrellaBubble(w.rainChance)),
   );
+  for (const b of box.querySelectorAll('.wx-open')) b.addEventListener('click', () => openWeatherModal(modalContext()));
   placeBubble();
+  updateWeatherModal();
 }
 
 /** 지역 이름 앞 나침반 — 원 + 남북 바늘(북쪽만 채움) */

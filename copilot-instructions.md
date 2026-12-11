@@ -57,6 +57,8 @@
 - 위젯의 오늘 날짜는 `formatDateLabel()`(KST)로 그리고 1분마다 확인해 자정에 바뀐다. 그 오른쪽에 나침반 아이콘 + `shortPlaceName()`(lib/weather-api.js)으로 줄인 지역 이름 (특별시 · 광역시 · 시 · 군 · 구 · 읍 · 면 · 동 · 리를 뗌, 한 글자만 남으면 그대로).
 - 최저/최고 기온은 현재 기온 오른쪽에 굵게(`.wx-now-row`). 검색창 밑 탭 복원 버튼 왼쪽의 "날씨" 카드 버튼(날씨 → 탭 복원 → 메모 순)(`#weather-toggle`, `.quick-btn.wx-toggle` — 온도계 아이콘, 끄면 사선, 사용자 결정 2026-12-07; 켜짐 `aria-pressed="true"`는 위젯 버튼 열림 `aria-expanded="true"`와 같은 CSS 규칙, 사용자 결정 2026-12-08)으로 위젯을 켜고 끄며 상태는 `KEYS.WEATHER_HIDDEN`. 꺼도 날씨는 계속 받는다 (배경 장면 · 날씨 효과가 씀).
 - 압핀 왼쪽 새로고침 `#weather-refresh`(`.wx-tool.wx-refresh`, `.wx-tools`는 2칸 — 톱니바퀴 오른쪽 위, 밑 줄에 새로고침 · 압핀): `loadWeather({ force: true })`로 30분 캐시를 건너뛰고 다시 그림. 적어도 한 바퀴(`MIN_SPIN_MS`) 돌고 바퀴 끝에서 멈춤, 실패하면 저장된 날씨는 그대로 · 버튼만 잠깐 `.failed` (사용자 결정, 2026-12-09).
+- 위젯 안 움직이는 효과는 톱니바퀴 · 새로고침 · 압핀 버튼만 — 해 빛살 돌기 · 말풍선 등장 · 켜고 끌 때 · 처음 나타날 때 효과는 없앴다 (사용자 결정, 2026-12-11). 새 효과를 넣지 않는다.
+- 날씨 모달 (사용자 결정, 2026-12-11): 위젯의 날짜 줄 · 기온 줄은 `.wx-open` 버튼(버튼이라 drag.js가 끌기를 시작하지 않음) → `newtab/weather-modal.js`의 `openWeatherModal({ getCache, icon, refresh })` — `<dialog id="weather-modal" class="char-modal weather-modal">`, 최대 1040×640. 데이터는 위젯의 캐시만(`data.days` = `getWeather()`가 `forecast_days=7`로 함께 받은 7일, `days`가 없는 예전 캐시는 `loadWeather()`가 다시 받음). 위젯이 그릴 때마다 `updateWeatherModal()`. 머리의 지역 설정은 모달 안 검색칸(`searchPlaces()` → `saveSettings({ location })`, 위젯이 storage 변경으로 다시 받음), 새로고침은 위젯과 같은 `refreshNow()`. Esc는 지역 창부터 닫고 뒤 패널로 넘기지 않는다.
 - 우산 말풍선 기준은 `UMBRELLA_THRESHOLD`(60%). X로 닫은 날짜(KST)는 `KEYS.UMBRELLA_HIDDEN_DAY`.
 
 ## 즐겨찾기 • 북마크 (바로가기 · 즐겨찾기 갤러리, prd.md F10)
