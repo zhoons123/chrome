@@ -4679,10 +4679,15 @@ html.orbit-mode { overflow: hidden; }
 }
 .hp-title { margin: 0; font-family: var(--font-title); font-size: 30px; font-weight: 800; color: var(--title); }
 /* 묶음을 세 칸으로 — 높이가 다른 묶음이 빈틈없이 쌓이게 column 배치 */
-.hp-list { columns: 3 300px; column-gap: 22px; }
+/* 한 줄에 3묶음, 같은 줄 카드는 높이가 같게 (사용자 결정, 2026-12-12) */
+.hp-list { display: grid; grid-template-columns: repeat(3, 1fr); gap: 18px; }
+@media (max-width: 980px) { .hp-list { grid-template-columns: repeat(auto-fit, minmax(290px, 1fr)); } }
+.hp-mouse { display: inline-flex; }
+.hp-mouse svg { width: 22px; height: 31px; }
+.hp-mouse-left { fill: var(--accent); }
+.hp-mouse-line { fill: none; stroke: var(--title); stroke-width: 1.8; stroke-linejoin: round; }
 .hp-group {
-  break-inside: avoid;
-  margin: 0 0 18px;
+  margin: 0;
   padding: 14px 16px 12px;
   border: 2px solid var(--edge-line);
   border-radius: 14px;
@@ -4690,9 +4695,9 @@ html.orbit-mode { overflow: hidden; }
 }
 .hp-group-title { margin: 0 0 10px; padding-bottom: 8px; border-bottom: 1.5px solid var(--gold-line); font-size: 15px; font-weight: 800; color: var(--gold-ink); }
 .hp-rows { display: grid; gap: 8px; margin: 0; }
-.hp-row { display: grid; grid-template-columns: minmax(96px, max-content) 1fr; align-items: center; gap: 12px; }
+.hp-row { display: grid; grid-template-columns: minmax(108px, max-content) 1fr; align-items: center; gap: 12px; }
 .hp-keys { display: flex; flex-wrap: wrap; gap: 4px; margin: 0; }
-.hp-row dd { margin: 0; font-size: 14px; color: var(--text); line-height: 1.4; }
+.hp-row dd { margin: 0; font-size: 14px; color: var(--text); line-height: 1.4; word-break: keep-all; }
 .hp-combo { display: inline-flex; align-items: center; gap: 3px; }
 .hp-plus { font-size: 12px; font-weight: 700; color: var(--text-sub); }
 /* 키캡: 아래쪽 테두리를 두껍게 해 눌리는 키처럼 */
@@ -4712,7 +4717,7 @@ html.orbit-mode { overflow: hidden; }
   text-align: center;
   white-space: nowrap;
 }
-.hp-foot { display: flex; justify-content: flex-end; margin-top: 4px; }
+.hp-foot { display: flex; justify-content: flex-end; margin-top: 22px; }
 .hp-again, .ob-btn {
   height: 40px;
   padding: 0 20px;

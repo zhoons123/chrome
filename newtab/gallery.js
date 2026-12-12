@@ -602,6 +602,8 @@ function setupPointer() {
     if (!dragging) return;
     dragging = false;
     if (performance.now() - pt > 80) { view.vYaw = 0; view.vPitch = 0; }   // 멈췄다 놓으면 관성 없음
+    // 카드를 잡고 끌면 그 링크에 포커스가 남아 Enter가 사이트를 열어 버리므로 뗀다 (Enter = 카드 검색칸)
+    if (moved > DRAG_MOVE && $('orbit-cards').contains(document.activeElement)) document.activeElement.blur();
     requestAnimationFrame(() => $('orbit').classList.remove('dragging'));
   };
   addEventListener('pointerup', end);
@@ -651,7 +653,10 @@ function setupKeys() {
       return;
     }
     if (typing) return;
-    if (e.key === 'Home') {
+    if (e.key === 'Enter' && !document.activeElement.closest('a, button, input')) {
+      input.focus();   // Enter = 카드 검색칸 (도움말 안내와 같게, 사용자 결정 2026-12-12) — Tab으로 고른 카드 · 버튼에서는 그대로 누르기
+      e.preventDefault();
+    } else if (e.key === 'Home') {
       view.target = { yaw: state.yawLimit ? 0 : Math.round(view.yaw / TAU) * TAU, pitch: 0 };
       view.zoomTarget = 0;
       e.preventDefault();
