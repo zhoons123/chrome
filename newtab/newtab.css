@@ -4770,7 +4770,7 @@ html.orbit-mode { overflow: hidden; }
 .ob-logo img { width: 92px; height: 92px; border-radius: 18px; }
 .ob-badge { font-size: 13px; font-weight: 800; color: var(--gold-ink); letter-spacing: 0.04em; }
 .ob-title { margin: 0 0 4px; font-family: var(--font-title); font-size: 26px; font-weight: 800; color: var(--title); }
-.ob-text { margin: 0; max-width: 470px; font-size: 15.5px; line-height: 1.6; color: var(--text); }
+.ob-text { margin: 0; white-space: pre-line; max-width: 470px; font-size: 15.5px; line-height: 1.6; color: var(--text); }
 .ob-foot { display: grid; grid-template-columns: 1fr auto; align-items: center; gap: 10px 16px; margin-top: 22px; padding-top: 18px; border-top: 1.5px solid var(--gold-line); }
 .ob-dots { display: flex; gap: 8px; }
 .ob-dot { width: 10px; height: 10px; padding: 0; border: 1.5px solid var(--edge-line); border-radius: 50%; background: transparent; cursor: pointer; transition: width 0.2s ease, background 0.2s ease; }
@@ -4796,7 +4796,7 @@ html.orbit-mode { overflow: hidden; }
 .onboarding.talk .char-modal-close { top: 14px; right: 16px; }
 .ob-talk { position: relative; display: grid; gap: 10px; min-height: 108px; padding-right: 44px; cursor: pointer; text-align: left; }
 .ob-talk .ob-title { margin: 0; font-size: 24px; }
-.ob-say { margin: 0; min-height: 3.3em; font-size: 19px; line-height: 1.65; color: var(--text); }
+.ob-say { margin: 0; white-space: pre-line; min-height: 3.3em; font-size: 19px; line-height: 1.65; color: var(--text); }
 /* ▼ = 다 읽었으면 눌러서 다음 (글자가 다 나온 뒤에만) */
 .ob-more { position: absolute; right: 6px; bottom: 2px; color: var(--accent); font-size: 16px; opacity: 0; transition: opacity 0.2s; }
 .ob-talk.done .ob-more { opacity: 1; animation: ob-bob 0.7s ease-in-out infinite alternate; }
