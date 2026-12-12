@@ -4499,7 +4499,7 @@ html.orbit-mode { overflow: hidden; }
 .wm-max dd, .wm-day-temps .wm-max { color: var(--wm-hi); }
 
 /* 7일 카드 */
-.wm-section-title { margin: 0 0 12px; font-size: 17px; font-weight: 800; color: var(--title); }
+.wm-week-wrap { margin-top: 18px; } /* 제목 없이 상세창과 띄우기 */
 .wm-week { display: grid; grid-template-columns: repeat(7, minmax(0, 1fr)); gap: 14px; margin: 0; padding: 0; list-style: none; }
 .wm-day {
   width: 100%;

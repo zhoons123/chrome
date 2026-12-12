@@ -217,8 +217,7 @@ function weekCards(days) {
         el('span', { class: 'wm-bar-fill', style: `left:${left.toFixed(1)}%;width:${Math.min(100 - left, width).toFixed(1)}%` })),
       el('span', { class: 'wm-day-rain', title: '강수확률 · 예상 강수량' }, `☂ ${d.rainChance == null ? '-' : `${d.rainChance}%`}${d.rainMm >= 0.1 ? ` · ${d.rainMm}mm` : ''}`))));
   });
-  return el('section', { class: 'wm-week-wrap', 'aria-label': '7일 날씨' },
-    el('h3', { class: 'wm-section-title' }, '7일 예보'), list);
+  return el('section', { class: 'wm-week-wrap', 'aria-label': '7일 날씨' }, list);
 }
 
 function draw() {
