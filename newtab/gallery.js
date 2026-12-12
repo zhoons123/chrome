@@ -17,6 +17,8 @@ const TAU = Math.PI * 2;
 
 const R = 1000;                    // 구 반지름 (px)
 const PITCH_LIMIT = 0.95;          // 위아래로 볼 수 있는 한계 (라디안)
+const LIMIT_SLACK = 0.15;          // 끌 때 한계를 이만큼 넘겼다가 놓으면 되돌아온다 (좌우 · 위아래 같은 느낌)
+const MIN_YAW = 0.12;              // 카드가 한 장뿐이어도 이만큼은 움직인다 (아예 굳어 보이지 않게)
 const CARD_W = 200;
 const CARD_H = 260;
 const AUTO_SPIN = -0.0011;         // 가만히 있을 때 저절로 도는 속도 (60fps 한 프레임당 라디안)
@@ -47,7 +49,7 @@ const state = {
   folder: '__all__',
   cards: [],                       // { el, item, theta, phi, dx, dy, dz, visible, op, match }
   perspective: 800,
-  sway: 0,                         // 카드가 적을 때 가만히 오가는 폭 (0 = 한 바퀴씩 돈다)
+  yawLimit: null,                  // { min, max } — 좌우로 볼 수 있는 한계 = 양쪽 끝 카드 (null = 한 바퀴를 다 채워 끝이 없음)
   spinDir: 1,
   raf: 0,
   last: 0,
@@ -128,6 +130,18 @@ function fillOrder({ rows, maxRow }, n) {
   return out;
 }
 
+/**
+ * 좌우로 돌 수 있는 범위: 가로로 가장 끝에 있는 카드가 정면에 올 때까지 (사용자 결정, 2026-12-12).
+ * 카드가 한 바퀴를 다 채우면 끝 카드가 없으므로 null — 계속 돌 수 있다.
+ */
+function yawLimitOf(slots, cell) {
+  const thetas = slots.map((s) => s.theta);
+  const right = Math.min(...thetas);                        // θ가 음수면 오른쪽
+  const left = Math.max(...thetas);
+  if (TAU - (left - right) < cell * 1.25) return null;      // 양 끝 사이에 빈칸이 없으면 이어진 것
+  return { min: Math.min(-left, -MIN_YAW), max: Math.max(-right, MIN_YAW) };   // 시선 yaw = -카드 θ
+}
+
 /** 카드 n장이 들어가는 가장 큰 카드 크기 */
 function pickLayout(n) {
   let layout = makeRows(0.5);
@@ -135,7 +149,8 @@ function pickLayout(n) {
     const l = makeRows(s);
     if (l.capacity >= n) { layout = l; break; }
   }
-  return { slots: fillOrder(layout, n), W: layout.W, H: layout.H };
+  const slots = fillOrder(layout, n);
+  return { slots, W: layout.W, H: layout.H, yawLimit: yawLimitOf(slots, TAU / layout.rows.get(0).length) };
 }
 
 /** rotateY(θ) rotateX(φ) translateZ(-1)이 가리키는 방향 (카드가 앞에 있는지 계산용) */
@@ -267,10 +282,10 @@ function build() {
   showEmpty(list.length ? '' : '이 폴더에는 카드가 없어요.');
   if (!list.length) { replaceChildren(world); return; }
 
-  const { slots, W, H } = pickLayout(list.length);
-  // 카드가 구체를 다 두르지 못하면 가만히 둘 때 한 바퀴 돌지 않고 카드가 있는 쪽 안에서 오간다
-  const span = Math.max(...slots.map((s) => Math.abs(s.theta)));
-  state.sway = span < Math.PI * 0.75 ? Math.max(0.12, span * 0.8) : 0;
+  const { slots, W, H, yawLimit } = pickLayout(list.length);
+  state.yawLimit = yawLimit;
+  // 여러 바퀴 돈 뒤 카드가 적은 폴더를 고르면 그 바퀴만큼 되감기지 않게 한 바퀴 안의 각도로 바꾼다
+  if (yawLimit) view.yaw -= Math.round(view.yaw / TAU) * TAU;
   const frag = document.createDocumentFragment();
   slots.forEach((slot, i) => {
     const item = list[i];
@@ -417,8 +432,11 @@ function applySearch() {
 /** 이 카드를 정면으로 보도록 시선을 옮긴다 (가까운 쪽으로 돈다) */
 function lookAt(c) {
   let yaw = -c.theta;
-  while (yaw - view.yaw > Math.PI) yaw -= TAU;
-  while (yaw - view.yaw < -Math.PI) yaw += TAU;
+  // 한계가 있으면 빈 뒤쪽으로 돌아가지 않고 카드가 있는 쪽으로만 돈다
+  if (!state.yawLimit) {
+    while (yaw - view.yaw > Math.PI) yaw -= TAU;
+    while (yaw - view.yaw < -Math.PI) yaw += TAU;
+  }
   view.target = { yaw, pitch: -c.phi };
   view.vYaw = 0;
   view.vPitch = 0;
@@ -442,17 +460,18 @@ function frame(now) {
     view.pitch += (view.target.pitch - view.pitch) * Math.min(1, 0.09 * dt);
     if (Math.abs(view.target.yaw - view.yaw) < 1e-4 && Math.abs(view.target.pitch - view.pitch) < 1e-4) view.target = null;
   } else if (!dragging) {
+    const limit = state.yawLimit;
     const friction = 0.92 ** dt; // 놓은 뒤 미끄러짐 — 0.94는 오래 돌아 조금 빨리 멈추게 (사용자 결정, 2026-12-11)
     view.vYaw *= friction;
     view.vPitch *= friction;
     // 가만히 두면 천천히 흐르듯 돌고, 위아래 시선은 가운데로 돌아온다
     if (!reduced && idle && !query) {
-      // 카드가 적으면 끝에 닿을 때마다 방향을 바꿔 오간다 (시선 yaw = -카드 θ)
-      if (state.sway) {
-        if (view.yaw > state.sway) state.spinDir = 1;
-        else if (view.yaw < -state.sway) state.spinDir = -1;
+      // 끝이 있으면 끝 카드에 닿기 조금 전에 방향을 바꿔 오간다
+      if (limit) {
+        if (view.yaw > limit.max * 0.8) state.spinDir = 1;
+        else if (view.yaw < limit.min * 0.8) state.spinDir = -1;
       }
-      const spin = state.sway ? AUTO_SPIN * state.spinDir * 0.6 : AUTO_SPIN;
+      const spin = limit ? AUTO_SPIN * state.spinDir * 0.6 : AUTO_SPIN;
       view.vYaw += (spin - view.vYaw) * 0.02 * dt;
       view.vPitch += (-view.pitch * 0.004 - view.vPitch) * 0.02 * dt;
     }
@@ -462,6 +481,11 @@ function frame(now) {
     if (Math.abs(view.pitch) > PITCH_LIMIT) {
       view.pitch += (Math.sign(view.pitch) * PITCH_LIMIT - view.pitch) * 0.15 * dt;
       view.vPitch *= 0.5;
+    }
+    // 좌우도 같게 — 끝 카드를 지나치면 그 카드가 정면인 자리로 (관성 · 휠 · 방향키 모두)
+    if (limit && (view.yaw < limit.min || view.yaw > limit.max)) {
+      view.yaw += (clamp(view.yaw, limit.min, limit.max) - view.yaw) * 0.15 * dt;
+      view.vYaw *= 0.5;
     }
   }
 
@@ -568,7 +592,8 @@ function setupPointer() {
     moved += Math.abs(dx) + Math.abs(dy);
     if (moved > DRAG_MOVE) $('orbit').classList.add('dragging');
     view.yaw -= dx * SENS;
-    view.pitch = clamp(view.pitch + dy * SENS, -PITCH_LIMIT - 0.15, PITCH_LIMIT + 0.15);
+    if (state.yawLimit) view.yaw = clamp(view.yaw, state.yawLimit.min - LIMIT_SLACK, state.yawLimit.max + LIMIT_SLACK);
+    view.pitch = clamp(view.pitch + dy * SENS, -PITCH_LIMIT - LIMIT_SLACK, PITCH_LIMIT + LIMIT_SLACK);
     view.vYaw = view.vYaw * 0.6 + (-dx * SENS / frames) * 0.4;
     view.vPitch = view.vPitch * 0.6 + (dy * SENS / frames) * 0.4;
     view.lastInput = now;
@@ -627,7 +652,7 @@ function setupKeys() {
     }
     if (typing) return;
     if (e.key === 'Home') {
-      view.target = { yaw: Math.round(view.yaw / TAU) * TAU, pitch: 0 };
+      view.target = { yaw: state.yawLimit ? 0 : Math.round(view.yaw / TAU) * TAU, pitch: 0 };
       view.zoomTarget = 0;
       e.preventDefault();
     } else if (e.key.length === 1 && !e.ctrlKey && !e.metaKey && !e.altKey && e.key !== ' ') {
