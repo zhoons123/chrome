@@ -10,7 +10,8 @@ import { el, svgEl } from '../lib/dom.js';
 import { KEYS, getValue, setValue } from '../lib/storage.js';
 
 const KINDS = [1, 2, 3, 4, 5, 6, 7, 8, 9, 10, 11, 12, 13, 14, 15, 16, 17, 18];
-const STICKER_WIDTH = 150; // 붙인 스티커 한 장 처음 너비 (CSS .sticker와 같게)
+const STICKER_WIDTH = 150; // 그림 비율을 아직 모를 때만 쓰는 너비 (CSS .sticker와 같게)
+const DEFAULT_SIDE = 180;  // 처음 붙인 크기 = 긴 변 — 그림 비율이 달라도 모든 스티커가 같은 크기로 보이게 (사용자 결정, 2026-12-12)
 const MIN_WIDTH = 60;      // 크기 조절 한계 — 너무 작으면 X · 모서리를 잡기 어렵다
 const MAX_WIDTH = 480;
 const MAX_SIDE = 480; // 가장 크게 키웠을 때 긴 변 — 그림 비율이 달라도 모든 스티커의 최대 크기를 같게 (사용자 결정, 2026-12-11)
@@ -91,6 +92,8 @@ const aspectOf = (node) => {
   const img = node.querySelector('img');
   return img?.naturalWidth ? img.naturalHeight / img.naturalWidth : 1;
 };
+/** 처음 붙일 때의 너비: 긴 변이 DEFAULT_SIDE가 되게 (비율은 그림을 불러온 뒤에만 맞다) */
+const defaultWidthOf = (node) => Math.round(DEFAULT_SIDE / Math.max(1, aspectOf(node)));
 const setWidth = (node, s) => { node.style.width = `${s.width ?? STICKER_WIDTH}px`; };
 
 const xIcon = () => svgEl('svg', { viewBox: '0 0 24 24', fill: 'none', stroke: 'currentColor', 'stroke-width': '3', 'stroke-linecap': 'round', 'aria-hidden': 'true' },
@@ -239,7 +242,7 @@ export async function setupStickers() {
   /** 메모에서 꺼낸 스티커가 내용 칸 밖으로 나가는 순간: 들어가기 전 크기로 툭 튀어나온다. 잡은 점은 커서 밑에 그대로 */
   const popOut = (node, s, grab) => {
     const oldW = node.offsetWidth;
-    const newW = s.outWidth || STICKER_WIDTH;
+    const newW = s.outWidth || defaultWidthOf(node);
     delete s.outWidth;
     node.style.width = `${newW}px`;
     const k = newW / oldW;
@@ -418,6 +421,8 @@ export async function setupStickers() {
     // 처음 붙일 때 효과는 한 번만 — 클래스가 남아 있으면 다시 그릴 때 또 돈다
     node.addEventListener('animationend', () => node.classList.remove('just-added'));
     node.querySelector('img').addEventListener('load', () => {
+      // 크기를 바꾼 적 없는 예전 스티커(너비 저장 없음)도 같은 기본 크기로 — 한 번 정해 저장해 두면 다음 새 탭에서 출렁이지 않는다
+      if (!s.memo && !s.width) { s.width = defaultWidthOf(node); setWidth(node, s); save(); }
       // 예전에 더 크게 키워 둔 스티커는 그림 비율을 안 뒤 새 최대 크기로 줄여 그린다
       if (!s.memo && s.width > maxWidthOf(node)) { s.width = maxWidthOf(node); setWidth(node, s); }
       place(node, s);
@@ -532,9 +537,11 @@ export async function setupStickers() {
     save();
   });
 
-  /** 새 스티커 하나를 붙인다 (자리는 왼쪽 위 기준) */
-  const add = (kind, left, top) => {
-    const s = { id: crypto.randomUUID(), kind, left: Math.round(left), top: Math.round(top) };
+  /** 새 스티커 하나를 붙인다 — (cx, cy)가 가운데. 크기는 창에 이미 떠 있는 그림(pick)의 비율로 바로 정한다 */
+  const add = (kind, pick, cx, cy) => {
+    const width = defaultWidthOf(pick);
+    const height = width * aspectOf(pick);
+    const s = { id: crypto.randomUUID(), kind, left: Math.round(cx - width / 2), top: Math.round(cy - height / 2), width };
     stickers.push(s);
     const node = makeNode(s);
     layer.append(node);
@@ -572,7 +579,7 @@ export async function setupStickers() {
     pick.addEventListener('click', (e) => {
       if (pick.dataset.dragged) { delete pick.dataset.dragged; return; }
       const offset = (stickers.length % 6) * 24;
-      const { node } = add(kind, innerWidth / 2 - STICKER_WIDTH / 2 + offset, innerHeight / 2 - 100 + offset);
+      const { node } = add(kind, pick, innerWidth / 2 + offset, innerHeight / 2 + offset);
       node.classList.add('just-added');
       save();
       if (e.detail === 0) node.focus();
@@ -585,8 +592,8 @@ export async function setupStickers() {
         if (Math.hypot(ev.clientX - sx, ev.clientY - sy) < DRAG_START) return;
         stop();
         pick.dataset.dragged = '1';
-        const { s, node } = add(kind, ev.clientX - STICKER_WIDTH / 2, ev.clientY - STICKER_WIDTH / 2);
-        drag(node, s, ev, STICKER_WIDTH / 2, STICKER_WIDTH / 2);
+        const { s, node } = add(kind, pick, ev.clientX, ev.clientY);
+        drag(node, s, ev, s.width / 2, (s.width * aspectOf(pick)) / 2);
       };
       const stop = () => {
         document.removeEventListener('pointermove', watch);
