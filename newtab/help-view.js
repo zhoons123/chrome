@@ -43,7 +43,7 @@ const SHORTCUTS = [
 ];
 
 /** 처음 설치 안내 9장 (문구는 사용자가 정함, 2026-12-12 — 이어지는 시연은 한 장으로 합침)
- *  1장은 가운데 카드, 2장부터는 화면 아래 대화창 — 그동안 위의 진짜 화면에서 play 이름의 시연을 한다 (newtab/tour.js) */
+ *  1장은 가운데 카드, 2장부터는 화면 아래로 내려간 작은 안내 카드 — 그동안 위의 진짜 화면에서 play 이름의 시연을 한다 (newtab/tour.js) */
 const STEPS = [
   { img: '../icons/icon128.png', title: 'ARKive에 오신 것을 환영합니다.', text: '로스트아크 모험가를 위한 맞춤형 새 탭 환경을 제공합니다.' },
   { play: 'search', title: '마우스를 움직여 ARKive를 시작하세요.', text: '마우스를 움직이면 위젯버튼과 검색창이 나타납니다.' },
@@ -55,9 +55,6 @@ const STEPS = [
   { play: 'start', title: '체험 후 결정할 수 있습니다.', text: '초기에는 샘플 데이터로 기능을 체험해볼 수 있습니다.\n설정에서 API 키와 대표 캐릭터를 입력하면 내 원정대 정보로 바뀝니다.' },
   { play: 'help', title: '필요할 때 언제든 사용법을 확인하세요.', text: '오른쪽 아래 도움말(?) 버튼을 클릭하거나 키보드의 ? 키를 누르면 단축키와 사용법을 확인할 수 있습니다.' },
 ];
-
-const TYPE_MS = 28; // 대화창 글자가 한 글자씩 나오는 빠르기
-const reducedMotion = () => matchMedia('(prefers-reduced-motion: reduce)').matches;
 
 let step = 0;
 let ctx = { openOptions: () => {} };
@@ -134,7 +131,6 @@ function setupOnboarding() {
   $('ob-close').addEventListener('click', () => d.close());
   // 어떻게 닫든(끝 · 건너뛰기 · × · Esc · 바깥) 본 것으로 기록 — 다시 띄우지 않는다
   d.addEventListener('close', () => {
-    stopTyping();
     endTour();
     document.removeEventListener('keydown', onTourKey, true);
     setValue(KEYS.ONBOARDED, true).catch(() => {});
@@ -144,7 +140,7 @@ function setupOnboarding() {
 /** 안내가 열려 있는 동안의 키 — 모달이 아니라서 문서에서 먼저 받는다 (뒤 패널 · 즐겨찾기 화면으로 넘기지 않음) */
 function onTourKey(e) {
   if (e.key === 'Escape') { e.preventDefault(); e.stopImmediatePropagation(); $('onboarding').close(); return; }
-  if (e.key === 'ArrowRight') { e.preventDefault(); e.stopPropagation(); advance(); }
+  if (e.key === 'ArrowRight') { e.preventDefault(); e.stopPropagation(); go(step + 1); }
   if (e.key === 'ArrowLeft') { e.preventDefault(); e.stopPropagation(); go(step - 1); }
 }
 
@@ -152,8 +148,8 @@ function openOnboarding() {
   const d = $('onboarding');
   if (d.open) return;
   step = -1;
-  // 바깥(뒤 화면) 클릭: 1장은 닫기, 2장부터는 다음 (게임 대화창처럼)
-  startTour({ onOutside: () => (step === 0 ? d.close() : advance()) });
+  // 바깥(뒤 화면) 클릭: 1장은 닫기, 2장부터는 아무 일 없음 — 시연을 보다가 잘못 눌러 넘어가지 않게
+  startTour({ onOutside: () => { if (step === 0) d.close(); } });
   go(0);
   d.show();
   document.addEventListener('keydown', onTourKey, true);
@@ -162,14 +158,14 @@ function openOnboarding() {
 
 function go(i) {
   const next = Math.max(0, Math.min(STEPS.length - 1, i));
+  if (next === step) return; // 마지막 장에서 → 를 또 눌러도 시연을 처음부터 다시 하지 않게
   const dir = next >= step ? 'fwd' : 'back';
   step = next;
   const s = STEPS[step];
   const last = step === STEPS.length - 1;
-  stopTyping();
-  // 2장부터는 액자가 화면 아래(6시 방향)로 내려가 대화창이 된다 — 위치 · 너비는 CSS transition
-  $('onboarding').classList.toggle('talk', step > 0);
-  $('ob-stage').replaceChildren(step === 0 ? introCard(s, dir) : talkCard(s, dir, last));
+  // 2장부터는 액자가 화면 아래(6시 방향)로 내려간다 — 위치 · 너비는 CSS transition
+  $('onboarding').classList.toggle('docked', step > 0);
+  $('ob-stage').replaceChildren(step === 0 ? introCard(s, dir) : guideCard(s, dir));
   $('ob-dots').querySelectorAll('.ob-dot').forEach((dot, n) => dot.setAttribute('aria-current', String(n === step)));
   $('ob-count').textContent = `${step + 1} / ${STEPS.length}`;
   $('ob-prev').hidden = step === 0;
@@ -188,39 +184,9 @@ function introCard(s, dir) {
       el('div', { class: 'ob-body' }, el('p', { class: 'ob-text' }, s.text))));
 }
 
-/** 2장부터 — 대화창: 제목 + 한 글자씩 나오는 설명 + ▼ */
-function talkCard(s, dir, last) {
-  const typed = el('span', { class: 'ob-typed', 'aria-hidden': 'true' });
-  const card = el('div', { class: `ob-talk ${dir}`, onclick: advance },
+/** 2장부터 — 아래 안내 카드: 제목 + 설명 (1장과 같은 가운데 정렬) */
+function guideCard(s, dir) {
+  return el('div', { class: `ob-slide ob-guide ${dir}` },
     el('h2', { class: 'ob-title', id: 'ob-title' }, s.title),
-    // 읽기 프로그램에는 처음부터 문장 전체를, 화면에는 한 글자씩
-    el('p', { class: 'ob-say' }, el('span', { class: 'visually-hidden' }, s.text), typed),
-    last ? null : el('span', { class: 'ob-more', 'aria-hidden': 'true' }, '▼'));
-  startTyping(typed, s.text, card);
-  return card;
-}
-
-let typing = null; // { timer, finish }
-
-function startTyping(node, text, card) {
-  const finish = () => { stopTyping(); node.textContent = text; card.classList.add('done'); };
-  if (reducedMotion()) { finish(); return; }
-  let n = 0;
-  const timer = setInterval(() => {
-    n += 1;
-    node.textContent = text.slice(0, n);
-    if (n >= text.length) finish();
-  }, TYPE_MS);
-  typing = { timer, finish };
-}
-
-function stopTyping() {
-  if (typing) clearInterval(typing.timer);
-  typing = null;
-}
-
-/** 대화창을 누르거나 → — 글자가 나오는 중이면 끝까지 보여 주고, 다 나왔으면 다음 장 (게임 대화창처럼) */
-function advance() {
-  if (typing) { typing.finish(); return; }
-  if (step < STEPS.length - 1) go(step + 1);
+    el('p', { class: 'ob-text' }, s.text));
 }

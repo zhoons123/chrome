@@ -4738,7 +4738,7 @@ html.orbit-mode { overflow: hidden; }
 .hp-again:focus-visible, .ob-btn:focus-visible, .ob-dot:focus-visible { outline: 2px solid var(--accent); outline-offset: 2px; }
 
 /* 처음 설치 안내 — 가운데 작은 액자, 한 장씩 */
-/* 처음 안내는 모달이 아니라 show() — 뒤의 진짜 화면에서 시연하려고 (newtab/tour.js). 1장은 가운데, 2장부터는 아래 대화창 */
+/* 처음 안내는 모달이 아니라 show() — 뒤의 진짜 화면에서 시연하려고 (newtab/tour.js). 1장은 가운데, 2장부터는 아래 안내 카드 */
 .onboarding {
   position: fixed;
   inset: auto;
@@ -4752,8 +4752,8 @@ html.orbit-mode { overflow: hidden; }
   max-height: calc(100vh - 48px);
   transition: top 0.5s cubic-bezier(0.2, 0.8, 0.2, 1), translate 0.5s cubic-bezier(0.2, 0.8, 0.2, 1), width 0.5s cubic-bezier(0.2, 0.8, 0.2, 1);
 }
-/* 2장부터 — 화면 6시 방향으로 내려가 게임 대화창처럼 (사용자 결정, 2026-12-12) */
-.onboarding.talk { top: calc(100% - 24px); translate: -50% -100%; width: min(1000px, calc(100vw - 48px)); }
+/* 2장부터 — 화면 6시 방향으로 내려간 작은 안내 카드 (사용자 결정, 2026-12-12 — 게임 대화창 느낌은 없앰) */
+.onboarding.docked { top: calc(100% - 24px); translate: -50% -100%; width: min(720px, calc(100vw - 48px)); }
 .onboarding .char-modal-inner { height: auto; padding: 44px 48px 30px; }
 .ob-stage { min-height: 310px; display: grid; } /* 장마다 글 길이가 달라도 액자 높이가 출렁이지 않게 */
 .ob-slide { display: flex; flex-direction: column; align-items: center; gap: 10px; text-align: center; }
@@ -4799,20 +4799,16 @@ html.orbit-mode { overflow: hidden; }
   .ob-dot { transition: none; }
 }
 
-/* ───────── 처음 안내 2장부터: 대화창 + 진짜 화면 시연 (prd.md F18, 사용자 결정 2026-12-12) ───────── */
-.onboarding.talk .char-modal-inner { padding: 26px 40px 20px; }
-.onboarding.talk .ob-stage { min-height: 0; }
-.onboarding.talk .char-modal-close { top: 14px; right: 16px; }
-.ob-talk { position: relative; display: grid; gap: 10px; min-height: 108px; padding-right: 44px; cursor: pointer; text-align: left; }
-.ob-talk .ob-title { margin: 0; font-size: 24px; }
-.ob-say { margin: 0; white-space: pre-line; min-height: 3.3em; font-size: 19px; line-height: 1.65; color: var(--text); }
-/* ▼ = 다 읽었으면 눌러서 다음 (글자가 다 나온 뒤에만) */
-.ob-more { position: absolute; right: 6px; bottom: 2px; color: var(--accent); font-size: 16px; opacity: 0; transition: opacity 0.2s; }
-.ob-talk.done .ob-more { opacity: 1; animation: ob-bob 0.7s ease-in-out infinite alternate; }
-@keyframes ob-bob { to { translate: 0 5px; } }
-.onboarding.talk .ob-foot { grid-template-columns: auto auto 1fr; margin-top: 14px; padding-top: 12px; }
-.onboarding.talk .ob-count { grid-column: 2; }
-.onboarding.talk .ob-btns { grid-column: 3; grid-row: 1; }
+/* ───────── 처음 안내 2장부터: 아래 안내 카드 + 진짜 화면 시연 (prd.md F18, 사용자 결정 2026-12-12) ───────── */
+.onboarding.docked .char-modal-inner { padding: 28px 36px 18px; }
+.onboarding.docked .ob-stage { min-height: 0; }
+.onboarding.docked .char-modal-close { top: 14px; right: 16px; }
+.ob-guide { justify-content: center; gap: 8px; min-height: 88px; padding: 0 36px; } /* 두 줄 자리를 늘 잡아 둔다 — 장마다 카드 높이가 출렁이지 않게 */
+.ob-guide .ob-title { margin: 0; font-size: 21px; }
+.ob-guide .ob-text { max-width: none; text-wrap: balance; word-break: keep-all; }
+.onboarding.docked .ob-foot { grid-template-columns: auto auto 1fr; margin-top: 14px; padding-top: 12px; }
+.onboarding.docked .ob-count { grid-column: 2; }
+.onboarding.docked .ob-btns { grid-column: 3; grid-row: 1; }
 
 /* 시연하는 동안은 기본 테마 · 라이트 · 맑은 낮 배경, 날씨 효과 없음 — 닫으면 원래대로 (사용자 결정, 2026-12-12) */
 :root.tour[data-skin="default"] { --bg-light-image: url('../images/bern-clear-day.webp') !important; }
@@ -4860,5 +4856,5 @@ html.orbit-mode .tour-keys { transform-origin: 0 0; padding: 18px 26px; border-r
 .tour-sticker { position: fixed; z-index: 30; pointer-events: none; filter: drop-shadow(0 6px 12px rgba(0, 0, 0, 0.35)); }
 @media (prefers-reduced-motion: reduce) {
   .onboarding, .tour-block, .tour-dim, .tour-rings, .tour-cursor { transition: none; }
-  .tour-ring, .ob-talk.done .ob-more, .tour-ripple.go { animation: none; }
+  .tour-ring, .tour-ripple.go { animation: none; }
 }

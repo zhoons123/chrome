@@ -1,5 +1,5 @@
 // 처음 설치 안내의 "실제 화면 시연" (prd.md F18, 사용자 결정 2026-12-12)
-// 2장부터 화면 아래 대화창이 뜨는 동안, 그 위의 진짜 새 탭 화면에서 설명하는 버튼만 테두리로 밝히고(스포트라이트)
+// 2장부터 화면 아래 안내 카드가 뜨는 동안, 그 위의 진짜 새 탭 화면에서 설명하는 버튼만 테두리로 밝히고(스포트라이트)
 // 나머지는 어둡게 한 뒤, 가짜 커서가 와서 누르는 모습을 보여 준다 — 글을 읽지 않아도 알 수 있게.
 // 시연 중 바꾼 것은 저장하지 않는다: 압핀 · 테마는 모양만 바꾸고, 메모 · 스티커는 가짜 카드, 연 패널 · 창은 끝나면 닫는다.
 // 시연하는 동안만 기본 테마 · 라이트 모드 · 맑은 낮 배경으로 보이고, 안내를 닫으면 원래대로 (사용자 결정, 2026-12-12).
@@ -44,7 +44,7 @@ export function startTour({ onOutside } = {}) {
       svgEl('svg', { viewBox: '0 0 14 20', width: 22, height: 31 },
         svgEl('path', { d: 'M1 1 L1 15 L4.8 11.4 L7.6 18 L10.2 16.9 L7.5 10.4 L12.6 10.4 Z' }))),
   };
-  // 시연 중에는 뒤 화면을 누를 수 없다 — 누르면 대화창이 정한 대로(다음 장 등), 뒤 패널의 "바깥 클릭"으로 넘기지 않음
+  // 시연 중에는 뒤 화면을 누를 수 없다 — 누르면 안내 카드가 정한 대로(1장만 닫기), 뒤 패널의 "바깥 클릭"으로 넘기지 않음
   const stop = (e) => { e.stopPropagation(); e.preventDefault(); };
   layer.block.addEventListener('pointerdown', stop, true);
   layer.block.addEventListener('click', (e) => { stop(e); onOutside?.(); });
@@ -138,7 +138,7 @@ function makeCtx(token) {
   const alive = () => { if (token !== run || !layer) throw new Cancelled(); };
   const wait = (ms) => new Promise((res, rej) => setTimeout(() => (token === run && layer ? res() : rej(new Cancelled())), reduced() ? Math.min(ms, 60) : ms));
 
-  /** 커서를 (x, y)로 — 처음이면 대화창 위 가운데에서 나타난다 */
+  /** 커서를 (x, y)로 — 처음이면 안내 카드 위 가운데에서 나타난다 */
   async function move(x, y, ms = 700) {
     alive();
     const c = layer.cursor;
@@ -197,10 +197,10 @@ function ensureRevealed() {
     for (let i = 1; i <= 3; i += 1) document.dispatchEvent(new MouseEvent('mousemove', { clientX: i * 30, clientY: i * 30 }));
   }
   if (!form.classList.contains('show')) { form.classList.add('show'); revealShortcuts(); }
-  keepFocus(); // 검색창이 나타나며 입력칸으로 가져간 포커스를 대화창으로
+  keepFocus(); // 검색창이 나타나며 입력칸으로 가져간 포커스를 안내 카드로
 }
 
-/** 패널 · 검색창이 가져간 포커스를 대화창의 "다음" 버튼으로 돌린다 (Enter가 검색되지 않게) */
+/** 패널 · 검색창이 가져간 포커스를 안내 카드의 "다음" 버튼으로 돌린다 (Enter가 검색되지 않게) */
 function keepFocus() { $('ob-next')?.focus({ preventScroll: true }); }
 
 const widgetBtn = (id) => q(`.quick-btn[data-panel="${id}"]`);
@@ -330,7 +330,7 @@ const PLAYS = {
     c.spot(panel);
     await c.wait(450);
 
-    // ③ 끌어서 닫기 — 진짜 X 버튼 자리(아래 가운데)는 대화창이 덮고 있어 대화창 바로 위에 같은 모양으로 띄운다
+    // ③ 끌어서 닫기 — 진짜 X 버튼 자리(아래 가운데)는 안내 카드가 덮고 있어 안내 카드 바로 위에 같은 모양으로 띄운다
     const talk = $('onboarding').getBoundingClientRect();
     const zone = fake(el('div', { class: 'drop-zone tour-zone' },
       svgEl('svg', { viewBox: '0 0 24 24' }, svgEl('path', { d: 'M6 6l12 12M18 6L6 18' })),
@@ -521,7 +521,7 @@ const PLAYS = {
     // 여는 사이 안내가 닫혔으면(되돌리기 목록은 이미 지나감) 여기서 바로 닫고 멈춘다
     try { c.alive(); } catch (e) { closeGallery(); throw e; }
     undo.push(() => closeGallery());
-    // 즐겨찾기 화면이 뒤 화면을 잠그면서 시연 층도 잠가 버리므로 다시 풀고, 대화창으로 포커스를 돌린다
+    // 즐겨찾기 화면이 뒤 화면을 잠그면서 시연 층도 잠가 버리므로 다시 풀고, 안내 카드로 포커스를 돌린다
     Object.values(layer).forEach((n) => { n.inert = false; });
     $('ob-next').focus({ preventScroll: true });
     await c.wait(400);
@@ -534,7 +534,7 @@ const PLAYS = {
     closeGallery();
     await c.wait(600);
     layer.keys.classList.remove('show');
-    keepFocus(); // 장면이 닫히며 여는 버튼으로 간 포커스를 대화창으로
+    keepFocus(); // 장면이 닫히며 여는 버튼으로 간 포커스를 안내 카드로
     c.spot(btn);
   },
 
