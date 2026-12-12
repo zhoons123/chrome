@@ -4679,9 +4679,14 @@ html.orbit-mode { overflow: hidden; }
 }
 .hp-title { margin: 0; font-family: var(--font-title); font-size: 30px; font-weight: 800; color: var(--title); }
 /* 묶음을 세 칸으로 — 높이가 다른 묶음이 빈틈없이 쌓이게 column 배치 */
-/* 한 줄에 3묶음, 같은 줄 카드는 높이가 같게 (사용자 결정, 2026-12-12) */
-.hp-list { display: grid; grid-template-columns: repeat(3, 1fr); gap: 18px; }
-@media (max-width: 980px) { .hp-list { grid-template-columns: repeat(auto-fit, minmax(290px, 1fr)); } }
+/* 윗줄 2묶음 · 아랫줄 3묶음, 같은 줄 카드는 높이가 같게 (사용자 결정, 2026-12-12) */
+.hp-list { display: grid; grid-template-columns: repeat(6, 1fr); gap: 18px; }
+.hp-list > .hp-group { grid-column: span 2; }
+.hp-list > .hp-group:nth-child(-n + 2) { grid-column: span 3; }
+@media (max-width: 980px) {
+  .hp-list { grid-template-columns: 1fr; }
+  .hp-list > .hp-group:nth-child(n) { grid-column: auto; }
+}
 .hp-mouse { display: inline-flex; }
 .hp-mouse svg { width: 22px; height: 31px; }
 .hp-mouse-left { fill: var(--accent); }
