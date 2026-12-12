@@ -238,6 +238,19 @@ function fake(node) {
   return node;
 }
 
+/** 가짜 메모 카드 (저장 안 함) — 글은 쓰는 쪽에서 body.value로 넣는다 */
+function fakeMemo() {
+  const body = el('textarea', { class: 'memo-body', readonly: true, tabindex: '-1' });
+  const target = el('div', { class: 'memo-sticker-box' }); // 놓을 자리를 빛내는 칸 (진짜 메모와 같은 모양)
+  const wrap = el('div', { class: 'memo-body-wrap' }, body, target);
+  const card = fake(el('article', { class: 'panel widget memo open tour-memo', 'aria-hidden': 'true' },
+    el('header', { class: 'widget-head' }, el('input', { class: 'memo-title', readonly: true, tabindex: '-1', value: '오늘 할 일' })),
+    wrap,
+    el('footer', { class: 'memo-foot' }, el('span', { class: 'memo-delete' }, '메모 삭제'))));
+  card.inert = true;
+  return { card, body, wrap, target };
+}
+
 /* ───────── 장마다 시연 ───────── */
 
 const PLAYS = {
@@ -282,7 +295,7 @@ const PLAYS = {
     c.spot([btn, panel]);
   },
 
-  /** 위젯 배치: 같은 패널을 끌어 옮기고 → 압핀으로 고정 → 다시 끌어 아래 X 버튼에 놓아 닫음 (모양만 — 저장 안 함) */
+  /** 위젯 배치: 같은 패널을 끌어 옮기고 → 압핀으로 고정 → 닫는 방법 셋: 아래 X 버튼에 놓기 · 위젯 버튼 · 모두 닫기 (모양만 — 저장 안 함) */
   async arrange(c) {
     ensureRevealed();
     const panel = openPanel('panel-schedule');
@@ -344,6 +357,45 @@ const PLAYS = {
     keepFocus();
     await c.wait(500);
     zone.classList.remove('show', 'near');
+
+    // ④ 위젯 버튼으로 닫기 — 버튼을 눌러 다시 열고, 한 번 더 눌러 닫는다
+    panel.getAnimations().forEach((a) => a.cancel()); // 빨려 들어간 모양을 풀어야 다시 보인다
+    panel.classList.toggle('pinned', wasPinned);
+    pinBtn.setAttribute('aria-pressed', String(wasPinned));
+    const btn = widgetBtn('panel-schedule');
+    c.spot(btn);
+    await c.moveTo(btn, 800);
+    await c.press(btn);
+    openPanel('panel-schedule');
+    c.spot([btn, panel]);
+    await c.wait(1100);
+    await c.press(btn);
+    btn.click();
+    keepFocus();
+    c.spot(btn);
+    await c.wait(900);
+
+    // ⑤ 모두 닫기 — 패널 · 메모 · 날씨를 띄워 두고 한 번에. 진짜 버튼은 날씨 꺼짐 · 고정 닫힘을 저장하므로 누르지 않고 모양만
+    openPanel('panel-schedule');
+    const memo = fakeMemo();
+    memo.body.value = '카오스 던전 2회\n가디언 토벌\n길드 출석 체크';
+    const weather = $('weather');
+    const closeAll = $('close-all');
+    const weatherOn = !weather.classList.contains('off');
+    c.spot([panel, memo.card, ...(weatherOn ? [weather] : []), closeAll]);
+    await c.wait(700);
+    await c.moveTo(closeAll, 1000);
+    await c.wait(300);
+    await c.press(closeAll);
+    btn.click();
+    keepFocus();
+    memo.card.classList.remove('open');
+    if (weatherOn) {
+      weather.classList.add('off');
+      undo.push(() => weather.classList.remove('off'));
+      tempAttr($('weather-toggle'), 'aria-pressed', 'false');
+    }
+    c.spot(closeAll);
   },
 
   /** 꾸미기: 메모 버튼 → 가짜 메모에 글이 써지고 → 스티커 창에서 스티커를 끌어 그 메모 안에 쏙 (저장 안 함) */
@@ -355,14 +407,7 @@ const PLAYS = {
     await c.wait(300);
     await c.moveTo(memoBtn, 800);
     await c.press(memoBtn);
-    const body = el('textarea', { class: 'memo-body', readonly: true, tabindex: '-1' });
-    const target = el('div', { class: 'memo-sticker-box' }); // 놓을 자리를 빛내는 칸 (진짜 메모와 같은 모양)
-    const wrap = el('div', { class: 'memo-body-wrap' }, body, target);
-    const card = fake(el('article', { class: 'panel widget memo open tour-memo', 'aria-hidden': 'true' },
-      el('header', { class: 'widget-head' }, el('input', { class: 'memo-title', readonly: true, tabindex: '-1', value: '오늘 할 일' })),
-      wrap,
-      el('footer', { class: 'memo-foot' }, el('span', { class: 'memo-delete' }, '메모 삭제'))));
-    card.inert = true;
+    const { card, body, wrap, target } = fakeMemo();
     c.spot([memoBtn, card]);
     await c.wait(500);
     c.spot(card);
@@ -437,7 +482,7 @@ const PLAYS = {
     }
   },
 
-  /** 즐겨찾기 • 북마크: Shift + 휠 ↓ → 카드 장면이 펼쳐짐 */
+  /** 즐겨찾기 • 북마크: Shift + 휠 ↓ → 카드 장면이 펼쳐지고, Shift + 휠 ↑ → 원래 화면으로 */
   async bookmarks(c) {
     ensureRevealed();
     const btn = $('orbit-open');
@@ -456,12 +501,25 @@ const PLAYS = {
     $('ob-next').focus({ preventScroll: true });
     await c.wait(400);
     layer.keys.classList.remove('show');
+
+    // 카드가 다 날아와 붙은 뒤 끄는 모습
+    await c.wait(2200);
+    c.keys(['Shift', '휠 ↑']);
+    await c.wait(1300);
+    closeGallery();
+    await c.wait(600);
+    layer.keys.classList.remove('show');
+    keepFocus(); // 장면이 닫히며 여는 버튼으로 간 포커스를 대화창으로
+    c.spot(btn);
   },
 
   /** 시작하기: 원정대 패널의 "체험 모드" 띠 → 띠의 "API 키 넣기"(설정)를 누르는 모양 (설정 화면은 새 탭이라 열지 않음) */
   async start(c) {
     ensureRevealed();
     const panel = openPanel('panel-roster');
+    // 긴 원정대 패널이 오른쪽 아래 설정 버튼을 덮어서 시연에서만 화면 왼쪽에 (사용자 결정, 2026-12-12)
+    panel.style.translate = `${18 - panel.offsetLeft}px 0`;
+    undo.push(() => { panel.style.translate = ''; });
     await c.wait(500);
     const band = q('.demo-notice', panel);
     c.spot(band || panel);

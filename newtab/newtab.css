@@ -4838,6 +4838,10 @@ html.orbit-mode { overflow: hidden; }
 @keyframes tour-ripple { from { opacity: 1; scale: 0.3; } to { opacity: 0; scale: 1.5; } }
 .tour-keys { position: fixed; left: 0; top: 0; z-index: 1103; display: flex; align-items: center; gap: 8px; transform: translate(-50%, calc(-100% - 40px)); pointer-events: none; opacity: 0; transition: opacity 0.25s ease; }
 .tour-keys.show { opacity: 1; }
+/* 즐겨찾기 장면은 뒤 화면을 모두 투명하게 하지만(orbit-mode), 시연의 키 안내는 장면 위에 보여야 한다 */
+html.orbit-mode body > .tour-keys.show:not(.bg):not(.orbit):not(dialog):not(script) { opacity: 1; }
+/* 흰 카드와 겹쳐도 읽히게 어두운 판 위에 크게 */
+html.orbit-mode .tour-keys { transform-origin: 0 0; padding: 18px 26px; border-radius: 16px; background: rgba(8, 10, 16, 0.82); scale: 1.35; }
 .tour-keys kbd { padding: 7px 14px; border: 2px solid var(--edge-line); border-radius: 9px; background: var(--card); color: var(--title); font: 800 17px var(--font); box-shadow: 0 4px 0 var(--edge-line), var(--shadow); }
 .tour-plus { color: #fff; font-weight: 800; font-size: 18px; text-shadow: 0 1px 4px rgba(0, 0, 0, 0.6); }
 /* 가짜 메모 · 스티커 · X 버튼 (저장하지 않는 시연용) */
