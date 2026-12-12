@@ -11,9 +11,7 @@ import { KEYS, getValue, setValue } from '../lib/storage.js';
 import { showDropZone, trackDropZone, hideDropZone, dropGone } from './drag.js';
 
 const KINDS = [1, 2, 3, 4, 5, 6, 7, 8, 9, 10, 11, 12, 13, 14, 15, 16, 17, 18];
-/** 누르는 동안 바뀌는 그림(sticker-n-press.webp)이 있는 스티커 (사용자 결정, 2026-12-12) */
-const PRESS_KINDS = new Set([5, 6, 7, 8, 9, 10, 11, 12, 13, 14, 15, 16, 17, 18]);
-const PRESS_MIN_MS = 600;  // 짧게 눌러도 바뀐 표정이 보이게 적어도 이만큼은 보여 준다
+const PRESS_MIN_MS = 600;  // 누르는 동안 바뀌는 표정 그림(sticker-n-press.webp, 사용자 결정 2026-12-12) — 짧게 눌러도 바뀐 표정이 보이게 적어도 이만큼은 보여 준다
 const STICKER_WIDTH = 150; // 그림 비율을 아직 모를 때만 쓰는 너비 (CSS .sticker와 같게)
 const DEFAULT_SIDE = 180;  // 처음 붙인 크기 = 긴 변 — 그림 비율이 달라도 모든 스티커가 같은 크기로 보이게 (사용자 결정, 2026-12-12)
 const MIN_WIDTH = 60;      // 크기 조절 한계 — 너무 작으면 X · 모서리를 잡기 어렵다
@@ -401,14 +399,13 @@ export async function setupStickers() {
 
   /** 누르는 그림을 미리 넣어 둔다 — 마우스를 올렸을 때 불러와 새 탭을 여는 속도는 그대로 */
   const loadPress = (node, kind) => {
-    if (!PRESS_KINDS.has(kind) || node.querySelector('.sticker-press')) return;
+    if (node.querySelector('.sticker-press')) return;
     node.querySelector('img').after(el('img', { class: 'sticker-press', src: `../images/stickers/sticker-${kind}-press.webp`, alt: '', draggable: 'false' }));
   };
   /** 누르는 동안(끄는 동안 포함) 표정이 바뀐 그림으로. 그림을 다 불러온 뒤에만 바꿔 빈 화면이 깜빡이지 않게 */
   const press = async (node, kind) => {
     loadPress(node, kind);
     const img = node.querySelector('.sticker-press');
-    if (!img) return;
     const token = {};
     node.pressToken = token; // 이어서 또 누르면 앞의 타이머가 그림을 되돌리지 않게
     const since = performance.now();
