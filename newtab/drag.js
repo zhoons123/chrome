@@ -1,4 +1,5 @@
 // 화면에 떠 있는 카드(위젯 패널 · 날씨 위젯)를 잡고 끌어 옮기는 공통 코드 (prd.md 4장 · F9)
+// 6시 방향 X 버튼은 스티커(sticker-view.js)도 showDropZone · trackDropZone · hideDropZone · dropGone으로 같이 쓴다
 
 /** 이만큼(px) 움직여야 끌기로 본다 — 살짝 떨린 클릭은 그냥 클릭 */
 const DRAG_THRESHOLD = 4;
@@ -57,10 +58,37 @@ function getDropZone() {
   svg.append(path);
   const label = document.createElement('span');
   label.className = 'drop-zone-label';
-  label.textContent = '여기에 놓으면 끄기';
   dropZone.append(svg, label);
   document.body.append(dropZone);
   return dropZone;
+}
+
+/** 끌기 시작: X 버튼을 띄운다. 카드는 끄기, 스티커는 되살릴 수 없으니 "삭제"라고 알려 준다 */
+export function showDropZone(label = '여기에 놓으면 끄기') {
+  const zone = getDropZone();
+  zone.querySelector('.drop-zone-label').textContent = label;
+  zone.classList.add('show');
+}
+
+/** 끄는 중: 마우스가 X 버튼 근처면 el이 빨려 들어가는 모양으로 → 근처인지 */
+export function trackDropZone(el, x, y) {
+  const zone = getDropZone();
+  const near = isNearDropZone(zone, x, y);
+  zone.classList.toggle('near', near);
+  if (near) aimAtDropZone(el, zone);
+  el.classList.toggle('drop-near', near);
+  return near;
+}
+
+/** 끌기 끝: X 버튼을 숨긴다 */
+export function hideDropZone() {
+  getDropZone().classList.remove('show', 'near');
+}
+
+/** X 버튼에 놓음: 버튼 속으로 사라진 뒤 done을 부른다 */
+export function dropGone(el, done) {
+  el.classList.add('drop-gone');
+  setTimeout(done, reducedMotion() ? 0 : DROP_GONE_MS);
 }
 
 /** 마우스가 X 버튼 근처인지 */
@@ -143,16 +171,10 @@ export function makeDraggable(el, { canStart = () => true, onMove = () => {}, on
       if (Math.hypot(dx, dy) < DRAG_THRESHOLD) return;
       dragging = true;
       el.classList.add('dragging');
-      if (onDrop) getDropZone().classList.add('show');
+      if (onDrop) showDropZone();
     }
     onMove(clampPosition(el, start.left + dx, start.top + dy));
-    if (onDrop) {
-      const zone = getDropZone();
-      near = isNearDropZone(zone, e.clientX, e.clientY);
-      zone.classList.toggle('near', near);
-      if (near) aimAtDropZone(el, zone);
-      el.classList.toggle('drop-near', near);
-    }
+    if (onDrop) near = trackDropZone(el, e.clientX, e.clientY);
   });
   const end = (e) => {
     if (!start) return;
@@ -163,19 +185,18 @@ export function makeDraggable(el, { canStart = () => true, onMove = () => {}, on
     dragging = false;
     near = false;
     el.classList.remove('dragging');
-    if (onDrop) getDropZone().classList.remove('show', 'near');
+    if (onDrop) hideDropZone();
     if (!dropped) {
       el.classList.remove('drop-near');
       onEnd(moved);
       return;
     }
     // X 버튼 속으로 사라진 뒤 끈다 → 다시 켤 때를 위해 자리는 끌기 전으로
-    el.classList.add('drop-gone');
-    setTimeout(() => {
+    dropGone(el, () => {
       onDrop(from);
       clearSuck(el);
       clampPosition(el, from.left, from.top);
-    }, reducedMotion() ? 0 : DROP_GONE_MS);
+    });
   };
   el.addEventListener('pointerup', end);
   el.addEventListener('pointercancel', end);

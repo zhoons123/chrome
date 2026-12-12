@@ -1,6 +1,6 @@
 // 스티커 (prd.md F15): 오른쪽 아래 스티커 버튼 → 창에서 스티커를 누르거나 끌어 붙이고, 붙인 스티커는 끌어 옮긴다
 // 다른 카드와 달리 압핀 없이도 마지막 자리가 늘 저장되고 새 탭마다 그 자리에 보인다.
-// 마우스를 올리면 오른쪽 위 작은 X — 누르면 확인 없이 바로 지운다. 끌어서 스티커 버튼 위에 놓아도 지운다.
+// 마우스를 올리면 오른쪽 위 작은 X — 누르면 확인 없이 바로 지운다. 끌어서 화면 아래 X 버튼(위젯을 끌 때와 같은 것, drag.js)에 놓아도 지운다 (사용자 결정, 2026-12-12).
 // 스티커 버튼 왼쪽 "스티커 모두 삭제" 버튼은 붙인 스티커를 한 번에 지운다 (되돌리기 없음).
 // 나머지 세 모서리를 잡고 끌면 비율을 유지한 채 크기가 바뀐다 (맞은편 모서리는 제자리).
 // 네 모서리 바로 바깥을 잡고 끌면 가운데를 축으로 기울어진다 (Shift = 15°씩).
@@ -8,6 +8,7 @@
 // 메모 안 스티커는 s.memo = 메모 id, left · top은 그 메모 스티커 자리(.memo-sticker-box) 기준.
 import { el, svgEl } from '../lib/dom.js';
 import { KEYS, getValue, setValue } from '../lib/storage.js';
+import { showDropZone, trackDropZone, hideDropZone, dropGone } from './drag.js';
 
 const KINDS = [1, 2, 3, 4, 5, 6, 7, 8, 9, 10, 11, 12, 13, 14, 15, 16, 17, 18];
 const STICKER_WIDTH = 150; // 그림 비율을 아직 모를 때만 쓰는 너비 (CSS .sticker와 같게)
@@ -19,7 +20,6 @@ const SIZE_STEP = 10;      // + / − 키로 바꾸는 너비
 // 크기 조절 모서리 (오른쪽 위는 지우기 X 자리라 뺀다). x · y = 끄는 방향 부호
 const CORNERS = { tl: [-1, -1], bl: [-1, 1], br: [1, 1] };
 const DRAG_START = 4;      // 이만큼 움직여야 끌기로 본다 (클릭과 구분)
-const TRASH_SLOP = 8;      // 스티커 버튼 둘레 이만큼까지 "버튼 위"로 본다 (끌어다 놓아 지우기)
 const KEY_STEP = 10;       // 방향키로 옮기는 거리 (Shift면 4배)
 const ROT_SNAP = 15;       // Shift를 누르고 돌리면 이 각도씩
 const ROT_ZERO = 4;        // 0°에서 이만큼 안이면 똑바로 (다시 바로 세우기 쉽게)
@@ -231,14 +231,6 @@ export async function setupStickers() {
     move(e);
   };
 
-  /** 커서가 스티커 버튼 위(둘레 TRASH_SLOP 포함)인지 — 끌어다 놓으면 지우는 자리 */
-  const overButton = (ev) => {
-    if (!btn.offsetParent) return false; // 버튼이 숨겨져 있으면(첫 화면 · 즐겨찾기 화면) 지우지 않음
-    const r = btn.getBoundingClientRect();
-    return ev.clientX >= r.left - TRASH_SLOP && ev.clientX <= r.right + TRASH_SLOP
-      && ev.clientY >= r.top - TRASH_SLOP && ev.clientY <= r.bottom + TRASH_SLOP;
-  };
-
   /** 메모에서 꺼낸 스티커가 내용 칸 밖으로 나가는 순간: 들어가기 전 크기로 툭 튀어나온다. 잡은 점은 커서 밑에 그대로 */
   const popOut = (node, s, grab) => {
     const oldW = node.offsetWidth;
@@ -314,7 +306,7 @@ export async function setupStickers() {
   };
 
   /** 붙인 스티커를 끌어 옮긴다. grabX/Y는 잡은 점(스티커 왼쪽 위 기준) — 트레이에서 끌어 온 새 스티커도 같은 함수로
-   *  스티커 버튼 위에서 놓으면 지우고(사용자 결정, 2026-12-10), 열린 메모의 내용 칸 위에서 놓으면 그 메모 안으로 (2026-12-11) */
+   *  화면 아래 X 버튼에 놓으면 지우고(사용자 결정, 2026-12-12), 열린 메모의 내용 칸 위에서 놓으면 그 메모 안으로 (2026-12-11) */
   const drag = (node, s, e, grabX, grabY) => {
     dragging = true;
     let hot = false;
@@ -331,13 +323,7 @@ export async function setupStickers() {
     node.style.left = `${startLeft}px`;
     node.style.top = `${startTop}px`;
     node.classList.add('dragging');
-    btn.classList.add('trash-ready'); // 끄는 동안 스티커 버튼에 "여기에 놓으면 삭제" 안내
-    const setHot = (v) => {
-      if (hot === v) return;
-      hot = v;
-      btn.classList.toggle('trash-hot', v);
-      node.classList.toggle('to-trash', v);
-    };
+    showDropZone('여기에 놓으면 삭제');
     const setTarget = (box) => {
       if (target === box) return;
       target?.classList.remove('sticker-target');
@@ -374,7 +360,7 @@ export async function setupStickers() {
       const p = clamp(node, ev.clientX - grab.x, ev.clientY - grab.y);
       node.style.left = `${p.left}px`;
       node.style.top = `${p.top}px`;
-      setHot(overButton(ev));
+      hot = trackDropZone(node, ev.clientX, ev.clientY);
       setTarget(hot ? null : boxUnder(ev));
       setPreview(target);
     };
@@ -388,10 +374,10 @@ export async function setupStickers() {
       const box = target;
       const shrunk = ev.type === 'pointerup' && box ? preview : null;
       setPreview(null); // 미리 보기 모양을 지운다 — 메모에 넣을 때는 쏙 효과가 같은 모양(shrunk)에서 이어 받는다
-      setHot(false);
       setTarget(null);
-      btn.classList.remove('trash-ready');
-      if (drop) { remove(s.id); return; }
+      hideDropZone();
+      if (drop) { dropGone(node, () => remove(s.id)); return; } // X 버튼 속으로 사라진 뒤 지운다
+      node.classList.remove('drop-near');
       if (box && ev.type === 'pointerup') { dropInto(node, s, box, ev, grab, !popped && box === fromBox, shrunk); return; }
       if (fromBox && !popped && fromBox.isConnected) { dropInto(node, s, fromBox, ev, grab, true); return; } // 취소되면 제자리로
       // 화면에 붙인다 (화면 층은 창 왼쪽 위 기준이라 자리 그대로)
