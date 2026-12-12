@@ -12,7 +12,7 @@ import { showDropZone, trackDropZone, hideDropZone, dropGone } from './drag.js';
 
 const KINDS = [1, 2, 3, 4, 5, 6, 7, 8, 9, 10, 11, 12, 13, 14, 15, 16, 17, 18];
 /** 누르는 동안 바뀌는 그림(sticker-n-press.webp)이 있는 스티커 (사용자 결정, 2026-12-12) */
-const PRESS_KINDS = new Set([5, 6, 7, 8, 9, 10, 11, 12, 13, 14, 16, 18]);
+const PRESS_KINDS = new Set([5, 6, 7, 8, 9, 10, 11, 12, 13, 14, 15, 16, 17, 18]);
 const PRESS_MIN_MS = 600;  // 짧게 눌러도 바뀐 표정이 보이게 적어도 이만큼은 보여 준다
 const STICKER_WIDTH = 150; // 그림 비율을 아직 모를 때만 쓰는 너비 (CSS .sticker와 같게)
 const DEFAULT_SIDE = 180;  // 처음 붙인 크기 = 긴 변 — 그림 비율이 달라도 모든 스티커가 같은 크기로 보이게 (사용자 결정, 2026-12-12)
