@@ -4073,6 +4073,10 @@ html.orbit-mode { overflow: hidden; }
 @keyframes sticker-pull { from { rotate: -6deg; } to { rotate: 6deg; } }
 @media (prefers-reduced-motion: reduce) { .sticker.to-memo img { animation: none; } }
 .sticker img { display: block; width: 100%; height: auto; pointer-events: none; }
+/* 누르는 동안 바뀌는 그림: 느낌표 · 번개가 밖으로 나와서 원래 그림보다 사방 40% 넓은 판에 같은 배율 · 자리로 그려 둔 것 (사용자 결정, 2026-12-12) */
+.sticker img.sticker-press { position: absolute; left: -40%; top: -40%; width: 180%; height: 180%; max-width: none; visibility: hidden; }
+.sticker.pressed img { visibility: hidden; }
+.sticker.pressed img.sticker-press { visibility: visible; }
 .sticker.just-added { animation: sticker-in 0.3s cubic-bezier(0.2, 1.4, 0.4, 1); }
 @keyframes sticker-in { from { opacity: 0; transform: rotate(var(--rot, 0deg)) scale(0.6) rotate(-8deg); } }
 .sticker.dragging { cursor: grabbing; transform: rotate(var(--rot, 0deg)) scale(1.04); filter: drop-shadow(0 14px 18px rgba(0, 0, 0, 0.35)); }
