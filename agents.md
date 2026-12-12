@@ -90,8 +90,9 @@ chrome/
 │  ├─ google-apps.js      Google 앱 창의 앱 목록(id · 이름 · 주소) · 처음 즐겨찾기 9개 (F16)
 │  └─ dailies.js          일일/주간 숙제 목록 · 기준 레벨(1730) · 초기화 주기(reset)
 ├─ images/                배경 원본 (라이트 = bern-*.webp 5장, 다크 = petrania-*.webp 2장 — 1457×720, 쿠르잔 · 레퀴엠 · 카단&카멘 · 벨리오나르 · 카다룸 · 림레이크 테마 = kurzan.webp(AI 업스케일) · requiem.webp · kadan-kamen.webp · belionar.webp · kadarum.webp · rimlake.webp(AI 업스케일, 라이트) — 2560×1265) · CREDITS.md(출처 · 라이선스)
-│  └─ stickers/          캐릭터 스티커 18장(sticker-1~18.png) — 사용자가 준 그림의 윤곽을 따라 흰 테두리(25px), 그 밖은 투명 (5~18은 흰 윤곽선 밖 검은 배경을 지움) · 누르는 동안 바뀌는 그림 18장(sticker-n-press.webp — 기존 그림보다 사방 40% 넓은 판) (F15)
+│  └─ stickers/          캐릭터 스티커 18장(sticker-1~18.webp, 품질 92) — 사용자가 준 그림의 윤곽을 따라 흰 테두리(25px), 그 밖은 투명 (5~18은 흰 윤곽선 밖 검은 배경을 지움) · 누르는 동안 바뀌는 그림 18장(sticker-n-press.webp — 기존 그림보다 사방 40% 넓은 판) (F15)
 ├─ fonts/                글꼴: Manrope(영어·숫자) · Wanted Sans(한글) + fonts.css + 라이선스(OFL)
+├─ docs/screenshots/      README에 쓰는 화면 사진 (체험 모드 1920×948을 줄인 WebP)
 ├─ icons/                 확장 프로그램 아이콘 — 사용자가 준 ARKive 그림(별빛 A 문장 + "ARKive" 글자, 2026-12-11)을 줄인 icon16 · 32 · 48 · 128.png, 웹 스토어용 icon128.jpg, 원본 icon-source.png(512px)
 ├─ prd.md · agents.md · skills.md
 ├─ copilot-instructions.md

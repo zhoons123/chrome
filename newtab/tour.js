@@ -398,7 +398,7 @@ const PLAYS = {
     c.spot(closeAll);
   },
 
-  /** 꾸미기: 메모 버튼 → 가짜 메모에 글이 써지고 → 스티커 창에서 스티커를 끌어 그 메모 안에 쏙 (저장 안 함) */
+  /** 꾸미기: 메모 버튼 → 가짜 메모에 글이 써지고 → 스티커 창에서 스티커를 끌어 화면에 붙이고 → 누르면 표정이 바뀌고 → 그 메모 안에 쏙 (저장 안 함) */
   async decorate(c) {
     ensureRevealed();
     // ① 메모
@@ -431,26 +431,51 @@ const PLAYS = {
     c.spot([tray, card]);
     if (!pick) return;
 
-    // ③ 스티커를 끌어 메모 내용 칸에 넣기 — 칸 너비의 40%로 작아지며 쏙
+    // ③ 스티커를 끌어 화면에 크게 붙인다
     await c.moveTo(pick, 700);
     await c.press(pick);
     const from = pick.getBoundingClientRect();
-    const img = fake(el('img', { class: 'tour-sticker', src: q('img', pick).src, alt: '' }));
-    Object.assign(img.style, { left: `${from.left}px`, top: `${from.top}px`, width: `${from.width}px`, zIndex: 45 });
-    const box = wrap.getBoundingClientRect();
-    // 칸 너비의 40% — 세로로 긴 그림은 칸 높이 안에 들게
     const src = q('img', pick);
     const tall = src.naturalWidth ? from.width * (src.naturalHeight / src.naturalWidth) : from.height; // 창의 칸은 정사각형이라 그림 비율로 높이를 잰다
+    const frame = el('span', { class: 'tour-sticker-frame' }); // 표정 그림은 불꽃이 밖으로 나와서 조금 넓게 밝힌다
+    const img = fake(el('div', { class: 'tour-sticker' },
+      el('img', { src: src.src, alt: '' }),
+      el('img', { class: 'sticker-press', src: src.src.replace('.webp', '-press.webp'), alt: '' }),
+      frame));
+    Object.assign(img.style, { left: `${from.left}px`, top: `${from.top}px`, width: `${from.width}px`, zIndex: 45 });
+    /** 스티커 가운데를 (x, y)에, scale배로 */
+    const at = (x, y, scale) => ({ translate: `${x - from.left - from.width / 2}px ${y - from.top - tall / 2}px`, scale: String(scale) });
+    const cardBox = card.getBoundingClientRect();
+    const big = Math.min(250, innerHeight * 0.26) / tall;
+    const sx = (cardBox.right + $('search').getBoundingClientRect().left) / 2; // 메모와 검색창 사이 빈 곳
+    const sy = cardBox.top + cardBox.height / 2 + 60;
+    const grip = tall * big * 0.36; // 커서가 얼굴을 가리지 않게 아래쪽을 잡는다
+    const home = { translate: '0 0', scale: '1' };
+    await Promise.all([c.anim(img, [home, at(sx, sy, big)], { duration: 1100 }), c.move(sx, sy + grip, 1100)]);
+    c.spot(frame);
+    await c.wait(500);
+
+    // ④ 누르면 표정이 바뀐다 — 두 번 눌러 보여 준다
+    for (const hold of [1000, 1000]) {
+      await c.press(img);
+      img.classList.add('pressed');
+      await c.wait(hold);
+      img.classList.remove('pressed');
+      await c.wait(400);
+    }
+
+    // ⑤ 다시 끌어 메모 내용 칸에 — 칸 너비의 40%(세로로 긴 그림은 칸 높이 안)로 작아지며 쏙
+    const box = wrap.getBoundingClientRect();
     const k = Math.min((box.width * 0.4) / from.width, (box.height * 0.75) / tall);
+    const mx = box.right - box.width * 0.28;
+    const my = box.top + box.height * 0.5;
+    c.spot([card, frame]);
     target.classList.add('sticker-target'); // 끄는 동안 놓을 칸이 빛난다
-    const tx = box.right - box.width * 0.28 - (from.left + from.width / 2);
-    const ty = box.top + box.height * 0.5 - (from.top + from.height / 2);
     await Promise.all([
-      c.anim(img, [{ translate: '0 0', scale: '1' }, { translate: `${tx}px ${ty}px`, scale: `${k * 1.25}` }], { duration: 1200 }),
-      c.move(from.left + from.width / 2 + tx, from.top + from.height / 2 + ty, 1200),
+      c.anim(img, [at(sx, sy, big), at(mx, my, k * 1.25)], { duration: 900 }),
+      c.move(mx, my + tall * k * 0.36, 900),
     ]);
-    await c.anim(img, [{ translate: `${tx}px ${ty}px`, scale: `${k * 1.25}` }, { translate: `${tx}px ${ty}px`, scale: `${k * 0.85}` },
-      { translate: `${tx}px ${ty}px`, scale: `${k}` }], { duration: 450 });
+    await c.anim(img, [at(mx, my, k * 1.25), at(mx, my, k * 0.85), at(mx, my, k)], { duration: 450 });
     target.classList.remove('sticker-target');
     c.spot(card);
   },

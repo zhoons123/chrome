@@ -123,8 +123,8 @@ async function renderWeather() {
     // 3) 실패: 저장된 날씨가 있으면 그대로 두고, 없으면 카드 안에 안내
     if (!current?.data) {
       box.hidden = false;
-      placeHome();
       replaceChildren(document.getElementById('weather-main'), el('span', { class: 'wx-error' }, '날씨를 불러오지 못했어요'));
+      placeHome();
     }
   }
 }
@@ -139,8 +139,6 @@ async function drawWeather(cache) {
   const place = cache.location?.name || '';
 
   box.hidden = false;
-  if (pinned) clampPosition(box, pinned.left, pinned.top); // 내용 크기가 정해진 뒤 화면 안으로
-  else placeHome(); // 내용이 바뀌면 너비 · 높이도 바뀌므로 기본 자리를 다시 잰다
   box.title = `${place} · ${label} · ${formatAgo(cache.savedAt)} 갱신`;
   box.setAttribute('aria-label',
     `${place} 날씨 ${label}, 현재 ${degree(w.temp)}, 최저 ${degree(w.min)} 최고 ${degree(w.max)}, 강수확률 ${w.rainChance ?? '-'}%`);
@@ -165,6 +163,9 @@ async function drawWeather(cache) {
       await umbrellaBubble(w.rainChance)),
   );
   for (const b of box.querySelectorAll('.wx-open')) b.addEventListener('click', () => openWeatherModal(modalContext()));
+  // 내용을 넣은 뒤에 자리를 잡는다 — 먼저 재면 저장된 날씨가 없는 첫 실행에서 빈 카드 너비로 재어 오른쪽으로 밀린다
+  if (pinned) clampPosition(box, pinned.left, pinned.top);
+  else placeHome();
   placeBubble();
   updateWeatherModal();
 }

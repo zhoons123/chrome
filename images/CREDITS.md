@@ -18,4 +18,4 @@
 
 - 위 여섯 파일(2차 저작물)도 같은 **CC BY-NC-SA** 라이선스를 따릅니다.
 
-그 밖의 배경(`bern-*.png` · `petrania-*.png`)과 스티커(`stickers/`)는 이 프로젝트용으로 받은 이미지입니다.
+그 밖의 배경(`bern-*.webp` · `petrania-*.webp`)과 스티커(`stickers/`)는 이 프로젝트용으로 받은 이미지입니다.

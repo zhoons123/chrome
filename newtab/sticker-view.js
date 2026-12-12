@@ -59,7 +59,7 @@ const ensureDragLayer = () => {
   if (!dragLayer) dragLayer = document.body.appendChild(el('div', { class: 'sticker-drag-layer' }));
   return dragLayer;
 };
-const stickerSrc = (kind) => `../images/stickers/sticker-${kind}.png`;
+const stickerSrc = (kind) => `../images/stickers/sticker-${kind}.webp`;
 
 /** 저장값 정리: 모양이 맞는 것만 */
 function sanitize(list) {

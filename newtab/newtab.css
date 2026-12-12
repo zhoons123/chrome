@@ -395,6 +395,7 @@ button { font: inherit; color: inherit; }
   transform: translateY(-50%);
   font-size: 22px;
   color: var(--text-faint);
+  z-index: 1; /* 바탕이 불투명한 입력칸에 가려지지 않게 */
   pointer-events: none; /* 돋보기 위를 눌러도 입력칸이 눌리게 */
 }
 .search-input {
@@ -4074,9 +4075,9 @@ html.orbit-mode { overflow: hidden; }
 @media (prefers-reduced-motion: reduce) { .sticker.to-memo img { animation: none; } }
 .sticker img { display: block; width: 100%; height: auto; pointer-events: none; }
 /* 누르는 동안 바뀌는 그림: 느낌표 · 번개가 밖으로 나와서 원래 그림보다 사방 40% 넓은 판에 같은 배율 · 자리로 그려 둔 것 (사용자 결정, 2026-12-12) */
-.sticker img.sticker-press { position: absolute; left: -40%; top: -40%; width: 180%; height: 180%; max-width: none; visibility: hidden; }
-.sticker.pressed img { visibility: hidden; }
-.sticker.pressed img.sticker-press { visibility: visible; }
+:is(.sticker, .tour-sticker) img.sticker-press { position: absolute; left: -40%; top: -40%; width: 180%; height: 180%; max-width: none; visibility: hidden; }
+:is(.sticker, .tour-sticker).pressed img { visibility: hidden; }
+:is(.sticker, .tour-sticker).pressed img.sticker-press { visibility: visible; }
 .sticker.just-added { animation: sticker-in 0.3s cubic-bezier(0.2, 1.4, 0.4, 1); }
 @keyframes sticker-in { from { opacity: 0; transform: rotate(var(--rot, 0deg)) scale(0.6) rotate(-8deg); } }
 .sticker.dragging { cursor: grabbing; transform: rotate(var(--rot, 0deg)) scale(1.04); filter: drop-shadow(0 14px 18px rgba(0, 0, 0, 0.35)); }
@@ -4854,6 +4855,8 @@ html.orbit-mode .tour-keys { transform-origin: 0 0; padding: 18px 26px; border-r
 .tour-plus { color: #fff; font-weight: 800; font-size: 18px; text-shadow: 0 1px 4px rgba(0, 0, 0, 0.6); }
 /* 가짜 메모 · 스티커 · X 버튼 (저장하지 않는 시연용) */
 .tour-memo { pointer-events: none; }
+.tour-sticker-frame { position: absolute; inset: -6% -22%; }
+.tour-sticker img { display: block; width: 100%; height: auto; }
 .tour-sticker { position: fixed; z-index: 30; pointer-events: none; filter: drop-shadow(0 6px 12px rgba(0, 0, 0, 0.35)); }
 @media (prefers-reduced-motion: reduce) {
   .onboarding, .tour-block, .tour-dim, .tour-rings, .tour-cursor { transition: none; }
