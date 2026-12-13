@@ -13,7 +13,7 @@ const SPIN_TURN_MS = 800;   // 새로고침 아이콘 한 바퀴 (거래소 모�
 const MIN_SPIN_TURNS = 2;
 
 // { query, sort, page, result: { total, items } | null, picked, loading, error, watch, data, demo }
-// picked: 목록에서 눌러 고른 매물 — 별 · 금액 알림은 이 매물의 이름으로 (사용자 결정, 2026-12-14)
+// picked: 목록에서 눌러 고른 매물 — 별 · 금액 알림은 이 매물의 이름으로 (사용자 결정, 2026-12-13)
 let state = null;
 let actions = null;   // { options, search, save, remove, setTarget }
 let options = null;   // 검색 조건 코드 (분류 · 등급 · 옵션 …)
