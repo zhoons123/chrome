@@ -4557,6 +4557,7 @@ html.orbit-mode { overflow: hidden; }
 .am-alert { flex: 1 1 320px; }
 .am-alert-row { display: flex; flex-wrap: wrap; align-items: center; gap: 8px; }
 .am-alert-row .mk-input { width: 130px; height: 34px; }
+.am-alert-name { min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; font-size: 13px; font-weight: 700; color: var(--text-sub); } /* 고른 매물 이름 */
 .am-alert-dir { font-size: 13px; font-weight: 700; color: var(--text-sub); }
 
 .am-results {
@@ -4585,6 +4586,10 @@ html.orbit-mode { overflow: hidden; }
   box-shadow: inset 0 0 0 1px var(--gold-line);
   --grade: var(--title);
 }
+.am-item[role="option"] { cursor: pointer; }
+.am-item[role="option"]:hover { box-shadow: inset 0 0 0 1.5px var(--edge-line); }
+.am-item.picked, .am-item.picked:hover { background: var(--accent-soft); box-shadow: inset 0 0 0 2px var(--edge-line); }
+.am-item:focus-visible { outline: 2px solid var(--accent); outline-offset: -2px; }
 .am-item[data-grade="고대"] { --grade: #b5803a; }
 .am-item[data-grade="유물"] { --grade: #d4602a; }
 .am-item[data-grade="전설"] { --grade: #c99a1c; }
