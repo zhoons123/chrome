@@ -1,5 +1,6 @@
 // 보고 있는 웹페이지 위쪽에 일정 배너를 띄운다 (prd.md F4, 조건 ③ 브라우저 조작)
 // 거래소 목표가 도달(prd.md F11)도 같은 상자에 카드로 — 남은 시간 대신 현재 최저가, X로 닫거나 30초 뒤 사라짐
+// 타이머 종료(prd.md F19)도 같은 카드로 — 맨 위에, 남은 시간 대신 끝난 시각
 // 페이지 스타일과 섞이지 않도록 Shadow DOM 안에 그리고, 페이지의 기존 요소는 건드리지 않는다.
 // content script는 모듈을 쓸 수 없어서 이 파일 하나로 동작한다.
 
@@ -42,9 +43,9 @@
     @media (prefers-reduced-motion: reduce) { .loa-banner { transition: none; } }
   `;
 
-  // 카드마다 따로 세는 타이머 (키 = 종류|시작 시각, 거래소는 market|품목|방향|가격)
+  // 카드마다 따로 세는 타이머 (키 = 종류|시작 시각, 거래소는 market|품목|방향|가격, 타이머는 timer|끝난 시각)
   const timers = new Map();
-  const MARKET_SHOW_MS = 30 * 1000; // 거래소 카드는 시작 시각이 없어 이만큼 보이다 사라진다
+  const MARKET_SHOW_MS = 30 * 1000; // 거래소 · 타이머 카드는 시작 시각이 없어 이만큼 보이다 사라진다
   let stack = null;
 
   /** 배너들을 담는 Shadow DOM 상자 — 처음 카드가 뜰 때 한 번만 만든다 */
@@ -83,8 +84,10 @@
   function show({ kind, key, title, message, startAt, side }) {
     key = key || title;
     const market = kind === 'market';
+    const timer = kind === 'timer';
     // 거래소 카드는 시작 시각이 없으니 일정 카드들 밑에 놓는다
     if (market) startAt = Infinity;
+    if (timer) startAt = 0; // 방금 끝난 것이라 맨 위에
     remove(key); // 같은 일정이 다시 오면 그 카드만 바꿔 끼운다 (다른 일정 카드는 그대로)
     const parent = ensureStack();
 
@@ -119,7 +122,7 @@
     parent.insertBefore(box, after || null);
     requestAnimationFrame(() => requestAnimationFrame(() => box.classList.add('loa-show')));
 
-    if (market) {
+    if (market || timer) {
       count.textContent = side || '';
       timers.set(key, setTimeout(() => remove(key), MARKET_SHOW_MS));
       return;

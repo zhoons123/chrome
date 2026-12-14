@@ -112,6 +112,11 @@
 ## 탭 복원 (prd.md F13)
 - `newtab/restore-view.js`의 `setupRestore()`. 버튼 `#restore-open`(`.quick-btn.restore-open`, `.restore-wrap` 안 — 날씨와 메모 사이, 사용자 결정 2026-12-08)은 `aria-expanded`로 위젯 버튼과 같은 켜짐 효과, 팝오버 `#restore-pop` · 목록 `#restore-list`. `chrome.sessions.getRecentlyClosed()`에서 이 새 탭 자신(`chrome.runtime.getURL('')` · chrome://newtab)을 빼고 최근 5개(`MAX_ITEMS`), 누르면 `chrome.sessions.restore(sessionId)`. 바깥 클릭 · Esc로 닫힘, 키보드로 열 때만 첫 항목에 포커스. 저장하는 값 없음. 아이콘은 `faviconUrl()`(lib/shortcuts.js), 제목 · 주소는 textContent.
 
+## 타이머 (prd.md F19)
+- 상태 계산은 `lib/timer.js`만 (`KEYS.TIMER` — `status` idle · running · paused, `endAt`). 남은 시간을 매초 저장하지 않고 끝나는 시각만 저장한다.
+- 화면은 `newtab/timer-view.js`의 `setupTimer()` — 패널 `#panel-timer`(버튼 `data-panel`)이라 열기 · 끌기 · 압핀은 `panels.js`가 한다. 화살표는 `pointerdown`에서 한 칸 바꾸고 0.4초 뒤부터 되풀이, `click`은 키보드(`detail === 0`)만 처리해 두 번 바뀌지 않게. 색은 테마 변수만 쓴다(테마마다 따로 CSS를 두지 않음).
+- 종료 알림은 **서비스 워커만** 보낸다: 알람 `timer-end` · 25초 이하는 `setTimeout`(크롬 알람은 30초보다 짧게 못 맞춤) · 새 탭의 `loa-timer-check` 메시지 → `checkTimer()`가 차례로 처리해 한 번만. 배너는 `kind: 'timer'`. 새 탭은 저장된 `doneAt`이 바뀌면 `.timer-alert`(popover — 모달 위)를 띄운다.
+
 ## 메모 (prd.md F12)
 - `newtab/memo.js`의 `setupMemo()`. 메모는 여러 장 — `KEYS.MEMOS` = `[{ id, title, body, pin: { left, top, closed? } | null, size: { width, height } | null }]` 하나에 모두 저장(예전 한 장짜리 `KEYS.MEMO` · `MEMO_PIN` · `MEMO_SIZE`는 처음 열 때 첫 메모로 옮기고 지운다). 카드는 `makeCard()`가 `<article class="panel widget memo" data-memo-id>`로 만든다 — 패널 액자 · 끌어서 끄기 CSS를 그대로 쓰고, `panels.js`는 `.quick-btn[data-panel]`만 다루므로 메모를 건드리지 않는다(바깥 클릭 · Esc로 닫히지 않음).
 - 여는 버튼 `#memo-open`(위젯 버튼과 같은 `.quick-btn` 모양, `data-panel` 없음) = 모두 열기/모두 닫기, 마우스를 올리면(`.memo-btns:hover` · `:focus-within`) 오른쪽에 `#memo-add`(+) = 한 장 추가(제한 없음). 검색창 → 메모 → 즐겨찾기 사이는 위젯 버튼 → 검색창과 같은 `--stack-gap`(34px).

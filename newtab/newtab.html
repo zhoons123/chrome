@@ -308,6 +308,20 @@
     </footer>
   </article>
 
+  <!-- 타이머 (prd.md F19, newtab/timer-view.js) — 시 · 분 · 초 · 더하기 버튼 · 시작/일시정지/초기화 -->
+  <article class="panel widget widget-timer" id="panel-timer" aria-label="타이머" tabindex="-1" inert>
+    <header class="widget-head">
+      <h2>타이머</h2>
+      <button class="pin-btn" type="button" aria-pressed="false" aria-label="패널 위치 고정">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+          <path class="pin-head" d="M8.5 3.5h7M10 3.5v5.2L7 12.5h10l-3-3.8V3.5"/>
+          <path d="M12 12.5v8"/>
+        </svg>
+      </button>
+    </header>
+    <div class="widget-body" id="timer-body"></div>
+  </article>
+
   <main class="page">
     <header class="hero">
       <!-- 날짜·시계는 넣지 않는다 (사용자 결정, 2026-12-05) -->
@@ -421,6 +435,15 @@
             <ul class="restore-list" id="restore-list"></ul>
           </div>
         </div>
+        <!-- 타이머 (prd.md F19): 탭 복원과 메모 사이, 누르면 다른 위젯처럼 패널이 열린다. 아이콘은 스톱워치 -->
+        <button class="quick-btn" type="button" data-panel="panel-timer" aria-controls="panel-timer" aria-expanded="false">
+          <span class="quick-icon">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+            <circle cx="12" cy="13.5" r="7.5"/><path d="M12 13.5V9.5M9.5 2.5h5M12 2.5V6M18 6.5l1.5 1.5"/>
+          </svg>
+          </span>
+          <span class="quick-label">타이머</span>
+        </button>
         <div class="memo-btns">
           <!-- 위젯 버튼(원정대 숙제 등)과 같은 카드 모양 (사용자 결정, 2026-12-07) — data-panel이 없어 panels.js는 건드리지 않는다 -->
           <button class="quick-btn memo-open" id="memo-open" type="button" aria-expanded="false">

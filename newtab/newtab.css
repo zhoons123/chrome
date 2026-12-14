@@ -4863,3 +4863,86 @@ html.orbit-mode .tour-keys { transform-origin: 0 0; padding: 18px 26px; border-r
   .onboarding, .tour-block, .tour-dim, .tour-rings, .tour-cursor { transition: none; }
   .tour-ring, .tour-ripple.go { animation: none; }
 }
+
+/* ───────── 타이머 (prd.md F19, newtab/timer-view.js) — 색은 모두 테마 변수라 테마마다 저절로 맞는다 ───────── */
+.panel.widget-timer { width: min(320px, calc(100vw - 36px)); }
+.tm-clock { display: flex; justify-content: center; align-items: center; gap: 6px; }
+.tm-unit { display: grid; justify-items: center; gap: 4px; width: 76px; }
+.tm-input {
+  width: 100%;
+  padding: 4px 0;
+  border: 2px solid var(--edge-line);
+  border-radius: 12px;
+  background: var(--card);
+  color: var(--gold-ink);
+  font-family: var(--font-title);
+  font-size: 36px;
+  font-weight: 800;
+  line-height: 1.2;
+  text-align: center;
+  font-variant-numeric: tabular-nums;
+}
+.panel .tm-input { cursor: text; }
+.tm-input:focus { outline: none; border-color: var(--accent); box-shadow: 0 0 0 3px var(--accent-soft); }
+.panel .tm-input:read-only { cursor: default; border-color: transparent; background: transparent; box-shadow: none; }
+/* 콜론은 숫자 칸 높이에 — 위 화살표와 아래 화살표 · 이름표 높이 차이만큼 올린다 */
+.tm-colon { margin-top: -22px; font-family: var(--font-title); font-size: 30px; font-weight: 800; color: var(--text-faint); }
+.tm-step {
+  display: grid;
+  place-items: center;
+  width: 100%;
+  height: 26px;
+  padding: 0;
+  border: 0;
+  border-radius: 8px;
+  background: transparent;
+  color: var(--accent);
+  touch-action: none; /* 길게 누르는 동안 스크롤 · 확대로 끊기지 않게 */
+  user-select: none;
+}
+.tm-step::before { content: ""; width: 14px; height: 9px; background: currentColor; clip-path: polygon(50% 0, 100% 100%, 0 100%); }
+.tm-step.down::before { clip-path: polygon(0 0, 100% 0, 50% 100%); }
+.tm-step:hover:not(:disabled) { background: var(--accent-soft); }
+.tm-step:active:not(:disabled) { box-shadow: 0 0 12px var(--gold-glow); }
+.tm-step:focus-visible { outline: 2px solid var(--accent); outline-offset: 1px; }
+.tm-step:disabled { visibility: hidden; } /* 도는 동안은 자리만 남긴다 — 패널 크기가 바뀌지 않게 */
+.tm-unit-label { font-size: 12px; font-weight: 600; color: var(--text-sub); }
+.tm-bar { height: 4px; margin: 12px 0; border-radius: 2px; background: var(--accent-soft); overflow: hidden; }
+.tm-bar i { display: block; width: 0; height: 100%; background: var(--accent); }
+.tm-presets { display: grid; grid-template-columns: repeat(3, 1fr); gap: 6px; }
+.tm-actions { display: grid; grid-template-columns: 2fr 1fr; gap: 6px; margin-top: 10px; }
+.tm-actions .mk-btn { height: 36px; font-size: 14px; }
+.panel.widget-timer .mk-btn:disabled { opacity: 0.45; cursor: default; }
+.tm-note { margin: 10px 0 0; text-align: center; font-size: 12px; color: var(--text-sub); }
+
+/* 끝났을 때 새 탭 위쪽 알림창 — 웹페이지 배너(content/banner.js)와 같은 모양, 색은 지금 테마 */
+.timer-alert {
+  position: fixed;
+  inset: 16px auto auto 50%;
+  translate: -50% 0;
+  z-index: 1000;
+  display: flex;
+  align-items: center;
+  gap: 14px;
+  width: max-content;
+  max-width: min(560px, calc(100vw - 32px));
+  margin: 0;
+  padding: 12px 14px 12px 18px;
+  border: 2px solid transparent;
+  border-radius: 14px;
+  background:
+    linear-gradient(var(--panel-solid), var(--panel-solid)) padding-box,
+    linear-gradient(150deg, var(--edge-1), var(--edge-2) 55%, var(--edge-1)) border-box;
+  color: var(--text);
+  box-shadow: var(--shadow), 0 0 20px var(--gold-glow);
+  font-family: var(--font);
+  animation: timer-alert-in 0.45s cubic-bezier(0.2, 0.8, 0.2, 1);
+}
+.timer-alert-text { display: grid; gap: 2px; font-size: 13px; color: var(--text-sub); }
+.timer-alert-text strong { font-size: 15px; font-weight: 800; color: var(--title); }
+.timer-alert-time { font-size: 16px; font-weight: 800; color: var(--gold-ink); font-variant-numeric: tabular-nums; }
+.timer-alert-close { width: 26px; height: 26px; padding: 0; border: 0; border-radius: 8px; background: transparent; color: var(--text-sub); font-size: 15px; cursor: pointer; }
+.timer-alert-close:hover { background: var(--accent-soft); color: var(--accent); }
+.timer-alert-close:focus-visible { outline: 2px solid var(--accent); }
+@keyframes timer-alert-in { from { opacity: 0; transform: translateY(-140%); } }
+@media (prefers-reduced-motion: reduce) { .timer-alert { animation: none; } }

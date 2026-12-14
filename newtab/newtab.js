@@ -22,6 +22,7 @@ import { setupBackground } from './background.js';
 import { setupShortcuts, revealShortcuts } from './shortcuts-view.js';
 import { setupWeather } from './weather-view.js';
 import { setupMemo } from './memo.js';
+import { setupTimer } from './timer-view.js';
 import { setupRestore } from './restore-view.js';
 import { setupSkinPicker } from './skin-view.js';
 import { setupCloseAll } from './close-all.js';
@@ -632,6 +633,7 @@ function init() {
   renderPatch();
   setupWeather();
   setupMemo();
+  setupTimer();
   setupRestore();
   setupSkinPicker();
   setupCloseAll();

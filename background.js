@@ -1,4 +1,4 @@
-// 서비스 워커: 일정 알림 예약 · 바탕화면 알림 · 페이지 배너 · 주간 초기화 · 거래소 시세 · 경매장 관심 조건 30분 갱신 (prd.md F3, F4, F11, F17)
+// 서비스 워커: 일정 알림 예약 · 바탕화면 알림 · 페이지 배너 · 주간 초기화 · 거래소 시세 · 경매장 관심 조건 30분 갱신 · 타이머 종료 알림 (prd.md F3, F4, F11, F17, F19)
 
 import { KEYS, EVENT_TYPES, getSettings, getApiKey } from './lib/storage.js';
 import { loadCalendar, getCachedCalendar } from './lib/data.js';
@@ -7,11 +7,13 @@ import { ensureWeeklyReset } from './lib/checklist.js';
 import { isEntered } from './lib/daily-checks.js';
 import { refreshMarket, takeReachedTargets } from './lib/market.js';
 import { refreshAuction, takeReachedAuctionTargets } from './lib/auction.js';
+import { getTimer, saveTimer, finishTimer, doneMessage } from './lib/timer.js';
 import { getNextDailyReset, getNextWeeklyReset, formatHM } from './lib/time.js';
 
 const ALARM_DAILY = 'daily-refresh';
 const ALARM_WEEKLY = 'weekly-reset';
 const ALARM_MARKET = 'market-refresh'; // 거래소 관심 품목 시세 · 경매장 관심 조건 · 목표가 확인 (30분마다)
+const ALARM_TIMER = 'timer-end'; // 타이머가 끝나는 시각 (prd.md F19)
 const EVENT_PREFIX = 'event|'; // event|<종류>|<시작 ISO>
 
 /* ───────── 고정 알람: 매일 06:00 일정 갱신 · 매주 수요일 06:00 초기화 ───────── */
@@ -69,6 +71,10 @@ chrome.alarms.onAlarm.addListener(async (alarm) => {
   }
   if (alarm.name === ALARM_MARKET) {
     await refreshMarketAndNotify();
+    return;
+  }
+  if (alarm.name === ALARM_TIMER) {
+    await checkTimer();
     return;
   }
   if (alarm.name.startsWith(EVENT_PREFIX)) {
@@ -173,6 +179,46 @@ async function notifyMarketTargets() {
   }
 }
 
+/* ───────── 타이머 (prd.md F19) ───────── */
+const SHORT_TIMER_MS = 25 * 1000; // 크롬 알람은 30초보다 짧게 못 맞춘다 — 그보다 짧으면 서비스 워커가 깨어 있는 동안 직접 잰다
+let shortTimer = null;
+let timerCheck = Promise.resolve();
+
+/** 저장된 타이머에 맞춰 알람을 다시 건다 (시작 · 일시정지 · 더하기 · 초기화 때마다) */
+async function syncTimerAlarm() {
+  clearTimeout(shortTimer);
+  await chrome.alarms.clear(ALARM_TIMER);
+  const timer = await getTimer();
+  if (timer.status !== 'running') return;
+  await chrome.alarms.create(ALARM_TIMER, { when: timer.endAt });
+  const left = timer.endAt - Date.now();
+  if (left <= SHORT_TIMER_MS) shortTimer = setTimeout(checkTimer, Math.max(0, left));
+}
+
+/** 끝났으면 알림 한 번 — 알람 · 짧은 타이머 · 새 탭이 거의 동시에 물어봐도 차례로 처리해 두 번 알리지 않는다 */
+function checkTimer() {
+  timerCheck = timerCheck.then(announceTimer).catch((err) => console.warn('[ARKive] 타이머 알림 실패:', err.message));
+  return timerCheck;
+}
+
+async function announceTimer() {
+  const done = finishTimer(await getTimer());
+  if (!done) return;
+  await saveTimer(done); // 열려 있는 새 탭은 이 저장을 보고 화면 위쪽 알림창을 띄운다 (newtab/timer-view.js)
+  const key = `timer|${done.doneAt}`;
+  const title = '⏰ 타이머 종료';
+  const message = doneMessage(done);
+  await chrome.notifications.create(key, {
+    type: 'basic',
+    iconUrl: chrome.runtime.getURL('icons/icon128.png'),
+    title,
+    message,
+    priority: 1,
+  });
+  const settings = await getSettings();
+  if (settings.pageBanner) await showPageBanner({ kind: 'timer', key, title, message, side: formatHM(new Date(done.doneAt)) });
+}
+
 /** 각 창에서 보고 있는 탭에 배너를 띄운다 (content/banner.js) */
 async function showPageBanner(payload) {
   const tabs = await chrome.tabs.query({ active: true });
@@ -184,6 +230,7 @@ async function showPageBanner(payload) {
 
 /* ───────── 시작 · 설치 · 설정 변경 ───────── */
 async function bootstrap() {
+  await syncTimerAlarm(); // 네트워크를 기다리는 일정 갱신보다 먼저
   await ensureWeeklyReset();
   await setupFixedAlarms();
   await scheduleEventAlarms();
@@ -200,6 +247,7 @@ chrome.runtime.onStartup.addListener(bootstrap);
 chrome.storage.onChanged.addListener((changes, area) => {
   if (area !== 'local') return;
   if (changes[KEYS.SETTINGS] || changes[KEYS.API_KEY]) scheduleEventAlarms();
+  if (changes[KEYS.TIMER]) syncTimerAlarm();
 });
 
 /* 팝업의 "테스트 알림" 버튼용 */
@@ -216,6 +264,11 @@ chrome.runtime.onMessage.addListener((msg, _sender, sendResponse) => {
   }
   if (msg?.type === 'loa-auction-targets') {
     notifyAuctionTargets().then(() => sendResponse({ ok: true }));
+    return true;
+  }
+  // 새 탭에서 타이머가 0이 된 순간 — 정말 끝났는지는 저장된 값으로 다시 확인한다
+  if (msg?.type === 'loa-timer-check') {
+    checkTimer().then(() => sendResponse({ ok: true }));
     return true;
   }
   if (msg?.type === 'loa-reschedule') {
