@@ -250,10 +250,10 @@ button { font: inherit; color: inherit; }
 .quick-btn {
   display: flex;
   align-items: center;
-  gap: 9px;
-  padding: 7px 16px 7px 8px;
+  gap: 7px;
+  padding: 5px 13px 5px 6px; /* 전체 높이 50 → 40px (사용자 결정, 2026-12-14) */
   border: 2px solid transparent;
-  border-radius: 14px;
+  border-radius: 12px;
   background:
     linear-gradient(var(--btn-bg), var(--btn-bg)) padding-box,
     linear-gradient(150deg, var(--edge-1), var(--edge-2) 55%, var(--edge-1)) border-box;
@@ -264,8 +264,8 @@ button { font: inherit; color: inherit; }
 }
 /* 카드 안 아이콘: 가는 금선 동그라미 */
 .quick-icon {
-  width: 32px;
-  height: 32px;
+  width: 26px;
+  height: 26px;
   display: grid;
   place-items: center;
   flex: none;
@@ -274,10 +274,10 @@ button { font: inherit; color: inherit; }
   color: var(--text-sub);
   transition: color 0.2s;
 }
-.quick-icon svg { width: 18px; height: 18px; }
+.quick-icon svg { width: 15px; height: 15px; }
 .quick-label {
   font-family: var(--font-title);
-  font-size: 14px;
+  font-size: 13px;
   font-weight: 700;
   letter-spacing: 0.02em;
   white-space: nowrap;
@@ -519,8 +519,8 @@ button { font: inherit; color: inherit; }
   position: absolute;
   top: 50%;
   left: calc(100% + 10px);
-  width: 34px;
-  height: 34px;
+  width: 28px;
+  height: 28px;
   display: grid;
   place-items: center;
   padding: 0;
@@ -540,7 +540,7 @@ button { font: inherit; color: inherit; }
 }
 /* 메모 버튼과 + 사이 틈도 마우스가 머무는 자리로 */
 .memo-add::before { content: ""; position: absolute; inset: -4px -4px -4px -16px; }
-.memo-add svg { width: 18px; height: 18px; }
+.memo-add svg { width: 15px; height: 15px; }
 .memo-btns:hover .memo-add, .memo-btns:focus-within .memo-add {
   opacity: 1;
   visibility: visible;
