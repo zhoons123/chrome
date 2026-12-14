@@ -1,7 +1,7 @@
 // 가운데 위젯 버튼(.quick) → 오른쪽 위에 패널 열기/닫기 + 헤더(제목 줄)를 잡고 끌어서 옮기기 + 압핀으로 위치 고정 (prd.md 4장)
 //
 // - 고정 안 한 패널: 한 번에 하나만 열린다. 같은 버튼 · 바깥 클릭 · Esc로 닫힘. 닫으면 다음엔 기본 위치에서 열림
-// - 압핀으로 고정한 패널: 새 탭을 열 때마다 고정한 위치에 열려 있다.
+// - 압핀으로 고정한 패널: 새 탭을 열 때마다 고정한 위치에 열려 있다 (직접 닫은 것은 다시 열 때까지 닫힌 채).
 //   다른 버튼 · 바깥 클릭 · Esc로 닫히지 않고, 자기 버튼을 다시 눌렀을 때만 닫힌다
 // - 고정 위치는 chrome.storage.local에 { 패널 id: { left, top } }로 저장
 
@@ -76,6 +76,12 @@ export async function setupPanels() {
       e.stopPropagation();
       const id = btn.dataset.panel;
       if (open.has(id)) {
+        // 고정한 패널도 직접 닫았으면 새 탭에서 다시 뜨지 않게 — 자리는 기억한다 (사용자 결정, 2026-12-14)
+        // 처음 안내(tour.js)의 시연 클릭은 저장하지 않는다
+        if (isPinned(id) && !document.documentElement.classList.contains('tour')) {
+          pins[id] = { ...pins[id], closed: true };
+          savePins();
+        }
         hide(id);
         return;
       }
@@ -174,10 +180,19 @@ export async function setupPanels() {
     if (changed) savePins();
   });
 
+  // 위젯 커스터마이징(launcher-view.js)에서 버튼을 뺀 위젯: 모두 닫기와 같은 규칙으로 그 패널만 닫는다
+  document.addEventListener('loa-close-panel', (e) => {
+    const id = e.detail;
+    if (!ids.includes(id)) return;
+    if (isPinned(id)) { pins[id] = { ...pins[id], closed: true }; savePins(); }
+    if (open.has(id)) hide(id);
+  });
+
   // 다시 열기 (close-all.js): 닫기 전 패널을 같은 자리에 — 고정 패널은 show()가 닫힌 표시를 풀고 고정 자리에 연다
   document.addEventListener('loa-reopen-all', (e) => {
     for (const { id, left, top } of e.detail?.panels || []) {
-      if (!ids.includes(id)) continue;
+      // 그사이 위젯 커스터마이징에서 버튼을 뺀 패널은 닫을 곳이 없으므로 열지 않는다
+      if (!ids.includes(id) || buttonOf(id).hasAttribute('data-unused')) continue;
       show(id, { focus: false });
       if (!isPinned(id)) place($(id), left, top); // 고정 안 한 패널도 옮겨 두었던 자리 그대로
     }

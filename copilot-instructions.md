@@ -102,6 +102,7 @@
 
 ## 모두 닫기 (prd.md 4장)
 - `newtab/close-all.js`의 `setupCloseAll()`. 버튼 `#close-all`(`.dock-btn`, 설정 왼쪽, 이름표 "모두 닫기")을 누르면 `document`에 `loa-close-all` 이벤트만 보낸다 — 닫기는 각 모듈이 듣고 자기 규칙대로: `panels.js`(열린 패널 모두 `hide()`, 고정이면 `pins[id].closed = true`) · `memo.js`(열린 메모 모두 `hide()`, 고정이면 `pin.closed`) · `weather-view.js`(`setWeatherHidden(true)`). 끌어서 끄기(6시 X)와 같은 규칙. 떠 있는 카드가 없으면 버튼에 `aria-disabled` — `.panel.open`(메모 카드 포함) · `#weather:not(.off)`를 `MutationObserver`로 지켜봄 (사용자 결정, 2026-12-10).
+- 고정한 패널 · 메모를 자기 버튼으로 닫아도 같은 규칙(`closed: true` — 새 탭에서 닫힌 채, 다시 열면 풀림, 사용자 결정 2026-12-14). 처음 안내(`.tour`)의 시연 클릭은 저장하지 않는다.
 - 다시 열기: 닫기 전 `snapshot()`(패널 · 메모의 id와 `offsetLeft/Top` — 등장 transform을 빼고 잼, z-index 순서 · 날씨 켜짐)을 이 탭 메모리에만 두고 버튼은 `data-mode="reopen"`(이름 "다시 열기", 아이콘 `.ca-icon-reopen` — 카드 + 되돌리는 화살표). 한 번 더 누르면 `loa-reopen-all`(detail = 그 기억) → 패널 `show()` + 고정 안 한 패널은 `place()` · 메모 `show()` + `clampPosition()` · 날씨 `setWeatherHidden(false)`. 그사이 카드를 직접 열면 기억을 지우고 "모두 닫기"로. SVG 아이콘은 `.hidden` 속성이 없어 `toggleAttribute('hidden')`로 바꾼다.
 
 ## 구글 바로가기 (prd.md F16)
@@ -112,10 +113,12 @@
 ## 탭 복원 (prd.md F13)
 - `newtab/restore-view.js`의 `setupRestore()`. 버튼 `#restore-open`(`.quick-btn.restore-open`, `.restore-wrap` 안 — 날씨와 메모 사이, 사용자 결정 2026-12-08)은 `aria-expanded`로 위젯 버튼과 같은 켜짐 효과, 팝오버 `#restore-pop` · 목록 `#restore-list`. `chrome.sessions.getRecentlyClosed()`에서 이 새 탭 자신(`chrome.runtime.getURL('')` · chrome://newtab)을 빼고 최근 5개(`MAX_ITEMS`), 누르면 `chrome.sessions.restore(sessionId)`. 바깥 클릭 · Esc로 닫힘, 키보드로 열 때만 첫 항목에 포커스. 저장하는 값 없음. 아이콘은 `faviconUrl()`(lib/shortcuts.js), 제목 · 주소는 textContent.
 
-## 타이머 (prd.md F19)
-- 상태 계산은 `lib/timer.js`만 (`KEYS.TIMER` — `status` idle · running · paused, `endAt`). 남은 시간을 매초 저장하지 않고 끝나는 시각만 저장한다.
-- 화면은 `newtab/timer-view.js`의 `setupTimer()` — 패널 `#panel-timer`(버튼 `data-panel`)이라 열기 · 끌기 · 압핀은 `panels.js`가 한다. 화살표는 `pointerdown`에서 한 칸 바꾸고 0.4초 뒤부터 되풀이, `click`은 키보드(`detail === 0`)만 처리해 두 번 바뀌지 않게. 색은 테마 변수만 쓴다(테마마다 따로 CSS를 두지 않음).
-- 종료 알림은 **서비스 워커만** 보낸다: 알람 `timer-end` · 25초 이하는 `setTimeout`(크롬 알람은 30초보다 짧게 못 맞춤) · 새 탭의 `loa-timer-check` 메시지 → `checkTimer()`가 차례로 처리해 한 번만. 배너는 `kind: 'timer'`. 새 탭은 저장된 `doneAt`이 바뀌면 `.timer-alert`(popover — 모달 위)를 띄운다.
+## 위젯 런처 · 커스터마이징 (prd.md F20)
+- `newtab/launcher-view.js`의 `setupLauncher()`. 버튼 `#widget-toggle`(숨기기/보이기) · `#widget-edit-open`(커스터마이징)은 `.search` 안 `.launcher` — 검색창 입력칸은 그만큼 `padding-right`. 창은 `#widget-edit`.
+- 위젯 버튼을 새로 만들면 `ITEMS`와 `DEFAULT`에도 더한다(없으면 고르기 · 순서에서 빠짐). 옮기는 단위는 `sel` — 탭 복원 · 메모는 감싼 상자(`.restore-wrap` · `.memo-btns`)째로.
+- 저장은 `KEYS.WIDGET_LAYOUT` `{ top, bottom, off }`(뺀 버튼도 순서는 남음) · `KEYS.WIDGET_BUTTONS_HIDDEN`. 화면은 뺀 버튼에 `data-unused`, 모두 숨김은 `<html class="widgets-off">` — 둘 다 CSS가 `:root:not(.tour)`에서만 숨겨 처음 안내에서는 모두 보인다.
+- 숨겨도 줄 높이(`min-height: 40px`)와 즐겨찾기 자리는 남긴다 — 날씨 카드 `placeHome()`이 `#quick` 자리를 재고, 세로 가운데 맞춤이라 자리가 없어지면 검색창이 움직인다.
+- 체크를 빼면 `loa-close-panel`(detail = 패널 id) → `panels.js`가 모두 닫기와 같은 규칙으로 닫는다.
 
 ## 메모 (prd.md F12)
 - `newtab/memo.js`의 `setupMemo()`. 메모는 여러 장 — `KEYS.MEMOS` = `[{ id, title, body, pin: { left, top, closed? } | null, size: { width, height } | null }]` 하나에 모두 저장(예전 한 장짜리 `KEYS.MEMO` · `MEMO_PIN` · `MEMO_SIZE`는 처음 열 때 첫 메모로 옮기고 지운다). 카드는 `makeCard()`가 `<article class="panel widget memo" data-memo-id>`로 만든다 — 패널 액자 · 끌어서 끄기 CSS를 그대로 쓰고, `panels.js`는 `.quick-btn[data-panel]`만 다루므로 메모를 건드리지 않는다(바깥 클릭 · Esc로 닫히지 않음).

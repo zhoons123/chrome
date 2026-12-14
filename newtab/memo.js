@@ -256,15 +256,13 @@ function toggleAll() {
     addMemo();
     return;
   }
-  const anyOpen = memos.some((m) => isOpen(cards.get(m.id).card));
-  for (const memo of memos) {
-    if (anyOpen) hide(memo);
-    else show(memo, { focus: false });
+  // 닫을 때는 모두 닫기와 같은 규칙 — 고정 메모도 새 탭에서 다시 뜨지 않게 (사용자 결정, 2026-12-14)
+  if (memos.some((m) => isOpen(cards.get(m.id).card))) {
+    closeAll();
+    return;
   }
-  if (!anyOpen) {
-    const last = memos[memos.length - 1];
-    show(last); // 마지막 메모를 맨 앞에, 커서도 거기에
-  }
+  for (const memo of memos) show(memo, { focus: false });
+  show(memos[memos.length - 1]); // 마지막 메모를 맨 앞에, 커서도 거기에
 }
 
 /** 모두 닫기 (close-all.js): 열린 메모를 다 닫는다 — 고정 메모는 끌어서 끈 것처럼 자리를 기억한 채 닫힌 상태로 */
