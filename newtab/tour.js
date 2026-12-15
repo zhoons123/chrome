@@ -6,6 +6,7 @@
 import { el, svgEl } from '../lib/dom.js';
 import { openGallery, closeGallery } from './gallery.js';
 import { revealShortcuts } from './shortcuts-view.js';
+import { previewWidgetEdit } from './launcher-view.js';
 
 const $ = (id) => document.getElementById(id);
 const q = (sel, root = document) => root.querySelector(sel);
@@ -396,6 +397,90 @@ const PLAYS = {
       tempAttr($('weather-toggle'), 'aria-pressed', 'false');
     }
     c.spot(closeAll);
+  },
+
+  /** 위젯 버튼 고르기: 런처로 버튼 줄을 숨겼다 꺼내고 → 커스터마이징 창에서 버튼 하나를 뺐다 넣고 → 손잡이로 다른 줄에 옮김 (모양만 — 저장 안 함) */
+  async customize(c) {
+    ensureRevealed();
+    const toggle = $('widget-toggle');
+    const rows = [$('quick'), $('shortcuts')];
+    // 진짜 숨기기는 저장되고 .tour에서는 그 CSS가 꺼져 있어서, 같은 모양(검색창 쪽으로 모이며 사라짐)을 직접 그린다
+    const gone = (i) => ({ opacity: 0, translate: `0 ${i ? -26 : 26}px`, scale: '0.94' });
+    const here = { opacity: 1, translate: '0 0', scale: '1' };
+    const faded = { opacity: 0.12, translate: '0 0', scale: '0.9' };
+    // 줄 전체가 아니라 버튼만 밝힌다 (줄은 화면 너비만큼 넓어서 띠처럼 보임)
+    const btns = () => [...rows[0].children, ...q('.below-search-row').children, $('orbit-open')].filter((n) => n.offsetWidth);
+
+    // ① 런처: 버튼 줄 숨기기 → 다시 꺼내기
+    c.spot([$('search'), ...btns()]);
+    await c.wait(400);
+    await c.moveTo(toggle, 900);
+    await c.press(toggle);
+    tempAttr(toggle, 'aria-pressed', 'false');
+    await Promise.all(rows.map((r, i) => c.anim(r, [here, gone(i)], { duration: 450 })));
+    c.spot($('search'));
+    await c.wait(1000);
+    await c.press(toggle);
+    tempAttr(toggle, 'aria-pressed', 'true');
+    c.spot([$('search'), ...btns()]);
+    await Promise.all(rows.map((r, i) => c.anim(r, [gone(i), here], { duration: 450 })));
+    await c.wait(500);
+
+    // ② 커스터마이징 창 열기
+    const editBtn = $('widget-edit-open');
+    await c.moveTo(editBtn, 700);
+    await c.press(editBtn);
+    const ui = previewWidgetEdit();
+    if (!ui) return;
+    undo.push(() => ui.close());
+    keepFocus();
+    await c.wait(350);
+    c.spot([ui.pop, ...btns()]);
+    await c.wait(500);
+
+    // ③ 체크를 빼면 그 버튼이 흐려지고(실제로는 사라짐), 다시 체크하면 돌아온다
+    const used = (list) => [...list.children].filter((n) => !n.classList.contains('off'));
+    const pick = used(ui.lists.top).at(-1);
+    if (pick) {
+      const box = q('.we-check', pick);
+      const btn = ui.nodes[pick.dataset.id];
+      await c.moveTo(box, 800);
+      await c.press(box);
+      box.checked = false;
+      pick.classList.add('off');
+      undo.push(() => { box.checked = true; pick.classList.remove('off'); });
+      await c.anim(btn, [here, faded], { duration: 400 });
+      await c.wait(900);
+      await c.press(box);
+      box.checked = true;
+      pick.classList.remove('off');
+      await c.anim(btn, [faded, here], { duration: 400 });
+      await c.wait(500);
+    }
+
+    // ④ 손잡이를 끌어 아래 줄 첫 버튼을 위 줄 끝으로 — 실제 버튼도 따라 옮긴다 (장이 바뀌면 제자리로)
+    const mover = used(ui.lists.bottom)[0];
+    if (!mover) return;
+    const grip = q('.we-grip', mover);
+    const node = ui.nodes[mover.dataset.id];
+    const home = { parent: node.parentElement, next: node.nextSibling };
+    await c.moveTo(grip, 800);
+    await c.press(grip);
+    const from = mover.getBoundingClientRect();
+    const topBox = ui.lists.top.getBoundingClientRect();
+    const last = ui.lists.top.lastElementChild?.getBoundingClientRect();
+    const dx = topBox.left + 6 - from.left;
+    const dy = (last ? last.bottom + 6 : topBox.top + 6) - from.top;
+    const g = center(grip);
+    await Promise.all([
+      c.anim(mover, [{ translate: '0 0' }, { translate: `${dx}px ${dy}px` }], { duration: 1100 }),
+      c.move(g.x + dx, g.y + dy, 1100),
+    ]);
+    mover.getAnimations().forEach((a) => a.cancel());
+    ui.lists.top.append(mover);
+    ui.rows.top.append(node);
+    undo.push(() => home.parent.insertBefore(node, home.next));
+    c.spot([ui.pop, ...btns()]);
   },
 
   /** 꾸미기: 메모 버튼 → 가짜 메모에 글이 써지고 → 스티커 창에서 스티커를 끌어 화면에 붙이고 → 누르면 표정이 바뀌고 → 그 메모 안에 쏙 (저장 안 함) */

@@ -21,6 +21,13 @@ const ITEMS = {
 const DEFAULT = { top: ['roster', 'schedule', 'market', 'auction'], bottom: ['patch', 'weather', 'restore', 'memo'], off: [] };
 const ROWS = ['top', 'bottom'];
 
+let preview = null; // 처음 안내 시연용 — setupLauncher가 채운다
+
+/** 처음 안내(tour.js) 시연용: 저장하지 않고 커스터마이징 창만 연다 — 닫기는 돌려준 close() */
+export function previewWidgetEdit() {
+  return preview?.() || null;
+}
+
 export async function setupLauncher() {
   const nodes = Object.fromEntries(Object.entries(ITEMS).map(([id, item]) => [id, document.querySelector(item.sel)]));
   const rows = { top: $('quick'), bottom: document.querySelector('.below-search-row') };
@@ -187,6 +194,14 @@ export async function setupLauncher() {
   const closeEdit = () => {
     pop.hidden = true;
     editBtn.setAttribute('aria-expanded', 'false');
+  };
+
+  preview = () => {
+    draw();
+    pop.hidden = false;
+    place();
+    editBtn.setAttribute('aria-expanded', 'true');
+    return { pop, lists, rows, nodes, close: closeEdit };
   };
 
   toggle.addEventListener('click', () => { closeEdit(); setShown(!shown); });
