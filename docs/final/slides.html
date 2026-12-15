@@ -80,9 +80,11 @@
   .col h3 i { font-style: normal; width: 32px; height: 32px; border-radius: 50%; display: grid; place-items: center; color: #fff; font-size: 17px; }
   .col.good h3 i { background: var(--ok); }
   .col.hard h3 i { background: #B9772E; }
-  .col .card { margin-bottom: 16px; padding: 22px 24px; }
+  .col .card { margin-bottom: 14px; padding: 18px 24px; }
   .col.good .card { border-color: #9FD4B8; }
   .col.hard .card { border-color: #E2C08F; }
+  .col p.fix { margin-top: 8px; padding: 7px 12px; border-radius: 8px; background: #F6EEDF; font-size: 14.5px; line-height: 1.5; color: #5A4220; }
+  .col p.fix em { font-style: normal; font-weight: 800; color: #B9772E; margin-right: 8px; }
   .col b { display: block; font-size: 21px; font-weight: 800; margin-bottom: 6px; }
   .col p { font-size: 17px; line-height: 1.55; color: #34425A; }
 
@@ -190,7 +192,7 @@
     <div class="col hard">
       <h3><i>!</i>어려웠던 점</h3>
       <div class="card"><b>주제 정하기</b><p>프로젝트를 할 때마다 느끼지만, 주제를 정하는 것이 제일 어려웠다</p></div>
-      <div class="card"><b>0원으로 나온 거래소 시세</b><p>잘 되던 중에 각인서 가격이 0원으로 나와 브레이크가 걸렸고, 여러 번 고쳐야 했다</p></div>
+      <div class="card"><b>0원으로 나온 거래소 시세</b><p>잘 되던 중에 각인서 가격이 0원으로 나와 브레이크가 걸렸고, 여러 번 고쳐야 했다</p><p class="fix"><em>해결</em>실제 응답을 열어 보니 각인서는 시세 기록이 2묶음으로 오고 앞 묶음은 늘 0원 → 0원인 날은 빼고, 값이 있는 날이 가장 많은 묶음을 쓰게 고침</p></div>
       <div class="card"><b>사용자 입장에서의 고민</b><p>배포를 생각하니 '정말 필요한 기능일까?', '너무 많이 넣었나?' 하는 고민이 계속됐다</p></div>
     </div>
   </div>
