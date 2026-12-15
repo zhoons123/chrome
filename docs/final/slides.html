@@ -1,0 +1,210 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<title>ARKive — 최종발표</title>
+<!-- 최종발표(2026-12-16) 자료. 중간발표(docs/midterm/slides.html)와 같은 모양. 크롬으로 PDF 인쇄: 한 장 = 1280×720 -->
+<link rel="stylesheet" href="../../fonts/fonts.css">
+<style>
+  @page { size: 1280px 720px; margin: 0; }
+  :root {
+    --navy: #1C2A40; --royal: #2A4B7C; --slate: #5F6F84; --line: #C9D0DA;
+    --paper: #F4F5F7; --card: #FFFFFF; --gold: #D7C08F; --ok: #1F9D63;
+    --font: "Manrope", "Wanted Sans Variable", "Malgun Gothic", sans-serif;
+  }
+  * { box-sizing: border-box; }
+  html, body { margin: 0; padding: 0; }
+  body { word-break: keep-all; font: 500 20px/1.5 var(--font); color: var(--navy); -webkit-print-color-adjust: exact; print-color-adjust: exact; }
+  .slide {
+    position: relative; width: 1280px; height: 720px; overflow: hidden;
+    padding: 56px 72px 60px; background: var(--paper);
+    page-break-after: always; break-after: page;
+  }
+  .slide:last-child { page-break-after: auto; break-after: auto; }
+  .slide::before { content: ""; position: absolute; inset: 18px; border: 1.5px solid var(--royal); border-radius: 18px; opacity: .35; pointer-events: none; }
+  .num { position: absolute; right: 48px; bottom: 30px; font-size: 15px; color: var(--slate); font-weight: 700; }
+  .brand { position: absolute; left: 48px; bottom: 28px; display: flex; align-items: center; gap: 8px; font-size: 15px; color: var(--slate); font-weight: 700; }
+  .brand img { width: 22px; height: 22px; border-radius: 5px; }
+  .eyebrow { margin: 0 0 4px; font-size: 16px; font-weight: 800; letter-spacing: .12em; color: var(--royal); }
+  h2 { margin: 0 0 22px; font-size: 38px; font-weight: 900; line-height: 1.25; }
+  h2 small { font-size: 20px; font-weight: 700; color: var(--slate); margin-left: 10px; }
+  h3 { margin: 0 0 6px; font-size: 20px; font-weight: 800; }
+  p { margin: 0; }
+  .grid { display: grid; gap: 14px; }
+  .card { background: var(--card); border: 2px solid var(--royal); border-radius: 14px; padding: 14px 18px; }
+  .card.soft { border-color: var(--line); }
+  .tag { display: inline-block; padding: 1px 9px; border-radius: 999px; font-size: 12.5px; font-weight: 800; background: #DDF2E7; color: var(--ok); vertical-align: 2px; margin-left: 6px; }
+  .tag.gone { background: #F6E1E1; color: #B23B3B; }
+
+  /* 1. 표지 */
+  .cover { padding: 0; color: #fff; background: #0F1014 url("../../images/kadarum.webp") center / cover; }
+  .cover::before { inset: 0; border: 0; border-radius: 0; opacity: 1; background: linear-gradient(90deg, rgba(10,14,24,.9) 0%, rgba(10,14,24,.62) 55%, rgba(10,14,24,.12)); }
+  .cover-in { position: relative; height: 100%; padding: 0 96px; display: flex; flex-direction: column; justify-content: center; }
+  .cover img { width: 112px; height: 112px; margin-bottom: 24px; border-radius: 24px; box-shadow: 0 10px 40px rgba(0,0,0,.5); }
+  .cover h1 { margin: 0 0 10px; font-size: 76px; font-weight: 900; letter-spacing: .02em; }
+  .cover .lead { font-size: 26px; font-weight: 700; color: #EEE8DB; }
+  .cover .agenda { margin-top: 34px; display: flex; gap: 10px; }
+  .cover .agenda span { padding: 6px 16px; border: 1.5px solid rgba(215,192,143,.7); border-radius: 999px; font-size: 17px; font-weight: 700; color: #EEE8DB; background: rgba(15,16,20,.45); }
+  .cover .meta { margin-top: 26px; font-size: 18px; color: var(--gold); font-weight: 700; }
+
+  /* 2. 추가 기능 */
+  .feats { grid-template-columns: repeat(3, 1fr); gap: 12px; }
+  .feat { padding: 12px 16px 13px; }
+  .feat h3 { font-size: 18.5px; margin-bottom: 4px; }
+  .feat .id { color: var(--royal); font-size: 13px; font-weight: 800; margin-left: 6px; }
+  .feat p { font-size: 14.5px; line-height: 1.5; color: #34425A; }
+  .also { margin-top: 12px; display: grid; grid-template-columns: repeat(4, 1fr); gap: 12px; }
+  .also .card { padding: 9px 14px; border-color: var(--line); }
+  .also b { display: block; font-size: 15px; font-weight: 800; color: var(--royal); }
+  .also span { font-size: 13.5px; color: #34425A; }
+
+  /* 3. API */
+  .apis { grid-template-columns: 1.75fr 1fr; align-items: start; }
+  table { width: 100%; border-collapse: collapse; font-size: 14.5px; }
+  th, td { text-align: left; padding: 7px 10px; border-bottom: 1px solid var(--line); vertical-align: top; line-height: 1.4; }
+  th { font-size: 13.5px; color: var(--slate); font-weight: 800; border-bottom: 2px solid var(--royal); }
+  td:first-child { font-weight: 800; white-space: nowrap; }
+  td:last-child { white-space: nowrap; }
+  td small { display: block; font-size: 12px; color: var(--slate); font-weight: 700; }
+  code { font: 700 13px/1.5 Consolas, monospace; background: #E9ECF1; padding: 1px 5px; border-radius: 4px; }
+  .chrome h3 { font-size: 17px; color: var(--royal); margin-bottom: 8px; }
+  .chrome ul { list-style: none; margin: 0; padding: 0; }
+  .chrome li { font-size: 14px; padding: 5px 0; border-bottom: 1px dashed var(--line); }
+  .chrome li:last-child { border-bottom: 0; }
+  .chrome li b { font: 800 13.5px/1.4 Consolas, monospace; color: var(--navy); margin-right: 8px; }
+  .chrome + .chrome { margin-top: 12px; }
+
+  /* 4. 느낀 점 */
+  .thoughts { grid-template-columns: 1fr 1fr; gap: 26px; margin-top: 14px; }
+  .col h3 { font-size: 24px; display: flex; align-items: center; gap: 10px; margin-bottom: 12px; }
+  .col h3 i { font-style: normal; width: 32px; height: 32px; border-radius: 50%; display: grid; place-items: center; color: #fff; font-size: 17px; }
+  .col.good h3 i { background: var(--ok); }
+  .col.hard h3 i { background: #B9772E; }
+  .col .card { margin-bottom: 16px; padding: 22px 24px; }
+  .col.good .card { border-color: #9FD4B8; }
+  .col.hard .card { border-color: #E2C08F; }
+  .col b { display: block; font-size: 21px; font-weight: 800; margin-bottom: 6px; }
+  .col p { font-size: 17px; line-height: 1.55; color: #34425A; }
+
+  /* 5. Q&A */
+  .qna { padding: 0; color: #fff; background: #0F1014 url("../../images/rimlake.webp") center / cover; }
+  .qna::before { inset: 0; border: 0; border-radius: 0; opacity: 1; background: radial-gradient(ellipse at center, rgba(10,14,24,.62) 0%, rgba(10,14,24,.86) 70%); }
+  .qna-in { position: relative; height: 100%; display: flex; flex-direction: column; align-items: center; justify-content: center; text-align: center; }
+  .qna h1 { margin: 0; font-size: 150px; font-weight: 900; letter-spacing: .04em; line-height: 1; }
+  .qna .thanks { margin-top: 26px; font-size: 30px; font-weight: 800; color: var(--gold); }
+  .qna .meta { margin-top: 30px; display: flex; align-items: center; gap: 10px; font-size: 18px; font-weight: 700; color: #EEE8DB; }
+  .qna .meta img { width: 30px; height: 30px; border-radius: 7px; }
+</style>
+</head>
+<body>
+
+<!-- 1. 표지 -->
+<section class="slide cover">
+  <div class="cover-in">
+    <img src="../../icons/icon128.png" alt="">
+    <h1>ARKive</h1>
+    <p class="lead">로스트아크 유저를 위한 크롬 새 탭 대시보드</p>
+    <div class="agenda"><span>01 중간발표 이후 추가된 기능</span><span>02 사용한 API</span><span>03 개발하면서 느낀 점</span></div>
+    <p class="meta">최종발표 · 2026. 12. 16 &nbsp;|&nbsp; Chrome Extension (Manifest V3) · 크롬 웹 스토어 1.1.1</p>
+  </div>
+</section>
+
+<!-- 2. 추가 기능 -->
+<section class="slide">
+  <p class="eyebrow">01 · 중간발표 이후</p>
+  <h2>추가된 기능 <small>12/9 → 12/16 · "로아 새 탭" → "ARKive"</small></h2>
+  <div class="grid feats">
+    <div class="card feat"><h3>테마 8종 · 랜덤 테마<span class="id">F14</span></h3><p>기본(라이트/다크) · 영지방명록 액자 · 쿠르잔 · 레퀴엠 · 카단&amp;카멘 · 벨리오나르 · 카다룸 · 림레이크. 고른 테마 중 하나가 새 탭마다</p></div>
+    <div class="card feat"><h3>경매장 검색<span class="id">F17</span></h3><p>등급 · 품질 · 직업 · 상세 옵션으로 지금 매물 검색, 조건 저장 → 가장 싼 즉시 구매가 · 목표가 알림</p></div>
+    <div class="card feat"><h3>7일 날씨 모달<span class="id">F9</span></h3><p>날씨 위젯을 누르면 일주일 예보 — 최저 · 최고 · 일교차 · 강수확률 · 예상 강수량 · 미세먼지</p></div>
+    <div class="card feat"><h3>스티커<span class="id">F15</span></h3><p>캐릭터 스티커 18장 — 끌어 붙이고 크기 · 기울기 조절, 누르면 표정이 바뀌고 메모 안에 쏙</p></div>
+    <div class="card feat"><h3>메모 꾸미기<span class="id">F12</span></h3><p>글꼴 · 크기 · 색 · 굵게 같은 글자 서식, 이모지 창, 네 모서리로 크기 조절</p></div>
+    <div class="card feat"><h3>위젯 런처 · 커스터마이징<span class="id">F20</span></h3><p>검색창 안 버튼으로 위젯 버튼을 한 번에 숨기기, 쓸 버튼과 순서 · 줄을 직접 고르기</p></div>
+    <div class="card feat"><h3>처음 설치 안내 · 도움말<span class="id">F18</span></h3><p>실제 화면 위에서 가짜 커서가 눌러 보여 주는 10장 안내, ? 키로 단축키 도움말</p></div>
+    <div class="card feat"><h3>구글 바로가기<span class="id">F16</span></h3><p>크롬 기본 새 탭처럼 오른쪽 위 공유 · Google 앱(내 즐겨찾기) · 계정 버튼</p></div>
+    <div class="card feat"><h3>모두 닫기 ↔ 다시 열기</h3><p>떠 있는 패널 · 메모 · 날씨를 한 번에 닫고, 한 번 더 누르면 같은 자리에 다시</p></div>
+  </div>
+  <div class="also">
+    <div class="card"><b>크롬 웹 스토어 등록</b><span>1.0.0 → 1.1.0 → 1.1.1 업데이트</span></div>
+    <div class="card"><b>이름 · 아이콘 · 배경</b><span>ARKive 아이콘, 배경 사진 교체</span></div>
+    <div class="card"><b>가볍게</b><span>배경 13장 WebP — 42.8MB → 3.7MB</span></div>
+    <div class="card"><b>개인정보</b><span>방문 기록(topSites) 권한 삭제</span></div>
+  </div>
+  <div class="brand"><img src="../../icons/icon48.png" alt="">ARKive</div><div class="num">2</div>
+</section>
+
+<!-- 3. API -->
+<section class="slide">
+  <p class="eyebrow">02 · 사용한 API</p>
+  <h2>외부 API · 크롬 API <small><span class="tag">NEW</span> = 중간발표 이후 추가</small></h2>
+  <div class="grid apis">
+    <div class="card soft" style="padding: 8px 12px">
+      <table>
+        <tr><th>외부 API</th><th>엔드포인트</th><th>쓰는 곳</th></tr>
+        <tr><td>로스트아크 오픈 API<small>API 키 · 1분 100회</small></td><td><code>/characters/{name}/siblings</code> · <code>/armories/characters/{name}</code></td><td>원정대 · 캐릭터 상세</td></tr>
+        <tr><td></td><td><code>/gamecontents/calendar</code></td><td>오늘의 일정 · 알림</td></tr>
+        <tr><td></td><td><code>/markets/options · /markets/items</code></td><td>거래소 시세 · 그래프</td></tr>
+        <tr><td></td><td><code>/auctions/options · /auctions/items</code><span class="tag">NEW</span></td><td>경매장 검색 · 목표가</td></tr>
+        <tr><td>로아 밸패 사이트<small>이전 프로젝트 · Apps Script</small></td><td><code>?view=json</code></td><td>이번 주 밸패</td></tr>
+        <tr><td>Open-Meteo<small>키 없음</small></td><td><code>/v1/forecast</code> 7일 · 강수량<span class="tag">NEW</span> · <code>geocoding</code></td><td>날씨 · 배경 장면</td></tr>
+        <tr><td></td><td><code>air-quality-api</code><span class="tag">NEW</span></td><td>미세먼지</td></tr>
+        <tr><td>Google 추천 검색어</td><td><code>suggestqueries.google.com</code></td><td>검색창 자동 완성</td></tr>
+        <tr><td>Google 아이콘 서버</td><td><code>t3.gstatic.com/faviconV2</code><span class="tag">NEW</span></td><td>Google 앱 아이콘</td></tr>
+      </table>
+    </div>
+    <div>
+      <div class="card chrome">
+        <h3>크롬 내장 API</h3>
+        <ul>
+          <li><b>storage</b> 키 · 체크 · 메모 · 스티커 · 설정 · 캐시</li>
+          <li><b>alarms·notifications</b> 일정 · 목표가 알림, 주간 초기화</li>
+          <li><b>search·tabs</b> 기본 검색엔진 검색 · 새 탭 열기</li>
+          <li><b>bookmarks·favicon</b> 즐겨찾기 • 북마크 3D 카드</li>
+          <li><b>sessions</b> 최근 닫은 탭 복원</li>
+          <li><b>topSites</b><span class="tag gone">삭제</span> 개인정보 때문에</li>
+        </ul>
+      </div>
+      <div class="card chrome">
+        <h3>브라우저 조작</h3>
+        <ul>
+          <li><b>chrome_url_overrides</b> 새 탭 교체</li>
+          <li><b>content script</b> 웹페이지 위 일정 · 목표가 배너</li>
+        </ul>
+      </div>
+    </div>
+  </div>
+  <div class="brand"><img src="../../icons/icon48.png" alt="">ARKive</div><div class="num">3</div>
+</section>
+
+<!-- 4. 느낀 점 (프로젝트 회고.md) -->
+<section class="slide">
+  <p class="eyebrow">03 · 회고</p>
+  <h2>개발하면서 느낀 점</h2>
+  <div class="grid thoughts">
+    <div class="col good">
+      <h3><i>✓</i>좋았던 점</h3>
+      <div class="card"><b>내가 직접 쓸 프로그램</b><p>'내가 사용할 확장 프로그램'이라 주제를 정하자마자 진행 속도가 잘 나왔다</p></div>
+      <div class="card"><b>지인들의 테스트와 피드백</b><p>자신 있던 부분에 대한 칭찬과, 생각지도 못한 부분에 대한 피드백을 함께 받았다</p></div>
+      <div class="card"><b>이전 프로젝트와의 융합</b><p>묵혀 두기 아까웠던 밸패 사이트를 이번 프로젝트의 데이터로 다시 쓸 수 있었다</p></div>
+    </div>
+    <div class="col hard">
+      <h3><i>!</i>어려웠던 점</h3>
+      <div class="card"><b>주제 정하기</b><p>프로젝트를 할 때마다 느끼지만, 주제를 정하는 것이 제일 어려웠다</p></div>
+      <div class="card"><b>0원으로 나온 거래소 시세</b><p>잘 되던 중에 각인서 가격이 0원으로 나와 브레이크가 걸렸고, 여러 번 고쳐야 했다</p></div>
+      <div class="card"><b>사용자 입장에서의 고민</b><p>배포를 생각하니 '정말 필요한 기능일까?', '너무 많이 넣었나?' 하는 고민이 계속됐다</p></div>
+    </div>
+  </div>
+  <div class="brand"><img src="../../icons/icon48.png" alt="">ARKive</div><div class="num">4</div>
+</section>
+
+<!-- 5. Q&A -->
+<section class="slide qna">
+  <div class="qna-in">
+    <h1>Q&amp;A</h1>
+    <p class="thanks">감사합니다</p>
+    <p class="meta"><img src="../../icons/icon48.png" alt="">ARKive — 모험의 기록을 한 곳에</p>
+  </div>
+</section>
+
+</body>
+</html>
