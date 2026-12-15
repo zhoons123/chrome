@@ -1,6 +1,6 @@
 # 밸패 사이트에서 직업 페이지 바로 열기 (Apps Script 쪽 수정 안내)
 
-새 탭의 **이번 주 밸패 → 직업 상세 모달 → "밸패 사이트 열기 ↗"** 는 아래 주소로 연다 (prd.md F5).
+새 탭의 **밸패 안내 → 직업 상세 모달 → "밸패 사이트 열기 ↗"** 는 아래 주소로 연다 (prd.md F5).
 
 ```
 https://script.google.com/macros/s/AKfycbyPTystGY5NtJ3zf8iiDHmhRYHW5jdBD6gO-7SfiSuFvVt9eqp8BUP4PX63by6_b5Xf/exec?patch=13598&job=바드

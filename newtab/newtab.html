@@ -254,9 +254,9 @@
     <div class="widget-body" id="schedule-body"></div>
   </article>
 
-  <article class="panel widget widget-patch" id="panel-patch" aria-label="이번 주 밸패" tabindex="-1" inert>
+  <article class="panel widget widget-patch" id="panel-patch" aria-label="밸패 안내" tabindex="-1" inert>
     <header class="widget-head">
-      <h2>이번 주 밸패</h2>
+      <h2>밸패 안내</h2>
       <button class="pin-btn" type="button" aria-pressed="false" aria-label="패널 위치 고정">
         <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
           <path class="pin-head" d="M8.5 3.5h7M10 3.5v5.2L7 12.5h10l-3-3.8V3.5"/>
@@ -404,7 +404,7 @@
         <!-- 메모 버튼 + 마우스를 올리면 오른쪽에 나오는 + (메모 한 장 더, prd.md F12) -->
         <!-- 날씨 위젯 켜기/끄기 (prd.md F9, newtab/weather-view.js) — 맨 왼쪽(날씨 → 탭 복원 → 메모), 같은 카드 모양 (사용자 결정, 2026-12-07 · 순서 2026-12-08 — 예전엔 오른쪽 아래 온도계 버튼). 끄면 사선 -->
         <div class="below-search-row">
-        <!-- 이번 주 밸패: 공책에 글자를 쓰는 연필 — 검색창 밑 날씨 버튼 왼쪽 (사용자 결정, 2026-12-11) -->
+        <!-- 밸패 안내: 공책에 글자를 쓰는 연필 — 검색창 밑 날씨 버튼 왼쪽 (사용자 결정, 2026-12-11) -->
         <button class="quick-btn" type="button" data-panel="panel-patch" aria-controls="panel-patch" aria-expanded="false">
           <span class="quick-icon">
           <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
@@ -414,7 +414,7 @@
             <path d="M17.8 5.2l2.7 2.7"/>
           </svg>
           </span>
-          <span class="quick-label">이번 주 밸패</span>
+          <span class="quick-label">밸패 안내</span>
         </button>
         <button class="quick-btn wx-toggle" id="weather-toggle" type="button" aria-pressed="true" aria-label="날씨 위젯 보이기" title="날씨 끄기">
           <span class="quick-icon">
@@ -528,7 +528,7 @@
     <div class="cm-roster" id="cm-roster" role="region" aria-labelledby="cm-roster-title" hidden></div>
   </dialog>
 
-  <!-- 이번 주 밸패 — 직업 이름을 누르면 그 직업의 변경 내용 (prd.md F5, 캐릭터 상세 모달과 같은 액자) -->
+  <!-- 밸패 안내 — 직업 이름을 누르면 그 직업의 변경 내용 (prd.md F5, 캐릭터 상세 모달과 같은 액자) -->
   <!-- 날씨 — 위젯의 날짜 · 기온을 누르면 오늘 포함 7일 예보 (prd.md F9, newtab/weather-modal.js) -->
   <dialog class="char-modal weather-modal" id="weather-modal" aria-labelledby="weather-modal-title">
     <div class="char-modal-inner" id="weather-modal-inner">

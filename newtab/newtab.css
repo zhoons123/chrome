@@ -1716,7 +1716,7 @@ label.cm-daily:hover:not(.done) { box-shadow: inset 0 0 0 2px var(--accent); }
   .cm-roster-card:hover { transform: none; }
 }
 
-/* ───────── 이번 주 밸패 ───────── */
+/* ───────── 밸패 안내 ───────── */
 
 /* 날짜(제목)와 설명 줄 사이에도 직업 줄과 같은 가는 구분선 (사용자 결정, 2026-12-08) */
 .patch-title { margin: 0 0 6px; padding-bottom: 6px; border-bottom: 1px solid color-mix(in srgb, var(--edge-1) 55%, transparent); text-align: center; font-size: 15px; font-weight: 700; white-space: nowrap; }
@@ -1751,6 +1751,10 @@ label.cm-daily:hover:not(.done) { box-shadow: inset 0 0 0 2px var(--accent); }
 .panel.widget-schedule { width: fit-content; min-width: 300px; max-width: calc(100vw - 36px); }
 .panel.widget-patch { width: fit-content; max-width: calc(100vw - 36px); padding-left: 16px; padding-right: 16px; }
 .widget-patch .patch-none, .widget-patch .notice { contain: inline-size; }
+/* 제목 "밸패 안내"는 가운데, 압핀은 오른쪽 끝 — 제목이 압핀과 겹치지 않게 양쪽에 압핀 너비만큼 비워 카드가 조금 넓어짐 (사용자 결정, 2026-12-15) */
+.widget-patch .widget-head { justify-content: center; padding-inline: 40px; }
+article.panel.widget-patch .widget-head h2 { padding-left: 0; text-align: center; }
+.widget-patch .widget-head .pin-btn { position: absolute; top: 50%; right: 0; translate: 0 calc(-50% - 5.5px); }
 .widget-foot { display: flex; justify-content: center; margin-top: 14px; }
 
 /* ───────── 거래소 시세 (prd.md F11, newtab/market-view.js) ───────── */
@@ -2632,7 +2636,7 @@ html.orbit-mode { overflow: hidden; }
 :root[data-theme="light"] .orbit-folders .orbit-folder-name[aria-pressed="true"] { background: var(--btn-on); color: var(--panel-solid); }
 :root[data-theme="light"] .orbit-open-gem { background: var(--btn-on); } /* 즐겨찾기 화면 여는 버튼의 ◆ = 고른 위젯 버튼 바탕색 (사용자 결정, 2026-12-06) */
 
-/* ───────── 이번 주 밸패 — 직업 상세 모달 (prd.md F5, 초안) ─────────
+/* ───────── 밸패 안내 — 직업 상세 모달 (prd.md F5, 초안) ─────────
    액자 · 닫기 · 두 칸 틀은 캐릭터 상세 모달(.char-modal)을 그대로 쓰고, 안쪽 카드는 같은 2px 금테 카드 */
 /* 액자 안쪽: 안쪽 테두리선(outline-offset -9px · 1.5px) 안으로 들여 내용이 그 선 위로 올라오지 않게 잘라 낸다.
    안쪽 상자는 스크롤하지 않으므로 닫기 버튼은 제자리 (사용자 결정, 2026-12-07) */

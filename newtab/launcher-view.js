@@ -12,7 +12,7 @@ const ITEMS = {
   schedule: { name: '오늘의 일정', sel: '.quick-btn[data-panel="panel-schedule"]', panel: 'panel-schedule' },
   market: { name: '거래소 시세', sel: '.quick-btn[data-panel="panel-market"]', panel: 'panel-market' },
   auction: { name: '경매장 검색', sel: '.quick-btn[data-panel="panel-auction"]', panel: 'panel-auction' },
-  patch: { name: '이번 주 밸패', sel: '.quick-btn[data-panel="panel-patch"]', panel: 'panel-patch' },
+  patch: { name: '밸패 안내', sel: '.quick-btn[data-panel="panel-patch"]', panel: 'panel-patch' },
   weather: { name: '날씨', sel: '#weather-toggle' },
   restore: { name: '탭 복원', sel: '.restore-wrap' },
   memo: { name: '메모', sel: '.memo-btns' },

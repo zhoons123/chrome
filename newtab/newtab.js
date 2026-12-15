@@ -1,4 +1,4 @@
-// 새 탭 화면: 검색창(search.js) · 바로가기(shortcuts-view.js) · 원정대 숙제 · 오늘의 일정 · 이번 주 밸패 · 거래소 시세(market-view.js)
+// 새 탭 화면: 검색창(search.js) · 바로가기(shortcuts-view.js) · 원정대 숙제 · 오늘의 일정 · 밸패 안내 · 거래소 시세(market-view.js)
 
 import { el, svgEl, replaceChildren, formatNumber, truncateBytes } from '../lib/dom.js';
 import { KEYS, LEAD_MINUTE_CHOICES, getSettings, saveSettings, getApiKey } from '../lib/storage.js';
@@ -546,7 +546,7 @@ function entryCheck(group, done) {
   }, box, el('span', {}, '오늘 입장'));
 }
 
-/* ───────── 이번 주 밸패 (prd.md F5) ───────── */
+/* ───────── 밸패 안내 (prd.md F5) ───────── */
 let patchCache = null;
 
 async function renderPatch() {
