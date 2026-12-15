@@ -393,7 +393,7 @@ button { font: inherit; color: inherit; }
   left: 22px;
   top: 50%;
   transform: translateY(-50%);
-  font-size: 22px;
+  display: flex; /* 글자(⌕)는 글꼴마다 위아래로 쏠려서 SVG로 그리고, 상자 높이 = 그림 높이로 정확히 세로 가운데 */
   color: var(--text-faint);
   z-index: 1; /* 바탕이 불투명한 입력칸에 가려지지 않게 */
   pointer-events: none; /* 돋보기 위를 눌러도 입력칸이 눌리게 */

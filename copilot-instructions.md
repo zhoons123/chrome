@@ -35,7 +35,7 @@
 - 배경 이미지는 원본(라이트 = `images/bern-*.webp`, 다크 = `images/petrania-*.webp`)을 창 너비에 맞춰(`100% auto`) 보여 준다 — 위아래는 조금 잘릴 수 있고, 남는 위아래 가장자리는 같은 사진을 흐리게 (사용자 결정, 2026-12-07). 기본 테마는 라이트 모드.
 - 어떤 사진을 쓸지는 `lib/scene.js`의 `pickScene(날씨, 시각)`이 정하고(prd.md F1 "배경 장면 규칙"), `newtab/background.js`가 적용한다. 규칙을 바꿀 때는 PRD 표와 `scene.js`를 같이 고친다.
 - 날씨 효과는 `newtab/weather-fx.js`의 `setWeatherEffect()`만 쓴다. 맑음 · 구름 조금 · 흐림은 효과 없음. 기본 테마(`data-skin="default"`)에서만 그린다 — 다른 테마면 `apply()`가 끄고, `data-skin`이 바뀌면 `MutationObserver`로 다시 판단 (사용자 결정, 2026-12-10).
-- 검색창은 처음에 숨기고 **마우스 누적 이동 거리 40px 이상**일 때 `.show` 클래스로 나타낸다. **키보드 트리거는 넣지 않는다.** 등장 효과는 CSS만: 입력칸 · 돋보기가 `--reveal`(0.5초) 동안 투명도 · 위치 · 흐림이 풀리고, 같은 시간 안에 `.search-smoke`의 연기 조각(`--smoke` = `--accent`)이 위 줄부터 피었다 사라진다 (`--puff` = `--reveal` − `--sweep`). 흐림 · 투명은 `.search`가 아니라 입력칸 · 돋보기에만 건다 (`.search`에 걸면 연기까지 흐려짐).
+- 검색창은 처음에 숨기고 **마우스 누적 이동 거리 40px 이상**일 때 `.show` 클래스로 나타낸다. **키보드 트리거는 넣지 않는다.** 등장 효과는 CSS만: 입력칸 · 돋보기가 `--reveal`(0.5초) 동안 투명도 · 위치 · 흐림이 풀리고, 같은 시간 안에 `.search-smoke`의 연기 조각(`--smoke` = `--accent`)이 위 줄부터 피었다 사라진다 (`--puff` = `--reveal` − `--sweep`). 흐림 · 투명은 `.search`가 아니라 입력칸 · 돋보기에만 건다 (`.search`에 걸면 연기까지 흐려짐). 돋보기는 글자(⌕) 대신 SVG — 글자는 글꼴마다 위아래로 쏠려 입력칸 세로 가운데에 안 맞음 (사용자 결정, 2026-12-15).
 - 애니메이션에는 항상 `@media (prefers-reduced-motion: reduce)` 처리를 함께 쓴다.
 - 검색 실행은 `chrome.search.query({ text, disposition: 'CURRENT_TAB' })`. 검색 기록은 저장하지 않는다.
 - 검색창 목록: 글자를 입력했을 때만 Google 추천 검색어 (`newtab/search.js`). 빈 칸이면 목록을 띄우지 않는다. 추천 요청은 디바운스하고 `AbortController`로 이전 요청을 취소한다.
@@ -107,7 +107,7 @@
 
 ## 구글 바로가기 (prd.md F16)
 - `newtab/google-bar.js`의 `setupGoogleBar()`. 오른쪽 위 `#gbar`(`.gbar`, top 14 · right 18, z-index 35 — 패널 위 · 메모 밑) 안에 `#gbar-share` · `#gbar-apps` · `#gbar-account`(`.dock-btn.gbar-btn`, 40px). `pre-reveal` 동안 숨김. 위젯 패널 기본 자리는 이 줄 밑(`.panel { top: 66px }`).
-- 앱 창 `#gbar-pop`: 앱 목록은 `data/google-apps.js`(`GOOGLE_APPS` · `DEFAULT_FAVORITE_APPS`)만, 아이콘은 `faviconUrl()`(Google 로고 파일 금지). "내 즐겨찾기" 순서는 `KEYS.GOOGLE_FAVORITE_APPS`, 연필(`.gbar-edit`)로 고치기 상태 — × 빼기 · + 넣기. 열린 동안 `<html class="gbar-open">`으로 z-index 999. 바깥 클릭 · Esc(capture + stopPropagation)로 닫힘. 앱은 새 탭으로(`target="_blank"`).
+- 앱 창 `#gbar-pop`: 앱 목록은 `data/google-apps.js`(`GOOGLE_APPS` · `DEFAULT_FAVORITE_APPS`)만, 아이콘은 `faviconUrl()`(Google 로고 파일 금지) — 크롬에 아이콘이 없으면(`fillMissingIcon()`: 없는 주소 `NO_ICON_PAGE`의 기본 그림과 픽셀이 같거나 못 불러오면) `remoteFaviconUrl()`(lib/shortcuts.js, gstatic)로 바꾸고, 그것도 실패하면 기본 그림 (사용자 결정, 2026-12-15). `remoteFaviconUrl()`은 Google 앱 창에만 — 사용자 바로가기 · 즐겨찾기 주소를 Google로 보내지 않게. "내 즐겨찾기" 순서는 `KEYS.GOOGLE_FAVORITE_APPS`, 연필(`.gbar-edit`)로 고치기 상태 — × 빼기 · + 넣기. 열린 동안 `<html class="gbar-open">`으로 z-index 999. 바깥 클릭 · Esc(capture + stopPropagation)로 닫힘. 앱은 새 탭으로(`target="_blank"`).
 - 공유는 `navigator.share` → 안 되면 클립보드 복사 + `#gbar-toast`. 계정은 `chrome.tabs.create(GOOGLE_ACCOUNT_URL)`. 진짜 계정 창 · 프로필 사진은 확장 프로그램에서 띄울 수 없어 넣지 않는다(identity 권한 없음, 사용자 결정 2026-12-10).
 
 ## 탭 복원 (prd.md F13)

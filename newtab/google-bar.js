@@ -3,7 +3,7 @@
 // 앱 창의 "내 즐겨찾기"는 연필 버튼으로 고치고 순서를 chrome.storage.local에 둔다.
 
 import { el } from '../lib/dom.js';
-import { faviconUrl } from '../lib/shortcuts.js';
+import { faviconUrl, remoteFaviconUrl } from '../lib/shortcuts.js';
 import { KEYS, getValue, setValue } from '../lib/storage.js';
 import { GOOGLE_APPS, DEFAULT_FAVORITE_APPS, GOOGLE_SHARE_URL, GOOGLE_ACCOUNT_URL } from '../data/google-apps.js';
 
@@ -90,9 +90,48 @@ function draw() {
   pop.replaceChildren(favBox, rest);
 }
 
+// 한 번도 가 보지 않은 사이트는 크롬이 아이콘 대신 기본 지구본 그림을 준다.
+// 없는 주소의 아이콘(= 그 기본 그림)과 픽셀이 같으면 아이콘이 없는 것으로 보고 Google 아이콘 주소에서 받는다.
+const NO_ICON_PAGE = 'https://arkive-no-icon.invalid/';
+let defaultIcon = null;
+
+function pixelsOf(img) {
+  const c = document.createElement('canvas');
+  c.width = c.height = 32;
+  const g = c.getContext('2d', { willReadFrequently: true });
+  g.drawImage(img, 0, 0, 32, 32);
+  return g.getImageData(0, 0, 32, 32).data.join(',');
+}
+
+function defaultIconPixels() {
+  defaultIcon ??= new Promise((resolve) => {
+    const img = new Image();
+    img.onload = () => resolve(pixelsOf(img));
+    img.onerror = () => resolve(null);
+    img.src = faviconUrl(NO_ICON_PAGE, 64);
+  });
+  return defaultIcon;
+}
+
+async function fillMissingIcon(img, pageUrl) {
+  if (img.dataset.remote) return; // 받아 온 그림이 다시 불린 것
+  const def = await defaultIconPixels();
+  if (def && pixelsOf(img) === def) useRemoteIcon(img, pageUrl);
+}
+
+/** Google 아이콘 주소로 바꾼다. 그것도 못 받으면(오프라인) 크롬 기본 그림으로 되돌린다 */
+function useRemoteIcon(img, pageUrl) {
+  if (img.dataset.remote === 'failed') return; // 둘 다 못 받으면 그대로 (되풀이 막기)
+  if (img.dataset.remote) { img.dataset.remote = 'failed'; img.src = faviconUrl(pageUrl, 64); return; }
+  img.dataset.remote = 'on';
+  img.src = remoteFaviconUrl(pageUrl, 64);
+}
+
 /** 앱 한 칸 — 평소엔 새 탭으로 여는 링크, 고치기 상태면 × / + 로 즐겨찾기에서 빼고 넣는다 */
 function appTile(app, editAction) {
   const icon = el('img', { class: 'gbar-icon', src: faviconUrl(app.url, 64), alt: '', width: '32', height: '32' });
+  icon.addEventListener('load', () => fillMissingIcon(icon, app.url));
+  icon.addEventListener('error', () => useRemoteIcon(icon, app.url));
   const link = el('a', {
     class: 'gbar-app', href: app.url, target: '_blank', rel: 'noopener',
     onclick: (e) => { if (editing) { e.preventDefault(); toggleFavorite(app.id, editAction); } },
